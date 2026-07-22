@@ -1,0 +1,229 @@
+# Estratégia de TDD e testes
+
+Todo código de aplicação começa por um teste comportamental que falha pelo motivo
+esperado. A suíte é desenho executável do produto, não uma etapa de cobertura posterior.
+
+## 1. Referências técnicas
+
+- O [guia oficial de Vitest do Next.js](https://nextjs.org/docs/app/guides/testing/vitest)
+  orienta Vitest com Testing Library e recomenda E2E para componentes de servidor
+  assíncronos ainda não suportados pelo runner.
+- O [guia oficial de testes do Next.js](https://nextjs.org/docs/app/guides/testing)
+  distingue unidade, componente, integração e E2E.
+- O [Vitest recomenda MSW para requisições](https://main.vitest.dev/guide/mocking/requests),
+  permitindo testar a fronteira HTTP sem trocar o código da aplicação.
+- A [documentação do Playwright](https://playwright.dev/docs/next/writing-tests) orienta
+  ações e asserções com espera automática, sem sleeps manuais.
+
+Essas ferramentas serão fixadas no lockfile durante o scaffold.
+
+## 2. Ciclo obrigatório
+
+Para cada comportamento:
+
+1. **Red**
+   - escrever o menor teste que expõe a regra;
+   - executar só o recorte relevante;
+   - confirmar falha por ausência do comportamento, não por erro de setup.
+2. **Green**
+   - implementar o mínimo que satisfaz o comportamento;
+   - executar o recorte e depois a suíte relacionada.
+3. **Refactor**
+   - melhorar nomes, acessibilidade e estrutura;
+   - manter toda a suíte verde;
+   - remover duplicação comprovada, não criar abstração especulativa.
+
+Correção de bug começa pelo cenário que reproduz o defeito. Uma mudança de contrato
+começa pela atualização do teste de fronteira e da documentação.
+
+## 3. Níveis de teste
+
+### Funções puras
+
+Testar:
+
+- formatação de dinheiro sem alterar a string de transporte;
+- formatação de horários e tempo decorrido;
+- construção de chaves por unidade;
+- política de retry por status e método;
+- normalização do envelope de erro;
+- transformação de dados apenas quando houver modelo de apresentação.
+
+Evitar testar implementações triviais ou bibliotecas.
+
+### Componentes e integrações
+
+Vitest, Testing Library e `user-event` cobrem comportamento percebido:
+
+- rótulos, papéis, foco e teclado;
+- formulários e erros por campo;
+- visibilidade por papel;
+- estados carregando, vazio, offline, erro e sucesso;
+- bloqueio de envio duplicado;
+- preservação do rascunho;
+- anúncio acessível de resultado.
+
+Consultas devem preferir papel, nome e texto acessível. `data-testid` é último recurso.
+Snapshots amplos de árvore não substituem asserções de comportamento.
+
+### Fronteira HTTP com MSW
+
+Handlers espelham somente contratos existentes e falham em requisição não tratada.
+Cobrir:
+
+- URL e método corretos;
+- `credentials: "include"`;
+- CSRF em cada mutação;
+- rotação após login;
+- strings decimais preservadas;
+- unidade presente na rota;
+- erro JSON normalizado;
+- cancelamento por `AbortSignal`;
+- ausência de retry em mutações.
+
+Mocks não inventam checkout, pagamento ou endpoints futuros.
+
+### E2E
+
+Playwright cobre fluxos completos em navegador contra backend local com dados
+determinísticos. Componentes de servidor assíncronos, navegação real, cookies, foco e
+integração CSRF pertencem preferencialmente a este nível.
+
+Não usar `waitForTimeout`. Esperar por estado observável da interface ou resposta
+controlada.
+
+## 4. Matriz de comportamento
+
+### Fundação e cliente HTTP
+
+- origem ausente/inválida impede inicialização com erro claro;
+- GET envia credenciais e não envia CSRF desnecessário;
+- POST/PATCH/PUT/DELETE enviam CSRF atual;
+- erro desconhecido recebe fallback seguro;
+- `401`, `403`, `404`, `409`, `429` não sofrem retry cego;
+- logout remove o Query Cache.
+
+### Autenticação
+
+- preparar CSRF antes de habilitar entrada;
+- credenciais válidas rotacionam token e carregam sessão;
+- credenciais inválidas não enumeram conta;
+- limite excedido bloqueia nova submissão imediata;
+- sessão expirada preserva rota de retorno apropriada;
+- saída bem-sucedida limpa dados;
+- falha ao sair não apresenta sucesso falso.
+
+### Unidade e autorização
+
+- uma unidade redireciona automaticamente;
+- várias unidades exigem escolha;
+- nenhuma unidade mostra acesso vazio;
+- slug não vinculado mostra `SEM_PERMISSAO` seguro;
+- troca de unidade não exibe cache anterior;
+- atendente não vê nem acessa configuração/cardápio;
+- gerente e administrador recebem as ações corretas.
+
+### Fila
+
+- resposta FIFO é agrupada sem reordenar dentro da raia;
+- polling ocorre a cada 10 segundos com tela visível;
+- aba oculta pausa polling e foco refaz consulta;
+- offline bloqueia mutação e reconexão atualiza;
+- transição mostra progresso apenas no pedido;
+- resposta `200` move/remove o cartão correto;
+- `409` preserva estado e atualiza fila;
+- `401` durante polling encerra contexto uma vez;
+- detalhes exibem snapshots, endereço condicional e dinheiro correto;
+- filtro `criado` e cancelamento respeitam papel e motivo;
+- não existe ação `criado -> confirmado`.
+
+### Configuração de entrega
+
+- leitura preenche todos os modos;
+- `PATCH` envia apenas campos alterados quando apropriado;
+- frete fixo, grátis e por faixa normalizam campos incompatíveis;
+- faixa duplicada, negativa ou ausente impede envio;
+- tempos fora de 1–1440 mostram erro;
+- erro do backend preserva o rascunho;
+- sucesso atualiza estado-base e mensagem;
+- saída com alteração pede confirmação;
+- texto explica efeito somente em pedidos novos.
+
+### Cardápio
+
+- árvore inclui ativos/inativos e disponíveis/indisponíveis;
+- relação fora da unidade não aparece e erro 404 não vaza origem;
+- criar/editar cada recurso invalida a árvore;
+- disponibilidade altera um único campo e aguarda servidor;
+- falha restaura controle e mostra mensagem;
+- categoria em uso trata `409 RECURSO_EM_USO`;
+- mínimo/máximo inválidos não são enviados;
+- preço permanece decimal textual;
+- UI não oferece upload sem contrato.
+
+### Acessibilidade
+
+- entrada, navegação, quadro, diálogos e formulários sem violações automatizadas graves;
+- fluxos principais completos somente por teclado;
+- foco entra e retorna de diálogos;
+- ações incluem número do pedido no nome acessível;
+- polling não cria anúncios repetitivos;
+- estados não dependem só de cor;
+- 200% de zoom preserva operação.
+
+## 5. Dados de teste
+
+Fabricar o mínimo necessário com nomes de domínio em português. Conjunto integrado:
+
+- duas unidades ativas;
+- atendente vinculado apenas à primeira;
+- gerente vinculado às duas;
+- administrador com vínculos explícitos;
+- pedidos nos estados `criado`, `confirmado`, `em_preparo` e `pronto`;
+- cardápios diferentes com IDs potencialmente coincidentes entre conceitos;
+- configuração de frete fixa numa unidade e por faixa na outra.
+
+Os testes provam isolamento; não assumem catálogo compartilhado.
+
+Senhas e pessoas são fictícias. Fixtures não usam dados pessoais reais nem cardápio não
+confirmado como se fosse fonte oficial.
+
+## 6. Comandos planejados
+
+Serão criados no scaffold e só passarão ao README depois de funcionarem:
+
+```text
+npm run test
+npm run test:watch
+npm run test:e2e
+npm run lint
+npm run typecheck
+npm run build
+```
+
+CI executará instalação reprodutível, lint, tipagem, testes locais, build e E2E do
+walking skeleton. A ordem exata poderá otimizar feedback sem remover nenhum gate.
+
+## 7. Cobertura e mutação
+
+Não há meta percentual arbitrária para o primeiro marco. Relatório de cobertura ajuda a
+encontrar caminhos esquecidos, especialmente em cliente HTTP e adaptadores. Áreas
+críticas devem ter todas as decisões da matriz explicitamente testadas.
+
+Teste de mutação pode ser introduzido em funções de regras quando houver volume que
+justifique o custo. Não é dependência inicial.
+
+## 8. Evidência de aceite
+
+Uma PR de aplicação registra:
+
+- comportamento Red criado;
+- falha esperada observada localmente;
+- suíte final e comandos executados;
+- E2E relevante, quando houver;
+- verificação manual de acessibilidade/responsividade;
+- contrato/backend usado;
+- documentação atualizada.
+
+CI verde é necessária, mas não substitui a verificação do comportamento real contra o
+backend local nos marcos de integração.

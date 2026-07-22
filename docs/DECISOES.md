@@ -1,20 +1,135 @@
 # Decisões vigentes do frontend
 
-## Cardápios independentes
+Registro das decisões que orientam a implementação. Este documento prevalece sobre
+rascunhos anteriores do frontend.
 
-Cada unidade possui seu próprio cardápio. O frontend sempre resolve a unidade pela rota e
-nunca mistura carrinhos, produtos ou dados entre restaurantes.
+## D-FE-001 — Primeiro marco é o painel administrativo
 
-## Pagamento adiado
+**Status:** decidida em 22 de julho de 2026.
 
-O pagamento será exclusivamente online, mas não integra esta etapa. Não deve existir
-opção de pagamento na retirada, na entrega ou confirmação manual no painel.
+O primeiro marco cobre autenticação, contexto de unidade, fila operacional,
+configuração de entrega e gestão do cardápio. Site público, carrinho, checkout,
+pagamento, promoções, relatórios, impressão, histórico completo e upload de fotos ficam
+fora deste marco.
 
-## Desenvolvimento
+## D-FE-002 — Cardápio e operação são isolados por unidade
 
-TDD é obrigatório para todo código de aplicação. O ciclo é Red, Green, Refactor.
+**Status:** herdada e confirmada em 22 de julho de 2026.
 
-O código e os contratos próprios usam português brasileiro e a linguagem do domínio.
-Identificadores são escritos sem acentos; textos, comentários e documentação usam UTF-8
-com acentuação correta. Nomes técnicos impostos pelo ecossistema permanecem
-convencionais.
+Cada unidade possui cardápio, configurações e pedidos próprios. O `slug_unidade` aparece
+na URL do painel, na rota da API e na chave de consulta. Dados de uma unidade nunca são
+reutilizados como fallback de outra.
+
+## D-FE-003 — Pagamento é online e futuro
+
+**Status:** herdada e confirmada em 22 de julho de 2026.
+
+Não existe pagamento na retirada, Pix provisório, confirmação manual ou interface que
+simule compra concluída. A futura fase de pagamento terá decisão e contratos próprios.
+O painel não pode executar `criado -> confirmado`.
+
+## D-FE-004 — Backend é autoridade de domínio e autorização
+
+**Status:** decidida em 22 de julho de 2026.
+
+O frontend melhora compreensão e previne entradas evidentemente inválidas, mas o
+backend decide permissões, transições, disponibilidade, relações e cálculos. Valores
+monetários atravessam a fronteira como strings decimais.
+
+## D-FE-005 — Sessão Django e CSRF, sem token persistido
+
+**Status:** decidida em 22 de julho de 2026.
+
+Todas as chamadas usam `credentials: "include"`. Login e mutações enviam o cookie
+`csrftoken` no cabeçalho `X-CSRFToken`. A sessão permanece em cookie HttpOnly; não se
+usa JWT nem armazenamento persistente do navegador.
+
+## D-FE-006 — Next.js App Router com TypeScript estrito
+
+**Status:** decidida em 22 de julho de 2026.
+
+A fundação usa Next.js 16, React, App Router e TypeScript estrito. Tailwind CSS acelera
+composição, mas tokens e primitivas visuais são próprios; não haverá kit visual genérico.
+As versões exatas serão fixadas com lockfile no scaffold.
+
+## D-FE-007 — TanStack Query administra estado remoto
+
+**Status:** decidida em 22 de julho de 2026.
+
+Sessão, fila, configuração e cardápio usam TanStack Query. Chaves incluem unidade e
+filtros. O quadro consulta a fila a cada 10 segundos na aba visível, refaz a leitura ao
+recuperar foco ou conexão e informa a última sincronização.
+
+Zustand não entra no primeiro marco: a URL resolve estado navegável, formulários
+resolvem rascunhos e componentes resolvem estado efêmero. Um futuro carrinho público
+exigirá decisão separada.
+
+## D-FE-008 — Formulários explícitos, sem duplicar a autoridade
+
+**Status:** decidida em 22 de julho de 2026.
+
+React Hook Form organiza formulários e Zod valida formatos de fronteira. Regras
+replicadas por usabilidade não são tratadas como segurança e devem refletir o contrato do
+backend. Erros de campo retornados pela API permanecem visíveis junto ao controle.
+
+## D-FE-009 — TDD em quatro níveis de evidência
+
+**Status:** herdada e detalhada em 22 de julho de 2026.
+
+Toda fatia começa em Red e passa por Green e Refactor. A evidência combina:
+
+- funções puras;
+- componentes e integrações com Vitest e Testing Library;
+- fronteira HTTP com MSW;
+- fluxos reais de navegador com Playwright.
+
+Cobertura percentual é sinal auxiliar, não substituto de cenários comportamentais.
+
+## D-FE-010 — Sucesso crítico só existe após resposta do servidor
+
+**Status:** decidida em 22 de julho de 2026.
+
+Transições de pedidos, alterações de entrega e mutações de cardápio não mostram sucesso
+otimista. A ação entra em progresso, aguarda a resposta, invalida o recurso correto e
+preserva uma recuperação explícita quando falha. Mutações não recebem retry automático.
+
+## D-FE-011 — Painel tablet-first e responsivo
+
+**Status:** decidida em 22 de julho de 2026.
+
+O contexto primário é um tablet ou monitor no balcão, sem abandonar celular ou desktop.
+O quadro preserva prioridade e ações em largura reduzida; nenhuma função depende de
+hover, precisão de mouse ou cor isolada.
+
+## D-FE-012 — WCAG 2.2 nível AA como alvo
+
+**Status:** decidida em 22 de julho de 2026.
+
+Semântica, teclado, foco, contraste, ampliação, alvos de toque, mensagens de erro e
+atualizações dinâmicas são critérios de aceite. Automação ajuda a encontrar falhas, mas
+verificação manual continua obrigatória.
+
+## D-FE-013 — Identidade visual sem template de dashboard
+
+**Status:** decidida em 22 de julho de 2026.
+
+O painel deve comunicar a identidade do Belô Café com tipografia, ritmo, cor e materiais
+próprios, sem reproduzir dashboards SaaS genéricos. Autoria visual não pode competir com
+legibilidade operacional. A direção final será testada na primeira fatia visual e
+registrada em tokens, não presumida por uma biblioteca.
+
+## D-FE-014 — Contratos em PR não são confundidos com publicação
+
+**Status:** decidida em 22 de julho de 2026.
+
+Configuração de entrega e cardápio administrativo podem orientar mocks e TDD porque o
+contrato da PR #4 do backend está estável. O aceite do marco exige confirmar a integração
+dessa PR no branch principal e executar os fluxos contra o backend real.
+
+## D-FE-015 — Infraestrutura e domínios finais permanecem abertos
+
+**Status:** decidida em 22 de julho de 2026.
+
+A origem da API será configurada por ambiente. Não se fixa `app.belocafe.com.br`,
+`api.belocafe.com.br`, CORS ou política de cookies como se produção já estivesse
+decidida. Esses itens entram no gate de publicação quando a infraestrutura for definida.

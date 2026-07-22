@@ -1,96 +1,80 @@
-# belocafe-frontend
+# Belô Café — frontend
 
-> **Decisões vigentes:** consulte [`docs/DECISOES.md`](docs/DECISOES.md) antes dos
-> documentos de desenho recebidos. Cardápios são independentes por unidade e a
-> integração de pagamento está adiada.
+Frontend do painel operacional do Belô Café. Este repositório é independente do
+backend e usa os contratos HTTP publicados por `delivery-belo-back`.
 
-Frontend do **Belô Café** — cardápio público no celular e painel operacional da equipe
-(unidades BH e SP). Consome a API do [`belocafe-backend`](../belocafe-backend).
+## Estado atual
 
-O backend é a **única fonte de verdade**; este app **exibe e coleta**.
+Em **22 de julho de 2026**, a fundação documental está consolidada e o código da
+aplicação ainda não foi iniciado. Isso é intencional: o primeiro ciclo de implementação
+começará por TDD sobre contratos e critérios de experiência já definidos.
 
----
+O primeiro marco entregará somente o painel administrativo:
 
-## Stack
+- autenticação por sessão e CSRF;
+- seleção e contexto explícito da unidade;
+- fila operacional de pedidos;
+- configuração de retirada, entrega, frete e estimativas;
+- gestão de categorias, produtos, grupos de adicionais e adicionais.
 
-- **Next.js** (App Router) · **TypeScript** · **Tailwind**
-- **Zustand** (carrinho, com persistência em `localStorage`)
-- **SWR** ou **React Query** (polling do board e do status de pagamento)
-- Deploy: **Vercel**
+Checkout público, pagamento, histórico paginado, promoções, relatórios, impressão e
+upload de fotos permanecem fora deste marco. Não existe Pix, pagamento na retirada nem
+confirmação manual de pagamento.
 
----
+## Contratos do backend
 
-## Início rápido (local)
+Autenticação e fila administrativa já estão publicadas no backend. Configuração de
+entrega e cardápio administrativo estão concluídos na
+[PR #4 do backend](https://github.com/patricteixeira/delivery-belo-back/pull/4) e são
+contratos estáveis para a construção do painel, mas a integração do frontend deverá
+confirmar que essa PR foi incorporada antes de declarar o marco concluído.
 
-Pré-requisitos: Node.js 20 LTS ou 22 (via `nvm` de preferência). Backend rodando em
-`http://localhost:8000`.
+A matriz de rotas, permissões, cache e erros consumidos pelo frontend está em
+[`docs/CONTRATOS-API.md`](docs/CONTRATOS-API.md).
 
-```bash
-npm install
+## Stack decidida
 
-cp .env.local.example .env.local
-# NEXT_PUBLIC_API_URL=http://localhost:8000
+- Next.js 16 com App Router;
+- React e TypeScript em modo estrito;
+- Tailwind CSS apoiado por tokens próprios em CSS;
+- TanStack Query para estado remoto, polling e invalidação;
+- React Hook Form e Zod para formulários e validação de fronteira;
+- Vitest, React Testing Library, `user-event` e MSW;
+- Playwright para fluxos ponta a ponta.
 
-npm run dev
-```
-
-Abra `http://localhost:3000/bh` (ou `/sp`). Desenvolva com o **DevTools em 390px** — o
-tráfego é majoritariamente mobile.
-
----
-
-## Estrutura
-
-```
-app/
-├── [unit]/                 # cardápio público: /bh, /sp
-│   ├── page.tsx            # listagem por categoria
-│   ├── produto/[id]/       # produto com adicionais
-│   └── checkout/           # dados do cliente + pagamento
-├── pedido/[codigo]/        # acompanhamento público (sem login)
-└── admin/                  # painel autenticado
-    ├── login/
-    ├── pedidos/            # board (+ [id]/imprimir para cupom 80mm)
-    ├── cardapio/
-    ├── promocoes/
-    └── relatorios/
-components/                 # UI reutilizável
-lib/                        # cliente da API, tipos, helpers (CSRF, formatação)
-```
-
----
-
-## Variáveis de ambiente
-
-| Variável | Observação |
-|----------|------------|
-| `NEXT_PUBLIC_API_URL` | base da API. **Público** (vai para o bundle). Nenhum segredo aqui. |
-
-Tokens de gateway/Meta e credenciais vivem **só no backend** — nunca no frontend.
-
----
+As versões exatas serão fixadas no primeiro commit executável, junto do lockfile. O
+projeto adotará uma versão LTS do Node compatível com o Next.js 16, nunca uma versão
+flutuante sem registro.
 
 ## Documentação
 
-| Documento | Para quê |
-|-----------|----------|
-| [`AGENTS.md`](AGENTS.md) | Regras de trabalho e TDD obrigatório |
-| [`docs/DECISOES.md`](docs/DECISOES.md) | Decisões vigentes que prevalecem sobre hipóteses anteriores |
-| [`CLAUDE.md`](CLAUDE.md) | **Comece aqui.** Regras, estado, cliente da API, polling, impressão |
-| [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md) | Rotas, telas, data fetching, integração com a API |
-| [`docs/SEGURANCA.md`](docs/SEGURANCA.md) | CSRF/cookies, segredos, XSS, fronteira de confiança |
+Comece pelo [`docs/README.md`](docs/README.md). Os documentos cobrem:
 
----
+- decisões vigentes e limites de escopo;
+- arquitetura e organização do código;
+- contratos da API;
+- especificação de UX do painel;
+- segurança e privacidade;
+- acessibilidade;
+- estratégia de TDD e testes;
+- mapa de execução por marcos.
 
-## Princípios inegociáveis (resumo)
+## Desenvolvimento
 
-1. O frontend **não decide valor** — preço, disponibilidade, validade, frete e estado são
-   do backend. Validação no cliente é UX, não segurança.
-2. Nunca confirme pagamento pelo polling do navegador — só atualiza a tela.
-3. Carrinho persiste, guarda a unidade e **limpa ao trocar de unidade**.
-4. Chamadas autenticadas: `credentials: "include"` + header `X-CSRFToken`.
-5. Nenhum segredo em `NEXT_PUBLIC_*`.
-6. Polling (não WebSocket): board 10–15s, Pix 3–5s, acompanhamento ~15s (ADR-005).
-7. Mobile-first (390px); `next/image` restrito ao R2.
+Ainda não há `package.json`, servidor local ou comandos de aplicação. Não execute
+`npm install` até o marco F1 do [`docs/MAPA-DE-EXECUCAO.md`](docs/MAPA-DE-EXECUCAO.md),
+quando o scaffold e a suíte inicial serão criados pelo ciclo Red, Green, Refactor.
 
-Detalhes em [`CLAUDE.md`](CLAUDE.md).
+Quando a fundação executável existir, este README passará a registrar os comandos reais
+de instalação, desenvolvimento, testes, análise estática, build e E2E. Comandos
+hipotéticos não são tratados como documentação operacional.
+
+## Regras de contribuição
+
+- Ler `AGENTS.md`, `CLAUDE.md` e `docs/DECISOES.md` antes de alterar aplicação.
+- Escrever primeiro um teste comportamental que falha pelo motivo esperado.
+- Usar português brasileiro claro nos identificadores próprios do domínio.
+- Manter a unidade explícita em rotas, chaves de consulta e chamadas administrativas.
+- Atualizar código, testes, documentação e README na mesma mudança quando o contrato ou
+  o comportamento mudar.
+- Não criar abstrações, estados globais ou dependências sem necessidade observável.

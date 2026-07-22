@@ -1,160 +1,186 @@
-# CLAUDE.md — belocafe-frontend
+# Constituição do frontend — Belô Café
 
-> Constituição do frontend, lida no início de toda sessão. O backend
-> ([`belocafe-backend`](../belocafe-backend)) é a **única fonte de verdade**; este app
-> **exibe e coleta**. Quando uma regra aqui conflitar com uma ideia "mais esperta", a
-> regra vence.
->
-> Referência: `docs/ARQUITETURA.md`, `docs/SEGURANCA.md`.
+Este documento define como o frontend deve ser pensado, construído e revisado. Ele
+complementa `AGENTS.md`; não substitui instruções explícitas do responsável nem as
+decisões de `docs/DECISOES.md`.
 
----
+## 1. Propósito do primeiro marco
 
-## 1. O que é este projeto
+O primeiro produto frontend é o **painel operacional por unidade**. Ele transforma os
+contratos administrativos já existentes no backend em uma experiência segura, rápida e
+compreensível para atendentes, gerentes e administradores.
 
-Frontend do **Belô Café** — cardápio público no celular + painel operacional da equipe.
-Duas unidades (BH/SP), acessadas por slug na URL (`/bh`, `/sp`).
+O marco inclui:
 
-- **Cardápio público** (`/[unit]`): navegação por categoria, página de produto com
-  adicionais, carrinho persistente, checkout, acompanhamento do pedido.
-- **Painel** (`/admin`): área autenticada — board de pedidos, cardápio, cupons,
-  relatórios.
+1. entrada e saída por sessão;
+2. recuperação do contexto do usuário e de seus vínculos ativos;
+3. escolha da unidade quando houver mais de uma;
+4. fila de pedidos e transições humanas permitidas;
+5. configuração de entrega para gerentes e administradores;
+6. gestão do cardápio para gerentes e administradores.
 
-**Stack:** Next.js (App Router) · TypeScript · Tailwind · Zustand (carrinho) · SWR ou
-React Query (polling). Deploy na Vercel.
+Não fazem parte deste marco: site público, carrinho, checkout, pagamento, cupons,
+relatórios, histórico completo, impressão, upload de fotos, notificações sonoras e
+infraestrutura de produção. Fronteiras futuras podem ser preservadas, mas não haverá
+interface fictícia para capacidade ainda inexistente.
 
----
+## 2. Autoridades e precedência
 
-## 2. A regra que rege tudo: o frontend NÃO decide nada de valor
+Em caso de divergência, prevalecem:
 
-O servidor é a autoridade de **preço, disponibilidade, validade de cupom, frete e estado**.
-O frontend pode (e deve) validar **formato** e dar **feedback visual** — mas nunca é a
-palavra final.
+1. instrução explícita mais recente do responsável;
+2. `docs/DECISOES.md` deste repositório;
+3. contratos e testes publicados pelo backend;
+4. este documento;
+5. demais documentos do frontend.
 
-- O preço recalculado na tela do produto (soma dos `preco_delta`) é **exibição**. O preço
-  de verdade é recalculado no servidor no checkout.
-- A validação de cupom via `POST /coupons/validate` mostra o desconto **antes** de fechar,
-  mas o `criar_pedido` revalida na hora H — nunca assuma que o desconto exibido é o que
-  será gravado.
-- Frete e prazo vêm de `GET /api/{unit}/info` — o frontend **exibe**, não calcula.
-- **Nunca** confirme pagamento por sinal do frontend ("meu polling viu aprovado"). A
-  confirmação é do backend, via webhook/polling servidor→gateway. O polling do frontend só
-  **atualiza a tela**.
+O backend é a autoridade de autorização, transições, preços, disponibilidade e
+validação. O frontend antecipa erros úteis, mas nunca substitui essas regras.
 
-Se você se pegar implementando uma decisão de negócio no cliente, ela está no lugar
-errado.
+## 3. Linguagem do produto e do código
 
----
+- Textos da interface, mensagens, documentação e comentários usam português brasileiro
+  natural, com acentuação correta em UTF-8.
+- Rotas próprias, módulos, componentes, funções, variáveis, campos e estados do domínio
+  usam português claro, sem acentos ou cedilha nos identificadores.
+- O mesmo conceito recebe o mesmo nome na API, nos tipos, na interface e nos testes.
+- Nomes impostos por React, Next.js, TypeScript, HTTP ou bibliotecas preservam a forma
+  convencional quando traduzi-los prejudicaria a interoperabilidade.
 
-## 3. Estrutura de rotas
+Exemplos: `slug_unidade`, `configuracao_entrega`, `alterar_estado_pedido`,
+`GrupoAdicional` e `/administracao/{slug_unidade}/pedidos`.
 
-```
-app/
-├── [unit]/                 # cardápio público: /bh, /sp
-│   ├── page.tsx            # listagem por categoria
-│   ├── produto/[id]/       # produto com adicionais
-│   └── checkout/           # dados do cliente + pagamento
-├── pedido/[codigo]/        # acompanhamento público (sem login)
-└── admin/                  # painel autenticado
-    ├── login/
-    ├── pedidos/            # board
-    ├── cardapio/
-    ├── promocoes/
-    └── relatorios/
-components/                 # UI reutilizável
-lib/                        # cliente da API, tipos, helpers
-```
+## 4. Engenharia orientada por comportamento
 
-**Público × autenticado:** tudo sob `/admin` exige sessão; o resto é público. A troca de
-unidade (`/bh` ↔ `/sp`) é significativa — **limpe o carrinho** ao trocar (itens de uma
-unidade não viram pedido na outra).
+Todo código de aplicação segue TDD:
 
----
+1. **Red:** escrever um teste de comportamento observável e confirmar a falha correta;
+2. **Green:** implementar o mínimo necessário para passar;
+3. **Refactor:** melhorar nomes e estrutura com a suíte verde.
 
-## 4. Carrinho (Zustand + persistência)
+Correções começam com um teste que reproduz a falha. Testes não devem acoplar a
+detalhes privados, snapshots extensos ou estrutura incidental de componentes.
 
-- Estado global com **Zustand**; persistência em `localStorage` via o middleware
-  `persist` (uma linha) — cumpre a promessa de "carrinho persistente".
-- **Guarde a unidade no carrinho** e **limpe-o se o cliente trocar de `/bh` para `/sp`**.
-- Estrutura do item:
-  ```ts
-  { product_id, nome, preco_unit, addons: [{ addon_id, nome, preco_delta }], quantidade }
-  ```
-- O carrinho sobrevive a refresh e navegação — teste isso.
+A pirâmide adotada combina:
 
----
+- testes unitários para regras puras e formatação;
+- testes de componente e integração para formulários, permissões e estados de tela;
+- MSW na fronteira HTTP;
+- E2E para autenticação, unidade, fila, configuração e cardápio.
 
-## 5. Cliente da API e autenticação
+## 5. Arquitetura do primeiro marco
 
-- Centralize as chamadas em `lib/` — um cliente com base em `NEXT_PUBLIC_API_URL`.
-- **Toda chamada autenticada** usa `credentials: "include"` (envia o cookie de sessão) e
-  o header `X-CSRFToken` lido do cookie `csrftoken`.
-- Frontend e backend vivem sob o mesmo domínio raiz (`app.` e `api.belocafe.com.br`) — é
-  o que faz o cookie funcionar. Detalhes em `docs/SEGURANCA.md`.
-- Autorização é sempre do backend. `GET /api/auth/me` diz usuário + unidades + papel — use
-  para montar o painel, mas nunca confie nisso para "esconder" dados sensíveis (o backend
-  reverifica em cada rota).
-- Trate os erros pelo envelope `{"erro": {"codigo", "mensagem"}}`. Mostre a `mensagem`
-  quando for acionável (ex.: `VALIDACAO`, `CUPOM_INVALIDO`).
+A base será Next.js 16 com App Router, React, TypeScript estrito e Tailwind CSS. O
+frontend é organizado por domínio, não por uma coleção genérica de componentes.
 
----
+- TanStack Query administra somente estado remoto: sessão, pedidos, configuração e
+  cardápio.
+- Estado navegável fica na URL: unidade, tela e filtros que precisam sobreviver a
+  atualização ou compartilhamento.
+- Estado efêmero local permanece no componente ou formulário.
+- Zustand não será instalado no primeiro marco. Um futuro carrinho público poderá
+  justificar uma decisão própria, sem contaminar o painel atual.
+- React Hook Form e Zod estruturam formulários e validam formatos de entrada/saída; as
+  regras finais continuam no backend.
+- Não haverá biblioteca visual pronta. Primitivas acessíveis serão construídas conforme
+  a necessidade real e os tokens próprios do Belô Café.
 
-## 6. Data fetching e polling (ADR-005)
+A árvore, as fronteiras de módulos e as chaves de consulta estão em
+`docs/ARQUITETURA.md`.
 
-Sem WebSocket — polling é deliberadamente simples e suficiente neste porte. Use SWR/React
-Query com `refreshInterval`:
+## 6. Sessão e CSRF
 
-| Tela | Intervalo |
-|------|-----------|
-| Board de pedidos (`/admin/pedidos`) | 10–15s |
-| Status do Pix (checkout) | 3–5s |
-| Acompanhamento público (`/pedido/[codigo]`) | ~15s |
+O painel não armazena token de autenticação. Todas as chamadas usam cookies do navegador
+com `credentials: "include"`.
 
-- **Estado vazio e erro de rede** sempre tratados — mostre "reconectando…" em vez de
-  quebrar.
-- **Som de pedido novo** no board: compare os ids entre polls; se apareceu um novo → toca
-  áudio + destaque. Áudio de navegador só toca após interação do usuário — coloque um
-  botão "ativar som" no primeiro acesso do dia (padrão em painéis de restaurante).
+Fluxo obrigatório de entrada:
 
----
+1. `GET /api/autenticacao/csrf/`;
+2. ler o cookie `csrftoken`;
+3. `POST /api/autenticacao/entrar/` com `X-CSRFToken`;
+4. reler o token, pois o login o rotaciona;
+5. `GET /api/autenticacao/sessao/` para hidratar usuário e unidades.
 
-## 7. Mobile-first
+Toda mutação usa o CSRF mais recente. Uma resposta `NAO_AUTENTICADO` encerra o contexto
+local e conduz à entrada; `SEM_PERMISSAO` preserva a sessão e explica a restrição.
+Proteções visuais nunca substituem a autorização de cada endpoint.
 
-A maior parte do tráfego é mobile. **Desenvolva com o DevTools em 390px.** Alvo:
-Lighthouse mobile ≥ 85 de performance na listagem. Nenhuma tela do painel pode quebrar em
-tablet (o dispositivo provável da cozinha).
+## 7. Unidade como contexto explícito
 
-- Use `next/image` para as fotos do R2 — configure `remotePatterns` com o domínio do
-  bucket.
+Toda tela administrativa autenticada contém `slug_unidade` na URL. O mesmo valor faz
+parte da chamada HTTP e da chave do TanStack Query. Trocar de unidade não pode reutilizar
+dados da anterior.
 
----
+Um usuário com uma unidade pode ser redirecionado diretamente. Com várias, escolhe uma
+unidade ativa. Uma URL sem vínculo válido mostra a restrição e oferece retorno a uma
+unidade autorizada; não tenta descobrir dados por força bruta.
 
-## 8. Impressão de cupom (painel)
+## 8. Experiência operacional
 
-- Botão "Imprimir" no cartão do pedido abre `/admin/pedidos/{id}/imprimir` com layout de
-  cupom: CSS `@media print`, largura **80mm**, fonte monoespaçada, itens + adicionais +
-  observações + total + endereço. Chama `window.print()`.
-- **O pedido nunca depende da impressão** — o cupom é projeção do que está no banco. A
-  impressora térmica instalada como impressora do sistema resolve o resto.
+O painel é uma ferramenta de trabalho, não um dashboard decorativo. Sua identidade deve
+ser autoral e coerente com o Belô Café, mas cada escolha visual precisa melhorar leitura,
+decisão ou continuidade.
 
----
+- O pedido prioritário é legível sem abrir detalhes secundários.
+- Estado nunca é comunicado apenas por cor.
+- Ações críticas mostram consequência, progresso e resultado real do servidor.
+- Falhas preservam o trabalho possível e oferecem recuperação explícita.
+- Atualizações automáticas informam horário da última sincronização.
+- Nenhuma transição crítica é apresentada como concluída antes da confirmação do
+  backend.
+- Tablet é o contexto operacional principal; celular e desktop continuam funcionais.
 
-## 9. Segurança (essencial — detalhes em docs/SEGURANCA.md)
+A especificação completa está em `docs/UX-PAINEL.md` e os critérios de acessibilidade
+em `docs/ACESSIBILIDADE.md`.
 
-- **`NEXT_PUBLIC_*` é público.** Só coloque aí o que pode aparecer no bundle
-  (`NEXT_PUBLIC_API_URL`). **Nenhum segredo** — tokens de gateway/Meta e credenciais vivem
-  **só no backend**.
-- **Não** desative o escaping do React. `dangerouslySetInnerHTML` **nunca** com conteúdo
-  vindo do usuário (XSS).
-- CSRF: sempre o header `X-CSRFToken` nas chamadas autenticadas.
-- Validação no cliente é **UX**, não segurança — o servidor é a autoridade.
+## 9. Dados, cache e erros
 
----
+- Valores monetários chegam e saem como strings decimais; não usar `number` como fonte
+  de verdade para dinheiro.
+- Respostas administrativas são `no-store`; o cache do TanStack Query é apenas memória
+  efêmera da sessão da página.
+- Chaves de consulta sempre incluem a unidade e filtros relevantes.
+- O quadro de pedidos consulta a fila a cada 10 segundos enquanto visível e refaz a
+  leitura ao recuperar foco ou conexão.
+- Mutações invalidam somente os recursos afetados.
+- Erros HTTP são normalizados para um tipo explícito com `codigo`, `mensagem`, `campos`
+  e `status`, quando presentes.
+- Não repetir automaticamente mutações. Leituras podem ter retentativa limitada em
+  falhas transitórias; `401`, `403` e validações não entram em retry cego.
 
-## 10. Como trabalhar aqui
+## 10. Segurança e privacidade
 
-- **Branch por tarefa**, PR mesmo solo (previews da Vercel rodam no PR). Merge na `main`
-  → deploy automático.
-- `main` sempre deployável.
-- Componentes pequenos e reutilizáveis; lógica de API em `lib/`, não espalhada nas telas.
-- Funcional primeiro, bonito depois — o design system já dá 80% da cara. Não gaste uma
-  semana em estética do board antes de ele funcionar.
+- Nunca guardar sessão, CSRF, telefone, endereço ou payloads de pedidos em
+  `localStorage` ou IndexedDB.
+- Nunca renderizar HTML fornecido por usuário sem uma necessidade aprovada e
+  sanitização explícita.
+- Não registrar credenciais, cookies, endereços, telefones ou respostas completas de
+  pedidos em logs do navegador.
+- Não codificar domínios finais antes da decisão de infraestrutura; a origem da API vem
+  de ambiente validado.
+- Dependências entram com justificativa, lockfile e revisão de manutenção.
+
+O modelo de ameaças e os gates de publicação estão em `docs/SEGURANCA.md`.
+
+## 11. Qualidade de entrega
+
+Uma fatia só está concluída quando:
+
+- o teste falhou antes da implementação e a suíte ficou verde depois;
+- tipagem, lint e build passam;
+- os estados carregando, vazio, erro, sem permissão e sucesso foram tratados;
+- teclado, foco, leitura sem cor e responsividade foram verificados;
+- o contrato consumido corresponde ao backend real;
+- documentação e README refletem a mudança;
+- não há código morto, placeholder enganoso ou capacidade futura apresentada como
+  pronta.
+
+## 12. Evolução consciente
+
+Decisões novas ou revisadas entram em `docs/DECISOES.md` com data, contexto e
+consequência. Mudanças de contrato atualizam `docs/CONTRATOS-API.md`, testes de fronteira
+e as telas consumidoras na mesma entrega.
+
+O frontend pode evoluir, mas não por acúmulo acidental de dependências ou padrões. Cada
+abstração deve provar que reduz repetição real, preserva intenção e torna o artefato mais
+durável.
