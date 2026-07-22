@@ -1,0 +1,314 @@
+# Contratos de API consumidos pelo frontend
+
+**Fotografia contratual:** 22 de julho de 2026.
+
+Este documento é uma matriz de consumo do frontend, não uma segunda autoridade do
+backend. Em divergência, prevalecem código, testes e documentação do branch integrado do
+backend.
+
+## 1. Estado dos contratos
+
+| Área | Estado no backend | Referência |
+|---|---|---|
+| Autenticação | implementada no branch principal | `docs/API-AUTENTICACAO.md` |
+| Fila e transições | implementadas no branch principal | `docs/API-PEDIDOS-ADMINISTRATIVOS.md` |
+| Configuração de entrega | pronta para integração | PR #4, `docs/API-CONFIGURACAO-ENTREGA-ADMINISTRATIVA.md` |
+| Cardápio administrativo | pronto para integração | PR #4, `docs/API-CARDAPIO-ADMINISTRATIVO.md` |
+
+Referências externas:
+
+- [repositório do backend](https://github.com/patricteixeira/delivery-belo-back);
+- [PR #4 — configuração de entrega e cardápio](https://github.com/patricteixeira/delivery-belo-back/pull/4).
+
+Antes do aceite integrado do frontend, confirmar que a PR #4 está no branch principal e
+reexecutar os testes de contrato contra a API real.
+
+## 2. Convenções comuns
+
+- base da API configurada por ambiente, sem domínio final presumido;
+- `credentials: "include"` em todas as chamadas;
+- `Content-Type: application/json` quando houver JSON;
+- `X-CSRFToken` em `POST`, `PATCH`, `PUT` e `DELETE`;
+- respostas de autenticação e administração usam `Cache-Control: no-store`;
+- IDs são inteiros e `slug_unidade` é texto já fornecido pela sessão;
+- dinheiro é string decimal, como `"8.50"`;
+- timestamps seguem ISO 8601 com fuso;
+- respostas bem-sucedidas e erros não são persistidos no navegador.
+
+Envelope comum de erro:
+
+```json
+{
+  "erro": {
+    "codigo": "VALIDACAO",
+    "mensagem": "Dados inválidos."
+  }
+}
+```
+
+Quando o backend fornecer erros por campo, o adaptador os preservará em `campos`. O
+frontend não depende de texto para decidir fluxo; usa HTTP e `codigo`.
+
+## 3. Autenticação
+
+### Preparar CSRF
+
+```http
+GET /api/autenticacao/csrf/
+```
+
+Resposta `200`: `{"estado":"csrf_configurado"}` e cookie `csrftoken`.
+
+### Entrar
+
+```http
+POST /api/autenticacao/entrar/
+X-CSRFToken: <cookie csrftoken>
+```
+
+```json
+{
+  "identificador": "maria",
+  "senha": "senha-informada"
+}
+```
+
+O login rotaciona CSRF. O frontend relê o cookie antes da próxima mutação.
+
+### Consultar sessão
+
+```http
+GET /api/autenticacao/sessao/
+```
+
+Login e sessão devolvem:
+
+```json
+{
+  "usuario": {
+    "id": 7,
+    "nome_usuario": "maria",
+    "nome_completo": "Maria Silva",
+    "email": "maria@exemplo.com.br"
+  },
+  "unidades": [
+    {
+      "id": 1,
+      "nome": "Belô Café BH",
+      "slug": "bh",
+      "papel": "gerente_unidade"
+    }
+  ]
+}
+```
+
+Papéis aceitos: `admin_geral`, `gerente_unidade`, `atendente`.
+
+### Sair
+
+```http
+POST /api/autenticacao/sair/
+X-CSRFToken: <token atual>
+```
+
+Resposta `204`, sem corpo.
+
+### Erros relevantes
+
+| HTTP | Código | Tratamento do frontend |
+|---:|---|---|
+| 400 | `VALIDACAO` | apontar campos/formato |
+| 401 | `CREDENCIAIS_INVALIDAS` | manter formulário e mensagem neutra |
+| 401 | `NAO_AUTENTICADO` | limpar contexto em memória e entrar |
+| 403 | `CSRF_INVALIDO` | reconfigurar CSRF e pedir repetição segura |
+| 403 | `SEM_PERMISSAO` | preservar sessão e explicar restrição |
+| 429 | `LIMITE_EXCEDIDO` | bloquear nova tentativa temporariamente |
+
+O frontend nunca diferencia conta inexistente, inativa ou senha incorreta.
+
+## 4. Fila administrativa
+
+### Consultar
+
+```http
+GET /api/administracao/unidades/{slug_unidade}/pedidos/
+GET /api/administracao/unidades/{slug_unidade}/pedidos/?estado=criado
+```
+
+Sem filtro, retorna `confirmado`, `em_preparo` e `pronto` em FIFO por `criado_em` e
+`id`. O filtro aceita apenas `criado`, `confirmado`, `em_preparo` ou `pronto`.
+
+Os pedidos incluem:
+
+- `id`, `numero`, `estado`, `tipo_entrega`;
+- cliente e, quando aplicável, endereço;
+- observações;
+- `subtotal`, `desconto`, `taxa_entrega`, `total` como strings;
+- tempo estimado;
+- itens e adicionais congelados em snapshots;
+- criação e atualização.
+
+O frontend não reconstrói pedidos pelo cardápio atual.
+
+### Alterar estado
+
+```http
+PATCH /api/administracao/unidades/{slug_unidade}/pedidos/{pedido_id}/estado/
+X-CSRFToken: <token atual>
+```
+
+Transições humanas:
+
+| Origem | Destino | Papéis |
+|---|---|---|
+| `confirmado` | `em_preparo` | todos os três |
+| `em_preparo` | `pronto` | todos os três |
+| `pronto` | `concluido` | todos os três |
+
+Gerente ou administrador pode cancelar somente `criado`, com `motivo` obrigatório.
+Atendente não pode cancelar. Nenhum papel pode executar `criado -> confirmado` nem
+cancelar estado já confirmado nesta etapa.
+
+Resposta `200`: representação completa atualizada do pedido.
+
+### Erros adicionais
+
+| HTTP | Código | Significado |
+|---:|---|---|
+| 404 | `NAO_ENCONTRADO` | unidade indisponível ou pedido fora do escopo |
+| 409 | `TRANSICAO_INVALIDA` | salto, repetição ou ação reservada ao pagamento |
+
+Conflito preserva o cartão anterior, mostra que o estado pode ter mudado e força nova
+leitura.
+
+## 5. Configuração administrativa de entrega
+
+Somente `admin_geral` e `gerente_unidade`.
+
+```http
+GET   /api/administracao/unidades/{slug_unidade}/configuracao-entrega/
+PATCH /api/administracao/unidades/{slug_unidade}/configuracao-entrega/
+```
+
+Representação completa:
+
+```json
+{
+  "aceita_retirada": true,
+  "aceita_entrega": true,
+  "modo_frete": "por_faixa",
+  "valor_frete": "0.00",
+  "faixas_frete": [
+    {"ate_subtotal": "50.00", "valor": "8.00"},
+    {"ate_subtotal": "100.00", "valor": "4.00"}
+  ],
+  "tempo_estimado_retirada_min": 20,
+  "tempo_estimado_entrega_min": 50
+}
+```
+
+O `PATCH` é parcial, mas o estado final precisa ser coerente:
+
+- `fixo`: valor não negativo e faixas vazias;
+- `gratis`: `valor_frete` igual a `0.00` e faixas vazias;
+- `por_faixa`: `valor_frete` igual a `0.00`, ao menos uma faixa, limites únicos;
+- tempos entre 1 e 1440 minutos;
+- valores monetários não negativos.
+
+Alterações só afetam pedidos novos; o frontend não promete recalcular pedidos existentes.
+
+## 6. Cardápio administrativo
+
+Somente `admin_geral` e `gerente_unidade`. A leitura integral inclui inativos e
+indisponíveis.
+
+```http
+GET /api/administracao/unidades/{slug_unidade}/cardapio/
+```
+
+Base das rotas CRUD:
+
+```text
+/api/administracao/unidades/{slug_unidade}
+```
+
+| Recurso | Coleção | Detalhe |
+|---|---|---|
+| Categoria | `/categorias/` | `/categorias/{id}/` |
+| Produto | `/produtos/` | `/produtos/{id}/` |
+| Grupo de adicionais | `/grupos-adicionais/` | `/grupos-adicionais/{id}/` |
+| Adicional | `/adicionais/` | `/adicionais/{id}/` |
+
+Coleções aceitam `GET` e `POST`; detalhes aceitam `GET`, `PATCH` e `DELETE`.
+
+### Formatos essenciais
+
+```ts
+interface Categoria {
+  id: number;
+  nome: string;
+  ordem: number;
+  ativo: boolean;
+}
+
+interface Produto {
+  id: number;
+  categoria_id: number;
+  nome: string;
+  descricao: string;
+  preco: string;
+  chave_foto: string;
+  ordem: number;
+  ativo: boolean;
+  disponivel: boolean;
+}
+
+interface GrupoAdicional {
+  id: number;
+  produto_id: number;
+  nome: string;
+  minimo_selecoes: number;
+  maximo_selecoes: number;
+}
+
+interface Adicional {
+  id: number;
+  grupo_id: number;
+  nome: string;
+  acrescimo_preco: string;
+  disponivel: boolean;
+}
+```
+
+Relações devem pertencer à unidade da URL. `ativo` representa publicação editorial;
+`disponivel`, interrupção temporária. Um `PATCH` parcial permite alternância rápida.
+
+Excluir categoria com produtos responde `409 RECURSO_EM_USO`. Upload de foto não faz
+parte do contrato; `chave_foto` é preservada como dado existente, sem inventar fluxo de
+arquivo.
+
+## 7. Matriz de cache e retry
+
+| Operação | Cache em disco | Retry automático | Invalidação no sucesso |
+|---|---:|---:|---|
+| sessão | não | uma tentativa transitória, nunca em 401/403 | todo cache no logout |
+| fila GET | não | limitada para rede/5xx | — |
+| transição PATCH | não | nunca | fila da unidade |
+| configuração GET | não | limitada para rede/5xx | — |
+| configuração PATCH | não | nunca | configuração da unidade |
+| cardápio GET | não | limitada para rede/5xx | — |
+| CRUD do cardápio | não | nunca | cardápio da unidade |
+
+## 8. Contratos deliberadamente ausentes
+
+Não há rotas frontend para:
+
+- checkout ou criação pública de pedido;
+- pagamento, Pix, webhook, consulta de pagamento ou estorno;
+- histórico administrativo paginado;
+- promoções e cupons;
+- relatórios financeiros;
+- upload de fotos;
+- impressão.
+
+Essas ausências são limites de produto, não lacunas a preencher com mocks permanentes.

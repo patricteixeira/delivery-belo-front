@@ -1,97 +1,186 @@
-# Segurança — belocafe-frontend
+# Segurança e privacidade do frontend
 
-O que o frontend precisa fazer certo para não abrir brechas. A defesa mais importante já é
-arquitetural: **o frontend não decide nada de valor** — o backend é a autoridade. Aqui
-estão os cuidados específicos do cliente.
+**Estado:** modelo para o primeiro marco administrativo. Infraestrutura e domínios de
+produção ainda não foram definidos.
 
-> Regra de ouro: **validação no cliente é UX, não segurança.** Formato, máscara e feedback
-> visual ajudam o usuário; a decisão final (preço, disponibilidade, validade, estado) é
-> sempre do servidor, que revalida tudo.
+## 1. Ativos protegidos
 
----
+- cookie de sessão HttpOnly;
+- token CSRF legível pelo navegador;
+- credenciais de entrada;
+- nome, telefone, endereço e observações de clientes;
+- cardápio e configuração de uma unidade;
+- capacidade de alterar o estado de um pedido;
+- vínculo e papel da pessoa operadora.
 
-## 1. Nada de segredo no frontend
+## 2. Fronteiras de confiança
 
-- **`NEXT_PUBLIC_*` vai para o bundle e é público.** Só coloque aí o que pode ser lido por
-  qualquer pessoa: essencialmente `NEXT_PUBLIC_API_URL`.
-- **Tokens do gateway (Mercado Pago), token da Meta e credenciais do R2 vivem SÓ no
-  backend.** Nunca chegam ao cliente. Se você precisou de um segredo no frontend, o
-  desenho está errado — a operação sensível pertence ao backend.
-- Nenhuma chave de API de terceiros embutida no código do cliente.
+O navegador e o frontend não são autoridades. DevTools, URL, estado local e JavaScript
+podem ser adulterados. O backend revalida sessão, usuário ativo, unidade ativa, vínculo,
+papel, relação entre recursos, transição e payload em cada chamada.
 
----
+Ocultar um item de navegação reduz erro humano, mas não constitui controle de acesso.
 
-## 2. Autenticação por cookie de sessão
+## 3. Sessão
 
-- A sessão é um **cookie do backend** (`HttpOnly`, `Secure`, `SameSite=Lax`) — o JavaScript
-  não o lê nem o guarda. Não há token no `localStorage`.
-- **Toda chamada autenticada** usa `credentials: "include"` para enviar o cookie.
-- Frontend e backend sob o **mesmo domínio raiz** (`app.belocafe.com.br` e
-  `api.belocafe.com.br`) — é o que permite o cookie de sessão atravessar. Em produção,
-  cookies são `Secure` (só HTTPS).
+- Autenticação usa sessão Django; não existe JWT no frontend.
+- `sessionid` é HttpOnly e nunca lido pelo JavaScript.
+- Todas as chamadas usam `credentials: "include"`.
+- A consulta de sessão reobtém vínculos atuais; não se confia indefinidamente no
+  resultado do login.
+- `NAO_AUTENTICADO` remove todo cache em memória e conduz à entrada.
+- `SEM_PERMISSAO` mantém a sessão e não dispara loop de login.
+- Logout aguarda a API, limpa cache e invalida a experiência local.
 
----
+Nenhum dado de sessão ou pedido vai para `localStorage`, `sessionStorage` ou IndexedDB.
 
-## 3. CSRF
+## 4. CSRF
 
-- O Django emite um cookie `csrftoken`. **Toda requisição que altera estado** (POST/PATCH
-  autenticado) envia o header **`X-CSRFToken`** com esse valor.
-- Centralize isso no cliente da API em `lib/` — um helper lê o cookie e injeta o header,
-  para nenhuma chamada esquecer.
-- O backend tem `CSRF_TRUSTED_ORIGINS` restrito ao domínio da Vercel.
+Sequência obrigatória:
 
----
+1. `GET /api/autenticacao/csrf/`;
+2. ler o cookie `csrftoken`;
+3. enviar `X-CSRFToken` no login;
+4. reler o cookie após o login, pois ele é rotacionado;
+5. enviar o valor corrente em todo `POST`, `PATCH`, `PUT` ou `DELETE`.
 
-## 4. XSS
+O cliente de API centraliza essa montagem para reduzir omissões. `CSRF_INVALIDO` não
+gera retry automático da mutação: o frontend renova a preparação e pede uma repetição
+consciente, evitando duplicidade ou aplicação inesperada.
 
-- **Confie no escaping do React** — ele escapa por padrão. Renderize texto como texto.
-- **`dangerouslySetInnerHTML` nunca com conteúdo vindo do usuário ou da API.** Se for
-  inevitável para algum HTML controlado, sanitize antes.
-- Descrições de produto, observações do cliente e nomes vêm de dados — trate como texto,
-  não como HTML.
+## 5. Origem, CORS e cookies
 
----
+Domínios finais permanecem abertos. A publicação só pode ocorrer depois de validar em
+conjunto:
 
-## 5. Fronteira de confiança (o que NÃO fazer no cliente)
+- origem exata do frontend e da API;
+- allowlist CORS sem curingas com credenciais;
+- origens confiáveis de CSRF;
+- atributos `Secure`, `HttpOnly`, `SameSite`, `Path` e eventual `Domain`;
+- HTTPS ponta a ponta;
+- comportamento real nos navegadores suportados.
 
-- **Não** calcule o preço final para gravar — a tela soma `preco_delta` só para exibir; o
-  servidor recalcula no checkout.
-- **Não** decida se um cupom é válido — `POST /coupons/validate` mostra o desconto, mas o
-  `criar_pedido` revalida na hora H.
-- **Não** confirme pagamento pelo polling do navegador — a confirmação é do backend (webhook
-  assinado / polling servidor→gateway). O polling do frontend só **atualiza a tela**.
-- **Não** calcule frete — vem de `GET /api/{unit}/info`; o servidor recalcula no checkout.
+O frontend recebe a origem da API por variável pública validada no build. Não aceita
+origem arbitrária por query string, conteúdo remoto ou entrada do usuário.
 
-Se a UI "esconde" um botão por papel de usuário, isso é conveniência visual — a
-autorização real é verificada no backend em cada rota (`SEM_PERMISSAO` = 403).
+## 6. XSS e conteúdo
 
----
+- React escapa texto por padrão; não usar `dangerouslySetInnerHTML` para nomes,
+  descrições ou observações.
+- URLs, quando introduzidas, precisam de protocolo e origem permitidos.
+- `chave_foto` não vira URL executável por concatenação sem contrato de mídia.
+- Mensagens técnicas do backend não são tratadas como HTML.
+- Conteúdo colado em campos continua texto.
+- Uma futura política CSP será definida e testada antes do deploy, compatível com fontes,
+  imagens e scripts realmente usados.
 
-## 6. Acompanhamento público
+## 7. Dados pessoais
 
-- A página `/pedido/[codigo]` é pública e o **`codigo` é a credencial** — por isso ele é um
-  token aleatório, não um id sequencial. Nunca construa URLs de pedido a partir de ids.
-- Ela mostra só o que o backend devolve (status, itens, total, prazo). Não exponha dados
-  internos.
+- Mostrar telefone e endereço apenas na tela operacional que precisa deles.
+- Evitar payload completo em notificações, títulos da página ou URLs.
+- Não persistir respostas do TanStack Query em disco.
+- Não incluir PII em analytics, logs, mensagens de erro ou ferramentas de sessão.
+- Não copiar dados automaticamente para clipboard.
+- Em tela compartilhada, detalhes podem ser recolhidos sem remover a informação
+  necessária ao trabalho.
 
----
+Política de retenção e base jurídica são responsabilidades transversais ainda abertas;
+o frontend não declara conformidade jurídica apenas por minimizar armazenamento local.
 
-## 7. Domínios de imagem e dependências
+## 8. Isolamento por unidade
 
-- `next/image` com `remotePatterns` **restrito** ao domínio público do R2 — não libere
-  domínios arbitrários.
-- Mantenha as dependências atualizadas (Dependabot no repositório). Evite bibliotecas
-  desnecessárias no bundle — cada dependência é superfície de ataque e peso.
+- `slug_unidade` vem da URL e precisa existir nos vínculos da sessão.
+- Chaves de consulta incluem a unidade.
+- Troca de unidade cancela/abandona observadores anteriores.
+- IDs nunca são usados sem a rota da unidade.
+- Resposta `404` para recurso alheio não é transformada em mensagem que confirme a
+  existência em outra unidade.
+- Formulários só oferecem relações vindas do cardápio da unidade atual.
 
----
+Testes devem usar duas unidades e provar ausência de vazamento visual e de cache.
 
-## 8. Checklist de segurança do frontend (go-live)
+## 9. Mutações e concorrência
 
-- [ ] Nenhum segredo em `NEXT_PUBLIC_*` nem no código do cliente
-- [ ] `credentials: "include"` em todas as chamadas autenticadas
-- [ ] Header `X-CSRFToken` enviado em todo POST/PATCH autenticado
-- [ ] Nenhum `dangerouslySetInnerHTML` com dado de usuário/API
-- [ ] URLs de pedido usam `codigo_publico`, nunca id
-- [ ] `remotePatterns` do `next/image` restrito ao R2
-- [ ] `NEXT_PUBLIC_API_URL` apontando para o domínio final (`api.belocafe.com.br`)
-- [ ] Erros de rede e estado vazio tratados no polling (sem tela quebrada)
+- Botão em progresso impede envio duplicado local.
+- Mutações não têm retry automático.
+- A resposta do backend, não o clique, define sucesso.
+- `409 TRANSICAO_INVALIDA` dispara atualização da fila e mantém explicação contextual.
+- CSRF renovado não repete automaticamente o corpo anterior.
+- Formulários preservam rascunho após falha, desde que ele não contenha senha.
+
+O frontend não tenta reproduzir lock ou versão de banco. Conflitos são resolvidos pela
+API e apresentados com recuperação segura.
+
+## 10. Erros e logs
+
+Em produção, mensagens ao usuário não expõem stack trace, SQL, cabeçalhos ou configuração.
+Logs do navegador, quando inevitáveis, podem conter:
+
+- método;
+- padrão de rota sem IDs sensíveis;
+- status HTTP;
+- código de erro;
+- identificador técnico gerado pelo servidor, se um contrato futuro o fornecer.
+
+Nunca registrar:
+
+- senha;
+- `Cookie` ou `X-CSRFToken`;
+- payload de login;
+- nome, telefone, endereço ou observação;
+- resposta completa de pedido;
+- variáveis de ambiente.
+
+## 11. Dependências e cadeia de fornecimento
+
+- Dependência nova exige necessidade documentável e manutenção ativa.
+- Versões resolvidas entram no lockfile.
+- CI usa instalação reprodutível.
+- Auditoria de vulnerabilidades é analisada; não se corrige cegamente com alteração
+  destrutiva de versões.
+- Segredos e arquivos `.env` não são versionados.
+- Variáveis `NEXT_PUBLIC_*` são públicas por definição e nunca recebem segredos.
+- Source maps e telemetria precisam de decisão de publicação e acesso.
+
+## 12. Cabeçalhos e publicação
+
+Antes de produção, validar no ambiente real:
+
+- HTTPS e redirecionamento seguro;
+- HSTS após domínio e certificados estabilizados;
+- CSP em modo de relatório e depois aplicação;
+- `frame-ancestors`/proteção contra incorporação indevida;
+- `X-Content-Type-Options: nosniff`;
+- `Referrer-Policy` adequada;
+- `Permissions-Policy` mínima;
+- respostas administrativas sem cache intermediário;
+- ausência de indexação do painel.
+
+Os valores exatos pertencem ao deploy real; não são declarados como concluídos enquanto
+não houver infraestrutura.
+
+## 13. Cenários obrigatórios de segurança
+
+- login sem CSRF falha sem HTML técnico;
+- CSRF antigo após login não é reutilizado;
+- sessão expirada durante polling conduz à entrada uma única vez;
+- atendente não acessa entrega/cardápio nem por URL direta;
+- usuário de uma unidade não recebe dados cacheados da outra;
+- mutação duplicada é bloqueada localmente e protegida pelo backend;
+- pedido em estado alterado produz conflito seguro;
+- logout limpa cache e histórico de dados sensíveis da aplicação;
+- erro não imprime PII nem cookies;
+- build não contém segredo.
+
+## 14. Gate de segurança para produção
+
+O painel só pode ser considerado pronto para produção quando:
+
+- topologia de domínios, CORS, CSRF e cookies estiver testada em HTTPS;
+- backend e frontend integrados passarem pelos cenários acima;
+- headers e CSP forem verificados na resposta publicada;
+- dependências e imagens de container forem auditadas;
+- contas, papéis e revogação forem testados;
+- observabilidade tiver sanitização comprovada;
+- política de privacidade e retenção tiver validação responsável;
+- não houver capacidade futura simulada como controle de segurança.

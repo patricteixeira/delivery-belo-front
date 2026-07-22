@@ -1,157 +1,320 @@
-# Arquitetura — belocafe-frontend
+# Arquitetura do frontend
 
-Como o frontend é organizado: rotas, estado, cliente da API, data fetching e as telas que
-o backend alimenta. Para **regras que se autoexecutam**, veja `../CLAUDE.md`; para
-**segurança**, `SEGURANCA.md`.
+**Estado:** arquitetura decidida em 22 de julho de 2026; aplicação ainda não iniciada.
 
-> O frontend **exibe e coleta**. Toda decisão de valor (preço, disponibilidade, validade,
-> frete, estado) é do backend. Aqui você renderiza o que a API informa e valida formato
-> para dar feedback rápido.
+Este documento descreve a primeira arquitetura executável do painel administrativo. Ele
+não apresenta checkout, pagamento ou site público como partes já existentes.
 
----
+## 1. Contexto
 
-## 1. Rotas
+O frontend é uma aplicação independente que consome o backend Django por HTTP. O
+navegador mantém a sessão em cookie HttpOnly, envia credenciais em cada requisição e
+protege mutações com CSRF.
 
-```
-app/
-├── [unit]/                 # cardápio público (/bh, /sp)
-│   ├── page.tsx            # listagem por categoria (âncoras/abas + busca client-side)
-│   ├── produto/[id]/       # produto: grupos de adicionais, preço recalculado na tela
-│   └── checkout/           # nome, telefone, endereço, forma de pagamento
-├── pedido/[codigo]/        # acompanhamento público (status em linha do tempo, polling)
-└── admin/                  # painel autenticado
-    ├── login/
-    ├── pedidos/            # board (colunas por status, som, impressão)
-    │   └── [id]/imprimir/  # layout de cupom 80mm (@media print)
-    ├── cardapio/           # CRUD de categorias/produtos/adicionais, disponibilidade
-    ├── promocoes/          # CRUD de cupons
-    └── relatorios/         # vendas por período, itens, categoria, ticket médio
-components/                 # UI reutilizável
-lib/                        # cliente da API, tipos TS, helpers (CSRF, formatação)
+```mermaid
+flowchart LR
+    P["Pessoa operadora"] --> N["Next.js no navegador"]
+    N -->|"sessão + CSRF; JSON"| A["API Django"]
+    A --> D["Domínio e autorização"]
+    D --> B[("PostgreSQL")]
+    N -. "cache apenas em memória" .-> Q["TanStack Query"]
 ```
 
-- **`[unit]`** resolve o slug (`bh`/`sp`); slug inválido/inativo → o backend responde 404.
-- **Público × autenticado:** tudo sob `/admin` exige sessão; o resto é aberto. A área
-  admin **vive dentro deste projeto Next.js** (ADR-005) — não é um terceiro repo.
+O backend continua sendo a autoridade. O frontend contém apresentação, interação,
+adaptação de transporte e estado remoto efêmero; não reimplementa locks, transições,
+permissões ou cálculos como fonte final.
 
----
+## 2. Stack do primeiro marco
 
-## 2. Estado
+| Camada | Escolha | Razão |
+|---|---|---|
+| Aplicação | Next.js 16, App Router | roteamento, layouts, build e evolução futura |
+| Linguagem | TypeScript estrito | contratos explícitos na fronteira HTTP |
+| Interface | React | componentes e interação declarativa |
+| Estilos | Tailwind CSS + tokens CSS próprios | composição rápida sem terceirizar identidade |
+| Estado remoto | TanStack Query | consulta, polling, invalidação e estados assíncronos |
+| Formulários | React Hook Form + Zod | erros de campo, payload parcial e validação de formato |
+| Testes locais | Vitest + Testing Library + `user-event` | comportamento de funções e componentes |
+| Fronteira HTTP | MSW | simular o contrato sem acoplar ao cliente de rede |
+| Testes de fluxo | Playwright | comportamento real no navegador |
 
-### 2.1 Carrinho (Zustand + `persist`)
-- Estado global com Zustand; persistência em `localStorage` via middleware `persist`.
-- Guarda também a **unidade** do carrinho; **limpa ao trocar de unidade** (`/bh` ↔ `/sp`).
-- Item do carrinho:
-  ```ts
-  type ItemCarrinho = {
-    product_id: number
-    nome: string
-    preco_unit: string        // Decimal como string; nunca number para dinheiro
-    addons: { addon_id: number; nome: string; preco_delta: string }[]
-    quantidade: number
-  }
-  ```
-- O total exibido é **soma local para conferência**; o total real é recalculado no
-  servidor no checkout.
+Não haverá kit de componentes pronto nem Zustand no primeiro marco. A necessidade real,
+e não a conveniência inicial, decidirá novas dependências.
 
-### 2.2 Autenticação
-- Sessão via cookie do backend (não há token guardado no cliente).
-- `GET /api/auth/me` na entrada do painel → usuário + unidades + papel, para montar a UI
-  (ex.: seletor de unidade para `admin_geral`). A autorização real é sempre do backend.
+## 3. Rotas da aplicação
 
----
+```text
+/administracao/entrar
+/administracao
+/administracao/{slug_unidade}/pedidos
+/administracao/{slug_unidade}/configuracao-entrega
+/administracao/{slug_unidade}/cardapio
+```
 
-## 3. Cliente da API (`lib/`)
+Comportamento de `/administracao`:
 
-Centralize as chamadas num único módulo:
+- sem sessão: encaminhar para `/administracao/entrar`;
+- uma unidade ativa: encaminhar para a fila dessa unidade;
+- várias unidades ativas: mostrar escolha explícita;
+- nenhuma unidade ativa: mostrar estado sem acesso e permitir sair.
 
-- Base em `NEXT_PUBLIC_API_URL`.
-- Chamadas autenticadas: `credentials: "include"` + header `X-CSRFToken` (lido do cookie
-  `csrftoken`).
-- Tratamento de erro pelo envelope padrão:
-  ```ts
-  type ErroApi = { erro: { codigo: string; mensagem: string } }
-  // codigo ∈ VALIDACAO | NAO_AUTENTICADO | SEM_PERMISSAO |
-  //          NAO_ENCONTRADO | TRANSICAO_INVALIDA | CUPOM_INVALIDO
-  ```
-- Tipos TS espelham os contratos do backend (`docs/ARQUITETURA.md` §5 do repo backend).
+O `slug_unidade` da URL é comparado aos vínculos da sessão antes de montar a tela, mas o
+backend revalida a autorização em toda chamada.
 
-**Dinheiro no frontend:** trate valores monetários como **string** (o backend usa
-`Decimal`). Formate para exibição, mas não faça aritmética financeira que decida algo — a
-soma local é só conferência visual.
+## 4. Estrutura planejada
 
----
+A árvore será criada incrementalmente por TDD. Nomes representam responsabilidade, não
+uma obrigação de gerar diretórios vazios.
 
-## 4. Telas principais
+```text
+src/
+├── app/
+│   ├── administracao/
+│   │   ├── (publico)/entrar/page.tsx
+│   │   ├── (autenticado)/layout.tsx
+│   │   ├── (autenticado)/page.tsx
+│   │   └── (autenticado)/[slug_unidade]/
+│   │       ├── pedidos/page.tsx
+│   │       ├── configuracao-entrega/page.tsx
+│   │       └── cardapio/page.tsx
+│   ├── layout.tsx
+│   └── globals.css
+├── componentes/
+│   ├── estrutura-painel/
+│   └── primitivas/
+├── dominios/
+│   ├── autenticacao/
+│   ├── unidades/
+│   ├── pedidos/
+│   ├── configuracao-entrega/
+│   └── cardapio/
+├── infraestrutura/
+│   ├── api/
+│   └── consultas/
+├── provedores/
+└── testes/
+    ├── msw/
+    └── fabricas/
+e2e/
+```
 
-### 4.1 Cardápio (`/[unit]`)
-Consome `GET /api/{unit}/menu` (categorias + produtos disponíveis, preço vigente já
-resolvido) e `GET /api/{unit}/info` (frete e prazo para exibir antes do checkout). Busca é
-client-side sobre o payload. Cards com `next/image` apontando para o R2.
+Cada domínio pode conter componentes, tipos, esquemas, consultas e testes próprios. Só
+elementos comprovadamente compartilhados sobem para `componentes/` ou
+`infraestrutura/`.
 
-### 4.2 Produto (`/[unit]/produto/[id]`)
-Consome `GET /api/{unit}/products/{id}`. Renderiza grupos respeitando
-`min_select`/`max_select`: **radio** quando `min=1,max=1` (tamanho); **checkboxes com
-limite** quando `max>1` (extras). Preço recalculado na tela conforme seleção — exibição.
+## 5. Limites das camadas
 
-### 4.3 Checkout (`/[unit]/checkout`)
-Formulário: nome, telefone (com máscara), tipo de entrega. Se entrega → CEP com busca
-automática no **ViaCEP** (`https://viacep.com.br/ws/{cep}/json/`) preenchendo
-logradouro/bairro/cidade + número/complemento. Pagamento: Pix ou "na retirada". Ao
-confirmar → `POST /api/{unit}/orders` → redireciona para `/pedido/{codigo_publico}`.
-Erros de validação (`400`) mostram a mensagem para o cliente ajustar o carrinho.
+### `app/`
 
-### 4.4 Pagamento Pix (dentro do fluxo)
-QR code + botão copiar (copia-e-cola) + contagem regressiva. Polling em
-`GET /api/orders/{codigo}/payment` a cada 3–5s. Quando `aprovado` → segue para o
-acompanhamento. Se expirar → oferecer "gerar novo Pix" (`POST /api/orders/{codigo}/payments`).
+Define rotas, layouts, metadados e composição. Páginas não acumulam cliente HTTP,
+normalização de erro e regras de formulário.
 
-### 4.5 Acompanhamento (`/pedido/[codigo]`)
-Status em linha do tempo (recebido → confirmado → em preparo → pronto), polling ~15s. É o
-**canal primário** de confirmação para o cliente (o WhatsApp é reforço). Sem login — o
-`codigo` é a credencial.
+### `dominios/`
 
-### 4.6 Board (`/admin/pedidos`)
-Consome `GET /api/admin/orders?status=&unit=`, polling 10–15s. Colunas por status; cartões
-com `numero` (`BH-042`), horário, itens, tipo de entrega, total. Botão de ação principal
-por coluna (`PATCH /api/admin/orders/{id}/status`) + cancelar com motivo. **Som de pedido
-novo** (comparar ids; botão "ativar som" no primeiro acesso). **Impressão** abre o layout
-de cupom.
+Expressa o vocabulário do Belô Café. Cada domínio adapta seus DTOs para modelos de
+apresentação apenas quando isso reduz ambiguidade real.
 
-### 4.7 Cardápio / Cupons / Relatórios (`/admin`)
-CRUD sobre os endpoints `/api/admin/...`. No cardápio, priorize: **disponibilidade em 1
-clique** ("esgotado") → editar preço → CRUD completo. Relatórios: seletor de período +
-cartões de resumo + tabela + gráfico simples (Recharts). Sem dashboards elaborados.
+### `infraestrutura/api/`
 
----
+Contém um cliente fino sobre `fetch`:
 
-## 5. Data fetching e polling (ADR-005)
+- origem da API validada por ambiente;
+- `credentials: "include"` sempre;
+- serialização JSON;
+- leitura do cookie CSRF somente no navegador;
+- cabeçalho `X-CSRFToken` em mutações;
+- normalização do envelope de erro;
+- suporte a cancelamento por `AbortSignal`;
+- nenhuma repetição automática de mutações.
 
-Polling em vez de WebSocket — simples e imbatível neste porte (130 pedidos/dia). SWR ou
-React Query com `refreshInterval`:
+Não contém regra de domínio, toast ou redirecionamento. A camada consumidora decide como
+apresentar cada falha.
 
-| Tela | Intervalo |
-|------|-----------|
-| Board | 10–15s |
-| Status do Pix | 3–5s |
-| Acompanhamento público | ~15s |
+### `infraestrutura/consultas/`
 
-Sempre trate **estado vazio** e **erro de rede** ("reconectando…" em vez de quebrar).
+Centraliza o `QueryClient`, política de retry e construtores de chaves. Não centraliza
+todas as consultas num arquivo único.
 
----
+### `componentes/primitivas/`
 
-## 6. Impressão de cupom
+Reúne somente primitivas acessíveis realmente reutilizadas: botão, campo, diálogo,
+mensagem de estado e similares. Componentes de pedido ou cardápio permanecem em seu
+domínio.
 
-Rota `/admin/pedidos/{id}/imprimir` com layout dedicado: CSS `@media print`, largura
-**80mm**, fonte monoespaçada, itens + adicionais + observações + total + endereço. Chama
-`window.print()`. A impressora térmica instalada como impressora do sistema faz o resto
-(Chrome em modo kiosk-printing imprime sem diálogo, se a cliente quiser). **O pedido nunca
-depende da impressão** — o cupom é projeção do banco.
+## 6. Componentes de servidor e de cliente
 
----
+Layouts e páginas permanecem Server Components por padrão. Interação, consultas com
+cookies do navegador, formulários e polling ficam em ilhas Client Components.
 
-## 7. Mobile-first e imagens
+O painel não tentará validar a sessão apenas em middleware ou duplicar o cookie HttpOnly
+no servidor do Next.js. O shell autenticado consulta `/api/autenticacao/sessao/`, trata o
+estado inicial e protege a experiência; a segurança final continua no backend.
 
-- Desenvolva em **390px**. Alvo Lighthouse mobile ≥ 85 na listagem.
-- `next/image` com `remotePatterns` apontando para o domínio público do R2.
-- Nenhuma tela do painel quebra em tablet.
+Se a topologia futura permitir um BFF seguro e justificar hidratação no servidor, isso
+será uma decisão arquitetural nova. O primeiro marco mantém a fronteira direta e
+observável entre navegador e API.
+
+## 7. Modelo de autenticação
+
+```mermaid
+sequenceDiagram
+    participant U as Pessoa
+    participant F as Frontend
+    participant A as API
+    F->>A: GET /api/autenticacao/csrf/ + credentials
+    A-->>F: 200 + cookie csrftoken
+    U->>F: identificador e senha
+    F->>A: POST /entrar/ + X-CSRFToken
+    A-->>F: 200 + sessão + CSRF rotacionado
+    F->>A: GET /sessao/
+    A-->>F: usuário + unidades ativas
+    F-->>U: unidade única ou seletor
+```
+
+Na recarga, o frontend consulta diretamente a sessão. Um `401 NAO_AUTENTICADO` limpa o
+cache em memória e conduz à entrada. O logout usa o CSRF corrente, aguarda `204`, limpa
+o cache e só então conclui a navegação.
+
+## 8. Tipos de transporte
+
+Os DTOs espelham o contrato em português. Exemplos conceituais:
+
+```ts
+type PapelUnidade = "admin_geral" | "gerente_unidade" | "atendente";
+
+type EstadoPedido =
+  | "criado"
+  | "confirmado"
+  | "em_preparo"
+  | "pronto"
+  | "concluido"
+  | "cancelado";
+
+type DetalheValidacao =
+  | string
+  | DetalheValidacao[]
+  | { [campo: string]: DetalheValidacao };
+
+interface ErroApi {
+  status: number;
+  codigo: string;
+  mensagem: string;
+  campos?: Record<string, DetalheValidacao>;
+}
+```
+
+Os nomes completos estão no contrato do backend. Valores como `preco`, `subtotal`,
+`taxa_entrega` e `total` continuam strings decimais até a formatação de exibição. Não se
+converte dinheiro para ponto flutuante para editar ou reenviar.
+
+## 9. Chaves e ciclo de consultas
+
+Formato planejado:
+
+```ts
+["sessao"]
+["pedidos", slug_unidade, { estado }]
+["configuracao-entrega", slug_unidade]
+["cardapio-administrativo", slug_unidade]
+```
+
+Regras:
+
+- toda consulta administrativa por unidade inclui `slug_unidade`;
+- filtros serializáveis entram na chave;
+- troca de unidade desmonta os observadores anteriores e nunca mostra dados antigos
+  como se fossem da nova unidade;
+- logout remove todo o cache;
+- respostas não são persistidas em disco.
+
+### Fila operacional
+
+- `refetchInterval`: 10 segundos com a aba visível;
+- polling em segundo plano: desativado;
+- refetch em foco e reconexão: ativado;
+- botão de atualização manual: disponível;
+- última sincronização: apresentada;
+- polling pausado durante estado offline e retomado na reconexão.
+
+A pausa em aba oculta evita tráfego sem pessoa observando; ao retornar, a consulta é
+refeita imediatamente. A política pode ser medida em operação antes de qualquer redução
+do intervalo.
+
+### Mutações
+
+Mutações aguardam confirmação do servidor e desabilitam repetição da mesma ação enquanto
+estão em curso. No sucesso:
+
+- transição de pedido atualiza o item retornado e invalida a fila afetada;
+- configuração invalida sua consulta;
+- criação, edição ou remoção de cardápio invalida o cardápio administrativo;
+- disponibilidade invalida também o futuro cardápio público quando ele existir.
+
+No erro, a interface preserva o estado anterior e expõe a mensagem adequada. Nenhuma
+mutação crítica tem retry automático.
+
+## 10. Autorização na interface
+
+| Capacidade | `atendente` | `gerente_unidade` | `admin_geral` |
+|---|---:|---:|---:|
+| Consultar fila | sim | sim | sim |
+| Avançar estado operacional | sim | sim | sim |
+| Cancelar pedido `criado` | não | sim | sim |
+| Consultar/alterar entrega | não | sim | sim |
+| Gerir cardápio | não | sim | sim |
+
+Navegação e ações não autorizadas são omitidas para reduzir ruído, mas um `403` real é
+tratado sem encerrar a sessão. A matriz serve à experiência; não substitui o backend.
+
+## 11. Estados transversais
+
+Toda tela define:
+
+- carregamento inicial com estrutura estável;
+- atualização em segundo plano sem bloquear leitura;
+- vazio legítimo com explicação contextual;
+- offline com dados antigos claramente marcados, quando existirem;
+- erro recuperável com nova tentativa;
+- sessão expirada;
+- sem permissão;
+- recurso não encontrado;
+- conflito de domínio;
+- sucesso confirmado.
+
+O limite de erro do Next.js trata falhas inesperadas. Erros esperados da API permanecem
+no fluxo da tela e não viram exceções genéricas.
+
+## 12. Observabilidade sem exposição
+
+Em desenvolvimento, erros técnicos podem registrar método, rota abstrata, status e
+código do erro. Nunca registrar cookies, senha, telefone, endereço, observações ou corpo
+completo do pedido. Um futuro serviço de observabilidade exigirá política de
+sanitização, consentimento e retenção antes de receber dados.
+
+## 13. Fronteiras futuras
+
+Permanecem fora da árvore do primeiro marco:
+
+- páginas públicas de cardápio;
+- carrinho e persistência local;
+- checkout e criação pública de pedidos;
+- pagamento, webhook, QR Code e estorno;
+- histórico paginado;
+- promoções e relatórios;
+- impressão;
+- upload e transformação de imagens;
+- offline-first/PWA.
+
+Essas capacidades não devem gerar módulos vazios nem tipos especulativos.
+
+## 14. Definition of Done arquitetural
+
+- rotas administrativas têm unidade explícita;
+- cliente HTTP cobre sessão, CSRF, `credentials` e erros por testes;
+- Query Keys provam isolamento entre duas unidades;
+- não existe token ou payload sensível persistido;
+- permissões de interface correspondem ao contrato atual;
+- dinheiro preserva representação decimal;
+- cada domínio tem testes comportamentais antes do código;
+- build, lint, tipagem, testes locais e E2E passam;
+- documentos refletem exatamente o que foi implementado.
