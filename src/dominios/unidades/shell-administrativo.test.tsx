@@ -1,0 +1,151 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import type { ContextoSessao } from "@/dominios/autenticacao/tipos";
+import { ShellAdministrativo } from "@/dominios/unidades/shell-administrativo";
+import { criarClienteConsultas } from "@/infraestrutura/consultas/cliente-consultas";
+
+const substitutos = vi.hoisted(() => ({
+  consultarSessao: vi.fn(),
+  sair: vi.fn(),
+  substituirRota: vi.fn(),
+}));
+
+vi.mock("@/dominios/autenticacao/api-autenticacao", () => ({
+  consultarSessao: substitutos.consultarSessao,
+  sair: substitutos.sair,
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: substitutos.substituirRota }),
+}));
+
+const usuario = {
+  id: 7,
+  nome_usuario: "maria",
+  nome_completo: "Maria Silva",
+  email: "maria@exemplo.com.br",
+};
+
+const unidadeBh = {
+  id: 1,
+  nome: "Belô Café BH",
+  slug: "bh",
+  papel: "gerente_unidade" as const,
+};
+
+const unidadeSavassi = {
+  id: 2,
+  nome: "Belô Café Savassi",
+  slug: "savassi",
+  papel: "atendente" as const,
+};
+
+function renderizarShell(sessao: ContextoSessao, slugUnidade: string) {
+  substitutos.consultarSessao.mockResolvedValue(sessao);
+  const clienteConsultas = criarClienteConsultas();
+
+  return render(
+    <QueryClientProvider client={clienteConsultas}>
+      <ShellAdministrativo slugUnidade={slugUnidade}>
+        <p>Conteúdo isolado da unidade</p>
+      </ShellAdministrativo>
+    </QueryClientProvider>,
+  );
+}
+
+describe("shell administrativo por unidade", () => {
+  beforeEach(() => {
+    substitutos.consultarSessao.mockReset();
+    substitutos.sair.mockReset();
+    substitutos.substituirRota.mockReset();
+  });
+
+  it("mantém a unidade atual visível e oferece a navegação administrativa ao gerente", async () => {
+    renderizarShell(
+      { usuario, unidades: [unidadeBh, unidadeSavassi] },
+      "bh",
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Belô Café BH" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Pedidos" })).toHaveAttribute(
+      "href",
+      "/administracao/bh/pedidos",
+    );
+    expect(screen.getByRole("link", { name: "Entrega" })).toHaveAttribute(
+      "href",
+      "/administracao/bh/configuracao-entrega",
+    );
+    expect(screen.getByRole("link", { name: "Cardápio" })).toHaveAttribute(
+      "href",
+      "/administracao/bh/cardapio",
+    );
+    expect(screen.getByRole("link", { name: "Trocar unidade" })).toHaveAttribute(
+      "href",
+      "/administracao",
+    );
+    expect(screen.getByText("Conteúdo isolado da unidade")).toBeInTheDocument();
+  });
+
+  it("não oferece entrega nem cardápio ao atendente", async () => {
+    renderizarShell({ usuario, unidades: [unidadeSavassi] }, "savassi");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Belô Café Savassi",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Pedidos" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Entrega" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Cardápio" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Trocar unidade" })).not.toBeInTheDocument();
+  });
+
+  it("não monta o conteúdo quando o slug não pertence à sessão", async () => {
+    renderizarShell({ usuario, unidades: [unidadeBh] }, "outra");
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Você não tem acesso a esta unidade",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Conteúdo isolado da unidade")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Ir para Belô Café BH" }),
+    ).toHaveAttribute("href", "/administracao/bh/pedidos");
+  });
+
+  it("troca todo o contexto visual quando o slug muda", async () => {
+    const resultado = renderizarShell(
+      { usuario, unidades: [unidadeBh, unidadeSavassi] },
+      "bh",
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Belô Café BH" }),
+    ).toBeInTheDocument();
+
+    resultado.rerender(
+      <QueryClientProvider client={criarClienteConsultas()}>
+        <ShellAdministrativo slugUnidade="savassi">
+          <p>Conteúdo isolado da unidade</p>
+        </ShellAdministrativo>
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Belô Café Savassi",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { level: 1, name: "Belô Café BH" }),
+    ).not.toBeInTheDocument();
+  });
+});

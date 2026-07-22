@@ -120,13 +120,13 @@ legibilidade operacional. A entrada confirmou uma direção editorial e tátil c
 contraste quente, tipografia própria e materialidade contida; as telas operacionais
 devem evoluir esses tokens sem copiar uma biblioteca.
 
-## D-FE-014 — Contratos em PR não são confundidos com publicação
+## D-FE-014 — Integração do contrato é confirmada antes do consumo
 
-**Status:** decidida em 22 de julho de 2026.
+**Status:** decidida e confirmada em 22 de julho de 2026.
 
-Configuração de entrega e cardápio administrativo podem orientar mocks e TDD porque o
-contrato da PR #4 do backend está estável. O aceite do marco exige confirmar a integração
-dessa PR no branch principal e executar os fluxos contra o backend real.
+Configuração de entrega e cardápio administrativo só avançam para aceite integrado após
+o contrato correspondente estar no branch principal do backend. A PR #4 foi integrada e
+ficou verde antes do M3; M5 e M6 ainda executarão seus fluxos contra a API real.
 
 ## D-FE-015 — Infraestrutura e domínios finais permanecem abertos
 

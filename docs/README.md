@@ -1,7 +1,7 @@
 # Índice da documentação do frontend
 
-Esta pasta é a fonte de planejamento e especificação do painel frontend. Fundação e
-sessão administrativa estão executáveis até o M2; os documentos separam comportamento
+Esta pasta é a fonte de planejamento e especificação do painel frontend. Fundação,
+sessão e contexto de unidade estão executáveis até o M3; os documentos separam comportamento
 implementado, contrato disponível, próximo marco e capacidade futura.
 
 ## Ordem de leitura
@@ -24,8 +24,8 @@ implementado, contrato disponível, próximo marco e capacidade futura.
 ## Convenções de status
 
 - **Implementado:** existe no branch principal do backend e tem testes publicados.
-- **Pronto para integração:** contrato e código existem em uma PR estável do backend,
-  mas a incorporação no branch principal ainda precisa ser confirmada.
+- **Pronto para integração:** contrato e código existem em uma PR estável, mas a
+  incorporação no branch principal ainda precisa ser confirmada.
 - **Decidido:** comportamento congelado para orientar TDD, ainda sem código frontend.
 - **Futuro:** não deve gerar tela, rota ou promessa de entrega neste marco.
 

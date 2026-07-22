@@ -1,5 +1,5 @@
-import { PainelSessao } from "@/dominios/autenticacao/painel-sessao";
+import { PortaAdministracao } from "@/dominios/unidades/porta-administracao";
 
 export default function PaginaAdministracao() {
-  return <PainelSessao />;
+  return <PortaAdministracao />;
 }

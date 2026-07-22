@@ -5,7 +5,7 @@ backend e consome os contratos HTTP publicados por `delivery-belo-back`.
 
 ## Estado atual
 
-Em **22 de julho de 2026**, os marcos M0, M1 e M2 estão implementados e validados
+Em **22 de julho de 2026**, os marcos M0, M1, M2 e M3 estão implementados e validados
 localmente:
 
 - documentação de produto e engenharia consolidada;
@@ -22,14 +22,19 @@ localmente:
 - cache remoto somente em memória, sem retry de mutações e com limpeza em expiração ou
   logout;
 - fluxo real de entrar, recarregar e sair comprovado contra o backend local;
-- interface editorial e tátil da entrada validada em desktop e celular com axe;
+- uma unidade encaminha diretamente para seu contexto e várias exigem escolha explícita;
+- shell administrativo com unidade na URL e no cabeçalho, navegação filtrada por papel,
+  troca deliberada e bloqueio de `slug` sem vínculo antes de montar o módulo;
+- estados de ausência de vínculo e unidade não autorizada tratados sem encerrar a sessão;
+- interface editorial e tátil validada em desktop e celular com axe;
+- `35` testes Vitest e `10` cenários Playwright passando;
 - auditoria npm sem vulnerabilidades conhecidas.
 
 A rota `/administracao` retoma a sessão ou conduz a
-`/administracao/entrar`. A página autenticada apresenta o usuário e os vínculos reais,
-sem simular módulos ainda ausentes. O próximo marco é **M3 — shell administrativo e
-contexto de unidade**; pedidos, entrega e cardápio ainda não estão disponíveis na
-interface.
+`/administracao/entrar`. Com uma unidade, o destino é
+`/administracao/{slug_unidade}/pedidos`; com várias, a pessoa escolhe o vínculo antes de
+entrar no shell. O próximo marco é **M4 — fila operacional de pedidos**. Entrega e
+cardápio ainda não executam operações na interface.
 
 Checkout público, pagamento, histórico paginado, promoções, relatórios, impressão e
 upload de fotos permanecem fora do primeiro produto. Não existe Pix, pagamento na
@@ -87,12 +92,14 @@ npx playwright install chromium
 src/
 ├── app/
 │   ├── administracao/
+│   │   ├── [slug_unidade]/pedidos/page.tsx
 │   │   ├── entrar/page.tsx
 │   │   └── page.tsx
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx
 ├── dominios/autenticacao/
+├── dominios/unidades/
 ├── infraestrutura/
 │   ├── ambiente/
 │   ├── api/
@@ -109,10 +116,10 @@ continuam sendo criados apenas pela primeira fatia que os exigir.
 
 ## Contratos do backend
 
-Autenticação e fila administrativa já estão no branch principal do backend.
-Configuração de entrega e cardápio administrativo estão concluídos na
-[PR #4 do backend](https://github.com/patricteixeira/delivery-belo-back/pull/4); o aceite
-desses módulos no frontend exige confirmar sua integração.
+Autenticação, fila administrativa, configuração de entrega, cardápio administrativo e
+a integração CORS/CSRF local já estão no branch principal do backend. A
+[PR #4 do backend](https://github.com/patricteixeira/delivery-belo-back/pull/4) foi
+integrada e validada antes do início do M3.
 
 A matriz de rotas, permissões, cache e erros está em
 [`docs/CONTRATOS-API.md`](docs/CONTRATOS-API.md).
