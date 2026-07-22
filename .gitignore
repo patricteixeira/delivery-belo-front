@@ -1,15 +1,30 @@
-.env
-.env.*
+# dependências
+/node_modules
+
+# Next.js
+/.next
+/out
+
+# testes
+/coverage
+/playwright-report
+/test-results
+/blob-report
+
+# ambiente local
+.env*
 !.env.example
 !.env.local.example
-node_modules/
-.next/
-out/
-dist/
-coverage/
-.vercel/
-.idea/
-.vscode/
+
+# editores e sistema
 .DS_Store
 Thumbs.db
 *.log
+.vercel/
+.idea/
+.vscode/
+dist/
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts

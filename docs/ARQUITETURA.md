@@ -1,6 +1,7 @@
 # Arquitetura do frontend
 
-**Estado:** arquitetura decidida em 22 de julho de 2026; aplicação ainda não iniciada.
+**Estado:** fundação M1 executável em 22 de julho de 2026; cliente HTTP e módulos de
+domínio começam no M2.
 
 Este documento descreve a primeira arquitetura executável do painel administrativo. Ele
 não apresenta checkout, pagamento ou site público como partes já existentes.
@@ -61,9 +62,30 @@ Comportamento de `/administracao`:
 O `slug_unidade` da URL é comparado aos vínculos da sessão antes de montar a tela, mas o
 backend revalida a autorização em toda chamada.
 
-## 4. Estrutura planejada
+## 4. Estrutura
 
-A árvore será criada incrementalmente por TDD. Nomes representam responsabilidade, não
+### Fundação executável
+
+```text
+src/
+├── app/
+│   ├── administracao/page.tsx
+│   ├── globals.css
+│   ├── layout.tsx
+│   └── page.tsx
+├── infraestrutura/ambiente/
+└── testes/msw/
+e2e/
+.github/workflows/qualidade.yml
+```
+
+A fundação já prova roteamento, semântica, tokens, origem da API, testes locais, E2E
+desktop/celular, axe, build e CI.
+
+### Evolução por domínio
+
+A árvore seguinte será criada incrementalmente por TDD. Nomes representam
+responsabilidade, não
 uma obrigação de gerar diretórios vazios.
 
 ```text

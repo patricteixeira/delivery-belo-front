@@ -1,0 +1,321 @@
+@import "tailwindcss";
+
+:root {
+  --papel: #eee7d8;
+  --papel-claro: #f8f3e8;
+  --cafe: #241713;
+  --cafe-suave: #6f5c53;
+  --barro: #b84a32;
+  --musgo: #56604a;
+  --linha: rgb(36 23 19 / 22%);
+  --fonte-editorial: "Fraunces Variable", "Iowan Old Style", serif;
+  --fonte-operacional: "Public Sans Variable", "Avenir Next", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--papel);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  color: var(--cafe);
+  background:
+    radial-gradient(circle at 18% 8%, rgb(255 255 255 / 48%), transparent 28rem),
+    linear-gradient(135deg, var(--papel-claro), var(--papel));
+  font-family: var(--fonte-operacional);
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background-image:
+    radial-gradient(rgb(36 23 19 / 9%) 0.45px, transparent 0.45px),
+    radial-gradient(rgb(255 255 255 / 48%) 0.45px, transparent 0.45px);
+  background-position: 0 0, 3px 3px;
+  background-size: 6px 6px;
+  content: "";
+  opacity: 0.26;
+  pointer-events: none;
+}
+
+::selection {
+  color: var(--papel-claro);
+  background: var(--barro);
+}
+
+.fundacao-painel {
+  display: grid;
+  width: min(100%, 100rem);
+  min-height: 100vh;
+  padding: clamp(1.25rem, 3vw, 3rem);
+  margin: 0 auto;
+  grid-template-columns: minmax(8rem, 13rem) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.cabecalho-marca {
+  display: flex;
+  grid-column: 1;
+  grid-row: 1 / 3;
+  min-height: 26rem;
+  padding-right: 1.5rem;
+  border-right: 1px solid var(--linha);
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.marca,
+.marca-contexto,
+.rotulo-marco,
+.rodape-fundacao p,
+.ficha-tecnica p {
+  margin: 0;
+}
+
+.marca {
+  max-width: 6ch;
+  font-family: var(--fonte-editorial);
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  font-variation-settings: "opsz" 90, "SOFT" 70, "WONK" 1;
+  font-weight: 650;
+  letter-spacing: -0.065em;
+  line-height: 0.78;
+}
+
+.marca-contexto {
+  color: var(--cafe-suave);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.folha-fundacao {
+  display: grid;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.55fr) minmax(17rem, 0.75fr);
+  grid-template-rows: 1fr auto;
+  gap: clamp(2.5rem, 6vw, 7rem);
+  align-items: end;
+}
+
+.abertura-fundacao {
+  align-self: center;
+}
+
+.rotulo-marco {
+  display: flex;
+  margin-bottom: clamp(2.5rem, 8vh, 6.5rem);
+  color: var(--barro);
+  font-size: 0.72rem;
+  font-weight: 740;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.rotulo-marco::before {
+  width: 2.6rem;
+  height: 0.2rem;
+  background: currentColor;
+  content: "";
+}
+
+h1 {
+  max-width: 9ch;
+  margin: 0;
+  font-family: var(--fonte-editorial);
+  font-size: clamp(4rem, 8vw, 8rem);
+  font-variation-settings: "opsz" 100, "SOFT" 30, "WONK" 1;
+  font-weight: 420;
+  letter-spacing: -0.082em;
+  line-height: 0.69;
+}
+
+h1 span {
+  display: block;
+}
+
+h1 span:last-child {
+  margin-left: clamp(0.4rem, 5vw, 6rem);
+  color: var(--barro);
+  font-style: italic;
+  font-variation-settings: "opsz" 100, "SOFT" 70, "WONK" 1;
+}
+
+.resumo-fundacao {
+  max-width: 34rem;
+  margin: clamp(2.5rem, 6vh, 5rem) 0 0 clamp(0.2rem, 5vw, 6rem);
+  color: var(--cafe-suave);
+  font-size: clamp(0.95rem, 1.3vw, 1.15rem);
+  line-height: 1.65;
+}
+
+.trilha-marcos {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid var(--linha);
+  transform: translateY(clamp(2rem, 3.5vw, 3.5rem));
+}
+
+.item-marco {
+  display: grid;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--linha);
+  grid-template-columns: 2rem minmax(0, 1fr);
+  gap: 0.2rem 0.75rem;
+}
+
+.numero-marco {
+  grid-row: 1 / 3;
+  padding-top: 0.16rem;
+  color: var(--barro);
+  font-family: var(--fonte-editorial);
+  font-size: 0.78rem;
+  font-variation-settings: "opsz" 60;
+}
+
+.nome-marco {
+  font-size: 0.84rem;
+  font-weight: 690;
+  letter-spacing: 0.02em;
+}
+
+.estado-marco {
+  color: var(--cafe-suave);
+  font-size: 0.72rem;
+}
+
+.ficha-tecnica {
+  display: flex;
+  grid-column: 1 / 3;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+  color: var(--musgo);
+  font-size: 0.66rem;
+  font-weight: 680;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.6rem;
+}
+
+.rodape-fundacao {
+  display: flex;
+  grid-column: 1 / 3;
+  grid-row: 3;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+  color: var(--cafe-suave);
+  font-size: 0.68rem;
+  justify-content: space-between;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 56rem) {
+  .fundacao-painel {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    gap: 2rem;
+  }
+
+  .cabecalho-marca {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: auto;
+    padding: 0 0 1.2rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--linha);
+    flex-direction: row;
+    align-items: end;
+  }
+
+  .marca-contexto {
+    writing-mode: initial;
+    transform: none;
+  }
+
+  .folha-fundacao {
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.7fr);
+    gap: 3rem 2rem;
+  }
+
+  .rodape-fundacao {
+    grid-column: 1;
+    grid-row: 3;
+  }
+}
+
+@media (max-width: 39rem) {
+  .fundacao-painel {
+    padding: 1rem;
+  }
+
+  .folha-fundacao {
+    display: block;
+  }
+
+  .rotulo-marco {
+    margin: 3.5rem 0 2.5rem;
+  }
+
+  h1 {
+    font-size: clamp(3.4rem, 14vw, 4.5rem);
+  }
+
+  h1 span:last-child,
+  .resumo-fundacao {
+    margin-left: 0;
+  }
+
+  .resumo-fundacao {
+    margin-top: 2.25rem;
+  }
+
+  .trilha-marcos {
+    margin-top: 4.5rem;
+    transform: none;
+  }
+
+  .ficha-tecnica {
+    margin-top: 3rem;
+  }
+
+  .rodape-fundacao {
+    align-items: end;
+    gap: 1rem;
+  }
+
+  .rodape-fundacao p:last-child {
+    max-width: 15ch;
+    text-align: right;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

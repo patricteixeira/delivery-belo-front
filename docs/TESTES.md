@@ -15,7 +15,7 @@ esperado. A suíte é desenho executável do produto, não uma etapa de cobertur
 - A [documentação do Playwright](https://playwright.dev/docs/next/writing-tests) orienta
   ações e asserções com espera automática, sem sleeps manuais.
 
-Essas ferramentas serão fixadas no lockfile durante o scaffold.
+Essas ferramentas estão fixadas no lockfile da fundação executável.
 
 ## 2. Ciclo obrigatório
 
@@ -188,9 +188,9 @@ Os testes provam isolamento; não assumem catálogo compartilhado.
 Senhas e pessoas são fictícias. Fixtures não usam dados pessoais reais nem cardápio não
 confirmado como se fosse fonte oficial.
 
-## 6. Comandos planejados
+## 6. Comandos executáveis
 
-Serão criados no scaffold e só passarão ao README depois de funcionarem:
+Os comandos abaixo foram executados localmente e fazem parte da CI:
 
 ```text
 npm run test
@@ -199,10 +199,11 @@ npm run test:e2e
 npm run lint
 npm run typecheck
 npm run build
+npm run verify
 ```
 
-CI executará instalação reprodutível, lint, tipagem, testes locais, build e E2E do
-walking skeleton. A ordem exata poderá otimizar feedback sem remover nenhum gate.
+A CI executa instalação reprodutível, lint, tipagem, testes locais, build e E2E da
+fundação. Falhas do Playwright publicam evidências por sete dias.
 
 ## 7. Cobertura e mutação
 
