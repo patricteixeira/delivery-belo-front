@@ -5,7 +5,8 @@ backend e consome os contratos HTTP publicados por `delivery-belo-back`.
 
 ## Estado atual
 
-Em **22 de julho de 2026**, os marcos M0 e M1 estão implementados:
+Em **22 de julho de 2026**, os marcos M0, M1 e M2 estão implementados e validados
+localmente:
 
 - documentação de produto e engenharia consolidada;
 - Next.js 16 com App Router, React e TypeScript estrito;
@@ -14,11 +15,21 @@ Em **22 de julho de 2026**, os marcos M0 e M1 estão implementados:
 - Vitest, Testing Library, MSW, Playwright e axe configurados;
 - lint, tipagem, testes, build, E2E e CI disponíveis;
 - origem da API validada por ambiente;
+- cliente HTTP com `credentials: "include"`, erro normalizado, cancelamento e CSRF
+  corrente em toda mutação;
+- entrada por sessão Django, preparação e rotação de CSRF, consulta da sessão e saída
+  confirmada;
+- cache remoto somente em memória, sem retry de mutações e com limpeza em expiração ou
+  logout;
+- fluxo real de entrar, recarregar e sair comprovado contra o backend local;
+- interface editorial e tátil da entrada validada em desktop e celular com axe;
 - auditoria npm sem vulnerabilidades conhecidas.
 
-A rota `/administracao` mostra somente o estado honesto da fundação. Login, sessão,
-unidade, pedidos, entrega e cardápio ainda não estão disponíveis na interface. O próximo
-marco é **M2 — cliente HTTP, CSRF e sessão**.
+A rota `/administracao` retoma a sessão ou conduz a
+`/administracao/entrar`. A página autenticada apresenta o usuário e os vínculos reais,
+sem simular módulos ainda ausentes. O próximo marco é **M3 — shell administrativo e
+contexto de unidade**; pedidos, entrega e cardápio ainda não estão disponíveis na
+interface.
 
 Checkout público, pagamento, histórico paginado, promoções, relatórios, impressão e
 upload de fotos permanecem fora do primeiro produto. Não existe Pix, pagamento na
@@ -39,7 +50,8 @@ npm run dev
 ```
 
 A aplicação local abre em `http://localhost:3000` e redireciona a raiz para
-`/administracao`.
+`/administracao`. Frontend e API devem usar a mesma família de host durante o teste de
+cookies: `localhost` com `localhost` ou `127.0.0.1` com `127.0.0.1`.
 
 ## Ambiente
 
@@ -74,19 +86,26 @@ npx playwright install chromium
 ```text
 src/
 ├── app/
-│   ├── administracao/page.tsx
+│   ├── administracao/
+│   │   ├── entrar/page.tsx
+│   │   └── page.tsx
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx
-├── infraestrutura/ambiente/
+├── dominios/autenticacao/
+├── infraestrutura/
+│   ├── ambiente/
+│   ├── api/
+│   └── consultas/
+├── provedores/
 └── testes/msw/
 e2e/
 .github/workflows/qualidade.yml
 ```
 
-Novos diretórios de domínio serão criados somente quando a primeira fatia exigir.
-TanStack Query, React Hook Form e Zod estão decididos para os marcos correspondentes,
-mas não foram instalados antes do uso real.
+TanStack Query, React Hook Form, Zod e seu adaptador de formulário entraram somente no
+M2, quando passaram a sustentar sessão e entrada reais. Novos diretórios de domínio
+continuam sendo criados apenas pela primeira fatia que os exigir.
 
 ## Contratos do backend
 

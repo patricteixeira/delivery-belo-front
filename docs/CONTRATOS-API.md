@@ -11,6 +11,7 @@ backend.
 | Área | Estado no backend | Referência |
 |---|---|---|
 | Autenticação | implementada no branch principal | `docs/API-AUTENTICACAO.md` |
+| CORS/CSRF local | validado na integração M2 | `config/settings/desenvolvimento.py` |
 | Fila e transições | implementadas no branch principal | `docs/API-PEDIDOS-ADMINISTRATIVOS.md` |
 | Configuração de entrega | pronta para integração | PR #4, `docs/API-CONFIGURACAO-ENTREGA-ADMINISTRATIVA.md` |
 | Cardápio administrativo | pronto para integração | PR #4, `docs/API-CARDAPIO-ADMINISTRATIVO.md` |

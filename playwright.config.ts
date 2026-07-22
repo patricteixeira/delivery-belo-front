@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 const porta = 3100;
 const origemLocal = `http://127.0.0.1:${porta}`;
+const origemApiTestes = "http://127.0.0.1:8000";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -39,6 +40,9 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -- --hostname 127.0.0.1 --port ${porta}`,
     url: origemLocal,
+    env: {
+      NEXT_PUBLIC_ORIGEM_API: origemApiTestes,
+    },
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },

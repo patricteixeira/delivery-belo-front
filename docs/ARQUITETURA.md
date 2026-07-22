@@ -1,7 +1,7 @@
 # Arquitetura do frontend
 
-**Estado:** fundação M1 executável em 22 de julho de 2026; cliente HTTP e módulos de
-domínio começam no M2.
+**Estado:** fundação M1 e autenticação M2 executáveis em 22 de julho de 2026; shell e
+contexto de unidade começam no M3.
 
 Este documento descreve a primeira arquitetura executável do painel administrativo. Ele
 não apresenta checkout, pagamento ou site público como partes já existentes.
@@ -64,23 +64,31 @@ backend revalida a autorização em toda chamada.
 
 ## 4. Estrutura
 
-### Fundação executável
+### Estrutura executável até M2
 
 ```text
 src/
 ├── app/
-│   ├── administracao/page.tsx
+│   ├── administracao/
+│   │   ├── entrar/page.tsx
+│   │   └── page.tsx
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx
-├── infraestrutura/ambiente/
+├── dominios/autenticacao/
+├── infraestrutura/
+│   ├── ambiente/
+│   ├── api/
+│   └── consultas/
+├── provedores/
 └── testes/msw/
 e2e/
 .github/workflows/qualidade.yml
 ```
 
-A fundação já prova roteamento, semântica, tokens, origem da API, testes locais, E2E
-desktop/celular, axe, build e CI.
+A base já prova roteamento, semântica, tokens, origem da API, cliente HTTP, erro
+normalizado, sessão, CSRF, entrada, retomada, saída, testes locais, E2E desktop/celular,
+axe e build.
 
 ### Evolução por domínio
 

@@ -202,8 +202,11 @@ npm run build
 npm run verify
 ```
 
-A CI executa instalação reprodutível, lint, tipagem, testes locais, build e E2E da
-fundação. Falhas do Playwright publicam evidências por sete dias.
+A CI executa instalação reprodutível, lint, tipagem, testes locais, build e E2E. No
+aceite local do M2, `28` testes Vitest e `4` cenários Playwright passaram; estes últimos
+cobrem desktop e celular, entrada, recarga, saída, axe e rolagem horizontal. O mesmo
+fluxo também foi executado no navegador contra a API Django real. Falhas do Playwright
+publicam evidências por sete dias.
 
 ## 7. Cobertura e mutação
 

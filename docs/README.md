@@ -1,8 +1,8 @@
 # Índice da documentação do frontend
 
-Esta pasta é a fonte de planejamento e especificação do painel frontend. A fundação
-executável M1 já existe; os documentos separam comportamento implementado, contrato
-disponível, próximo marco e capacidade futura.
+Esta pasta é a fonte de planejamento e especificação do painel frontend. Fundação e
+sessão administrativa estão executáveis até o M2; os documentos separam comportamento
+implementado, contrato disponível, próximo marco e capacidade futura.
 
 ## Ordem de leitura
 

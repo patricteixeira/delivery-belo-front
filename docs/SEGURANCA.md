@@ -50,6 +50,11 @@ consciente, evitando duplicidade ou aplicação inesperada.
 
 ## 5. Origem, CORS e cookies
 
+O desenvolvimento local já foi provado com frontend e API em `localhost` ou
+`127.0.0.1`, portas `3000` e `8000`, allowlist sem curinga e credenciais habilitadas. A
+mesma família de host deve ser usada nos dois lados para preservar o comportamento dos
+cookies. Origem não autorizada não recebe cabeçalho CORS.
+
 Domínios finais permanecem abertos. A publicação só pode ocorrer depois de validar em
 conjunto:
 

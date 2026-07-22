@@ -4,7 +4,9 @@ const MENSAGEM_CONFIGURACAO_INVALIDA =
   "NEXT_PUBLIC_ORIGEM_API deve conter somente uma origem HTTP válida.";
 
 export function obterOrigemApi(
-  ambiente: AmbientePublico = process.env,
+  ambiente: AmbientePublico = {
+    NEXT_PUBLIC_ORIGEM_API: process.env.NEXT_PUBLIC_ORIGEM_API,
+  },
 ): string {
   const valorConfigurado = ambiente.NEXT_PUBLIC_ORIGEM_API?.trim();
 
