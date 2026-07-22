@@ -13,16 +13,16 @@ backend.
 | Autenticação | implementada no branch principal | `docs/API-AUTENTICACAO.md` |
 | CORS/CSRF local | validado na integração M2 | `config/settings/desenvolvimento.py` |
 | Fila e transições | implementadas no branch principal | `docs/API-PEDIDOS-ADMINISTRATIVOS.md` |
-| Configuração de entrega | pronta para integração | PR #4, `docs/API-CONFIGURACAO-ENTREGA-ADMINISTRATIVA.md` |
-| Cardápio administrativo | pronto para integração | PR #4, `docs/API-CARDAPIO-ADMINISTRATIVO.md` |
+| Configuração de entrega | implementada no branch principal | `docs/API-CONFIGURACAO-ENTREGA-ADMINISTRATIVA.md` |
+| Cardápio administrativo | implementado no branch principal | `docs/API-CARDAPIO-ADMINISTRATIVO.md` |
 
 Referências externas:
 
 - [repositório do backend](https://github.com/patricteixeira/delivery-belo-back);
-- [PR #4 — configuração de entrega e cardápio](https://github.com/patricteixeira/delivery-belo-back/pull/4).
+- [PR #4 integrada — configuração de entrega e cardápio](https://github.com/patricteixeira/delivery-belo-back/pull/4).
 
-Antes do aceite integrado do frontend, confirmar que a PR #4 está no branch principal e
-reexecutar os testes de contrato contra a API real.
+A PR #4 foi integrada ao backend em 22 de julho de 2026. Cada módulo frontend ainda
+precisa executar seu aceite contra a API real quando entrar em implementação.
 
 ## 2. Convenções comuns
 

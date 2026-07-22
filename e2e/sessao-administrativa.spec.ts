@@ -25,6 +25,24 @@ const contextoSessao = {
   ],
 };
 
+const contextoMultiplasUnidades = {
+  ...contextoSessao,
+  unidades: [
+    contextoSessao.unidades[0],
+    {
+      id: 2,
+      nome: "Belô Café Savassi",
+      slug: "savassi",
+      papel: "atendente",
+    },
+  ],
+};
+
+interface CenarioAutenticacao {
+  contexto?: typeof contextoMultiplasUnidades;
+  autenticadoInicialmente?: boolean;
+}
+
 function responderPreflight(route: Route) {
   return route.fulfill({
     status: 204,
@@ -36,8 +54,14 @@ function responderPreflight(route: Route) {
   });
 }
 
-async function simularApiAutenticacao(page: Page) {
-  let autenticado = false;
+async function simularApiAutenticacao(
+  page: Page,
+  {
+    contexto = contextoSessao,
+    autenticadoInicialmente = false,
+  }: CenarioAutenticacao = {},
+) {
+  let autenticado = autenticadoInicialmente;
 
   await page.route(`${origemApi}/api/autenticacao/**`, async (route) => {
     const requisicao = route.request();
@@ -73,7 +97,7 @@ async function simularApiAutenticacao(page: Page) {
           ...cabecalhosCors,
           "Set-Cookie": "csrftoken=token-rotacionado; Path=/; SameSite=Lax",
         },
-        json: contextoSessao,
+        json: contexto,
       });
       return;
     }
@@ -84,7 +108,7 @@ async function simularApiAutenticacao(page: Page) {
           ? {
               status: 200,
               headers: cabecalhosCors,
-              json: contextoSessao,
+              json: contexto,
             }
           : {
               status: 401,
@@ -133,15 +157,19 @@ test("entra, retoma a sessão após recarga e confirma a saída", async ({
   await page.getByLabel("Senha").fill("segredo");
   await page.getByRole("button", { name: "Entrar" }).click();
 
-  await expect(page).toHaveURL(/\/administracao$/);
+  await expect(page).toHaveURL(/\/administracao\/bh\/pedidos$/, {
+    timeout: 20_000,
+  });
   await expect(
-    page.getByRole("heading", { level: 1, name: "Olá, Maria Silva" }),
+    page.getByRole("heading", { level: 1, name: "Belô Café BH" }),
   ).toBeVisible();
-  await expect(page.getByText("Belô Café BH")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Pedidos" }),
+  ).toBeVisible();
 
   await page.reload();
   await expect(
-    page.getByRole("heading", { level: 1, name: "Olá, Maria Silva" }),
+    page.getByRole("heading", { level: 1, name: "Belô Café BH" }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Sair" }).click();
@@ -150,6 +178,77 @@ test("entra, retoma a sessão após recarga e confirma a saída", async ({
     /\/administracao\/entrar\?saida=confirmada$/,
   );
   await expect(page.getByText("Saída confirmada. Até o próximo turno.")).toBeVisible();
+});
+
+test("exige escolha entre unidades e adapta a navegação ao papel", async ({
+  page,
+}) => {
+  await simularApiAutenticacao(page, {
+    contexto: contextoMultiplasUnidades,
+    autenticadoInicialmente: true,
+  });
+
+  await page.goto("/administracao");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Escolha a unidade" }),
+  ).toBeVisible();
+  await page
+    .getByRole("link", { name: "Belô Café BH. Gerente de unidade" })
+    .click();
+  await expect(page).toHaveURL(/\/administracao\/bh\/pedidos$/);
+  await expect(page.getByRole("link", { name: "Entrega" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cardápio" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Trocar unidade" }).click();
+  await page
+    .getByRole("link", { name: "Belô Café Savassi. Atendimento" })
+    .click();
+  await expect(page).toHaveURL(/\/administracao\/savassi\/pedidos$/);
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Belô Café Savassi" }),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "Entrega" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Cardápio" })).toHaveCount(0);
+
+  const resultadoAcessibilidade = await new AxeBuilder({ page }).analyze();
+  const possuiRolagemHorizontal = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+
+  expect(resultadoAcessibilidade.violations).toEqual([]);
+  expect(possuiRolagemHorizontal).toBe(false);
+});
+
+test("bloqueia slug não vinculado antes de montar o módulo", async ({ page }) => {
+  await simularApiAutenticacao(page, { autenticadoInicialmente: true });
+
+  await page.goto("/administracao/outra/pedidos");
+
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: "Você não tem acesso a esta unidade",
+    }),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Pedidos" })).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "Ir para Belô Café BH" }),
+  ).toBeVisible();
+});
+
+test("explica quando a sessão não possui unidade ativa", async ({ page }) => {
+  await simularApiAutenticacao(page, {
+    contexto: { ...contextoSessao, unidades: [] },
+    autenticadoInicialmente: true,
+  });
+
+  await page.goto("/administracao");
+
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Nenhuma unidade disponível" }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sair" })).toBeEnabled();
 });
 
 test("mantém a entrada acessível e sem rolagem horizontal", async ({ page }) => {

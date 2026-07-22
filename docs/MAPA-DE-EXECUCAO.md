@@ -1,7 +1,7 @@
 # Mapa de execução do frontend
 
-**Estado em 22 de julho de 2026:** M0, M1 e M2 implementados e validados localmente;
-shell administrativo e contexto de unidade formam o próximo marco.
+**Estado em 22 de julho de 2026:** M0, M1, M2 e M3 implementados e validados localmente;
+a fila operacional de pedidos forma o próximo marco.
 
 O mapa ordena fatias verticais verificáveis. Cada item de código segue Red, Green,
 Refactor e termina com documentação coerente.
@@ -54,7 +54,7 @@ Gate:
 
 ## M2 — Cliente HTTP, CSRF e sessão
 
-**Estado:** implementado; aceite local concluído e integração sujeita à CI da PR.
+**Estado:** implementado, integrado e verde no branch principal.
 
 Objetivo: provar a fronteira real com o backend.
 
@@ -80,7 +80,7 @@ Gate:
 
 ## M3 — Shell administrativo e unidade
 
-**Estado:** próximo marco.
+**Estado:** implementado e validado localmente; integração sujeita à CI da PR.
 
 Objetivo: estabelecer navegação e isolamento por unidade.
 
@@ -101,7 +101,17 @@ Gate:
 - URL, cabeçalho e API mostram a mesma unidade;
 - teclado e 200% de zoom passam.
 
+Evidência desta fatia:
+
+- unidade única encaminha para `/administracao/{slug_unidade}/pedidos`;
+- múltiplas unidades exigem escolha explícita e troca deliberada;
+- ausência de vínculo e `slug` inválido não montam o conteúdo da unidade;
+- gerente vê a navegação administrativa e atendente recebe apenas pedidos;
+- `35` testes Vitest e `10` cenários Playwright passam em desktop e celular.
+
 ## M4 — Fila operacional de pedidos
+
+**Estado:** próximo marco.
 
 Objetivo: permitir que a unidade acompanhe e avance pedidos com segurança.
 
@@ -208,13 +218,11 @@ Gate do primeiro marco:
 - retenção jurídica;
 - confirmações editoriais para carga completa do cardápio de BH.
 
-Configuração e cardápio do painel dependem da integração da PR #4, mas não das decisões
-acima.
+Configuração e cardápio do painel tiveram sua dependência de backend integrada na PR #4;
+as decisões externas acima não bloqueiam seus marcos de frontend.
 
 ## Próxima ação executável
 
-Começar **M3 — Shell administrativo e unidade** pelo comportamento de uma única unidade
-ativa, que encaminha a pessoa para `/administracao/{slug_unidade}/pedidos`. Em seguida,
-provar múltiplas unidades, ausência de vínculo, slug inválido, navegação por papel e
-limpeza visual na troca. Não iniciar a fila antes de o contexto explícito de unidade
-estar verde.
+Começar **M4 — Fila operacional de pedidos** pela leitura FIFO da unidade já validada,
+agrupando `confirmado`, `em_preparo` e `pronto` sem reordenar a resposta. Em seguida,
+cobrir estados carregando, vazio, erro e offline antes de introduzir polling e mutações.

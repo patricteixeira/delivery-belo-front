@@ -3,7 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { PainelSessao } from "@/dominios/autenticacao/painel-sessao";
+import { PortaAdministracao } from "@/dominios/unidades/porta-administracao";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 import { criarClienteConsultas } from "@/infraestrutura/consultas/cliente-consultas";
 
@@ -36,6 +36,12 @@ const contextoSessao = {
       slug: "bh",
       papel: "gerente_unidade" as const,
     },
+    {
+      id: 2,
+      nome: "Belô Café Savassi",
+      slug: "savassi",
+      papel: "atendente" as const,
+    },
   ],
 };
 
@@ -43,7 +49,7 @@ function renderizarPainel() {
   const clienteConsultas = criarClienteConsultas();
   render(
     <QueryClientProvider client={clienteConsultas}>
-      <PainelSessao />
+      <PortaAdministracao />
     </QueryClientProvider>,
   );
   return clienteConsultas;
@@ -56,7 +62,7 @@ describe("retomada e saída da sessão", () => {
     substitutos.substituirRota.mockReset();
   });
 
-  it("retoma a sessão e apresenta somente o contexto já publicado", async () => {
+  it("retoma a sessão e apresenta somente os vínculos publicados", async () => {
     substitutos.consultarSessao.mockResolvedValue(contextoSessao);
 
     renderizarPainel();
@@ -64,11 +70,12 @@ describe("retomada e saída da sessão", () => {
     expect(
       await screen.findByRole("heading", {
         level: 1,
-        name: "Olá, Maria Silva",
+        name: "Escolha a unidade",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText("Belô Café BH")).toBeInTheDocument();
     expect(screen.getByText("Gerente de unidade")).toBeInTheDocument();
+    expect(screen.getByText("Belô Café Savassi")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sair" })).toBeEnabled();
   });
 

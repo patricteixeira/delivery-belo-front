@@ -1,7 +1,7 @@
 # Arquitetura do frontend
 
-**Estado:** fundação M1 e autenticação M2 executáveis em 22 de julho de 2026; shell e
-contexto de unidade começam no M3.
+**Estado:** fundação M1, autenticação M2 e shell/contexto de unidade M3 executáveis em
+22 de julho de 2026; a fila operacional começa no M4.
 
 Este documento descreve a primeira arquitetura executável do painel administrativo. Ele
 não apresenta checkout, pagamento ou site público como partes já existentes.
@@ -64,18 +64,21 @@ backend revalida a autorização em toda chamada.
 
 ## 4. Estrutura
 
-### Estrutura executável até M2
+### Estrutura executável até M3
 
 ```text
 src/
 ├── app/
 │   ├── administracao/
+│   │   ├── [slug_unidade]/pedidos/page.tsx
 │   │   ├── entrar/page.tsx
 │   │   └── page.tsx
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx
-├── dominios/autenticacao/
+├── dominios/
+│   ├── autenticacao/
+│   └── unidades/
 ├── infraestrutura/
 │   ├── ambiente/
 │   ├── api/
@@ -87,8 +90,10 @@ e2e/
 ```
 
 A base já prova roteamento, semântica, tokens, origem da API, cliente HTTP, erro
-normalizado, sessão, CSRF, entrada, retomada, saída, testes locais, E2E desktop/celular,
-axe e build.
+normalizado, sessão, CSRF, entrada, retomada, saída, unidade única, escolha entre
+unidades, bloqueio de `slug` inválido, navegação por papel, testes locais, E2E
+desktop/celular, axe e build. A rota de pedidos contém apenas o contexto do M3; a fila
+real começa no M4.
 
 ### Evolução por domínio
 

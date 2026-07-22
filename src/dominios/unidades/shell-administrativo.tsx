@@ -1,0 +1,126 @@
+"use client";
+
+import Link from "next/link";
+
+import {
+  BotaoSaidaSessao,
+  ErroSaidaSessao,
+  EstadoErroSessao,
+  EstadoRetomadaSessao,
+} from "@/dominios/autenticacao/estados-sessao";
+import { useSessaoAdministrativa } from "@/dominios/autenticacao/usar-sessao-administrativa";
+import {
+  nomesPapeis,
+  podeAdministrarUnidade,
+} from "@/dominios/unidades/rotulos-unidade";
+
+interface PropriedadesShellAdministrativo {
+  slugUnidade: string;
+  children: React.ReactNode;
+}
+
+export function ShellAdministrativo({
+  slugUnidade,
+  children,
+}: PropriedadesShellAdministrativo) {
+  const retorno = `/administracao/${slugUnidade}/pedidos`;
+  const { consultaSessao, mutacaoSaida, sessaoExpirada } =
+    useSessaoAdministrativa(retorno);
+
+  if (consultaSessao.isPending || sessaoExpirada) {
+    return <EstadoRetomadaSessao />;
+  }
+
+  if (consultaSessao.error) {
+    return <EstadoErroSessao consulta={consultaSessao} />;
+  }
+
+  const sessao = consultaSessao.data;
+  const unidade = sessao.unidades.find(
+    (unidadeVinculada) => unidadeVinculada.slug === slugUnidade,
+  );
+
+  if (!unidade) {
+    return (
+      <main className="pagina-unidade-restrita">
+        <p className="marca">Belô Café</p>
+        <section className="cartao-estado" role="alert" aria-label="Acesso restrito">
+          <p className="rotulo-marco">Unidade não autorizada</p>
+          <h1>Você não tem acesso a esta unidade</h1>
+          <p>
+            Nenhum dado foi carregado. Escolha um dos vínculos ativos da sua
+            sessão para continuar com segurança.
+          </p>
+          <div className="atalhos-unidades-permitidas">
+            {sessao.unidades.map((unidadePermitida) => (
+              <Link
+                key={unidadePermitida.slug}
+                href={`/administracao/${unidadePermitida.slug}/pedidos`}
+              >
+                Ir para {unidadePermitida.nome}
+              </Link>
+            ))}
+          </div>
+          {!sessao.unidades.length ? (
+            <Link className="acao-textual" href="/administracao">
+              Voltar ao início do painel
+            </Link>
+          ) : null}
+        </section>
+      </main>
+    );
+  }
+
+  const permiteAdministracao = podeAdministrarUnidade(unidade.papel);
+
+  return (
+    <div className="shell-administrativo">
+      <header className="topo-shell">
+        <Link className="marca marca--link" href="/administracao">
+          Belô Café
+        </Link>
+        <div className="identidade-unidade">
+          <p>Unidade em operação</p>
+          <h1>{unidade.nome}</h1>
+          <span>{nomesPapeis[unidade.papel]}</span>
+        </div>
+        <BotaoSaidaSessao mutacao={mutacaoSaida} />
+      </header>
+
+      <aside className="trilho-shell">
+        <p className="marca-contexto marca-contexto--horizontal">
+          Sistema de operação
+        </p>
+        <nav aria-label="Navegação da unidade">
+          <Link href={`/administracao/${unidade.slug}/pedidos`} aria-current="page">
+            <span aria-hidden="true">01</span>
+            Pedidos
+          </Link>
+          {permiteAdministracao ? (
+            <>
+              <Link href={`/administracao/${unidade.slug}/configuracao-entrega`}>
+                <span aria-hidden="true">02</span>
+                Entrega
+              </Link>
+              <Link href={`/administracao/${unidade.slug}/cardapio`}>
+                <span aria-hidden="true">03</span>
+                Cardápio
+              </Link>
+            </>
+          ) : null}
+        </nav>
+        {sessao.unidades.length > 1 ? (
+          <Link className="troca-unidade" href="/administracao">
+            Trocar unidade
+          </Link>
+        ) : null}
+      </aside>
+
+      <main className="conteudo-shell" key={unidade.slug}>
+        {children}
+      </main>
+
+      <ErroSaidaSessao mutacao={mutacaoSaida} />
+    </div>
+  );
+}
