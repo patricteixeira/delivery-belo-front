@@ -203,12 +203,14 @@ npm run verify
 ```
 
 A CI executa instalação reprodutível, lint, tipagem, testes locais, build e E2E. No
-aceite local do M3, `35` testes Vitest e `10` cenários Playwright passaram. Os E2E cobrem
-desktop e celular, entrada, recarga, saída, unidade única, escolha entre unidades,
-papéis, `slug` inválido, ausência de vínculo, axe e rolagem horizontal. O fluxo de sessão
-também foi executado no navegador contra a API Django real. Falhas do Playwright publicam
-evidências por sete dias. O runner usa um worker para evitar disputa do compilador de
-desenvolvimento entre rotas e reproduzir a CI de forma determinística.
+aceite local do M4, `55` testes Vitest e `12` execuções Playwright passaram. Os E2E
+cobrem desktop e celular, entrada, recarga, saída, unidade única, escolha entre unidades,
+papéis, `slug` inválido, ausência de vínculo, fila completa, detalhes, as três transições
+humanas, axe e rolagem horizontal. O fluxo de sessão também foi executado no navegador
+contra a API Django real; a fila usa uma fronteira HTTP determinística coerente com o
+contrato publicado. Falhas do Playwright publicam evidências por sete dias. O runner usa
+um worker para evitar disputa do compilador de desenvolvimento entre rotas e reproduzir
+a CI de forma determinística.
 
 ## 7. Cobertura e mutação
 

@@ -5,7 +5,7 @@ backend e consome os contratos HTTP publicados por `delivery-belo-back`.
 
 ## Estado atual
 
-Em **22 de julho de 2026**, os marcos M0, M1, M2 e M3 estão implementados e validados
+Em **22 de julho de 2026**, os marcos M0, M1, M2, M3 e M4 estão implementados e validados
 localmente:
 
 - documentação de produto e engenharia consolidada;
@@ -26,15 +26,25 @@ localmente:
 - shell administrativo com unidade na URL e no cabeçalho, navegação filtrada por papel,
   troca deliberada e bloqueio de `slug` sem vínculo antes de montar o módulo;
 - estados de ausência de vínculo e unidade não autorizada tratados sem encerrar a sessão;
+- fila FIFO em três raias, com cartões baseados no snapshot imutável do pedido e
+  detalhes de cliente, destino, itens, adicionais e valores;
+- polling silencioso de 10 segundos apenas com aba visível e conexão ativa, atualização
+  por foco/reconexão e leitura anterior preservada offline;
+- transições `confirmado -> em_preparo -> pronto -> concluido` confirmadas pela API, sem
+  atualização otimista nem retry automático;
+- filtro de pedidos `criado`, sem confirmação manual de pagamento, e cancelamento com
+  motivo restrito a gerente/administrador;
+- conflito, expiração de sessão, erro, carregamento e estados vazios tratados de forma
+  explícita;
 - interface editorial e tátil validada em desktop e celular com axe;
-- `35` testes Vitest e `10` cenários Playwright passando;
+- `55` testes Vitest e `12` execuções Playwright passando;
 - auditoria npm sem vulnerabilidades conhecidas.
 
 A rota `/administracao` retoma a sessão ou conduz a
 `/administracao/entrar`. Com uma unidade, o destino é
 `/administracao/{slug_unidade}/pedidos`; com várias, a pessoa escolhe o vínculo antes de
-entrar no shell. O próximo marco é **M4 — fila operacional de pedidos**. Entrega e
-cardápio ainda não executam operações na interface.
+entrar no shell e operar a fila real da unidade. O próximo marco é **M5 — configuração
+de entrega por unidade**. Entrega e cardápio ainda não executam operações na interface.
 
 Checkout público, pagamento, histórico paginado, promoções, relatórios, impressão e
 upload de fotos permanecem fora do primeiro produto. Não existe Pix, pagamento na
@@ -99,6 +109,7 @@ src/
 │   ├── layout.tsx
 │   └── page.tsx
 ├── dominios/autenticacao/
+├── dominios/pedidos/
 ├── dominios/unidades/
 ├── infraestrutura/
 │   ├── ambiente/
@@ -119,7 +130,7 @@ continuam sendo criados apenas pela primeira fatia que os exigir.
 Autenticação, fila administrativa, configuração de entrega, cardápio administrativo e
 a integração CORS/CSRF local já estão no branch principal do backend. A
 [PR #4 do backend](https://github.com/patricteixeira/delivery-belo-back/pull/4) foi
-integrada e validada antes do início do M3.
+integrada e validada antes do início dos módulos operacionais.
 
 A matriz de rotas, permissões, cache e erros está em
 [`docs/CONTRATOS-API.md`](docs/CONTRATOS-API.md).

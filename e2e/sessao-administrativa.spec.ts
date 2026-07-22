@@ -38,9 +38,16 @@ const contextoMultiplasUnidades = {
   ],
 };
 
+type EstadoOperacionalE2e =
+  | "confirmado"
+  | "em_preparo"
+  | "pronto"
+  | "concluido";
+
 interface CenarioAutenticacao {
   contexto?: typeof contextoMultiplasUnidades;
   autenticadoInicialmente?: boolean;
+  filaVazia?: boolean;
 }
 
 function responderPreflight(route: Route) {
@@ -59,6 +66,7 @@ async function simularApiAutenticacao(
   {
     contexto = contextoSessao,
     autenticadoInicialmente = false,
+    filaVazia = true,
   }: CenarioAutenticacao = {},
 ) {
   let autenticado = autenticadoInicialmente;
@@ -136,6 +144,139 @@ async function simularApiAutenticacao(
 
     await route.abort("failed");
   });
+
+  if (filaVazia) {
+    await page.route(
+      `${origemApi}/api/administracao/unidades/**`,
+      async (route) => {
+        if (route.request().method() === "OPTIONS") {
+          await responderPreflight(route);
+          return;
+        }
+
+        const caminho = new URL(route.request().url()).pathname;
+        if (
+          route.request().method() === "GET" &&
+          caminho.endsWith("/pedidos/")
+        ) {
+          const slug = caminho.split("/")[4] ?? "bh";
+          await route.fulfill({
+            status: 200,
+            headers: cabecalhosCors,
+            json: {
+              unidade: {
+                id: slug === "savassi" ? 2 : 1,
+                nome:
+                  slug === "savassi" ? "Belô Café Savassi" : "Belô Café BH",
+                slug,
+              },
+              pedidos: [],
+            },
+          });
+          return;
+        }
+
+        await route.abort("failed");
+      },
+    );
+  }
+}
+
+async function simularFilaOperacional(page: Page) {
+  let estado: EstadoOperacionalE2e = "confirmado";
+  const pedidoBase = {
+    id: 42,
+    numero: "BH-042",
+    tipo_entrega: "entrega",
+    cliente: { nome: "Maria Silva", telefone: "+5531999999999" },
+    endereco: {
+      cep: "30110-000",
+      logradouro: "Rua da Bahia",
+      numero: "100",
+      complemento: "Sala 2",
+      bairro: "Centro",
+      cidade: "Belo Horizonte",
+    },
+    observacoes: "Entregar na recepção",
+    valores: {
+      subtotal: "30.00",
+      desconto: "0.00",
+      taxa_entrega: "0.00",
+      total: "30.00",
+    },
+    tempo_estimado_min: 20,
+    itens: [
+      {
+        id: 81,
+        nome: "Pão de queijo recheado",
+        preco_unitario: "12.00",
+        quantidade: 2,
+        observacao: "Sem cebola",
+        adicionais: [
+          { id: 95, nome: "Queijo extra", acrescimo_preco: "3.00" },
+        ],
+      },
+    ],
+    criado_em: "2026-07-14T12:30:00-03:00",
+    atualizado_em: "2026-07-14T12:31:00-03:00",
+  };
+
+  await page.route(
+    `${origemApi}/api/administracao/unidades/**`,
+    async (route) => {
+      const requisicao = route.request();
+      const caminho = new URL(requisicao.url()).pathname;
+
+      if (requisicao.method() === "OPTIONS") {
+        await responderPreflight(route);
+        return;
+      }
+
+      if (
+        requisicao.method() === "GET" &&
+        caminho === "/api/administracao/unidades/bh/pedidos/"
+      ) {
+        await route.fulfill({
+          status: 200,
+          headers: cabecalhosCors,
+          json: {
+            unidade: { id: 1, nome: "Belô Café BH", slug: "bh" },
+            pedidos:
+              estado === "concluido" ? [] : [{ ...pedidoBase, estado }],
+          },
+        });
+        return;
+      }
+
+      if (
+        requisicao.method() === "PATCH" &&
+        caminho ===
+          "/api/administracao/unidades/bh/pedidos/42/estado/"
+      ) {
+        expect(requisicao.headers()["x-csrftoken"]).toBe("token-rotacionado");
+        const corpo = requisicao.postDataJSON() as {
+          estado: EstadoOperacionalE2e;
+        };
+        const transicoes: Record<EstadoOperacionalE2e, EstadoOperacionalE2e> = {
+          confirmado: "em_preparo",
+          em_preparo: "pronto",
+          pronto: "concluido",
+          concluido: "concluido",
+        };
+        const proximoEstado = transicoes[estado];
+        expect(corpo).toEqual({ estado: proximoEstado });
+        estado = proximoEstado;
+        await route.fulfill({
+          status: 200,
+          headers: cabecalhosCors,
+          json: { ...pedidoBase, estado },
+        });
+        return;
+      }
+
+      await route.abort("failed");
+    },
+  );
 }
 
 test("entra, retoma a sessão após recarga e confirma a saída", async ({
@@ -164,7 +305,7 @@ test("entra, retoma a sessão após recarga e confirma a saída", async ({
     page.getByRole("heading", { level: 1, name: "Belô Café BH" }),
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { level: 2, name: "Pedidos" }),
+    page.getByRole("heading", { level: 2, name: "Fila de pedidos" }),
   ).toBeVisible();
 
   await page.reload();
@@ -231,7 +372,9 @@ test("bloqueia slug não vinculado antes de montar o módulo", async ({ page }) 
       name: "Você não tem acesso a esta unidade",
     }),
   ).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Pedidos" })).toHaveCount(0);
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Fila de pedidos" }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("link", { name: "Ir para Belô Café BH" }),
   ).toBeVisible();
@@ -263,4 +406,52 @@ test("mantém a entrada acessível e sem rolagem horizontal", async ({ page }) =
 
   expect(resultadoAcessibilidade.violations).toEqual([]);
   expect(possuiRolagemHorizontal).toBe(false);
+});
+
+test("leva um pedido por todo o fluxo humano e mantém o quadro acessível", async ({
+  page,
+}) => {
+  await simularApiAutenticacao(page, { filaVazia: false });
+  await simularFilaOperacional(page);
+
+  await page.goto("/administracao");
+  await page.getByRole("textbox", { name: "Identificador" }).fill("maria");
+  await page.getByLabel("Senha").fill("segredo");
+  await page.getByRole("button", { name: "Entrar" }).click();
+
+  await expect(page).toHaveURL(/\/administracao\/bh\/pedidos$/);
+  await expect(
+    page.getByLabel("Pedidos confirmados").getByText("BH-042", { exact: true }),
+  ).toBeVisible();
+  await page.getByText("Ver detalhes do pedido BH-042").click();
+  await expect(page.getByText("Maria Silva")).toBeVisible();
+  await expect(page.getByText("Queijo extra (+ R$ 3,00)")).toBeVisible();
+
+  const resultadoAcessibilidade = await new AxeBuilder({ page }).analyze();
+  const possuiRolagemHorizontal = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(resultadoAcessibilidade.violations).toEqual([]);
+  expect(possuiRolagemHorizontal).toBe(false);
+
+  await page
+    .getByRole("button", { name: "Iniciar preparo do pedido BH-042" })
+    .click();
+  await expect(
+    page.getByLabel("Pedidos em preparo").getByText("BH-042", { exact: true }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Marcar como pronto o pedido BH-042" })
+    .click();
+  await expect(
+    page.getByLabel("Pedidos prontos").getByText("BH-042", { exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("button", { name: "Concluir pedido BH-042" }).click();
+  await expect(page.getByText("Retirar BH-042 da fila operacional?")).toBeVisible();
+  await page.getByRole("button", { name: "Confirmar conclusão" }).click();
+
+  await expect(page.getByText("Nenhum pedido aguardando ação")).toBeVisible();
+  await expect(page.getByText("BH-042", { exact: true })).toHaveCount(0);
 });

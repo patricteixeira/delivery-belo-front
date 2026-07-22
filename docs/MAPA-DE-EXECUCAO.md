@@ -1,7 +1,7 @@
 # Mapa de execução do frontend
 
-**Estado em 22 de julho de 2026:** M0, M1, M2 e M3 implementados e validados localmente;
-a fila operacional de pedidos forma o próximo marco.
+**Estado em 22 de julho de 2026:** M0, M1, M2, M3 e M4 implementados e validados;
+a configuração de entrega por unidade forma o próximo marco.
 
 O mapa ordena fatias verticais verificáveis. Cada item de código segue Red, Green,
 Refactor e termina com documentação coerente.
@@ -80,7 +80,7 @@ Gate:
 
 ## M3 — Shell administrativo e unidade
 
-**Estado:** implementado e validado localmente; integração sujeita à CI da PR.
+**Estado:** implementado, integrado e verde no branch principal.
 
 Objetivo: estabelecer navegação e isolamento por unidade.
 
@@ -107,11 +107,12 @@ Evidência desta fatia:
 - múltiplas unidades exigem escolha explícita e troca deliberada;
 - ausência de vínculo e `slug` inválido não montam o conteúdo da unidade;
 - gerente vê a navegação administrativa e atendente recebe apenas pedidos;
-- `35` testes Vitest e `10` cenários Playwright passam em desktop e celular.
+- a fatia permanece coberta na suíte consolidada de `55` testes Vitest e `12` execuções
+  Playwright em desktop e celular.
 
 ## M4 — Fila operacional de pedidos
 
-**Estado:** próximo marco.
+**Estado:** implementado e validado.
 
 Objetivo: permitir que a unidade acompanhe e avance pedidos com segurança.
 
@@ -135,6 +136,22 @@ Gate:
 - pedido concluído sai da fila só após sucesso;
 - E2E cobre um pedido por todo o fluxo humano;
 - polling não causa anúncio assistivo repetitivo.
+
+Evidência desta fatia:
+
+- leitura por unidade agrupada nas raias Confirmados, Em preparo e Prontos sem perder
+  a ordem FIFO;
+- detalhes usam exclusivamente snapshots do pedido, sem reler o cardápio;
+- polling de 10 segundos pausa fora da aba visível ou offline, com atualização manual,
+  por foco e por reconexão;
+- mutações aguardam a resposta, afetam somente o cartão acionado e nunca repetem
+  automaticamente;
+- conflito refaz a leitura, expiração retorna à entrada e dados anteriores permanecem
+  legíveis offline;
+- gerente/administrador pode cancelar `criado` com motivo; atendente apenas consulta e
+  nenhum papel recebe `criado -> confirmado`;
+- Playwright leva um pedido por todo o fluxo humano em desktop e celular, com axe e sem
+  rolagem horizontal.
 
 ## M5 — Configuração de entrega
 
@@ -209,7 +226,7 @@ Gate do primeiro marco:
 - nenhum item futuro aparece como capacidade pronta;
 - limitações de produção estão explicitamente registradas.
 
-## Dependências externas que não bloqueiam M1–M4
+## Dependências externas que não bloqueiam M1–M6
 
 - provedor e meio de pagamento online;
 - domínio e hospedagem finais;
@@ -223,6 +240,6 @@ as decisões externas acima não bloqueiam seus marcos de frontend.
 
 ## Próxima ação executável
 
-Começar **M4 — Fila operacional de pedidos** pela leitura FIFO da unidade já validada,
-agrupando `confirmado`, `em_preparo` e `pronto` sem reordenar a resposta. Em seguida,
-cobrir estados carregando, vazio, erro e offline antes de introduzir polling e mutações.
+Começar **M5 — Configuração de entrega** pela autorização visual e leitura do estado
+completo da unidade. Em seguida, construir por TDD os modos fixo, grátis e por faixa,
+preservando strings monetárias e rascunhos até a confirmação do backend.
