@@ -55,7 +55,7 @@ estão fixadas no lockfile e dependências futuras entram somente no primeiro us
 
 ## D-FE-007 — TanStack Query administra estado remoto
 
-**Status:** decidida e iniciada pela sessão no M2 em 22 de julho de 2026.
+**Status:** decidida e aplicada à sessão no M2 e à fila no M4 em 22 de julho de 2026.
 
 Sessão, fila, configuração e cardápio usam TanStack Query. Chaves incluem unidade e
 filtros. O quadro consulta a fila a cada 10 segundos na aba visível, refaz a leitura ao
@@ -88,7 +88,7 @@ Cobertura percentual é sinal auxiliar, não substituto de cenários comportamen
 
 ## D-FE-010 — Sucesso crítico só existe após resposta do servidor
 
-**Status:** decidida em 22 de julho de 2026.
+**Status:** decidida e aplicada à fila no M4 em 22 de julho de 2026.
 
 Transições de pedidos, alterações de entrega e mutações de cardápio não mostram sucesso
 otimista. A ação entra em progresso, aguarda a resposta, invalida o recurso correto e
@@ -112,13 +112,13 @@ verificação manual continua obrigatória.
 
 ## D-FE-013 — Identidade visual sem template de dashboard
 
-**Status:** decidida e validada na entrada do M2 em 22 de julho de 2026.
+**Status:** decidida e validada na entrada do M2 e na fila do M4 em 22 de julho de 2026.
 
 O painel deve comunicar a identidade do Belô Café com tipografia, ritmo, cor e materiais
 próprios, sem reproduzir dashboards SaaS genéricos. Autoria visual não pode competir com
 legibilidade operacional. A entrada confirmou uma direção editorial e tátil com
-contraste quente, tipografia própria e materialidade contida; as telas operacionais
-devem evoluir esses tokens sem copiar uma biblioteca.
+contraste quente, tipografia própria e materialidade contida; a fila evoluiu esses
+tokens como trilho de comandas, com três raias responsivas e ações textuais explícitas.
 
 ## D-FE-014 — Integração do contrato é confirmada antes do consumo
 

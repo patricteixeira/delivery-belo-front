@@ -9,6 +9,7 @@ import {
   EstadoRetomadaSessao,
 } from "@/dominios/autenticacao/estados-sessao";
 import { useSessaoAdministrativa } from "@/dominios/autenticacao/usar-sessao-administrativa";
+import { ProvedorUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import {
   nomesPapeis,
   podeAdministrarUnidade,
@@ -117,7 +118,7 @@ export function ShellAdministrativo({
       </aside>
 
       <main className="conteudo-shell" key={unidade.slug}>
-        {children}
+        <ProvedorUnidadeAtual unidade={unidade}>{children}</ProvedorUnidadeAtual>
       </main>
 
       <ErroSaidaSessao mutacao={mutacaoSaida} />

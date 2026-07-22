@@ -1,0 +1,369 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+
+import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
+import {
+  alterarEstadoPedido,
+  consultarFilaPedidos,
+} from "@/dominios/pedidos/api-pedidos";
+import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
+import {
+  agruparFilaOperacional,
+  substituirPedidoPreservandoFila,
+} from "@/dominios/pedidos/regras-fila";
+import type {
+  AlteracaoEstadoPedido,
+  EstadoFila,
+  PedidoAdministrativo,
+  RespostaFilaPedidos,
+} from "@/dominios/pedidos/tipos";
+import { ErroApi } from "@/infraestrutura/api/cliente-api";
+
+export const INTERVALO_ATUALIZACAO_FILA_MS = 10_000;
+
+export function obterIntervaloAtualizacaoFila(visivel: boolean, online: boolean) {
+  return visivel && online ? INTERVALO_ATUALIZACAO_FILA_MS : false;
+}
+
+function useEstadoConexao() {
+  const [online, setOnline] = useState(() =>
+    typeof navigator === "undefined" ? true : navigator.onLine,
+  );
+
+  useEffect(() => {
+    const marcarOnline = () => setOnline(true);
+    const marcarOffline = () => setOnline(false);
+    window.addEventListener("online", marcarOnline);
+    window.addEventListener("offline", marcarOffline);
+    return () => {
+      window.removeEventListener("online", marcarOnline);
+      window.removeEventListener("offline", marcarOffline);
+    };
+  }, []);
+
+  return online;
+}
+
+function chaveFila(slugUnidade: string, estado?: EstadoFila) {
+  return ["pedidos", slugUnidade, { estado: estado ?? null }] as const;
+}
+
+function nomeEstado(estado: PedidoAdministrativo["estado"]) {
+  const nomes: Record<PedidoAdministrativo["estado"], string> = {
+    criado: "Criado",
+    confirmado: "Confirmados",
+    em_preparo: "Em preparo",
+    pronto: "Prontos",
+    concluido: "Concluído",
+    cancelado: "Cancelado",
+  };
+  return nomes[estado];
+}
+
+interface VariaveisAlteracao {
+  pedido: PedidoAdministrativo;
+  alteracao: AlteracaoEstadoPedido;
+}
+
+interface PropriedadesRaia {
+  titulo: string;
+  nomeAcessivel: string;
+  pedidos: PedidoAdministrativo[];
+  carregando: boolean;
+  renderizarPedido: (pedido: PedidoAdministrativo) => React.ReactNode;
+}
+
+function RaiaPedidos({
+  titulo,
+  nomeAcessivel,
+  pedidos,
+  carregando,
+  renderizarPedido,
+}: PropriedadesRaia) {
+  return (
+    <section className="raia-pedidos" aria-label={nomeAcessivel}>
+      <header>
+        <h3>{titulo}</h3>
+        <span aria-label={`${pedidos.length} ${pedidos.length === 1 ? "pedido" : "pedidos"}`}>
+          {String(pedidos.length).padStart(2, "0")}
+        </span>
+      </header>
+      <div className="corpo-raia-pedidos">
+        {carregando ? <div className="esqueleto-pedido" aria-hidden="true" /> : null}
+        {!carregando && !pedidos.length ? <p className="raia-vazia">Nenhum nesta etapa</p> : null}
+        {pedidos.map(renderizarPedido)}
+      </div>
+    </section>
+  );
+}
+
+export function QuadroPedidos() {
+  const unidade = useUnidadeAtual();
+  const roteador = useRouter();
+  const clienteConsultas = useQueryClient();
+  const online = useEstadoConexao();
+  const [estadoFiltrado, setEstadoFiltrado] = useState<EstadoFila | undefined>();
+  const [mensagem, setMensagem] = useState<
+    { tipo: "sucesso" | "erro"; texto: string } | undefined
+  >();
+  const chaveConsulta = chaveFila(unidade.slug, estadoFiltrado);
+  const consulta = useQuery({
+    queryKey: chaveConsulta,
+    queryFn: () => consultarFilaPedidos(unidade.slug, estadoFiltrado),
+    refetchInterval: () =>
+      obterIntervaloAtualizacaoFila(
+        document.visibilityState === "visible",
+        navigator.onLine,
+      ),
+    refetchIntervalInBackground: false,
+  });
+  const sessaoExpirada =
+    consulta.error instanceof ErroApi &&
+    consulta.error.codigo === "NAO_AUTENTICADO";
+
+  const mutacao = useMutation({
+    mutationFn: ({ pedido, alteracao }: VariaveisAlteracao) =>
+      alterarEstadoPedido(unidade.slug, pedido.id, alteracao),
+    onSuccess: (pedidoAtualizado, variaveis) => {
+      clienteConsultas.setQueryData<RespostaFilaPedidos>(
+        chaveConsulta,
+        (respostaAtual) => {
+          if (!respostaAtual) {
+            return respostaAtual;
+          }
+
+          const permaneceNaVisao = estadoFiltrado === "criado"
+            ? pedidoAtualizado.estado === "criado"
+            : ["confirmado", "em_preparo", "pronto"].includes(
+                pedidoAtualizado.estado,
+              );
+          return {
+            ...respostaAtual,
+            pedidos: permaneceNaVisao
+              ? substituirPedidoPreservandoFila(
+                  respostaAtual.pedidos,
+                  pedidoAtualizado,
+                )
+              : respostaAtual.pedidos.filter(
+                  (pedido) => pedido.id !== pedidoAtualizado.id,
+                ),
+          };
+        },
+      );
+      setMensagem({
+        tipo: "sucesso",
+        texto:
+          pedidoAtualizado.estado === "cancelado"
+            ? `${variaveis.pedido.numero} foi cancelado.`
+            : pedidoAtualizado.estado === "concluido"
+              ? `${variaveis.pedido.numero} foi concluído e saiu da fila.`
+              : `${variaveis.pedido.numero} avançou para ${nomeEstado(pedidoAtualizado.estado)}.`,
+      });
+      void clienteConsultas.invalidateQueries({
+        queryKey: ["pedidos", unidade.slug],
+      });
+    },
+    onError: (erro) => {
+      if (erro instanceof ErroApi && erro.codigo === "NAO_AUTENTICADO") {
+        clienteConsultas.clear();
+        roteador.replace(
+          `/administracao/entrar?retorno=${encodeURIComponent(`/administracao/${unidade.slug}/pedidos`)}`,
+        );
+        return;
+      }
+
+      if (erro instanceof ErroApi && erro.codigo === "TRANSICAO_INVALIDA") {
+        setMensagem({
+          tipo: "erro",
+          texto: "O pedido mudou em outro atendimento. A fila foi atualizada.",
+        });
+        void consulta.refetch();
+        return;
+      }
+
+      setMensagem({
+        tipo: "erro",
+        texto:
+          erro instanceof ErroApi && erro.codigo === "SEM_PERMISSAO"
+            ? "Seu vínculo não permite esta ação. A sessão continua ativa."
+            : "Não foi possível atualizar o pedido. O cartão foi preservado.",
+      });
+    },
+  });
+
+  useEffect(() => {
+    if (sessaoExpirada) {
+      clienteConsultas.clear();
+      roteador.replace(
+        `/administracao/entrar?retorno=${encodeURIComponent(`/administracao/${unidade.slug}/pedidos`)}`,
+      );
+    }
+  }, [clienteConsultas, roteador, sessaoExpirada, unidade.slug]);
+
+  const pedidos = useMemo(() => consulta.data?.pedidos ?? [], [consulta.data]);
+  const raias = useMemo(() => agruparFilaOperacional(pedidos), [pedidos]);
+  const emMutacao = mutacao.isPending ? mutacao.variables.pedido.id : undefined;
+  const ultimaAtualizacao = consulta.dataUpdatedAt
+    ? new Intl.DateTimeFormat("pt-BR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+      }).format(new Date(consulta.dataUpdatedAt))
+    : "—";
+
+  function alterarPedido(
+    pedido: PedidoAdministrativo,
+    alteracao: AlteracaoEstadoPedido,
+  ) {
+    setMensagem(undefined);
+    mutacao.mutate({ pedido, alteracao });
+  }
+
+  function renderizarPedido(pedido: PedidoAdministrativo) {
+    return (
+      <CartaoPedido
+        key={pedido.id}
+        pedido={pedido}
+        papel={unidade.papel}
+        online={online}
+        emMutacao={emMutacao === pedido.id}
+        alterarEstado={(alteracao) => alterarPedido(pedido, alteracao)}
+      />
+    );
+  }
+
+  if (sessaoExpirada) {
+    return <p className="retomada-fila" role="status">Retomando seu acesso seguro…</p>;
+  }
+
+  const erroConhecido = consulta.error instanceof ErroApi ? consulta.error : undefined;
+
+  return (
+    <section className="modulo-fila" aria-labelledby="titulo-fila-pedidos">
+      <header className="cabecalho-fila">
+        <div>
+          <p className="rotulo-marco">Fluxo da casa</p>
+          <h2 id="titulo-fila-pedidos">Fila de pedidos</h2>
+          <p>O que exige ação agora, em ordem de chegada.</p>
+        </div>
+        <div className="sincronizacao-fila">
+          <p>Atualizado às <time>{ultimaAtualizacao}</time></p>
+          <button
+            type="button"
+            disabled={consulta.isFetching || !online}
+            onClick={() => void consulta.refetch()}
+          >
+            {consulta.isFetching && !consulta.isPending ? "Atualizando…" : "Atualizar agora"}
+          </button>
+        </div>
+      </header>
+
+      <div className="filtros-fila" aria-label="Visão da fila">
+        <button
+          type="button"
+          aria-pressed={!estadoFiltrado}
+          onClick={() => setEstadoFiltrado(undefined)}
+        >
+          Em operação
+        </button>
+        <button
+          type="button"
+          aria-pressed={estadoFiltrado === "criado"}
+          onClick={() => setEstadoFiltrado("criado")}
+        >
+          Pedidos criados
+        </button>
+      </div>
+
+      {!online ? (
+        <p className="faixa-offline" role="alert">
+          Sem conexão. A fila pode estar desatualizada; as ações estão pausadas.
+        </p>
+      ) : null}
+
+      {mensagem ? (
+        <p
+          className={`mensagem-fila mensagem-fila--${mensagem.tipo}`}
+          role={mensagem.tipo === "erro" ? "alert" : "status"}
+        >
+          {mensagem.texto}
+        </p>
+      ) : null}
+
+      {consulta.isPending ? (
+        <p className="somente-leitores" role="status" aria-label="Carregando fila de pedidos">
+          Carregando fila de pedidos
+        </p>
+      ) : null}
+
+      {consulta.isError && !sessaoExpirada ? (
+        <section className="erro-fila" role="alert">
+          <p className="rotulo-marco">
+            {erroConhecido?.codigo === "SEM_PERMISSAO" ? "Acesso restrito" : "Fila interrompida"}
+          </p>
+          <h3>
+            {erroConhecido?.codigo === "SEM_PERMISSAO"
+              ? "Seu vínculo não permite consultar esta fila."
+              : erroConhecido?.codigo === "NAO_ENCONTRADO"
+                ? "A unidade não está disponível."
+                : "Não foi possível carregar os pedidos."}
+          </h3>
+          {!erroConhecido || !["SEM_PERMISSAO", "NAO_ENCONTRADO"].includes(erroConhecido.codigo) ? (
+            <button type="button" onClick={() => void consulta.refetch()}>
+              Tentar novamente
+            </button>
+          ) : null}
+        </section>
+      ) : estadoFiltrado === "criado" ? (
+        <section className="pedidos-criados" aria-labelledby="titulo-pedidos-criados">
+          <header>
+            <div>
+              <h3 id="titulo-pedidos-criados">Pedidos criados</h3>
+              <p>Aguardam confirmação automática do pagamento. O painel não confirma manualmente.</p>
+            </div>
+            <span>{pedidos.length} {pedidos.length === 1 ? "pedido" : "pedidos"}</span>
+          </header>
+          {!consulta.isPending && !pedidos.length ? (
+            <p className="estado-vazio-fila">Nenhum pedido criado no momento</p>
+          ) : null}
+          <div className="lista-pedidos-criados">{pedidos.map(renderizarPedido)}</div>
+        </section>
+      ) : (
+        <>
+          {!consulta.isPending && !pedidos.length ? (
+            <div className="estado-vazio-fila">
+              <strong>Nenhum pedido aguardando ação</strong>
+              <span>A casa está em dia. A fila será consultada novamente em segundo plano.</span>
+            </div>
+          ) : null}
+          <div className="quadro-raias">
+            <RaiaPedidos
+              titulo="Confirmados"
+              nomeAcessivel="Pedidos confirmados"
+              pedidos={raias.confirmado}
+              carregando={consulta.isPending}
+              renderizarPedido={renderizarPedido}
+            />
+            <RaiaPedidos
+              titulo="Em preparo"
+              nomeAcessivel="Pedidos em preparo"
+              pedidos={raias.em_preparo}
+              carregando={consulta.isPending}
+              renderizarPedido={renderizarPedido}
+            />
+            <RaiaPedidos
+              titulo="Prontos"
+              nomeAcessivel="Pedidos prontos"
+              pedidos={raias.pronto}
+              carregando={consulta.isPending}
+              renderizarPedido={renderizarPedido}
+            />
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
