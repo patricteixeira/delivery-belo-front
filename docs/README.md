@@ -1,8 +1,8 @@
 # Índice da documentação do frontend
 
-Esta pasta é a fonte de planejamento e especificação do painel frontend. O código ainda
-não foi iniciado; por isso, os documentos separam claramente comportamento decidido,
-contrato disponível e capacidade futura.
+Esta pasta é a fonte de planejamento e especificação do painel frontend. A fundação
+executável M1 já existe; os documentos separam comportamento implementado, contrato
+disponível, próximo marco e capacidade futura.
 
 ## Ordem de leitura
 
@@ -12,7 +12,7 @@ contrato disponível e capacidade futura.
 4. [`UX-PAINEL.md`](UX-PAINEL.md) — experiência operacional de cada tela.
 5. [`ACESSIBILIDADE.md`](ACESSIBILIDADE.md) — critérios verificáveis de inclusão.
 6. [`SEGURANCA.md`](SEGURANCA.md) — sessão, CSRF, privacidade e gates.
-7. [`TESTES.md`](TESTES.md) — TDD, matriz de cenários e comandos planejados.
+7. [`TESTES.md`](TESTES.md) — TDD, matriz de cenários e comandos executáveis.
 8. [`MAPA-DE-EXECUCAO.md`](MAPA-DE-EXECUCAO.md) — sequência de implementação e aceite.
 
 ## Documentos de entrada

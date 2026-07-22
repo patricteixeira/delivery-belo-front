@@ -1,7 +1,7 @@
 # Mapa de execução do frontend
 
-**Estado em 22 de julho de 2026:** documentação fundacional concluída; código da
-aplicação ainda não iniciado.
+**Estado em 22 de julho de 2026:** documentação e fundação executável concluídas; M2 de
+cliente HTTP, CSRF e sessão é o próximo marco.
 
 O mapa ordena fatias verticais verificáveis. Cada item de código segue Red, Green,
 Refactor e termina com documentação coerente.
@@ -23,6 +23,8 @@ Gate: nenhuma referência vigente a pagamento na retirada, Pix, checkout existen
 rotas antigas ou catálogo compartilhado.
 
 ## M1 — Scaffold executável e gates
+
+**Estado:** implementado. A integração exige CI verde.
 
 Objetivo: criar a menor aplicação Next.js executável com qualidade automática.
 
@@ -207,7 +209,7 @@ acima.
 
 ## Próxima ação executável
 
-Começar **M1 — Scaffold executável e gates**. A primeira alteração de aplicação deve
-ser um teste de fumaça em Red, seguida do mínimo de Next.js necessário para fazê-lo
-passar. Não iniciar a fila por mocks antes de cliente HTTP, sessão e unidade estarem
-provados.
+Começar **M2 — Cliente HTTP, CSRF e sessão** pelo contrato de uma leitura com
+`credentials: "include"` e erro normalizado. Em seguida, provar o bootstrap CSRF, login,
+rotação do token, sessão e logout. Não iniciar a fila por mocks antes de sessão e unidade
+estarem provados.
