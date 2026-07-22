@@ -38,7 +38,7 @@ monetários atravessam a fronteira como strings decimais.
 
 ## D-FE-005 — Sessão Django e CSRF, sem token persistido
 
-**Status:** decidida em 22 de julho de 2026.
+**Status:** decidida e implementada no M2 em 22 de julho de 2026.
 
 Todas as chamadas usam `credentials: "include"`. Login e mutações enviam o cookie
 `csrftoken` no cabeçalho `X-CSRFToken`. A sessão permanece em cookie HttpOnly; não se
@@ -46,7 +46,7 @@ usa JWT nem armazenamento persistente do navegador.
 
 ## D-FE-006 — Next.js App Router com TypeScript estrito
 
-**Status:** decidida em 22 de julho de 2026.
+**Status:** decidida e implementada no M1 em 22 de julho de 2026.
 
 A fundação usa Node.js 24.14.1, npm 11.11.0, Next.js 16.2.11, React 19.2.8, App Router e
 TypeScript 6.0.3 em modo estrito. Tailwind CSS acelera composição, mas tokens e
@@ -55,7 +55,7 @@ estão fixadas no lockfile e dependências futuras entram somente no primeiro us
 
 ## D-FE-007 — TanStack Query administra estado remoto
 
-**Status:** decidida em 22 de julho de 2026.
+**Status:** decidida e iniciada pela sessão no M2 em 22 de julho de 2026.
 
 Sessão, fila, configuração e cardápio usam TanStack Query. Chaves incluem unidade e
 filtros. O quadro consulta a fila a cada 10 segundos na aba visível, refaz a leitura ao
@@ -67,7 +67,7 @@ exigirá decisão separada.
 
 ## D-FE-008 — Formulários explícitos, sem duplicar a autoridade
 
-**Status:** decidida em 22 de julho de 2026.
+**Status:** decidida e iniciada pela entrada no M2 em 22 de julho de 2026.
 
 React Hook Form organiza formulários e Zod valida formatos de fronteira. Regras
 replicadas por usabilidade não são tratadas como segurança e devem refletir o contrato do
@@ -112,12 +112,13 @@ verificação manual continua obrigatória.
 
 ## D-FE-013 — Identidade visual sem template de dashboard
 
-**Status:** decidida em 22 de julho de 2026.
+**Status:** decidida e validada na entrada do M2 em 22 de julho de 2026.
 
 O painel deve comunicar a identidade do Belô Café com tipografia, ritmo, cor e materiais
 próprios, sem reproduzir dashboards SaaS genéricos. Autoria visual não pode competir com
-legibilidade operacional. A direção final será testada na primeira fatia visual e
-registrada em tokens, não presumida por uma biblioteca.
+legibilidade operacional. A entrada confirmou uma direção editorial e tátil com
+contraste quente, tipografia própria e materialidade contida; as telas operacionais
+devem evoluir esses tokens sem copiar uma biblioteca.
 
 ## D-FE-014 — Contratos em PR não são confundidos com publicação
 

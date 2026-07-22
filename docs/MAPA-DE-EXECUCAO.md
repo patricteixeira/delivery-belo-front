@@ -1,7 +1,7 @@
 # Mapa de execução do frontend
 
-**Estado em 22 de julho de 2026:** documentação e fundação executável concluídas; M2 de
-cliente HTTP, CSRF e sessão é o próximo marco.
+**Estado em 22 de julho de 2026:** M0, M1 e M2 implementados e validados localmente;
+shell administrativo e contexto de unidade formam o próximo marco.
 
 O mapa ordena fatias verticais verificáveis. Cada item de código segue Red, Green,
 Refactor e termina com documentação coerente.
@@ -54,6 +54,8 @@ Gate:
 
 ## M2 — Cliente HTTP, CSRF e sessão
 
+**Estado:** implementado; aceite local concluído e integração sujeita à CI da PR.
+
 Objetivo: provar a fronteira real com o backend.
 
 Sequência TDD:
@@ -77,6 +79,8 @@ Gate:
 - E2E de entrar, recarregar e sair passa.
 
 ## M3 — Shell administrativo e unidade
+
+**Estado:** próximo marco.
 
 Objetivo: estabelecer navegação e isolamento por unidade.
 
@@ -209,7 +213,8 @@ acima.
 
 ## Próxima ação executável
 
-Começar **M2 — Cliente HTTP, CSRF e sessão** pelo contrato de uma leitura com
-`credentials: "include"` e erro normalizado. Em seguida, provar o bootstrap CSRF, login,
-rotação do token, sessão e logout. Não iniciar a fila por mocks antes de sessão e unidade
-estarem provados.
+Começar **M3 — Shell administrativo e unidade** pelo comportamento de uma única unidade
+ativa, que encaminha a pessoa para `/administracao/{slug_unidade}/pedidos`. Em seguida,
+provar múltiplas unidades, ausência de vínculo, slug inválido, navegação por papel e
+limpeza visual na troca. Não iniciar a fila antes de o contexto explícito de unidade
+estar verde.

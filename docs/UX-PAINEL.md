@@ -1,7 +1,8 @@
 # Especificação de UX do painel
 
-**Estado:** comportamento decidido para o primeiro marco; direção visual será provada na
-primeira fatia executável.
+**Estado:** comportamento decidido para o primeiro marco; direção editorial e tátil da
+entrada foi provada no M2, enquanto shell e módulos operacionais permanecem por validar
+nas fatias correspondentes.
 
 ## 1. Princípio do produto
 

@@ -2,6 +2,8 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/public-sans";
 import type { Metadata } from "next";
 
+import { ProvedorConsultas } from "@/provedores/provedor-consultas";
+
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,7 +22,9 @@ interface PropriedadesLayoutRaiz {
 export default function LayoutRaiz({ children }: PropriedadesLayoutRaiz) {
   return (
     <html lang="pt-BR">
-      <body>{children}</body>
+      <body>
+        <ProvedorConsultas>{children}</ProvedorConsultas>
+      </body>
     </html>
   );
 }
