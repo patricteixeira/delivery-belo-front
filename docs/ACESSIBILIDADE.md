@@ -100,6 +100,10 @@ Automática:
 - `axe` nos fluxos principais;
 - Playwright para foco, teclado e estados dinâmicos.
 
+No aceite automatizado do M6, os fluxos do cardápio passaram no Chromium em 1440×900 e
+390×844 sem violações do axe e sem rolagem horizontal. Isso não substitui a rodada
+manual do M7 descrita abaixo.
+
 Manual:
 
 - somente teclado;

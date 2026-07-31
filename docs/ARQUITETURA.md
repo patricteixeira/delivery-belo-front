@@ -1,8 +1,8 @@
 # Arquitetura do frontend
 
 **Estado:** fundação M1, autenticação M2, shell/contexto de unidade M3, fila operacional
-M4 e configuração de entrega M5 executáveis em 31 de julho de 2026; a gestão do
-cardápio começa no M6.
+M4, configuração de entrega M5 e cardápio administrativo M6 executáveis em 31 de julho
+de 2026.
 
 Este documento descreve a primeira arquitetura executável do painel administrativo. Ele
 não apresenta checkout, pagamento ou site público como partes já existentes.
@@ -65,13 +65,14 @@ backend revalida a autorização em toda chamada.
 
 ## 4. Estrutura
 
-### Estrutura executável até M5
+### Estrutura executável até M6
 
 ```text
 src/
 ├── app/
 │   ├── administracao/
 │   │   ├── [slug_unidade]/
+│   │   │   ├── cardapio/page.tsx
 │   │   │   ├── configuracao-entrega/page.tsx
 │   │   │   └── pedidos/page.tsx
 │   │   ├── entrar/page.tsx
@@ -81,6 +82,7 @@ src/
 │   └── page.tsx
 ├── dominios/
 │   ├── autenticacao/
+│   ├── cardapio/
 │   ├── configuracao-entrega/
 │   ├── pedidos/
 │   └── unidades/
@@ -98,8 +100,9 @@ A base já prova roteamento, semântica, tokens, origem da API, cliente HTTP, er
 normalizado, sessão, CSRF, entrada, retomada, saída, unidade única, escolha entre
 unidades, bloqueio de `slug` inválido, navegação por papel, fila FIFO, polling,
 transições, cancelamento por papel, configuração de atendimento/frete/estimativas,
-rascunho protegido, testes locais, E2E desktop/celular, axe e build. Pedidos e entrega
-consomem contratos administrativos reais; cardápio entra na fatia seguinte.
+cardápio hierárquico com CRUD e disponibilidade, rascunhos protegidos, testes locais,
+E2E desktop/celular, axe e build. Pedidos, entrega e cardápio consomem contratos
+administrativos publicados pelo backend.
 
 ### Evolução por domínio
 

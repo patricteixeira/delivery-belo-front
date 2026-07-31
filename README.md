@@ -5,7 +5,7 @@ backend e consome os contratos HTTP publicados por `delivery-belo-back`.
 
 ## Estado atual
 
-Em **31 de julho de 2026**, os marcos M0, M1, M2, M3, M4 e M5 estão implementados e
+Em **31 de julho de 2026**, os marcos M0, M1, M2, M3, M4, M5 e M6 estão implementados e
 validados localmente:
 
 - documentação de produto e engenharia consolidada;
@@ -40,18 +40,27 @@ validados localmente:
   unidade, com autorização de gestão, PATCH parcial e valores monetários textuais;
 - faixas validadas e normalizadas em ordem crescente, rascunho preservado em falhas,
   aviso de saída e confirmação somente após resposta do backend;
+- cardápio administrativo integral em hierarquia categoria → produto → grupo →
+  adicional, inclusive itens inativos e indisponíveis;
+- filtros de operação e indisponibilidade, CRUD contextual dos quatro recursos,
+  relações limitadas à unidade e disponibilidade rápida sem atualização otimista;
+- dinheiro preservado como string decimal, grupos validados, `RECURSO_EM_USO` explicado,
+  exclusões confirmadas e nenhuma promessa de upload de foto;
 - interface editorial e tátil validada em desktop e celular com axe;
-- `69` testes Vitest e `14` execuções Playwright passando;
-- auditoria npm sem vulnerabilidades conhecidas.
+- `87` testes Vitest e `16` execuções Playwright passando;
+- auditoria das dependências de produção sem vulnerabilidades conhecidas; a cadeia de
+  lint mantém `9` alertas altos transitivos do `minimatch`, sem correção compatível
+  indicada pelo npm e sem alcance no bundle de produção.
 
 A rota `/administracao` retoma a sessão ou conduz a
 `/administracao/entrar`. Com uma unidade, o destino é
 `/administracao/{slug_unidade}/pedidos`; com várias, a pessoa escolhe o vínculo antes de
 entrar no shell e operar a fila real da unidade. Gerentes e administradores também
-configuram o atendimento em `/administracao/{slug_unidade}/configuracao-entrega`. O
-próximo marco é **M6 — gestão administrativa do cardápio**.
+configuram o atendimento em `/administracao/{slug_unidade}/configuracao-entrega` e o
+acervo em `/administracao/{slug_unidade}/cardapio`. O próximo marco é **M7 —
+endurecimento e aceite integrado**.
 
-O M5 foi validado localmente contra a fronteira HTTP determinística do contrato. O
+M5 e M6 foram validados localmente contra a fronteira HTTP determinística dos contratos. O
 aceite integrado com o processo Django real permanece pendente enquanto o ambiente
 Docker local estiver indisponível.
 
@@ -112,6 +121,7 @@ src/
 ├── app/
 │   ├── administracao/
 │   │   ├── [slug_unidade]/
+│   │   │   ├── cardapio/page.tsx
 │   │   │   ├── configuracao-entrega/page.tsx
 │   │   │   └── pedidos/page.tsx
 │   │   ├── entrar/page.tsx
@@ -120,6 +130,7 @@ src/
 │   ├── layout.tsx
 │   └── page.tsx
 ├── dominios/autenticacao/
+├── dominios/cardapio/
 ├── dominios/configuracao-entrega/
 ├── dominios/pedidos/
 ├── dominios/unidades/

@@ -1,8 +1,8 @@
 # Especificação de UX do painel
 
 **Estado:** comportamento decidido para o primeiro marco; direção editorial e tátil da
-entrada foi provada no M2, o shell por unidade no M3, a fila operacional no M4 e a
-configuração de entrega no M5. O cardápio permanece por validar na fatia correspondente.
+entrada foi provada no M2, o shell por unidade no M3, a fila operacional no M4, a
+configuração de entrega no M5 e o cardápio administrativo no M6.
 
 ## 1. Princípio do produto
 
@@ -204,6 +204,10 @@ inválido e explica como corrigir; não troca o modo silenciosamente.
 - sair com alterações não salvas pede confirmação.
 
 ## 8. Gestão do cardápio
+
+**Estado:** implementada e validada no M6 em desktop e celular. A superfície usa um
+inventário editorial hierárquico, com ações textuais, diálogos de largura adaptável e
+confirmação contextual para exclusões.
 
 ### Hierarquia
 

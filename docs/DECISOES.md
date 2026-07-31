@@ -55,7 +55,7 @@ estão fixadas no lockfile e dependências futuras entram somente no primeiro us
 
 ## D-FE-007 — TanStack Query administra estado remoto
 
-**Status:** decidida e aplicada à sessão no M2 e à fila no M4 em 22 de julho de 2026.
+**Status:** decidida e aplicada à sessão, fila, entrega e cardápio até o M6.
 
 Sessão, fila, configuração e cardápio usam TanStack Query. Chaves incluem unidade e
 filtros. O quadro consulta a fila a cada 10 segundos na aba visível, refaz a leitura ao
@@ -67,7 +67,7 @@ exigirá decisão separada.
 
 ## D-FE-008 — Formulários explícitos, sem duplicar a autoridade
 
-**Status:** decidida e iniciada pela entrada no M2 em 22 de julho de 2026.
+**Status:** decidida e aplicada à entrada, entrega e cardápio até o M6.
 
 React Hook Form organiza formulários e Zod valida formatos de fronteira. Regras
 replicadas por usabilidade não são tratadas como segurança e devem refletir o contrato do
@@ -88,7 +88,7 @@ Cobertura percentual é sinal auxiliar, não substituto de cenários comportamen
 
 ## D-FE-010 — Sucesso crítico só existe após resposta do servidor
 
-**Status:** decidida e aplicada à fila no M4 em 22 de julho de 2026.
+**Status:** decidida e aplicada à fila, entrega e cardápio até o M6.
 
 Transições de pedidos, alterações de entrega e mutações de cardápio não mostram sucesso
 otimista. A ação entra em progresso, aguarda a resposta, invalida o recurso correto e
@@ -126,7 +126,9 @@ tokens como trilho de comandas, com três raias responsivas e ações textuais e
 
 Configuração de entrega e cardápio administrativo só avançam para aceite integrado após
 o contrato correspondente estar no branch principal do backend. A PR #4 foi integrada e
-ficou verde antes do M3; M5 e M6 ainda executarão seus fluxos contra a API real.
+ficou verde antes do M3. M5 e M6 foram comprovados contra uma fronteira HTTP
+determinística fiel a esses contratos; a repetição contra o processo Django real segue
+como gate de aceite integrado do M7.
 
 ## D-FE-015 — Infraestrutura e domínios finais permanecem abertos
 

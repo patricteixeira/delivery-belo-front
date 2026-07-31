@@ -179,6 +179,13 @@ não houver infraestrutura.
 
 ## 14. Gate de segurança para produção
 
+No aceite local do M6, `npm audit --omit=dev` não encontrou vulnerabilidades nas
+dependências de produção. A auditoria completa ainda reporta `9` alertas altos
+transitivos na cadeia de lint (`minimatch`/ESLint); o npm só oferece eliminação completa
+por uma atualização principal potencialmente incompatível. Esse risco de desenvolvimento
+permanece explícito no M7 e não deve ser ocultado nem corrigido com `--force` sem validar
+a migração.
+
 O painel só pode ser considerado pronto para produção quando:
 
 - topologia de domínios, CORS, CSRF e cookies estiver testada em HTTPS;

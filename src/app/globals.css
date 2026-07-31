@@ -1915,6 +1915,631 @@ a:focus-visible {
   width: fit-content;
 }
 
+.modulo-cardapio {
+  display: grid;
+  grid-column: 1 / -1;
+  min-width: 0;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.cabecalho-cardapio {
+  display: grid;
+  padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
+  border-bottom: 1px solid var(--linha-forte);
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  align-items: end;
+  gap: 2rem;
+}
+
+.cabecalho-cardapio h2 {
+  margin: 1.3rem 0 0;
+  font-family: var(--fonte-editorial);
+  font-size: clamp(4.8rem, 10vw, 10rem);
+  font-variation-settings: "opsz" 110, "SOFT" 22, "WONK" 1;
+  font-weight: 410;
+  letter-spacing: -0.09em;
+  line-height: 0.7;
+}
+
+.cabecalho-cardapio > div:first-child > p:last-child {
+  max-width: 42rem;
+  margin: 1.75rem 0 0;
+  color: var(--cafe-suave);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.resumo-cardapio {
+  display: grid;
+  padding: 1rem 0 0 1.1rem;
+  border-top: 1px solid var(--linha-forte);
+  border-left: 1px solid var(--linha-forte);
+  align-content: end;
+  gap: 0.2rem;
+}
+
+.resumo-cardapio > span,
+.resumo-cardapio > small {
+  color: var(--cafe-suave);
+  font-size: 0.61rem;
+  font-weight: 730;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.resumo-cardapio > strong {
+  font-family: var(--fonte-editorial);
+  font-size: 3.8rem;
+  font-weight: 440;
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+.barra-cardapio {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.filtros-cardapio {
+  display: flex;
+  border: 1px solid var(--linha-forte);
+}
+
+.filtros-cardapio button,
+.acao-principal-cardapio,
+.acao-textual-cardapio,
+.acao-perigosa-cardapio,
+.categoria-cardapio button,
+.estado-cardapio button {
+  min-height: 2.85rem;
+  padding: 0.68rem 0.95rem;
+  border: 1px solid var(--linha-forte);
+  border-radius: 0;
+  color: var(--cafe);
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.65rem;
+  font-weight: 760;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+}
+
+.filtros-cardapio button {
+  border: 0;
+  border-right: 1px solid var(--linha-forte);
+}
+
+.filtros-cardapio button:last-child {
+  border-right: 0;
+}
+
+.filtros-cardapio button.ativo {
+  color: var(--papel-claro);
+  background: var(--cafe);
+}
+
+.acao-principal-cardapio {
+  color: var(--papel-claro);
+  background: var(--cafe);
+}
+
+.acao-principal-cardapio:not(:disabled):hover,
+.categoria-cardapio button:not(:disabled):hover,
+.estado-cardapio button:hover {
+  color: var(--papel-claro);
+  background: var(--barro-escuro);
+}
+
+.mensagem-cardapio {
+  padding: 0.9rem 1rem;
+  border-left: 4px solid var(--musgo);
+  margin: 0;
+  background: rgb(86 96 74 / 9%);
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.mensagem-cardapio--erro {
+  border-left-color: var(--barro-escuro);
+  background: rgb(184 74 50 / 9%);
+}
+
+.lista-categorias-cardapio,
+.lista-produtos-cardapio,
+.lista-adicionais-cardapio {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.lista-categorias-cardapio {
+  display: grid;
+  border-top: 1px solid var(--linha-forte);
+}
+
+.categoria-cardapio {
+  display: grid;
+  padding: clamp(1.5rem, 3vw, 2.6rem) 0 clamp(2.5rem, 5vw, 5rem);
+  border-bottom: 1px solid var(--linha-forte);
+  gap: 1.6rem;
+}
+
+.categoria-cardapio > header {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 1.2rem;
+}
+
+.numero-categoria-cardapio {
+  padding-top: 0.35rem;
+  color: var(--barro-escuro);
+  font-family: var(--fonte-editorial);
+  font-size: 0.88rem;
+}
+
+.linha-titulo-cardapio {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.categoria-cardapio h3,
+.produto-cardapio h4,
+.grupo-cardapio h5 {
+  margin: 0;
+  font-family: var(--fonte-editorial);
+  font-weight: 520;
+  letter-spacing: -0.045em;
+}
+
+.categoria-cardapio h3 {
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  line-height: 0.9;
+}
+
+.categoria-cardapio > header > div > p {
+  margin: 0.65rem 0 0;
+  color: var(--cafe-suave);
+  font-size: 0.64rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.estado-registro {
+  display: inline-flex;
+  min-height: 1.55rem;
+  padding: 0.28rem 0.5rem;
+  border: 1px solid currentColor;
+  color: var(--musgo);
+  font-size: 0.54rem;
+  font-weight: 780;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  align-items: center;
+}
+
+.estado-registro.inativo,
+.estado-registro.indisponivel {
+  color: var(--barro-escuro);
+}
+
+.acoes-categoria-cardapio,
+.acoes-produto-cardapio,
+.acoes-grupo-cardapio,
+.acoes-adicional-cardapio,
+.controles-registro-cardapio {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.controles-registro-cardapio button {
+  min-height: 2.35rem;
+  padding: 0.45rem 0.62rem;
+  border-color: transparent;
+  color: var(--cafe-suave);
+}
+
+.controles-registro-cardapio button:last-child {
+  color: var(--barro-escuro);
+}
+
+.lista-produtos-cardapio {
+  display: grid;
+  margin-left: 3.7rem;
+  border-top: 1px solid var(--linha);
+}
+
+.produto-cardapio {
+  display: grid;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--linha);
+  gap: 1.25rem;
+}
+
+.cabecalho-produto-cardapio {
+  display: grid;
+  grid-template-columns: minmax(15rem, 1fr) minmax(15rem, auto);
+  align-items: start;
+  gap: 2rem;
+}
+
+.produto-cardapio h4 {
+  font-size: clamp(1.35rem, 2vw, 1.85rem);
+}
+
+.leitura-produto-cardapio > p {
+  max-width: 42rem;
+  margin: 0.55rem 0 0;
+  color: var(--cafe-suave);
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.metadados-produto-cardapio {
+  display: flex;
+  margin-top: 0.85rem;
+  color: var(--cafe-suave);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.metadados-produto-cardapio strong {
+  color: var(--cafe);
+  font-family: var(--fonte-editorial);
+  font-size: 1.05rem;
+  font-weight: 620;
+}
+
+.acao-disponibilidade-cardapio {
+  border-color: var(--cafe) !important;
+}
+
+.categoria-cardapio button:disabled,
+.acao-principal-cardapio:disabled,
+.acao-perigosa-cardapio:disabled {
+  cursor: wait;
+  opacity: 0.52;
+}
+
+.grupo-cardapio {
+  display: grid;
+  margin: 0 0 0 2rem;
+  background:
+    linear-gradient(90deg, var(--linha) 1px, transparent 1px) 0 0 / 1px 100% no-repeat;
+}
+
+.grupo-cardapio > header {
+  display: grid;
+  padding: 1rem 0 1rem 1.25rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+}
+
+.grupo-cardapio .rotulo-marco {
+  font-size: 0.52rem;
+}
+
+.grupo-cardapio .rotulo-marco::before {
+  width: 1.25rem;
+  height: 1px;
+}
+
+.grupo-cardapio h5 {
+  margin-top: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.grupo-cardapio header span {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--cafe-suave);
+  font-size: 0.6rem;
+}
+
+.lista-adicionais-cardapio {
+  border-top: 1px dotted var(--linha);
+  margin-left: 1.25rem;
+}
+
+.lista-adicionais-cardapio > li {
+  display: grid;
+  min-height: 3.6rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px dotted var(--linha);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.lista-adicionais-cardapio > li > div:first-child {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem;
+}
+
+.lista-adicionais-cardapio strong {
+  font-size: 0.73rem;
+}
+
+.lista-adicionais-cardapio span,
+.lista-adicionais-cardapio small {
+  color: var(--cafe-suave);
+  font-size: 0.61rem;
+}
+
+.vazio-categoria-cardapio,
+.vazio-grupo-cardapio {
+  padding: 1rem 0;
+  margin: 0 0 0 3.7rem;
+  color: var(--cafe-suave);
+  font-size: 0.69rem;
+  font-style: italic;
+}
+
+.vazio-grupo-cardapio {
+  margin-left: 1.25rem;
+}
+
+.vazio-cardapio {
+  display: grid;
+  min-height: 14rem;
+  border-top: 1px solid var(--linha-forte);
+  border-bottom: 1px solid var(--linha-forte);
+  place-content: center;
+  justify-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.vazio-cardapio strong {
+  font-family: var(--fonte-editorial);
+  font-size: 1.8rem;
+  font-weight: 500;
+}
+
+.vazio-cardapio span {
+  color: var(--cafe-suave);
+  font-size: 0.72rem;
+}
+
+.fundo-editor-cardapio {
+  position: fixed;
+  z-index: 30;
+  display: grid;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: rgb(36 23 19 / 68%);
+  inset: 0;
+  place-items: center;
+}
+
+.editor-cardapio,
+.confirmacao-exclusao-cardapio {
+  width: min(100%, 48rem);
+  max-height: calc(100vh - 2rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--cafe);
+  overflow-y: auto;
+  background:
+    linear-gradient(90deg, transparent 2.2rem, rgb(184 74 50 / 17%) 2.2rem, rgb(184 74 50 / 17%) calc(2.2rem + 1px), transparent calc(2.2rem + 1px)),
+    var(--papel-claro);
+  box-shadow: 0.8rem 0.8rem 0 rgb(36 23 19 / 28%);
+}
+
+.editor-cardapio > header {
+  display: flex;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--linha-forte);
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.editor-cardapio h3,
+.confirmacao-exclusao-cardapio h3 {
+  margin: 1rem 0 0;
+  font-family: var(--fonte-editorial);
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 460;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+}
+
+.editor-cardapio > header > button {
+  min-height: 2.5rem;
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.64rem;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.editor-cardapio form {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.editor-cardapio fieldset {
+  display: grid;
+  min-width: 0;
+  padding: 1.5rem 0 0;
+  border: 0;
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+
+.campo-editor-cardapio {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+}
+
+.campo-editor-cardapio--largo,
+.controle-binario-cardapio {
+  grid-column: 1 / -1;
+}
+
+.campo-editor-cardapio label {
+  font-size: 0.67rem;
+  font-weight: 760;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.campo-editor-cardapio input,
+.campo-editor-cardapio textarea,
+.campo-editor-cardapio select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--linha-forte);
+  border-radius: 0;
+  color: var(--cafe);
+  background: transparent;
+}
+
+.campo-editor-cardapio textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.campo-editor-cardapio select {
+  border-radius: 0;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--cafe) 50%),
+    linear-gradient(135deg, var(--cafe) 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.9rem) 50%,
+    calc(100% - 0.6rem) 50%;
+  background-repeat: no-repeat;
+  background-size: 0.3rem 0.3rem;
+}
+
+.campo-editor-cardapio input[aria-invalid="true"],
+.campo-editor-cardapio textarea[aria-invalid="true"] {
+  border-bottom-color: var(--barro-escuro);
+}
+
+.controle-binario-cardapio {
+  display: grid;
+  padding: 1rem;
+  border: 1px solid var(--linha);
+  cursor: pointer;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.controle-binario-cardapio input {
+  width: 1rem;
+  height: 1rem;
+  margin-top: 0.15rem;
+  accent-color: var(--barro-escuro);
+}
+
+.controle-binario-cardapio span {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.controle-binario-cardapio strong {
+  font-family: var(--fonte-editorial);
+  font-size: 0.95rem;
+}
+
+.controle-binario-cardapio small {
+  color: var(--cafe-suave);
+  font-size: 0.65rem;
+  line-height: 1.5;
+}
+
+.editor-cardapio footer {
+  display: flex;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--linha-forte);
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.acao-textual-cardapio {
+  border-color: transparent;
+}
+
+.confirmacao-exclusao-cardapio {
+  width: min(100%, 38rem);
+}
+
+.confirmacao-exclusao-cardapio > p:not(.rotulo-marco) {
+  max-width: 34rem;
+  margin: 1.25rem 0;
+  color: var(--cafe-suave);
+  font-size: 0.78rem;
+  line-height: 1.65;
+}
+
+.confirmacao-exclusao-cardapio > div {
+  display: flex;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linha-forte);
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.acao-perigosa-cardapio {
+  border-color: var(--barro-escuro);
+  color: var(--papel-claro);
+  background: var(--barro-escuro);
+}
+
+.estado-cardapio {
+  display: grid;
+  grid-column: 1 / -1;
+  max-width: 44rem;
+  min-height: 20rem;
+  margin: 0;
+  align-content: center;
+  gap: 1.25rem;
+}
+
+.estado-cardapio h2,
+.estado-cardapio p {
+  margin: 0;
+}
+
+.estado-cardapio h2 {
+  font-family: var(--fonte-editorial);
+  font-size: clamp(2.2rem, 5vw, 4.6rem);
+  font-weight: 460;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+}
+
+.estado-cardapio > p:last-of-type {
+  color: var(--cafe-suave);
+  line-height: 1.65;
+}
+
+.estado-cardapio button {
+  width: fit-content;
+}
+
 @media (max-width: 72rem) {
   .pagina-entrada {
     grid-template-columns: minmax(7rem, 10rem) minmax(17rem, 0.9fr) minmax(20rem, 1fr);
@@ -2068,6 +2693,18 @@ a:focus-visible {
   .resumo-configuracao {
     position: static;
     max-width: 32rem;
+  }
+
+  .cabecalho-produto-cardapio {
+    grid-template-columns: 1fr;
+  }
+
+  .acoes-produto-cardapio {
+    justify-content: flex-start;
+  }
+
+  .lista-adicionais-cardapio > li {
+    grid-template-columns: 1fr;
   }
 
   .raia-pedidos {
@@ -2252,6 +2889,82 @@ a:focus-visible {
 
   .cabecalho-configuracao {
     grid-template-columns: 1fr;
+  }
+
+  .cabecalho-cardapio {
+    grid-template-columns: 1fr;
+  }
+
+  .cabecalho-cardapio h2 {
+    font-size: clamp(5rem, 25vw, 7rem);
+  }
+
+  .resumo-cardapio {
+    width: 10rem;
+  }
+
+  .barra-cardapio,
+  .categoria-cardapio > header,
+  .grupo-cardapio > header {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .filtros-cardapio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .filtros-cardapio button {
+    min-width: 0;
+    padding-inline: 0.45rem;
+  }
+
+  .barra-cardapio > .acao-principal-cardapio {
+    width: 100%;
+  }
+
+  .numero-categoria-cardapio {
+    display: none;
+  }
+
+  .acoes-categoria-cardapio,
+  .acoes-grupo-cardapio {
+    justify-content: flex-start;
+  }
+
+  .lista-produtos-cardapio,
+  .vazio-categoria-cardapio {
+    margin-left: 0;
+  }
+
+  .grupo-cardapio {
+    margin-left: 0.5rem;
+  }
+
+  .lista-adicionais-cardapio > li > div:first-child {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .editor-cardapio fieldset {
+    grid-template-columns: 1fr;
+  }
+
+  .campo-editor-cardapio--largo,
+  .controle-binario-cardapio {
+    grid-column: auto;
+  }
+
+  .editor-cardapio footer,
+  .confirmacao-exclusao-cardapio > div {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .editor-cardapio footer button,
+  .confirmacao-exclusao-cardapio > div button {
+    width: 100%;
   }
 
   .cabecalho-configuracao h2 {

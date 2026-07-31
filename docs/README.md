@@ -1,8 +1,8 @@
 # Índice da documentação do frontend
 
 Esta pasta é a fonte de planejamento e especificação do painel frontend. Fundação,
-sessão, contexto de unidade, fila operacional e configuração de entrega estão
-executáveis até o M5; os documentos separam comportamento implementado, contrato
+sessão, contexto de unidade, fila operacional, configuração de entrega e cardápio estão
+executáveis até o M6; os documentos separam comportamento implementado, contrato
 disponível, próximo marco e capacidade futura.
 
 ## Ordem de leitura

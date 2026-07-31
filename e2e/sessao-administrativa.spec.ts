@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
+import type { CardapioAdministrativo } from "@/dominios/cardapio/tipos";
+
 const origemApi = "http://127.0.0.1:8000";
 const cabecalhosCors = {
   "Access-Control-Allow-Credentials": "true",
@@ -338,6 +340,184 @@ async function simularConfiguracaoEntrega(page: Page) {
   return alteracoesRecebidas;
 }
 
+async function simularCardapioAdministrativo(page: Page) {
+  let proximoId = 40;
+  const cardapio: CardapioAdministrativo = {
+    unidade: { id: 1, nome: "Belô Café BH", slug: "bh" },
+    categorias: [
+      {
+        id: 1,
+        nome: "Cafés",
+        ordem: 1,
+        ativo: true,
+        produtos: [
+          {
+            id: 10,
+            categoria_id: 1,
+            nome: "Espresso",
+            descricao: "Café curto.",
+            preco: "8.50",
+            chave_foto: "cafes/espresso.webp",
+            ordem: 1,
+            ativo: true,
+            disponivel: true,
+            grupos_adicionais: [],
+          },
+        ],
+      },
+    ],
+  };
+
+  await page.route(
+    `${origemApi}/api/administracao/unidades/**`,
+    async (route) => {
+      const requisicao = route.request();
+      const caminho = new URL(requisicao.url()).pathname;
+
+      if (requisicao.method() === "OPTIONS") {
+        await responderPreflight(route);
+        return;
+      }
+
+      if (
+        requisicao.method() !== "GET" &&
+        requisicao.headers()["x-csrftoken"] !== "token-rotacionado"
+      ) {
+        await route.fulfill({ status: 403, headers: cabecalhosCors });
+        return;
+      }
+
+      if (
+        requisicao.method() === "GET" &&
+        caminho === "/api/administracao/unidades/bh/cardapio/"
+      ) {
+        await route.fulfill({ status: 200, headers: cabecalhosCors, json: cardapio });
+        return;
+      }
+
+      const corpo = requisicao.postDataJSON() as Record<string, unknown>;
+
+      if (requisicao.method() === "POST" && caminho.endsWith("/categorias/")) {
+        const categoria = {
+          id: proximoId++,
+          nome: String(corpo.nome),
+          ordem: Number(corpo.ordem),
+          ativo: Boolean(corpo.ativo),
+          produtos: [],
+        };
+        cardapio.categorias.push(categoria);
+        await route.fulfill({ status: 201, headers: cabecalhosCors, json: categoria });
+        return;
+      }
+
+      if (requisicao.method() === "POST" && caminho.endsWith("/produtos/")) {
+        const categoria = cardapio.categorias.find(
+          (item) => item.id === Number(corpo.categoria_id),
+        )!;
+        const produto = {
+          id: proximoId++,
+          categoria_id: categoria.id,
+          nome: String(corpo.nome),
+          descricao: String(corpo.descricao),
+          preco: String(corpo.preco),
+          chave_foto: "",
+          ordem: Number(corpo.ordem),
+          ativo: Boolean(corpo.ativo),
+          disponivel: Boolean(corpo.disponivel),
+          grupos_adicionais: [],
+        };
+        categoria.produtos.push(produto);
+        await route.fulfill({ status: 201, headers: cabecalhosCors, json: produto });
+        return;
+      }
+
+      if (
+        requisicao.method() === "POST" &&
+        caminho.endsWith("/grupos-adicionais/")
+      ) {
+        const produto = cardapio.categorias
+          .flatMap((categoria) => categoria.produtos)
+          .find((item) => item.id === Number(corpo.produto_id))!;
+        const grupo = {
+          id: proximoId++,
+          produto_id: produto.id,
+          nome: String(corpo.nome),
+          minimo_selecoes: Number(corpo.minimo_selecoes),
+          maximo_selecoes: Number(corpo.maximo_selecoes),
+          adicionais: [],
+        };
+        produto.grupos_adicionais.push(grupo);
+        await route.fulfill({ status: 201, headers: cabecalhosCors, json: grupo });
+        return;
+      }
+
+      if (requisicao.method() === "POST" && caminho.endsWith("/adicionais/")) {
+        const grupo = cardapio.categorias
+          .flatMap((categoria) => categoria.produtos)
+          .flatMap((produto) => produto.grupos_adicionais)
+          .find((item) => item.id === Number(corpo.grupo_id))!;
+        const adicional = {
+          id: proximoId++,
+          grupo_id: grupo.id,
+          nome: String(corpo.nome),
+          acrescimo_preco: String(corpo.acrescimo_preco),
+          disponivel: Boolean(corpo.disponivel),
+        };
+        grupo.adicionais.push(adicional);
+        await route.fulfill({ status: 201, headers: cabecalhosCors, json: adicional });
+        return;
+      }
+
+      const detalhe = caminho.match(
+        /\/(categorias|produtos|grupos-adicionais|adicionais)\/(\d+)\/$/,
+      );
+      if (detalhe) {
+        const colecao = detalhe[1];
+        const id = Number(detalhe[2]);
+        const produtos = cardapio.categorias.flatMap((categoria) => categoria.produtos);
+        const grupos = produtos.flatMap((produto) => produto.grupos_adicionais);
+        const adicionais = grupos.flatMap((grupo) => grupo.adicionais);
+
+        if (requisicao.method() === "PATCH" && colecao === "produtos") {
+          const produto = produtos.find((item) => item.id === id)!;
+          Object.assign(produto, corpo);
+          await route.fulfill({ status: 200, headers: cabecalhosCors, json: produto });
+          return;
+        }
+        if (requisicao.method() === "PATCH" && colecao === "adicionais") {
+          const adicional = adicionais.find((item) => item.id === id)!;
+          Object.assign(adicional, corpo);
+          await route.fulfill({ status: 200, headers: cabecalhosCors, json: adicional });
+          return;
+        }
+        if (requisicao.method() === "DELETE") {
+          if (colecao === "adicionais") {
+            grupos.forEach((grupo) => {
+              grupo.adicionais = grupo.adicionais.filter((item) => item.id !== id);
+            });
+          } else if (colecao === "grupos-adicionais") {
+            produtos.forEach((produto) => {
+              produto.grupos_adicionais = produto.grupos_adicionais.filter(
+                (item) => item.id !== id,
+              );
+            });
+          } else if (colecao === "produtos") {
+            cardapio.categorias.forEach((categoria) => {
+              categoria.produtos = categoria.produtos.filter((item) => item.id !== id);
+            });
+          } else {
+            cardapio.categorias = cardapio.categorias.filter((item) => item.id !== id);
+          }
+          await route.fulfill({ status: 204, headers: cabecalhosCors });
+          return;
+        }
+      }
+
+      await route.abort("failed");
+    },
+  );
+}
+
 test("entra, retoma a sessão após recarga e confirma a saída", async ({
   page,
 }) => {
@@ -588,4 +768,91 @@ test("configura o frete por faixa e confirma a persistência acessível", async 
   );
   expect(resultadoAcessibilidade.violations).toEqual([]);
   expect(possuiRolagemHorizontal).toBe(false);
+});
+
+test("administra o cardápio completo sem perder acessibilidade ou contexto", async ({
+  page,
+  context,
+}) => {
+  await context.addCookies([
+    {
+      name: "csrftoken",
+      value: "token-rotacionado",
+      domain: "127.0.0.1",
+      path: "/",
+      sameSite: "Lax",
+    },
+  ]);
+  await simularApiAutenticacao(page, {
+    autenticadoInicialmente: true,
+    filaVazia: false,
+  });
+  await simularCardapioAdministrativo(page);
+
+  await page.goto("/administracao/bh/cardapio");
+
+  await expect(page.getByRole("heading", { level: 2, name: "Cardápio" })).toBeVisible();
+  await expect(page.getByText("Espresso", { exact: true })).toBeVisible();
+
+  const resultadoAcessibilidadeInicial = await new AxeBuilder({ page }).analyze();
+  const possuiRolagemHorizontalInicial = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(resultadoAcessibilidadeInicial.violations).toEqual([]);
+  expect(possuiRolagemHorizontalInicial).toBe(false);
+
+  await page.getByRole("button", { name: "Pausar Espresso" }).click();
+  await expect(page.getByRole("button", { name: "Disponibilizar Espresso" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Nova categoria" }).click();
+  let editor = page.getByRole("dialog", { name: "Nova categoria" });
+  await editor.getByLabel("Nome").fill("Brunch");
+  await editor.getByLabel("Ordem").fill("2");
+  await editor.getByRole("button", { name: "Criar categoria" }).click();
+  await expect(page.getByText("Brunch", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Novo produto em Brunch" }).click();
+  editor = page.getByRole("dialog", { name: "Novo produto" });
+  await editor.getByLabel("Nome").fill("Tostada");
+  await editor.getByLabel("Descrição").fill("Pão artesanal tostado.");
+  await editor.getByLabel("Preço").fill("22,5");
+  await editor.getByLabel("Ordem").fill("1");
+  await editor.getByRole("button", { name: "Criar produto" }).click();
+  await expect(page.getByText("Tostada", { exact: true })).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Novo grupo de adicionais em Tostada" })
+    .click();
+  editor = page.getByRole("dialog", { name: "Novo grupo de adicionais" });
+  await editor.getByLabel("Nome").fill("Escolhas");
+  await editor.getByLabel("Mínimo de seleções").fill("0");
+  await editor.getByLabel("Máximo de seleções").fill("2");
+  await editor.getByRole("button", { name: "Criar grupo de adicionais" }).click();
+  await expect(page.getByText("Escolhas", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Novo adicional em Escolhas" }).click();
+  editor = page.getByRole("dialog", { name: "Novo adicional" });
+  await editor.getByLabel("Nome").fill("Ovo");
+  await editor.getByLabel("Acréscimo de preço").fill("6");
+  await editor.getByRole("button", { name: "Criar adicional" }).click();
+  await expect(page.getByText("Ovo", { exact: true })).toBeVisible();
+
+  for (const [acao, titulo] of [
+    ["Excluir adicional Ovo", "Excluir o adicional “Ovo”?"],
+    ["Excluir grupo Escolhas", "Excluir o grupo de adicionais “Escolhas”?"],
+    ["Excluir produto Tostada", "Excluir o produto “Tostada”?"],
+    ["Excluir categoria Brunch", "Excluir a categoria “Brunch”?"],
+  ] as const) {
+    await page.getByRole("button", { name: acao }).click();
+    await expect(page.getByRole("heading", { name: titulo })).toBeVisible();
+    await page.getByRole("button", { name: "Confirmar exclusão" }).click();
+  }
+
+  await expect(page.getByText("Brunch", { exact: true })).toHaveCount(0);
+  const resultadoAcessibilidadeFinal = await new AxeBuilder({ page }).analyze();
+  const possuiRolagemHorizontalFinal = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(resultadoAcessibilidadeFinal.violations).toEqual([]);
+  expect(possuiRolagemHorizontalFinal).toBe(false);
 });

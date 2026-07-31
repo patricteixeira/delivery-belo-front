@@ -1,7 +1,7 @@
 # Mapa de execução do frontend
 
-**Estado em 31 de julho de 2026:** M0, M1, M2, M3, M4 e M5 implementados e validados;
-a gestão administrativa do cardápio forma o próximo marco.
+**Estado em 31 de julho de 2026:** M0, M1, M2, M3, M4, M5 e M6 implementados e
+validados; o endurecimento e aceite integrado M7 estão em andamento.
 
 O mapa ordena fatias verticais verificáveis. Cada item de código segue Red, Green,
 Refactor e termina com documentação coerente.
@@ -107,7 +107,7 @@ Evidência desta fatia:
 - múltiplas unidades exigem escolha explícita e troca deliberada;
 - ausência de vínculo e `slug` inválido não montam o conteúdo da unidade;
 - gerente vê a navegação administrativa e atendente recebe apenas pedidos;
-- a fatia permanece coberta na suíte consolidada de `69` testes Vitest e `14` execuções
+- a fatia permanece coberta na suíte consolidada de `87` testes Vitest e `16` execuções
   Playwright em desktop e celular.
 
 ## M4 — Fila operacional de pedidos
@@ -192,7 +192,7 @@ Evidência desta fatia:
 - alterações não salvas protegem fechamento e navegação, enquanto sucesso só é
   anunciado depois da resposta e redefine o estado-base;
 - Playwright percorre o frete por faixa em desktop e celular com axe e sem rolagem
-  horizontal; a suíte consolidada possui `69` testes Vitest e `14` execuções E2E.
+  horizontal; a suíte consolidada possui `87` testes Vitest e `16` execuções E2E.
 
 Pendência de integração local: repetir o fluxo contra o Django real quando o Docker
 estiver disponível. A validação atual usa a fronteira HTTP determinística, fiel ao
@@ -201,6 +201,8 @@ contrato publicado, sem declarar o runtime integrado como comprovado.
 ## M6 — Gestão do cardápio
 
 **Dependência:** contrato da PR #4 integrado ao branch principal do backend.
+
+**Estado:** implementado e validado.
 
 Objetivo: gerir o cardápio independente da unidade sem perder estrutura ou estado.
 
@@ -224,7 +226,30 @@ Gate:
 - nenhuma interface de upload é exibida;
 - E2E cria, edita, indisponibiliza e remove os recursos permitidos.
 
+Evidência desta fatia:
+
+- leitura integral preserva categorias, produtos, grupos e adicionais inativos ou
+  indisponíveis, com filtros que mantêm o contexto ancestral;
+- formulários usam somente relações retornadas pela unidade atual, preservam dinheiro
+  como string decimal e não exibem upload sem contrato;
+- CRUD dos quatro recursos, disponibilidade rápida, erros de campo e
+  `409 RECURSO_EM_USO` aguardam o backend e preservam a leitura anterior em falhas;
+- alterações não salvas protegem fechamento e navegação; exclusões nomeiam o recurso e
+  explicitam a consequência;
+- Playwright cria a hierarquia completa, indisponibiliza e remove em ordem segura em
+  desktop e celular, com axe sem violações e sem rolagem horizontal;
+- a suíte consolidada possui `87` testes Vitest e `16` execuções Playwright.
+
+Pendência de integração local: repetir entrega e cardápio contra o processo Django real
+quando o Docker estiver disponível. A validação atual usa fronteiras HTTP determinísticas
+fiéis aos contratos publicados, sem declarar o runtime integrado como comprovado.
+
 ## M7 — Endurecimento e aceite integrado
+
+**Estado:** em andamento. Gates automatizados e documentação estão verdes; dependências
+de produção têm auditoria limpa. A cadeia de lint mantém `9` alertas altos transitivos
+sem correção compatível indicada pelo npm. Verificações manuais e runtime Django real
+permanecem abertos.
 
 Objetivo: provar o primeiro marco como produto operacional coerente.
 
@@ -261,7 +286,7 @@ as decisões externas acima não bloqueiam seus marcos de frontend.
 
 ## Próxima ação executável
 
-Começar **M6 — Gestão do cardápio** pela leitura integral e pela hierarquia real da
-unidade. Em seguida, construir por TDD o CRUD de categorias, produtos, grupos e
-adicionais, preservando isolamento, `ativo` separado de `disponivel` e nenhuma interface
-de upload sem contrato.
+Concluir **M7 — Endurecimento e aceite integrado** com o processo Django real quando o
+Docker estiver disponível e executar a rodada humana de teclado, foco, leitor de tela e
+zoom nos quatro viewports definidos. Só depois fechar o checklist de produção; o código
+automatizado, por si só, não declara esse aceite humano concluído.

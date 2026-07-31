@@ -1,0 +1,91 @@
+export interface AdicionalCardapio {
+  id: number;
+  grupo_id: number;
+  nome: string;
+  acrescimo_preco: string;
+  disponivel: boolean;
+}
+
+export interface GrupoAdicionalCardapio {
+  id: number;
+  produto_id: number;
+  nome: string;
+  minimo_selecoes: number;
+  maximo_selecoes: number;
+  adicionais: AdicionalCardapio[];
+}
+
+export interface ProdutoCardapio {
+  id: number;
+  categoria_id: number;
+  nome: string;
+  descricao: string;
+  preco: string;
+  chave_foto: string;
+  ordem: number;
+  ativo: boolean;
+  disponivel: boolean;
+  grupos_adicionais: GrupoAdicionalCardapio[];
+}
+
+export interface CategoriaCardapio {
+  id: number;
+  nome: string;
+  ordem: number;
+  ativo: boolean;
+  produtos: ProdutoCardapio[];
+}
+
+export interface CardapioAdministrativo {
+  unidade: {
+    id: number;
+    nome: string;
+    slug: string;
+  };
+  categorias: CategoriaCardapio[];
+}
+
+export interface DadosCategoriaCardapio {
+  nome: string;
+  ordem: number;
+  ativo: boolean;
+}
+
+export interface DadosProdutoCardapio {
+  categoria_id: number;
+  nome: string;
+  descricao: string;
+  preco: string;
+  chave_foto?: string;
+  ordem: number;
+  ativo: boolean;
+  disponivel: boolean;
+}
+
+export interface DadosGrupoAdicionalCardapio {
+  produto_id: number;
+  nome: string;
+  minimo_selecoes: number;
+  maximo_selecoes: number;
+}
+
+export interface DadosAdicionalCardapio {
+  grupo_id: number;
+  nome: string;
+  acrescimo_preco: string;
+  disponivel: boolean;
+}
+
+export interface DadosPorTipoCardapio {
+  categoria: DadosCategoriaCardapio;
+  produto: DadosProdutoCardapio;
+  grupo: DadosGrupoAdicionalCardapio;
+  adicional: DadosAdicionalCardapio;
+}
+
+export type TipoRecursoCardapio = keyof DadosPorTipoCardapio;
+
+export interface ReferenciaRecursoCardapio<Tipo extends TipoRecursoCardapio = TipoRecursoCardapio> {
+  tipo: Tipo;
+  id: number;
+}
