@@ -1,7 +1,7 @@
 # Mapa de execução do frontend
 
-**Estado em 22 de julho de 2026:** M0, M1, M2, M3 e M4 implementados e validados;
-a configuração de entrega por unidade forma o próximo marco.
+**Estado em 31 de julho de 2026:** M0, M1, M2, M3, M4 e M5 implementados e validados;
+a gestão administrativa do cardápio forma o próximo marco.
 
 O mapa ordena fatias verticais verificáveis. Cada item de código segue Red, Green,
 Refactor e termina com documentação coerente.
@@ -107,7 +107,7 @@ Evidência desta fatia:
 - múltiplas unidades exigem escolha explícita e troca deliberada;
 - ausência de vínculo e `slug` inválido não montam o conteúdo da unidade;
 - gerente vê a navegação administrativa e atendente recebe apenas pedidos;
-- a fatia permanece coberta na suíte consolidada de `55` testes Vitest e `12` execuções
+- a fatia permanece coberta na suíte consolidada de `69` testes Vitest e `14` execuções
   Playwright em desktop e celular.
 
 ## M4 — Fila operacional de pedidos
@@ -157,6 +157,8 @@ Evidência desta fatia:
 
 **Dependência:** contrato da PR #4 integrado ao branch principal do backend.
 
+**Estado:** implementado e validado.
+
 Objetivo: gerente/administrador configurar atendimento da unidade.
 
 Sequência TDD:
@@ -176,6 +178,25 @@ Gate:
 - strings monetárias não sofrem ponto flutuante;
 - erro de validação aparece junto ao campo;
 - E2E altera cada modo e confirma persistência após recarga.
+
+Evidência desta fatia:
+
+- acesso direto de atendente é bloqueado antes da consulta e o backend permanece como
+  autoridade para gerente e administrador;
+- leitura e PATCH usam unidade na rota, sessão com credenciais, CSRF atual e Query Key
+  isolada;
+- modos fixo, grátis e por faixa removem valores incompatíveis do payload, mantendo
+  dinheiro como string decimal e ordenando limites sem ponto flutuante;
+- campos e faixas inválidos impedem envio; erros do backend ficam junto ao campo e não
+  descartam o rascunho;
+- alterações não salvas protegem fechamento e navegação, enquanto sucesso só é
+  anunciado depois da resposta e redefine o estado-base;
+- Playwright percorre o frete por faixa em desktop e celular com axe e sem rolagem
+  horizontal; a suíte consolidada possui `69` testes Vitest e `14` execuções E2E.
+
+Pendência de integração local: repetir o fluxo contra o Django real quando o Docker
+estiver disponível. A validação atual usa a fronteira HTTP determinística, fiel ao
+contrato publicado, sem declarar o runtime integrado como comprovado.
 
 ## M6 — Gestão do cardápio
 
@@ -240,6 +261,7 @@ as decisões externas acima não bloqueiam seus marcos de frontend.
 
 ## Próxima ação executável
 
-Começar **M5 — Configuração de entrega** pela autorização visual e leitura do estado
-completo da unidade. Em seguida, construir por TDD os modos fixo, grátis e por faixa,
-preservando strings monetárias e rascunhos até a confirmação do backend.
+Começar **M6 — Gestão do cardápio** pela leitura integral e pela hierarquia real da
+unidade. Em seguida, construir por TDD o CRUD de categorias, produtos, grupos e
+adicionais, preservando isolamento, `ativo` separado de `disponivel` e nenhuma interface
+de upload sem contrato.

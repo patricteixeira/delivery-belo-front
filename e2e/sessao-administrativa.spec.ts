@@ -279,6 +279,65 @@ async function simularFilaOperacional(page: Page) {
   );
 }
 
+async function simularConfiguracaoEntrega(page: Page) {
+  const alteracoesRecebidas: unknown[] = [];
+  let configuracao = {
+    aceita_retirada: true,
+    aceita_entrega: true,
+    modo_frete: "fixo",
+    valor_frete: "9.50",
+    faixas_frete: [] as { ate_subtotal: string; valor: string }[],
+    tempo_estimado_retirada_min: 20,
+    tempo_estimado_entrega_min: 50,
+  };
+
+  await page.route(
+    `${origemApi}/api/administracao/unidades/**`,
+    async (route) => {
+      const requisicao = route.request();
+      const caminho = new URL(requisicao.url()).pathname;
+
+      if (requisicao.method() === "OPTIONS") {
+        await responderPreflight(route);
+        return;
+      }
+
+      if (
+        caminho ===
+        "/api/administracao/unidades/bh/configuracao-entrega/"
+      ) {
+        if (requisicao.method() === "GET") {
+          await route.fulfill({
+            status: 200,
+            headers: cabecalhosCors,
+            json: configuracao,
+          });
+          return;
+        }
+
+        if (requisicao.method() === "PATCH") {
+          expect(requisicao.headers()["x-csrftoken"]).toBe("token-rotacionado");
+          alteracoesRecebidas.push(requisicao.postDataJSON());
+          configuracao = {
+            ...configuracao,
+            ...requisicao.postDataJSON(),
+          };
+          await route.fulfill({
+            status: 200,
+            headers: cabecalhosCors,
+            json: configuracao,
+          });
+          return;
+        }
+      }
+
+      await route.abort("failed");
+    },
+  );
+
+  return alteracoesRecebidas;
+}
+
 test("entra, retoma a sessão após recarga e confirma a saída", async ({
   page,
 }) => {
@@ -454,4 +513,79 @@ test("leva um pedido por todo o fluxo humano e mantém o quadro acessível", asy
 
   await expect(page.getByText("Nenhum pedido aguardando ação")).toBeVisible();
   await expect(page.getByText("BH-042", { exact: true })).toHaveCount(0);
+});
+
+test("configura o frete por faixa e confirma a persistência acessível", async ({
+  page,
+  context,
+}) => {
+  await context.addCookies([
+    {
+      name: "csrftoken",
+      value: "token-rotacionado",
+      domain: "127.0.0.1",
+      path: "/",
+      sameSite: "Lax",
+    },
+  ]);
+  await simularApiAutenticacao(page, {
+    autenticadoInicialmente: true,
+    filaVazia: false,
+  });
+  const alteracoesRecebidas = await simularConfiguracaoEntrega(page);
+
+  await page.goto("/administracao/bh/configuracao-entrega");
+
+  await expect(
+    page.getByRole("heading", { level: 2, name: "Configuração de entrega" }),
+  ).toBeVisible();
+  await page.getByRole("radio", { name: "Frete grátis" }).click();
+  await page.getByRole("button", { name: "Salvar configuração" }).click();
+  await expect(page.getByRole("status")).toHaveText("Configuração salva");
+
+  await page.getByRole("radio", { name: "Frete fixo" }).click();
+  await page.getByRole("textbox", { name: "Valor do frete fixo" }).fill("12");
+  await page.getByRole("button", { name: "Salvar configuração" }).click();
+  await expect(page.getByRole("status")).toHaveText("Configuração salva");
+
+  await page.getByRole("radio", { name: "Frete por faixa" }).click();
+  await page.getByRole("button", { name: "Adicionar faixa" }).click();
+  await page.getByRole("button", { name: "Adicionar faixa" }).click();
+  await page.getByRole("textbox", { name: "Subtotal até — faixa 1" }).fill("100");
+  await page.getByRole("textbox", { name: "Valor do frete — faixa 1" }).fill("4");
+  await page.getByRole("textbox", { name: "Subtotal até — faixa 2" }).fill("50");
+  await page.getByRole("textbox", { name: "Valor do frete — faixa 2" }).fill("8");
+  await page.getByRole("button", { name: "Salvar configuração" }).click();
+
+  await expect(page.getByRole("status")).toHaveText("Configuração salva");
+  await expect(
+    page.getByRole("button", { name: "Salvar configuração" }),
+  ).toBeDisabled();
+  expect(alteracoesRecebidas).toEqual([
+    { modo_frete: "gratis", valor_frete: "0.00" },
+    { modo_frete: "fixo", valor_frete: "12.00" },
+    {
+      modo_frete: "por_faixa",
+      valor_frete: "0.00",
+      faixas_frete: [
+        { ate_subtotal: "50.00", valor: "8.00" },
+        { ate_subtotal: "100.00", valor: "4.00" },
+      ],
+    },
+  ]);
+
+  await page.reload();
+  await expect(page.getByRole("radio", { name: "Frete por faixa" })).toBeChecked();
+  await expect(
+    page.getByRole("textbox", { name: "Subtotal até — faixa 1" }),
+  ).toHaveValue("50.00");
+  await expect(
+    page.getByRole("textbox", { name: "Subtotal até — faixa 2" }),
+  ).toHaveValue("100.00");
+  const resultadoAcessibilidade = await new AxeBuilder({ page }).analyze();
+  const possuiRolagemHorizontal = await page.evaluate(
+    () => document.documentElement.scrollWidth > window.innerWidth,
+  );
+  expect(resultadoAcessibilidade.violations).toEqual([]);
+  expect(possuiRolagemHorizontal).toBe(false);
 });

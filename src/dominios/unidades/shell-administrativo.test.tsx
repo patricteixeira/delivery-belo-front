@@ -10,6 +10,7 @@ const substitutos = vi.hoisted(() => ({
   consultarSessao: vi.fn(),
   sair: vi.fn(),
   substituirRota: vi.fn(),
+  caminhoAtual: "/administracao/bh/pedidos",
 }));
 
 vi.mock("@/dominios/autenticacao/api-autenticacao", () => ({
@@ -19,6 +20,7 @@ vi.mock("@/dominios/autenticacao/api-autenticacao", () => ({
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ replace: substitutos.substituirRota }),
+  usePathname: () => substitutos.caminhoAtual,
 }));
 
 const usuario = {
@@ -60,6 +62,7 @@ describe("shell administrativo por unidade", () => {
     substitutos.consultarSessao.mockReset();
     substitutos.sair.mockReset();
     substitutos.substituirRota.mockReset();
+    substitutos.caminhoAtual = "/administracao/bh/pedidos";
   });
 
   it("mantém a unidade atual visível e oferece a navegação administrativa ao gerente", async () => {
@@ -103,6 +106,19 @@ describe("shell administrativo por unidade", () => {
     expect(screen.queryByRole("link", { name: "Entrega" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Cardápio" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Trocar unidade" })).not.toBeInTheDocument();
+  });
+
+  it("marca somente o módulo correspondente à rota atual", async () => {
+    substitutos.caminhoAtual = "/administracao/bh/configuracao-entrega";
+    renderizarShell({ usuario, unidades: [unidadeBh] }, "bh");
+
+    expect(await screen.findByRole("link", { name: "Entrega" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.getByRole("link", { name: "Pedidos" })).not.toHaveAttribute(
+      "aria-current",
+    );
   });
 
   it("não monta o conteúdo quando o slug não pertence à sessão", async () => {

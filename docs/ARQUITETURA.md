@@ -1,7 +1,8 @@
 # Arquitetura do frontend
 
-**Estado:** fundação M1, autenticação M2, shell/contexto de unidade M3 e fila operacional
-M4 executáveis em 22 de julho de 2026; a configuração de entrega começa no M5.
+**Estado:** fundação M1, autenticação M2, shell/contexto de unidade M3, fila operacional
+M4 e configuração de entrega M5 executáveis em 31 de julho de 2026; a gestão do
+cardápio começa no M6.
 
 Este documento descreve a primeira arquitetura executável do painel administrativo. Ele
 não apresenta checkout, pagamento ou site público como partes já existentes.
@@ -64,13 +65,15 @@ backend revalida a autorização em toda chamada.
 
 ## 4. Estrutura
 
-### Estrutura executável até M4
+### Estrutura executável até M5
 
 ```text
 src/
 ├── app/
 │   ├── administracao/
-│   │   ├── [slug_unidade]/pedidos/page.tsx
+│   │   ├── [slug_unidade]/
+│   │   │   ├── configuracao-entrega/page.tsx
+│   │   │   └── pedidos/page.tsx
 │   │   ├── entrar/page.tsx
 │   │   └── page.tsx
 │   ├── globals.css
@@ -78,6 +81,7 @@ src/
 │   └── page.tsx
 ├── dominios/
 │   ├── autenticacao/
+│   ├── configuracao-entrega/
 │   ├── pedidos/
 │   └── unidades/
 ├── infraestrutura/
@@ -93,9 +97,9 @@ e2e/
 A base já prova roteamento, semântica, tokens, origem da API, cliente HTTP, erro
 normalizado, sessão, CSRF, entrada, retomada, saída, unidade única, escolha entre
 unidades, bloqueio de `slug` inválido, navegação por papel, fila FIFO, polling,
-transições, cancelamento por papel, testes locais, E2E desktop/celular, axe e build. A
-rota de pedidos consome o contrato administrativo real; entrega e cardápio entram nas
-fatias seguintes.
+transições, cancelamento por papel, configuração de atendimento/frete/estimativas,
+rascunho protegido, testes locais, E2E desktop/celular, axe e build. Pedidos e entrega
+consomem contratos administrativos reais; cardápio entra na fatia seguinte.
 
 ### Evolução por domínio
 

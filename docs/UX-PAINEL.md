@@ -1,8 +1,8 @@
 # Especificação de UX do painel
 
 **Estado:** comportamento decidido para o primeiro marco; direção editorial e tátil da
-entrada foi provada no M2, o shell por unidade no M3 e a fila operacional no M4.
-Configuração de entrega e cardápio permanecem por validar nas fatias correspondentes.
+entrada foi provada no M2, o shell por unidade no M3, a fila operacional no M4 e a
+configuração de entrega no M5. O cardápio permanece por validar na fatia correspondente.
 
 ## 1. Princípio do produto
 

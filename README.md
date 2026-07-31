@@ -5,8 +5,8 @@ backend e consome os contratos HTTP publicados por `delivery-belo-back`.
 
 ## Estado atual
 
-Em **22 de julho de 2026**, os marcos M0, M1, M2, M3 e M4 estão implementados e validados
-localmente:
+Em **31 de julho de 2026**, os marcos M0, M1, M2, M3, M4 e M5 estão implementados e
+validados localmente:
 
 - documentação de produto e engenharia consolidada;
 - Next.js 16 com App Router, React e TypeScript estrito;
@@ -36,15 +36,24 @@ localmente:
   motivo restrito a gerente/administrador;
 - conflito, expiração de sessão, erro, carregamento e estados vazios tratados de forma
   explícita;
+- configuração de retirada, entrega, frete fixo, grátis ou por faixa e estimativas por
+  unidade, com autorização de gestão, PATCH parcial e valores monetários textuais;
+- faixas validadas e normalizadas em ordem crescente, rascunho preservado em falhas,
+  aviso de saída e confirmação somente após resposta do backend;
 - interface editorial e tátil validada em desktop e celular com axe;
-- `55` testes Vitest e `12` execuções Playwright passando;
+- `69` testes Vitest e `14` execuções Playwright passando;
 - auditoria npm sem vulnerabilidades conhecidas.
 
 A rota `/administracao` retoma a sessão ou conduz a
 `/administracao/entrar`. Com uma unidade, o destino é
 `/administracao/{slug_unidade}/pedidos`; com várias, a pessoa escolhe o vínculo antes de
-entrar no shell e operar a fila real da unidade. O próximo marco é **M5 — configuração
-de entrega por unidade**. Entrega e cardápio ainda não executam operações na interface.
+entrar no shell e operar a fila real da unidade. Gerentes e administradores também
+configuram o atendimento em `/administracao/{slug_unidade}/configuracao-entrega`. O
+próximo marco é **M6 — gestão administrativa do cardápio**.
+
+O M5 foi validado localmente contra a fronteira HTTP determinística do contrato. O
+aceite integrado com o processo Django real permanece pendente enquanto o ambiente
+Docker local estiver indisponível.
 
 Checkout público, pagamento, histórico paginado, promoções, relatórios, impressão e
 upload de fotos permanecem fora do primeiro produto. Não existe Pix, pagamento na
@@ -102,13 +111,16 @@ npx playwright install chromium
 src/
 ├── app/
 │   ├── administracao/
-│   │   ├── [slug_unidade]/pedidos/page.tsx
+│   │   ├── [slug_unidade]/
+│   │   │   ├── configuracao-entrega/page.tsx
+│   │   │   └── pedidos/page.tsx
 │   │   ├── entrar/page.tsx
 │   │   └── page.tsx
 │   ├── globals.css
 │   ├── layout.tsx
 │   └── page.tsx
 ├── dominios/autenticacao/
+├── dominios/configuracao-entrega/
 ├── dominios/pedidos/
 ├── dominios/unidades/
 ├── infraestrutura/

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import {
   BotaoSaidaSessao,
@@ -24,7 +25,8 @@ export function ShellAdministrativo({
   slugUnidade,
   children,
 }: PropriedadesShellAdministrativo) {
-  const retorno = `/administracao/${slugUnidade}/pedidos`;
+  const caminhoAtual = usePathname();
+  const retorno = caminhoAtual;
   const { consultaSessao, mutacaoSaida, sessaoExpirada } =
     useSessaoAdministrativa(retorno);
 
@@ -73,6 +75,9 @@ export function ShellAdministrativo({
   }
 
   const permiteAdministracao = podeAdministrarUnidade(unidade.papel);
+  const caminhoPedidos = `/administracao/${unidade.slug}/pedidos`;
+  const caminhoEntrega = `/administracao/${unidade.slug}/configuracao-entrega`;
+  const caminhoCardapio = `/administracao/${unidade.slug}/cardapio`;
 
   return (
     <div className="shell-administrativo">
@@ -93,17 +98,26 @@ export function ShellAdministrativo({
           Sistema de operação
         </p>
         <nav aria-label="Navegação da unidade">
-          <Link href={`/administracao/${unidade.slug}/pedidos`} aria-current="page">
+          <Link
+            href={caminhoPedidos}
+            aria-current={caminhoAtual === caminhoPedidos ? "page" : undefined}
+          >
             <span aria-hidden="true">01</span>
             Pedidos
           </Link>
           {permiteAdministracao ? (
             <>
-              <Link href={`/administracao/${unidade.slug}/configuracao-entrega`}>
+              <Link
+                href={caminhoEntrega}
+                aria-current={caminhoAtual === caminhoEntrega ? "page" : undefined}
+              >
                 <span aria-hidden="true">02</span>
                 Entrega
               </Link>
-              <Link href={`/administracao/${unidade.slug}/cardapio`}>
+              <Link
+                href={caminhoCardapio}
+                aria-current={caminhoAtual === caminhoCardapio ? "page" : undefined}
+              >
                 <span aria-hidden="true">03</span>
                 Cardápio
               </Link>
