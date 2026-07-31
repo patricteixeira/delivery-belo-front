@@ -31,7 +31,29 @@ body {
     radial-gradient(circle at 14% 8%, rgb(255 255 255 / 52%), transparent 26rem),
     linear-gradient(135deg, var(--papel-claro), var(--papel));
   font-family: var(--fonte-operacional);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+.atalho-conteudo {
+  position: fixed;
+  z-index: 100;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cafe);
+  color: var(--papel-claro);
+  background: var(--cafe);
+  font-size: 0.75rem;
+  font-weight: 760;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  text-transform: uppercase;
+  transform: translateY(calc(-100% - 1rem));
+}
+
+.atalho-conteudo:focus-visible {
+  transform: translateY(0);
 }
 
 body::before {
@@ -58,13 +80,26 @@ button {
   color: inherit;
 }
 
+button,
+a {
+  touch-action: manipulation;
+}
+
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
+select:focus-visible,
 summary:focus-visible,
 a:focus-visible {
   outline: 3px solid var(--barro);
   outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 ::selection {
@@ -2332,6 +2367,7 @@ a:focus-visible {
   padding: clamp(1.25rem, 3vw, 2.5rem);
   border: 1px solid var(--cafe);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background:
     linear-gradient(90deg, transparent 2.2rem, rgb(184 74 50 / 17%) 2.2rem, rgb(184 74 50 / 17%) calc(2.2rem + 1px), transparent calc(2.2rem + 1px)),
     var(--papel-claro);

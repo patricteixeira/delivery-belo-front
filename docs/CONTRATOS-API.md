@@ -21,9 +21,9 @@ Referências externas:
 - [repositório do backend](https://github.com/patricteixeira/delivery-belo-back);
 - [PR #4 integrada — configuração de entrega e cardápio](https://github.com/patricteixeira/delivery-belo-back/pull/4).
 
-A PR #4 foi integrada ao backend em 22 de julho de 2026. Entrega e cardápio já possuem
-testes de fronteira e fluxos de navegador determinísticos; a repetição contra o processo
-Django real permanece no aceite integrado do M7.
+A PR #4 foi integrada ao backend em 22 de julho de 2026. Entrega e cardápio possuem
+testes de fronteira, fluxos de navegador determinísticos e um aceite opt-in executado
+contra o processo Django real em 31 de julho de 2026.
 
 ## 2. Convenções comuns
 

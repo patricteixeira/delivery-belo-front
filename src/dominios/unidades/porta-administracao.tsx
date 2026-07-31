@@ -42,7 +42,11 @@ export function PortaAdministracao() {
 
   if (!sessao.unidades.length) {
     return (
-      <main className="pagina-sem-unidade">
+      <main
+        id="conteudo-principal"
+        className="pagina-sem-unidade"
+        tabIndex={-1}
+      >
         <header className="cabecalho-sessao">
           <div>
             <p className="marca">Belô Café</p>
@@ -66,7 +70,11 @@ export function PortaAdministracao() {
   }
 
   return (
-    <main className="pagina-escolha-unidade">
+    <main
+      id="conteudo-principal"
+      className="pagina-escolha-unidade"
+      tabIndex={-1}
+    >
       <header className="cabecalho-sessao">
         <div>
           <p className="marca">Belô Café</p>

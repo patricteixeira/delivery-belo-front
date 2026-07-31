@@ -127,8 +127,8 @@ tokens como trilho de comandas, com três raias responsivas e ações textuais e
 Configuração de entrega e cardápio administrativo só avançam para aceite integrado após
 o contrato correspondente estar no branch principal do backend. A PR #4 foi integrada e
 ficou verde antes do M3. M5 e M6 foram comprovados contra uma fronteira HTTP
-determinística fiel a esses contratos; a repetição contra o processo Django real segue
-como gate de aceite integrado do M7.
+determinística fiel a esses contratos e repetidos contra o processo Django real em 31
+de julho de 2026. Os aceites humanos e de infraestrutura seguem como gates do M7.
 
 ## D-FE-015 — Infraestrutura e domínios finais permanecem abertos
 

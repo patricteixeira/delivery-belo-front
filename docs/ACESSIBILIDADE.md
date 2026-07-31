@@ -104,6 +104,11 @@ No aceite automatizado do M6, os fluxos do cardápio passaram no Chromium em 144
 390×844 sem violações do axe e sem rolagem horizontal. Isso não substitui a rodada
 manual do M7 descrita abaixo.
 
+No endurecimento automatizado do M7, a matriz foi ampliada para 768×1024 e 1024×768,
+o atalho “Pular para o conteúdo” foi exercitado por teclado e os diálogos passaram a
+conter a rolagem interna. As `32` execuções continuaram sem violações do axe ou rolagem
+horizontal; leitor de tela, alto contraste e zoom permanecem aceites humanos.
+
 Manual:
 
 - somente teclado;

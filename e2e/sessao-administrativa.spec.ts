@@ -638,6 +638,15 @@ test("mantém a entrada acessível e sem rolagem horizontal", async ({ page }) =
   await page.goto("/administracao/entrar");
   await expect(page.getByRole("button", { name: "Entrar" })).toBeEnabled();
 
+  const atalhoConteudo = page.getByRole("link", {
+    name: "Pular para o conteúdo",
+  });
+  await page.keyboard.press("Tab");
+  await expect(atalhoConteudo).toBeFocused();
+  await expect(atalhoConteudo).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#conteudo-principal")).toBeFocused();
+
   const resultadoAcessibilidade = await new AxeBuilder({ page }).analyze();
   const possuiRolagemHorizontal = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
@@ -806,6 +815,11 @@ test("administra o cardápio completo sem perder acessibilidade ou contexto", as
 
   await page.getByRole("button", { name: "Nova categoria" }).click();
   let editor = page.getByRole("dialog", { name: "Nova categoria" });
+  await expect(editor).toHaveCSS("overscroll-behavior", "contain");
+  await expect(editor.getByRole("button", { name: "Criar categoria" })).toHaveCSS(
+    "touch-action",
+    "manipulation",
+  );
   await editor.getByLabel("Nome").fill("Brunch");
   await editor.getByLabel("Ordem").fill("2");
   await editor.getByRole("button", { name: "Criar categoria" }).click();

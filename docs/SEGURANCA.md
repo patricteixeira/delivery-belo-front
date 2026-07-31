@@ -186,6 +186,12 @@ por uma atualização principal potencialmente incompatível. Esse risco de dese
 permanece explícito no M7 e não deve ser ocultado nem corrigido com `--force` sem validar
 a migração.
 
+Em 31 de julho de 2026, o M7 repetiu a auditoria de produção com `0` vulnerabilidades,
+confirmou ausência de `console`, `localStorage` e `sessionStorage` no código de aplicação
+e não encontrou segredos nem credenciais temporárias no bundle. O aceite opt-in contra o
+Django real também percorreu login, sessão, CSRF, mutações administrativas e logout sem
+persistir token no navegador.
+
 O painel só pode ser considerado pronto para produção quando:
 
 - topologia de domínios, CORS, CSRF e cookies estiver testada em HTTPS;

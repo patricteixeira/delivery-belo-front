@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const porta = 3100;
+const porta = Number(process.env.PORTA_E2E ?? "3100");
 const origemLocal = `http://127.0.0.1:${porta}`;
 const origemApiTestes = "http://127.0.0.1:8000";
 
@@ -34,6 +34,20 @@ export default defineConfig({
         ...devices["Desktop Chrome"],
         viewport: { width: 390, height: 844 },
         isMobile: true,
+      },
+    },
+    {
+      name: "chromium-tablet-retrato",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 768, height: 1024 },
+      },
+    },
+    {
+      name: "chromium-tablet-paisagem",
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1024, height: 768 },
       },
     },
   ],

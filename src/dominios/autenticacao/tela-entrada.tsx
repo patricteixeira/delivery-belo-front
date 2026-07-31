@@ -165,7 +165,11 @@ export function TelaEntrada({
     estadoPreparacao === "pronto" && !limiteExcedido;
 
   return (
-    <main className="pagina-entrada">
+    <main
+      id="conteudo-principal"
+      className="pagina-entrada"
+      tabIndex={-1}
+    >
       <header className="cabecalho-marca cabecalho-marca--entrada">
         <p className="marca">Belô Café</p>
         <p className="marca-contexto">Sistema de operação</p>

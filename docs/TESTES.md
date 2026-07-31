@@ -203,15 +203,25 @@ npm run verify
 ```
 
 A CI executa instalação reprodutível, lint, tipagem, testes locais, build e E2E. No
-aceite local do M6, `87` testes Vitest e `16` execuções Playwright passaram. Os E2E
-cobrem desktop e celular, entrada, recarga, saída, unidade única, escolha entre unidades,
+aceite local do M7, `90` testes Vitest e `32` execuções Playwright passaram. Os E2E
+cobrem celular, tablets e desktop, entrada, recarga, saída, unidade única, escolha entre unidades,
 papéis, `slug` inválido, ausência de vínculo, fila completa, detalhes, as três transições
 humanas, configuração de frete por faixa, CRUD hierárquico de cardápio, disponibilidade,
-axe e rolagem horizontal. O fluxo de sessão também foi executado no navegador contra a
-API Django real; fila, entrega e cardápio usam fronteiras HTTP determinísticas coerentes
-com os contratos publicados. Falhas do Playwright publicam evidências por sete dias. O runner usa
+axe e rolagem horizontal. Um teste opt-in adicional executou login, sessão, CSRF,
+entrega e cardápio contra Next.js, Django, PostgreSQL e Redis reais. Falhas do Playwright
+publicam evidências por sete dias. O runner usa
 um worker para evitar disputa do compilador de desenvolvimento entre rotas e reproduzir
 a CI de forma determinística.
+
+O aceite integrado local usa variáveis efêmeras, sem credenciais versionadas:
+
+```powershell
+$env:PORTA_E2E='3000'
+$env:TESTE_INTEGRADO_DJANGO='true'
+$env:USUARIO_INTEGRACAO_DJANGO='<usuario-local>'
+$env:SENHA_INTEGRACAO_DJANGO='<senha-local>'
+npx playwright test e2e/django-real.spec.ts --project=chromium-desktop
+```
 
 ## 7. Cobertura e mutação
 

@@ -45,7 +45,11 @@ export function ShellAdministrativo({
 
   if (!unidade) {
     return (
-      <main className="pagina-unidade-restrita">
+      <main
+        id="conteudo-principal"
+        className="pagina-unidade-restrita"
+        tabIndex={-1}
+      >
         <p className="marca">Belô Café</p>
         <section className="cartao-estado" role="alert" aria-label="Acesso restrito">
           <p className="rotulo-marco">Unidade não autorizada</p>
@@ -131,7 +135,12 @@ export function ShellAdministrativo({
         ) : null}
       </aside>
 
-      <main className="conteudo-shell" key={unidade.slug}>
+      <main
+        id="conteudo-principal"
+        className="conteudo-shell"
+        key={unidade.slug}
+        tabIndex={-1}
+      >
         <ProvedorUnidadeAtual unidade={unidade}>{children}</ProvedorUnidadeAtual>
       </main>
 

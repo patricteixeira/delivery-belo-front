@@ -107,8 +107,8 @@ Evidência desta fatia:
 - múltiplas unidades exigem escolha explícita e troca deliberada;
 - ausência de vínculo e `slug` inválido não montam o conteúdo da unidade;
 - gerente vê a navegação administrativa e atendente recebe apenas pedidos;
-- a fatia permanece coberta na suíte consolidada de `87` testes Vitest e `16` execuções
-  Playwright em desktop e celular.
+- a fatia permanece coberta na suíte consolidada de `90` testes Vitest e `32` execuções
+  Playwright em celular, tablets e desktop.
 
 ## M4 — Fila operacional de pedidos
 
@@ -191,12 +191,11 @@ Evidência desta fatia:
   descartam o rascunho;
 - alterações não salvas protegem fechamento e navegação, enquanto sucesso só é
   anunciado depois da resposta e redefine o estado-base;
-- Playwright percorre o frete por faixa em desktop e celular com axe e sem rolagem
-  horizontal; a suíte consolidada possui `87` testes Vitest e `16` execuções E2E.
+- Playwright percorre o frete por faixa nos quatro viewports com axe e sem rolagem
+  horizontal; a suíte consolidada possui `90` testes Vitest e `32` execuções E2E.
 
-Pendência de integração local: repetir o fluxo contra o Django real quando o Docker
-estiver disponível. A validação atual usa a fronteira HTTP determinística, fiel ao
-contrato publicado, sem declarar o runtime integrado como comprovado.
+O fluxo foi repetido em 31 de julho de 2026 contra Next.js, Django, PostgreSQL e Redis
+reais, com sessão, CSRF, alteração e recarga da configuração persistida.
 
 ## M6 — Gestão do cardápio
 
@@ -236,20 +235,20 @@ Evidência desta fatia:
   `409 RECURSO_EM_USO` aguardam o backend e preservam a leitura anterior em falhas;
 - alterações não salvas protegem fechamento e navegação; exclusões nomeiam o recurso e
   explicitam a consequência;
-- Playwright cria a hierarquia completa, indisponibiliza e remove em ordem segura em
-  desktop e celular, com axe sem violações e sem rolagem horizontal;
-- a suíte consolidada possui `87` testes Vitest e `16` execuções Playwright.
+- Playwright cria a hierarquia completa, indisponibiliza e remove em ordem segura nos
+  quatro viewports, com axe sem violações e sem rolagem horizontal;
+- a suíte consolidada possui `90` testes Vitest e `32` execuções Playwright.
 
-Pendência de integração local: repetir entrega e cardápio contra o processo Django real
-quando o Docker estiver disponível. A validação atual usa fronteiras HTTP determinísticas
-fiéis aos contratos publicados, sem declarar o runtime integrado como comprovado.
+Entrega e cardápio também foram repetidos em 31 de julho de 2026 contra o processo
+Django real: disponibilidade de produto e CRUD de categoria foram persistidos e
+restaurados pelo fluxo integrado.
 
 ## M7 — Endurecimento e aceite integrado
 
-**Estado:** em andamento. Gates automatizados e documentação estão verdes; dependências
-de produção têm auditoria limpa. A cadeia de lint mantém `9` alertas altos transitivos
-sem correção compatível indicada pelo npm. Verificações manuais e runtime Django real
-permanecem abertos.
+**Estado:** em andamento. Gates automatizados, documentação e runtime Django real estão
+verdes; dependências de produção têm auditoria limpa. A cadeia de lint mantém `9`
+alertas altos transitivos sem correção compatível indicada pelo npm. Verificações
+humanas e infraestrutura de produção permanecem abertas.
 
 Objetivo: provar o primeiro marco como produto operacional coerente.
 
@@ -286,7 +285,7 @@ as decisões externas acima não bloqueiam seus marcos de frontend.
 
 ## Próxima ação executável
 
-Concluir **M7 — Endurecimento e aceite integrado** com o processo Django real quando o
-Docker estiver disponível e executar a rodada humana de teclado, foco, leitor de tela e
-zoom nos quatro viewports definidos. Só depois fechar o checklist de produção; o código
-automatizado, por si só, não declara esse aceite humano concluído.
+Executar a rodada humana de teclado, foco, leitor de tela, alto contraste e zoom nos
+quatro viewports definidos. Só depois fechar o checklist de produção; o código
+automatizado e o runtime integrado, por si sós, não declaram esse aceite humano
+concluído.

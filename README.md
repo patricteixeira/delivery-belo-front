@@ -47,7 +47,8 @@ validados localmente:
 - dinheiro preservado como string decimal, grupos validados, `RECURSO_EM_USO` explicado,
   exclusões confirmadas e nenhuma promessa de upload de foto;
 - interface editorial e tátil validada em desktop e celular com axe;
-- `87` testes Vitest e `16` execuções Playwright passando;
+- `90` testes Vitest e `32` execuções Playwright passando nos quatro viewports do M7,
+  além de um aceite opt-in contra o Django/PostgreSQL reais;
 - auditoria das dependências de produção sem vulnerabilidades conhecidas; a cadeia de
   lint mantém `9` alertas altos transitivos do `minimatch`, sem correção compatível
   indicada pelo npm e sem alcance no bundle de produção.
@@ -57,12 +58,12 @@ A rota `/administracao` retoma a sessão ou conduz a
 `/administracao/{slug_unidade}/pedidos`; com várias, a pessoa escolhe o vínculo antes de
 entrar no shell e operar a fila real da unidade. Gerentes e administradores também
 configuram o atendimento em `/administracao/{slug_unidade}/configuracao-entrega` e o
-acervo em `/administracao/{slug_unidade}/cardapio`. O próximo marco é **M7 —
-endurecimento e aceite integrado**.
+acervo em `/administracao/{slug_unidade}/cardapio`. O **M7 — endurecimento e aceite
+integrado** está em andamento, com os gates automatizados concluídos.
 
-M5 e M6 foram validados localmente contra a fronteira HTTP determinística dos contratos. O
-aceite integrado com o processo Django real permanece pendente enquanto o ambiente
-Docker local estiver indisponível.
+M5 e M6 foram validados contra fronteiras HTTP determinísticas e repetidos em um fluxo
+Playwright opt-in contra a aplicação Next.js, a API Django, PostgreSQL e Redis reais. O
+aceite humano de leitor de tela, alto contraste e zoom permanece pendente.
 
 Checkout público, pagamento, histórico paginado, promoções, relatórios, impressão e
 upload de fotos permanecem fora do primeiro produto. Não existe Pix, pagamento na

@@ -23,6 +23,9 @@ export default function LayoutRaiz({ children }: PropriedadesLayoutRaiz) {
   return (
     <html lang="pt-BR">
       <body>
+        <a className="atalho-conteudo" href="#conteudo-principal">
+          Pular para o conteúdo
+        </a>
         <ProvedorConsultas>{children}</ProvedorConsultas>
       </body>
     </html>

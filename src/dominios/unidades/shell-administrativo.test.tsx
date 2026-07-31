@@ -1,5 +1,5 @@
-import { QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { focusManager, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ContextoSessao } from "@/dominios/autenticacao/tipos";
@@ -59,6 +59,7 @@ function renderizarShell(sessao: ContextoSessao, slugUnidade: string) {
 
 describe("shell administrativo por unidade", () => {
   beforeEach(() => {
+    focusManager.setFocused(undefined);
     substitutos.consultarSessao.mockReset();
     substitutos.sair.mockReset();
     substitutos.substituirRota.mockReset();
@@ -91,6 +92,7 @@ describe("shell administrativo por unidade", () => {
       "/administracao",
     );
     expect(screen.getByText("Conteúdo isolado da unidade")).toBeInTheDocument();
+    expect(screen.getByRole("main")).toHaveAttribute("id", "conteudo-principal");
   });
 
   it("não oferece entrega nem cardápio ao atendente", async () => {
@@ -163,5 +165,44 @@ describe("shell administrativo por unidade", () => {
     expect(
       screen.queryByRole("heading", { level: 1, name: "Belô Café BH" }),
     ).not.toBeInTheDocument();
+  });
+
+  it("remove módulos administrativos quando o papel muda ao retomar o foco", async () => {
+    renderizarShell({ usuario, unidades: [unidadeBh] }, "bh");
+
+    expect(await screen.findByRole("link", { name: "Cardápio" })).toBeInTheDocument();
+
+    substitutos.consultarSessao.mockResolvedValue({
+      usuario,
+      unidades: [{ ...unidadeBh, papel: "atendente" }],
+    });
+
+    act(() => focusManager.setFocused(false));
+    act(() => focusManager.setFocused(true));
+
+    await waitFor(() => {
+      expect(screen.queryByRole("link", { name: "Cardápio" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Entrega" })).not.toBeInTheDocument();
+    });
+    expect(screen.getByText("Conteúdo isolado da unidade")).toBeInTheDocument();
+  });
+
+  it("desmonta o contexto da unidade quando o vínculo é revogado ao retomar o foco", async () => {
+    renderizarShell({ usuario, unidades: [unidadeBh] }, "bh");
+
+    expect(await screen.findByText("Conteúdo isolado da unidade")).toBeInTheDocument();
+
+    substitutos.consultarSessao.mockResolvedValue({ usuario, unidades: [] });
+
+    act(() => focusManager.setFocused(false));
+    act(() => focusManager.setFocused(true));
+
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Você não tem acesso a esta unidade",
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Conteúdo isolado da unidade")).not.toBeInTheDocument();
   });
 });

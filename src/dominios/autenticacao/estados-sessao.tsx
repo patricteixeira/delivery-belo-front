@@ -7,7 +7,11 @@ import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 export function EstadoRetomadaSessao() {
   return (
-    <main className="pagina-retomada">
+    <main
+      id="conteudo-principal"
+      className="pagina-retomada"
+      tabIndex={-1}
+    >
       <p className="marca marca--retomada">Belô Café</p>
       <div className="pulso-retomada" aria-hidden="true" />
       <p role="status">Retomando sua sessão…</p>
@@ -25,7 +29,11 @@ export function EstadoErroSessao({ consulta }: PropriedadesEstadoErroSessao) {
     consulta.error.codigo === "SEM_PERMISSAO";
 
   return (
-    <main className="pagina-estado-sessao">
+    <main
+      id="conteudo-principal"
+      className="pagina-estado-sessao"
+      tabIndex={-1}
+    >
       <p className="marca">Belô Café</p>
       <section
         className="cartao-estado"
