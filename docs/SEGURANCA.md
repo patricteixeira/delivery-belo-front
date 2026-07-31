@@ -192,6 +192,14 @@ e não encontrou segredos nem credenciais temporárias no bundle. O aceite opt-i
 Django real também percorreu login, sessão, CSRF, mutações administrativas e logout sem
 persistir token no navegador.
 
+O Dependabot remoto apresenta `1` alerta alto de desenvolvimento em `brace-expansion`,
+na mesma cadeia transitiva do ESLint; a versão corrigida exige uma troca principal que
+o npm não classifica como compatível. CodeQL não está habilitado neste repositório
+privado: a API do GitHub responde `403`, e a habilitação depende de
+[GitHub Code Security ou Advanced Security](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/advanced-security-must-be-enabled).
+Esse gate externo permanece aberto, sem simular um workflow que não poderia publicar
+resultados.
+
 O painel só pode ser considerado pronto para produção quando:
 
 - topologia de domínios, CORS, CSRF e cookies estiver testada em HTTPS;
