@@ -179,14 +179,12 @@ não houver infraestrutura.
 
 ## 14. Gate de segurança para produção
 
-No aceite local do M6, `npm audit --omit=dev` não encontrou vulnerabilidades nas
-dependências de produção. A auditoria completa ainda reporta `9` alertas altos
-transitivos na cadeia de lint (`minimatch`/ESLint); o npm só oferece eliminação completa
-por uma atualização principal potencialmente incompatível. Esse risco de desenvolvimento
-permanece explícito no M7 e não deve ser ocultado nem corrigido com `--force` sem validar
-a migração.
+Em 16 de agosto de 2026, Next.js e `eslint-config-next` foram atualizados para `16.3.1`,
+PostCSS para `8.5.26` e as correções transitivas compatíveis de `js-yaml` e `undici`
+foram incorporadas sem `--force`. `npm audit` e `npm audit --omit=dev` passaram com `0`
+vulnerabilidades.
 
-Em 31 de julho de 2026, o M7 repetiu a auditoria de produção com `0` vulnerabilidades,
+Em 31 de julho de 2026, o M7 também
 confirmou ausência de `console`, `localStorage` e `sessionStorage` no código de aplicação
 e não encontrou segredos nem credenciais temporárias no bundle. O aceite opt-in contra o
 Django real também percorreu login, sessão, CSRF, mutações administrativas e logout sem

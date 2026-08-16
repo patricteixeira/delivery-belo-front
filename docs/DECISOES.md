@@ -48,7 +48,7 @@ usa JWT nem armazenamento persistente do navegador.
 
 **Status:** decidida e implementada no M1 em 22 de julho de 2026.
 
-A fundação usa Node.js 24.14.1, npm 11.11.0, Next.js 16.2.11, React 19.2.8, App Router e
+A fundação usa Node.js 24.14.1, npm 11.11.0, Next.js 16.3.1, React 19.2.8, App Router e
 TypeScript 6.0.3 em modo estrito. Tailwind CSS acelera composição, mas tokens e
 primitivas visuais são próprios; não haverá kit visual genérico. Versões resolvidas
 estão fixadas no lockfile e dependências futuras entram somente no primeiro uso.

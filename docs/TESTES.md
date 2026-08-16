@@ -203,7 +203,7 @@ npm run verify
 ```
 
 A CI executa instalação reprodutível, lint, tipagem, testes locais, build e E2E. No
-aceite local do M7, `90` testes Vitest e `32` execuções Playwright passaram. Os E2E
+aceite local do M7, `91` testes Vitest e `32` execuções Playwright passaram. Os E2E
 cobrem celular, tablets e desktop, entrada, recarga, saída, unidade única, escolha entre unidades,
 papéis, `slug` inválido, ausência de vínculo, fila completa, detalhes, as três transições
 humanas, configuração de frete por faixa, CRUD hierárquico de cardápio, disponibilidade,
