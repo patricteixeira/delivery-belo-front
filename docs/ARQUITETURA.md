@@ -335,21 +335,65 @@ código do erro. Nunca registrar cookies, senha, telefone, endereço, observaç�
 completo do pedido. Um futuro serviço de observabilidade exigirá política de
 sanitização, consentimento e retenção antes de receber dados.
 
+## 12-A. Site público
+
+Implementado em 16 de agosto de 2026, com renderização deliberadamente diferente do
+painel. Detalhes e justificativas em D-FE-016 a D-FE-020.
+
+```text
+src/app/
+├── layout.tsx                  raiz mínima: idioma, fontes, folha global, atalho
+├── (publico)/
+│   ├── layout.tsx              metadata indexável e viewport próprias
+│   ├── publico.css             folha do site público
+│   ├── page.tsx                entrada editorial das duas casas
+│   └── [slug_unidade]/
+│       ├── layout.tsx          valida o slug e provê o carrinho
+│       ├── page.tsx            cardápio
+│       ├── @sobreposicao/
+│       │   ├── default.tsx
+│       │   └── (.)produto/[produto_id]/page.tsx
+│       ├── produto/[produto_id]/page.tsx
+│       └── carrinho/page.tsx
+└── administracao/
+    ├── layout.tsx              metadata noindex + ProvedorConsultas
+    └── ...
+```
+
+O layout raiz retém apenas o que é comum. Antes, ele aplicava metadata de painel,
+`robots: { index: false }` e `ProvedorConsultas` ao aplicativo inteiro; um site público
+herdando isso seria não indexável e carregaria TanStack Query sem uso.
+
+| Aspecto | Painel | Site público |
+|---|---|---|
+| Renderização | cliente com TanStack Query | Server Components |
+| Autenticação | sessão + CSRF | anônimo |
+| Cache | memória efêmera, `no-store` | `revalidate` de 60 s |
+| Indexação | `noindex` | indexável |
+| Contexto principal | tablet | celular |
+| Origem da API | `NEXT_PUBLIC_ORIGEM_API` | `ORIGEM_API_SERVIDOR` |
+
+Domínios acrescentados: `cardapio-publico` (tipos, leitura, seleção de adicionais,
+montagem, slot de foto), `carrinho` (reducer, persistência, provedor, revalidação,
+painel) e `unidades-publicas` (conteúdo editorial das casas). `dinheiro` centraliza a
+aritmética em centavos usada pelas duas áreas.
+
 ## 13. Fronteiras futuras
 
-Permanecem fora da árvore do primeiro marco:
+Permanecem fora da árvore:
 
-- páginas públicas de cardápio;
-- carrinho e persistência local;
 - checkout e criação pública de pedidos;
 - pagamento, webhook, QR Code e estorno;
+- acompanhamento público do pedido;
 - histórico paginado;
 - promoções e relatórios;
 - impressão;
 - upload e transformação de imagens;
 - offline-first/PWA.
 
-Essas capacidades não devem gerar módulos vazios nem tipos especulativos.
+Essas capacidades não devem gerar módulos vazios nem tipos especulativos. O carrinho não
+oferece caminho de finalização enquanto o checkout não existir, e um teste trava essa
+ausência.
 
 ## 14. Definition of Done arquitetural
 

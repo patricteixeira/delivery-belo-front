@@ -246,3 +246,43 @@ Uma PR de aplicação registra:
 
 CI verde é necessária, mas não substitui a verificação do comportamento real contra o
 backend local nos marcos de integração.
+
+## Site público
+
+### Componentes de servidor
+
+Páginas públicas são Server Components assíncronos. O teste chama a função da página e
+renderiza o elemento resolvido:
+
+```tsx
+const elemento = await PaginaCardapio({
+  params: Promise.resolve({ slug_unidade: "bh" }),
+});
+
+render(<ProvedorCarrinho slugUnidade="bh">{elemento}</ProvedorCarrinho>);
+```
+
+MSW continua atendendo a fronteira HTTP, porque o leitor público usa `fetch` como
+qualquer outro cliente.
+
+### Servidor de API falso no E2E
+
+O `page.route` do Playwright **não alcança** as requisições das rotas públicas: elas
+saem do processo do Next, não do navegador. Por isso `e2e/servidor-api-falso.mjs` sobe
+como segundo `webServer` e responde aos três contratos públicos com dados fixos;
+`ORIGEM_API_SERVIDOR` aponta para ele durante o E2E, enquanto o painel segue usando
+`NEXT_PUBLIC_ORIGEM_API`.
+
+Sem isso, as rotas públicas só seriam testáveis contra o Django real, e o E2E deixaria
+de ser determinístico.
+
+### Cobertura
+
+`e2e/cardapio-publico.spec.ts` percorre entrada, cardápio, produto e carrinho, confirma
+a persistência após recarga, verifica que **nenhum caminho de finalização existe** e
+roda axe com as etiquetas WCAG 2.2 AA nas quatro rotas públicas, nos quatro viewports.
+
+Dois defeitos foram encontrados por esse E2E e não seriam vistos por teste de unidade:
+hidratação divergente ao ler `localStorage` na inicialização do reducer, e `role="status"`
+aplicado a um `<ul>`, que substituía o papel implícito de lista e deixava os `<li>` sem
+contêiner para leitores de tela.

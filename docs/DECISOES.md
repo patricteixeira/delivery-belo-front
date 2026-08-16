@@ -137,3 +137,81 @@ de julho de 2026. Os aceites humanos e de infraestrutura seguem como gates do M7
 A origem da API será configurada por ambiente. Não se fixa `app.belocafe.com.br`,
 `api.belocafe.com.br`, CORS ou política de cookies como se produção já estivesse
 decidida. Esses itens entram no gate de publicação quando a infraestrutura for definida.
+
+## D-FE-016 — Site público é celular-first e renderizado no servidor
+
+**Status:** decidida em 16 de agosto de 2026.
+
+O painel é cliente com TanStack Query porque depende de cookie de sessão e polling. O
+site público é o oposto: leituras anônimas, sem cookie, cacheáveis, com necessidade de
+SEO e primeira pintura rápida em rede móvel. Entrada, cardápio e produto são Server
+Components lendo os contratos públicos com `revalidate` de 60 segundos; o carrinho é a
+única ilha cliente. TanStack Query não entra no site público.
+
+Isso não é o BFF adiado em `ARQUITETURA.md` §6: nenhuma credencial, sessão ou
+autorização transita pelo servidor do Next. `ORIGEM_API_SERVIDOR` existe porque, sob
+Docker, o endereço alcançável pelo processo do Next difere do alcançável pelo navegador.
+
+O contexto é celular-first, invertendo o painel, que é tablet-first. WCAG 2.2 AA
+permanece como alvo verificável.
+
+## D-FE-017 — Rotas públicas na raiz com slug de unidade
+
+**Status:** decidida em 16 de agosto de 2026.
+
+As rotas públicas são `/`, `/{slug_unidade}`, `/{slug_unidade}/produto/{produto_id}` e
+`/{slug_unidade}/carrinho`. `/bh` e `/sp` funcionam como links diretos para Instagram e
+WhatsApp.
+
+Consequência a lembrar: segmentos estáticos vencem dinâmicos no App Router, então
+**todo nome de rota de topo vira slug reservado**. Com duas unidades é irrelevante; a
+restrição existe para ser reavaliada se o número crescer.
+
+O detalhe de produto usa rota interceptada: sobreposição quando navegado a partir do
+cardápio, página inteira em acesso direto ou recarga. A URL é a mesma nos dois casos.
+
+## D-FE-018 — Carrinho em Context, por unidade, sem dado pessoal
+
+**Status:** decidida em 16 de agosto de 2026.
+
+O carrinho usa Context com `useReducer`, não Zustand. É uma árvore só, com poucos
+consumidores, e a persistência é um efeito simples; instalar dependência aqui
+contrariaria a postura de usar dependências como ferramentas, nunca como fundações. A
+decisão é revisitável com motivo medido.
+
+A persistência usa `localStorage` com chave por unidade e envelope versionado. Guarda
+identificadores, quantidades, adicionais e observação de item. **Não guarda dado
+pessoal**, e nome, telefone e endereço do checkout nunca serão persistidos no navegador.
+
+Um carrinho por slug, nunca mesclados, decorrência da D-001: identificador de produto de
+BH não existe em SP.
+
+O estado inicial é sempre vazio e a restauração acontece após a montagem. Ler o
+armazenamento no inicializador produziria marcação diferente no servidor e no cliente, e
+a hidratação falharia.
+
+## D-FE-019 — Retirada e entrega são escolhidas no checkout
+
+**Status:** decidida em 16 de agosto de 2026.
+
+O cardápio informa os tempos estimados de retirada e entrega, mas não pede a escolha. O
+carrinho exibe apenas subtotal; frete, desconto e total pertencem à finalização, junto da
+escolha do modo de atendimento.
+
+Consequência aceita: a faixa de frete deixa de funcionar como alavanca de ticket médio
+durante a navegação.
+
+## D-FE-020 — Slot de imagem reservado e conteúdo de marca no frontend
+
+**Status:** decidida em 16 de agosto de 2026.
+
+O cardápio nasce foto-first, com proporção fixa reservada para que a chegada das imagens
+não desloque o layout. Enquanto não existe storage, `resolverUrlFoto` devolve vazio e a
+interface renderiza um vazio desenhado, parte da linguagem visual. Quando o storage
+existir, `NEXT_PUBLIC_BASE_FOTOS` passa a apontar a origem e nada mais muda.
+
+`Unidade` não possui endereço, horário nem telefone no backend, e não existe rota que
+liste unidades. Enquanto for assim, esses dados são conteúdo editorial versionado em
+`src/dominios/unidades-publicas/conteudo-casas.ts`. Custo aceito: segunda fonte de
+verdade que a cliente não edita pelo painel. Tempos estimados e frete continuam vindo de
+`/api/unidades/{slug}/informacoes/`.
