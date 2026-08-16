@@ -358,3 +358,36 @@
   background: var(--papel-escuro);
   cursor: not-allowed;
 }
+
+/* Sobreposição do produto */
+
+.publico-dialogo {
+  width: min(100% - 1.5rem, 56rem);
+  max-height: 88vh;
+  padding: 0;
+  border: 1px solid var(--linha-forte);
+  color: var(--cafe);
+  background: var(--papel-claro);
+  overflow-y: auto;
+}
+
+.publico-dialogo::backdrop {
+  background: rgb(36 23 19 / 62%);
+}
+
+.publico-dialogo-fechar {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: var(--papel-escuro);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+}

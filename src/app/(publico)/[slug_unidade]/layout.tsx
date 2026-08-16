@@ -5,11 +5,13 @@ import { ehSlugDeCasa } from "@/dominios/unidades-publicas/conteudo-casas";
 
 interface PropriedadesLayoutUnidade {
   children: React.ReactNode;
+  sobreposicao: React.ReactNode;
   params: Promise<{ slug_unidade: string }>;
 }
 
 export default async function LayoutUnidade({
   children,
+  sobreposicao,
   params,
 }: PropriedadesLayoutUnidade) {
   const { slug_unidade } = await params;
@@ -18,5 +20,10 @@ export default async function LayoutUnidade({
     notFound();
   }
 
-  return <ProvedorCarrinho slugUnidade={slug_unidade}>{children}</ProvedorCarrinho>;
+  return (
+    <ProvedorCarrinho slugUnidade={slug_unidade}>
+      {children}
+      {sobreposicao}
+    </ProvedorCarrinho>
+  );
 }
