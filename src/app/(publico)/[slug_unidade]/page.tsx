@@ -9,6 +9,7 @@ import type {
   CardapioPublico,
   InformacoesUnidade,
 } from "@/dominios/cardapio-publico/tipos";
+import { AtalhoCarrinho } from "@/dominios/carrinho/atalho-carrinho";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 interface PropriedadesPaginaCardapio {
@@ -49,6 +50,8 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
       </p>
 
       <ListaCardapio slugUnidade={slug_unidade} categorias={cardapio.categorias} />
+
+      <AtalhoCarrinho />
     </main>
   );
 }
