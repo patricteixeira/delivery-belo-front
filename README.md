@@ -92,10 +92,16 @@ cookies: `localhost` com `localhost` ou `127.0.0.1` com `127.0.0.1`.
 
 ```dotenv
 NEXT_PUBLIC_ORIGEM_API=http://localhost:8000
+# Opcional. Origem usada pelos componentes de servidor do site público.
+# Recai sobre NEXT_PUBLIC_ORIGEM_API quando ausente.
+ORIGEM_API_SERVIDOR=http://localhost:8000
 ```
 
-O valor aceita somente uma origem HTTP/HTTPS, sem credenciais, caminho, query ou
+Ambas aceitam somente uma origem HTTP/HTTPS, sem credenciais, caminho, query ou
 fragmento. Segredos nunca usam prefixo `NEXT_PUBLIC_`.
+
+`ORIGEM_API_SERVIDOR` existe porque, sob Docker, o endereço da API alcançável pelo
+processo do Next difere do endereço alcançável pelo navegador.
 
 ## Comandos verificados
 
