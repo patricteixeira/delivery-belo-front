@@ -47,17 +47,18 @@ export function reducerCarrinho(
 ): EstadoCarrinho {
   switch (acao.tipo) {
     case "restaurar":
-      return { linhas: acao.linhas };
+      return { linhas: acao.linhas, unidade_restaurada: acao.slug_unidade };
 
     case "adicionar": {
       const nova = criarLinha(acao.item);
       const jaExiste = estado.linhas.some((linha) => linha.linha_id === nova.linha_id);
 
       if (!jaExiste) {
-        return { linhas: [...estado.linhas, nova] };
+        return { ...estado, linhas: [...estado.linhas, nova] };
       }
 
       return {
+        ...estado,
         linhas: estado.linhas.map((linha) =>
           linha.linha_id === nova.linha_id
             ? { ...linha, quantidade: linha.quantidade + nova.quantidade }
@@ -69,11 +70,13 @@ export function reducerCarrinho(
     case "alterar_quantidade": {
       if (acao.quantidade <= 0) {
         return {
+          ...estado,
           linhas: estado.linhas.filter((linha) => linha.linha_id !== acao.linha_id),
         };
       }
 
       return {
+        ...estado,
         linhas: estado.linhas.map((linha) =>
           linha.linha_id === acao.linha_id
             ? { ...linha, quantidade: acao.quantidade }
@@ -84,10 +87,11 @@ export function reducerCarrinho(
 
     case "remover":
       return {
+        ...estado,
         linhas: estado.linhas.filter((linha) => linha.linha_id !== acao.linha_id),
       };
 
     case "limpar":
-      return { linhas: [] };
+      return { ...estado, linhas: [] };
   }
 }

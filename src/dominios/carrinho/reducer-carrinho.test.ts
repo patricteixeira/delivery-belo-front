@@ -7,7 +7,7 @@ import {
 } from "@/dominios/carrinho/reducer-carrinho";
 import type { EstadoCarrinho, ItemParaAdicionar } from "@/dominios/carrinho/tipos";
 
-const VAZIO: EstadoCarrinho = { linhas: [] };
+const VAZIO: EstadoCarrinho = { linhas: [], unidade_restaurada: "bh" };
 
 function itemEspresso(sobrescritas: Partial<ItemParaAdicionar> = {}): ItemParaAdicionar {
   return {
@@ -102,13 +102,25 @@ describe("reducer do carrinho", () => {
     expect(alterado.linhas).toHaveLength(0);
   });
 
+  it("preserva a unidade restaurada nas demais acoes", () => {
+    const estado = reducerCarrinho(VAZIO, { tipo: "adicionar", item: itemEspresso() });
+
+    expect(estado.unidade_restaurada).toBe("bh");
+    expect(reducerCarrinho(estado, { tipo: "limpar" }).unidade_restaurada).toBe("bh");
+  });
+
   it("restaura e limpa", () => {
     const estado = reducerCarrinho(VAZIO, { tipo: "adicionar", item: itemEspresso() });
 
     expect(reducerCarrinho(estado, { tipo: "limpar" }).linhas).toHaveLength(0);
-    expect(
-      reducerCarrinho(VAZIO, { tipo: "restaurar", linhas: estado.linhas }).linhas,
-    ).toHaveLength(1);
+
+    const restaurado = reducerCarrinho(
+      { linhas: [], unidade_restaurada: null },
+      { tipo: "restaurar", slug_unidade: "bh", linhas: estado.linhas },
+    );
+
+    expect(restaurado.linhas).toHaveLength(1);
+    expect(restaurado.unidade_restaurada).toBe("bh");
   });
 
   it("calcula o subtotal da linha somando acréscimos em centavos", () => {

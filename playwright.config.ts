@@ -4,6 +4,12 @@ const porta = Number(process.env.PORTA_E2E ?? "3100");
 const origemLocal = `http://127.0.0.1:${porta}`;
 const origemApiTestes = "http://127.0.0.1:8000";
 
+// As rotas públicas são renderizadas no servidor do Next; `page.route` não alcança
+// essas requisições. Por isso os componentes de servidor apontam para uma API falsa
+// determinística, enquanto o painel continua usando a origem de sempre no navegador.
+const portaApiFalsa = Number(process.env.PORTA_API_FALSA ?? "8100");
+const origemApiFalsa = `http://127.0.0.1:${portaApiFalsa}`;
+
 export default defineConfig({
   testDir: "./e2e",
   outputDir: "./test-results",
@@ -51,13 +57,25 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command: `npm run dev -- --hostname 127.0.0.1 --port ${porta}`,
-    url: origemLocal,
-    env: {
-      NEXT_PUBLIC_ORIGEM_API: origemApiTestes,
+  webServer: [
+    {
+      command: "node e2e/servidor-api-falso.mjs",
+      url: `${origemApiFalsa}/api/unidades/bh/informacoes/`,
+      env: {
+        PORTA_API_FALSA: String(portaApiFalsa),
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
     },
-    reuseExistingServer: !process.env.CI,
-    timeout: 120_000,
-  },
+    {
+      command: `npm run dev -- --hostname 127.0.0.1 --port ${porta}`,
+      url: origemLocal,
+      env: {
+        NEXT_PUBLIC_ORIGEM_API: origemApiTestes,
+        ORIGEM_API_SERVIDOR: origemApiFalsa,
+      },
+      reuseExistingServer: !process.env.CI,
+      timeout: 120_000,
+    },
+  ],
 });

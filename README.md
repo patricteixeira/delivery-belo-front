@@ -1,7 +1,34 @@
 # Belô Café — frontend
 
-Frontend do painel operacional do Belô Café. Este repositório é independente do
-backend e consome os contratos HTTP publicados por `delivery-belo-back`.
+Frontend do Belô Café: o painel operacional e o site público. Este repositório é
+independente do backend e consome os contratos HTTP publicados por `delivery-belo-back`.
+
+## Site público
+
+Em **16 de agosto de 2026** entrou o primeiro incremento voltado ao cliente final:
+
+```text
+/                                       entrada editorial das duas casas
+/{slug_unidade}                         cardápio da unidade
+/{slug_unidade}/produto/{produto_id}    produto com grupos de adicionais
+/{slug_unidade}/carrinho                carrinho
+```
+
+`/bh` e `/sp` funcionam como links diretos. O detalhe de produto abre como sobreposição
+quando navegado a partir do cardápio e como página inteira em acesso direto ou recarga —
+a URL é a mesma nos dois casos.
+
+O site é celular-first, renderizado no servidor para leitura pública anônima, e o
+carrinho é a única ilha cliente. Consome apenas contratos já publicados; **nenhuma rota
+nova foi criada no backend**.
+
+**Para deliberadamente antes do checkout.** O gateway de Pix continua indefinido com a
+cliente, e a D-008 proíbe publicar a rota pública de checkout antes de existir o fluxo
+online que conclua a compra. O carrinho não oferece caminho de finalização, e um teste
+trava essa ausência.
+
+Fotos de produto ainda não existem: o slot mantém proporção fixa reservada e renderiza
+um vazio desenhado até `NEXT_PUBLIC_BASE_FOTOS` apontar um storage.
 
 ## Estado atual
 
@@ -95,6 +122,9 @@ NEXT_PUBLIC_ORIGEM_API=http://localhost:8000
 # Opcional. Origem usada pelos componentes de servidor do site público.
 # Recai sobre NEXT_PUBLIC_ORIGEM_API quando ausente.
 ORIGEM_API_SERVIDOR=http://localhost:8000
+# Opcional. Base pública das fotos de produto. Enquanto ausente, o cardápio
+# renderiza o slot vazio desenhado em vez de imagem.
+NEXT_PUBLIC_BASE_FOTOS=
 ```
 
 Ambas aceitam somente uma origem HTTP/HTTPS, sem credenciais, caminho, query ou
@@ -113,8 +143,12 @@ processo do Next difere do endereço alcançável pelo navegador.
 | `npm test` | testes Vitest em execução única |
 | `npm run test:watch` | Vitest em modo interativo |
 | `npm run build` | build de produção |
-| `npm run test:e2e` | Playwright em desktop e celular |
+| `npm run test:e2e` | Playwright em celular, tablets e desktop |
 | `npm run verify` | todos os gates locais em sequência |
+
+O E2E sobe dois servidores: a aplicação Next e `e2e/servidor-api-falso.mjs`. O segundo
+existe porque as rotas públicas são renderizadas no servidor, e o `page.route` do
+Playwright não alcança requisições que saem do processo do Next em vez do navegador.
 
 O Playwright instala o Chromium com:
 
@@ -127,21 +161,35 @@ npx playwright install chromium
 ```text
 src/
 ├── app/
+│   ├── (publico)/
+│   │   ├── [slug_unidade]/
+│   │   │   ├── @sobreposicao/(.)produto/[produto_id]/page.tsx
+│   │   │   ├── carrinho/page.tsx
+│   │   │   ├── produto/[produto_id]/page.tsx
+│   │   │   ├── layout.tsx
+│   │   │   └── page.tsx
+│   │   ├── layout.tsx
+│   │   ├── page.tsx
+│   │   └── publico.css
 │   ├── administracao/
 │   │   ├── [slug_unidade]/
 │   │   │   ├── cardapio/page.tsx
 │   │   │   ├── configuracao-entrega/page.tsx
 │   │   │   └── pedidos/page.tsx
 │   │   ├── entrar/page.tsx
+│   │   ├── layout.tsx
 │   │   └── page.tsx
 │   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx
+│   └── layout.tsx
 ├── dominios/autenticacao/
 ├── dominios/cardapio/
+├── dominios/cardapio-publico/
+├── dominios/carrinho/
 ├── dominios/configuracao-entrega/
+├── dominios/dinheiro/
 ├── dominios/pedidos/
 ├── dominios/unidades/
+├── dominios/unidades-publicas/
 ├── infraestrutura/
 │   ├── ambiente/
 │   ├── api/

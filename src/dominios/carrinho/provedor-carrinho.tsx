@@ -6,7 +6,6 @@ import {
   useEffect,
   useMemo,
   useReducer,
-  useRef,
   type ReactNode,
 } from "react";
 
@@ -46,20 +45,32 @@ export function ProvedorCarrinho({
   slugUnidade,
   children,
 }: PropriedadesProvedorCarrinho) {
-  const [estado, despachar] = useReducer(reducerCarrinho, slugUnidade, (slug) => ({
-    linhas: lerCarrinhoArmazenado(slug),
-  }));
-  const unidadeHidratada = useRef(slugUnidade);
+  // O estado inicial é sempre vazio: ler `localStorage` na inicialização produziria
+  // marcação diferente no servidor e no cliente, e a hidratação falharia. A
+  // restauração acontece depois da montagem, já no navegador.
+  const [estado, despachar] = useReducer(reducerCarrinho, {
+    linhas: [],
+    unidade_restaurada: null,
+  });
 
   useEffect(() => {
-    if (unidadeHidratada.current !== slugUnidade) {
-      unidadeHidratada.current = slugUnidade;
-      despachar({ tipo: "restaurar", linhas: lerCarrinhoArmazenado(slugUnidade) });
+    despachar({
+      tipo: "restaurar",
+      slug_unidade: slugUnidade,
+      linhas: lerCarrinhoArmazenado(slugUnidade),
+    });
+  }, [slugUnidade]);
+
+  useEffect(() => {
+    // Só grava depois de ter restaurado esta unidade; caso contrário, o estado
+    // vazio inicial apagaria o carrinho guardado, e uma troca de casa gravaria as
+    // linhas da casa anterior sob a chave da nova.
+    if (estado.unidade_restaurada !== slugUnidade) {
       return;
     }
 
     gravarCarrinhoArmazenado(slugUnidade, estado.linhas);
-  }, [slugUnidade, estado.linhas]);
+  }, [slugUnidade, estado.unidade_restaurada, estado.linhas]);
 
   const valor = useMemo<ValorCarrinho>(
     () => ({

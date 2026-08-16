@@ -97,13 +97,18 @@ export function MontagemProduto({ produto }: PropriedadesMontagemProduto) {
         />
       </div>
 
-      {pendencias.length > 0 ? (
-        <ul className="publico-pendencias" role="status">
-          {pendencias.map((pendencia) => (
-            <li key={pendencia}>{pendencia}</li>
-          ))}
-        </ul>
-      ) : null}
+      {/* `role="status"` fica no invólucro: aplicado ao <ul>, ele substituiria o
+          papel implícito de lista e deixaria os <li> sem contêiner para leitores
+          de tela. */}
+      <div role="status">
+        {pendencias.length > 0 ? (
+          <ul className="publico-pendencias">
+            {pendencias.map((pendencia) => (
+              <li key={pendencia}>{pendencia}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
 
       <button
         className="publico-adicionar"

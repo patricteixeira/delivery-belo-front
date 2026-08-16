@@ -15,6 +15,31 @@ backend.
 | Fila e transições | implementadas no branch principal | `docs/API-PEDIDOS-ADMINISTRATIVOS.md` |
 | Configuração de entrega | implementada no branch principal | `docs/API-CONFIGURACAO-ENTREGA-ADMINISTRATIVA.md` |
 | Cardápio administrativo | implementado no branch principal | `docs/API-CARDAPIO-ADMINISTRATIVO.md` |
+| Cardápio público | implementado no branch principal | `docs/API-CARDAPIO.md` |
+| Informações públicas da unidade | implementada no branch principal | `docs/API-UNIDADES.md` |
+
+### 1.1 Contratos públicos consumidos pelo site
+
+Consumidos por Server Components, sem cookie, sessão ou CSRF, com `revalidate` de 60
+segundos:
+
+```http
+GET /api/unidades/{slug_unidade}/cardapio/
+GET /api/unidades/{slug_unidade}/produtos/{produto_id}/
+GET /api/unidades/{slug_unidade}/informacoes/
+```
+
+O contrato público não expõe `ativo`, `disponivel` nem `categoria_id`: o backend já
+filtra o que não pode ser comprado. Por isso os tipos em
+`src/dominios/cardapio-publico/tipos.ts` são distintos dos administrativos.
+
+`chave_foto` chega no contrato, mas não existe storage nem derivação de URL. O frontend
+isola isso em `resolverUrlFoto`, que devolve vazio até `NEXT_PUBLIC_BASE_FOTOS` existir.
+
+`Unidade` não possui endereço, horário nem telefone, e não existe rota que liste
+unidades. Esses dados vivem como conteúdo editorial no frontend (D-FE-020).
+
+Não existe rota pública de checkout, e o site não a presume.
 
 Referências externas:
 
