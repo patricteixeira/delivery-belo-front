@@ -1,0 +1,118 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+
+import { pendenciasDaSelecao } from "@/dominios/cardapio-publico/regras-selecao";
+import { SelecaoAdicionais } from "@/dominios/cardapio-publico/selecao-adicionais";
+import type { ProdutoDetalhePublico } from "@/dominios/cardapio-publico/tipos";
+import { useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
+import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
+
+interface PropriedadesMontagemProduto {
+  produto: ProdutoDetalhePublico;
+}
+
+export function MontagemProduto({ produto }: PropriedadesMontagemProduto) {
+  const { adicionar } = useCarrinho();
+  const [selecionados, definirSelecionados] = useState<number[]>([]);
+  const [quantidade, definirQuantidade] = useState(1);
+  const [observacao, definirObservacao] = useState("");
+  const identificadorQuantidade = useId();
+  const identificadorObservacao = useId();
+
+  const adicionaisEscolhidos = useMemo(
+    () =>
+      produto.grupos_adicionais
+        .flatMap((grupo) => grupo.adicionais)
+        .filter((adicional) => selecionados.includes(adicional.id)),
+    [produto.grupos_adicionais, selecionados],
+  );
+
+  const pendencias = pendenciasDaSelecao(produto.grupos_adicionais, selecionados);
+
+  const totalEmCentavos =
+    (paraCentavos(produto.preco) +
+      adicionaisEscolhidos.reduce(
+        (soma, adicional) => soma + paraCentavos(adicional.acrescimo_preco),
+        0,
+      )) *
+    Math.max(quantidade, 1);
+
+  function alternar(adicionalId: number) {
+    definirSelecionados((atuais) =>
+      atuais.includes(adicionalId)
+        ? atuais.filter((id) => id !== adicionalId)
+        : [...atuais, adicionalId],
+    );
+  }
+
+  function confirmar() {
+    adicionar({
+      produto_id: produto.id,
+      quantidade: Math.max(quantidade, 1),
+      adicionais_ids: selecionados,
+      observacao,
+      exibicao: {
+        nome: produto.nome,
+        preco: produto.preco,
+        adicionais: adicionaisEscolhidos.map((adicional) => ({
+          id: adicional.id,
+          nome: adicional.nome,
+          acrescimo_preco: adicional.acrescimo_preco,
+        })),
+      },
+    });
+
+    definirSelecionados([]);
+    definirQuantidade(1);
+    definirObservacao("");
+  }
+
+  return (
+    <div className="publico-montagem">
+      {produto.grupos_adicionais.length > 0 ? (
+        <SelecaoAdicionais
+          grupos={produto.grupos_adicionais}
+          selecionados={selecionados}
+          aoAlternar={alternar}
+        />
+      ) : null}
+
+      <div className="publico-montagem-campos">
+        <label htmlFor={identificadorQuantidade}>Quantidade</label>
+        <input
+          id={identificadorQuantidade}
+          min={1}
+          onChange={(evento) => definirQuantidade(Number(evento.target.value))}
+          type="number"
+          value={quantidade}
+        />
+
+        <label htmlFor={identificadorObservacao}>Observação</label>
+        <textarea
+          id={identificadorObservacao}
+          onChange={(evento) => definirObservacao(evento.target.value)}
+          placeholder="Sem açúcar, ponto da carne, alergias…"
+          value={observacao}
+        />
+      </div>
+
+      {pendencias.length > 0 ? (
+        <ul className="publico-pendencias" role="status">
+          {pendencias.map((pendencia) => (
+            <li key={pendencia}>{pendencia}</li>
+          ))}
+        </ul>
+      ) : null}
+
+      <button
+        className="publico-adicionar"
+        disabled={pendencias.length > 0}
+        onClick={confirmar}
+        type="button"
+      >
+        Adicionar ao pedido · {formatarReais(totalEmCentavos)}
+      </button>
+    </div>
+  );
+}

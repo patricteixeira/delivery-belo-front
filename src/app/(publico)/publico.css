@@ -259,3 +259,102 @@
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
+
+/* Detalhe do produto */
+
+.publico-voltar {
+  display: inline-block;
+  min-height: 2.75rem;
+  margin-bottom: 1rem;
+  padding-block: 0.75rem;
+  color: var(--cafe-suave);
+  font-size: 0.8125rem;
+  font-weight: 640;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.publico-detalhe {
+  display: grid;
+  gap: clamp(1.5rem, 5vw, 3rem);
+}
+
+@media (min-width: 56rem) {
+  .publico-detalhe {
+    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.publico-titulo-produto {
+  font-size: clamp(2rem, 8vw, 3.25rem);
+}
+
+.publico-categoria-etiqueta {
+  margin: 0 0 0.5rem;
+  color: var(--cafe-suave);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.publico-preco-detalhe {
+  margin: 1rem 0 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+.publico-montagem-campos {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.5rem 0;
+}
+
+.publico-montagem-campos label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.publico-montagem-campos input,
+.publico-montagem-campos textarea {
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid var(--linha-forte);
+  background: var(--papel-claro);
+}
+
+.publico-montagem-campos textarea {
+  min-height: 5rem;
+  resize: vertical;
+}
+
+.publico-pendencias {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem 0.75rem 2rem;
+  border-left: 3px solid var(--barro);
+  color: var(--barro-escuro);
+  font-size: 0.9375rem;
+}
+
+.publico-adicionar {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.875rem 1.5rem;
+  border: 1px solid var(--cafe);
+  color: var(--papel-claro);
+  background: var(--cafe);
+  font-weight: 680;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+}
+
+.publico-adicionar:disabled {
+  border-color: var(--linha-forte);
+  color: var(--cafe-suave);
+  background: var(--papel-escuro);
+  cursor: not-allowed;
+}

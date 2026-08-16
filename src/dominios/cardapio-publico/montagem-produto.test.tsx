@@ -1,0 +1,126 @@
+import { render, screen } from "@testing-library/react";
+import usuario from "@testing-library/user-event";
+import { beforeEach, describe, expect, it } from "vitest";
+
+import { MontagemProduto } from "@/dominios/cardapio-publico/montagem-produto";
+import type { ProdutoDetalhePublico } from "@/dominios/cardapio-publico/tipos";
+import { ProvedorCarrinho, useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
+
+const BOWL: ProdutoDetalhePublico = {
+  id: 20,
+  nome: "Bowl",
+  descricao: "Bowl montado pelo cliente.",
+  preco: "24.00",
+  chave_foto: "",
+  categoria: { id: 2, nome: "Brunch" },
+  grupos_adicionais: [
+    {
+      id: 5,
+      nome: "Escolha uma proteína",
+      minimo_selecoes: 1,
+      maximo_selecoes: 1,
+      adicionais: [
+        { id: 31, nome: "Frango", acrescimo_preco: "8.00" },
+        { id: 32, nome: "Tofu", acrescimo_preco: "7.00" },
+      ],
+    },
+  ],
+};
+
+const ESPRESSO: ProdutoDetalhePublico = {
+  id: 10,
+  nome: "Espresso",
+  descricao: "Café espresso.",
+  preco: "8.50",
+  chave_foto: "",
+  categoria: { id: 1, nome: "Cafés" },
+  grupos_adicionais: [],
+};
+
+function Resumo() {
+  const { quantidadeTotal, subtotalEmCentavos } = useCarrinho();
+
+  return <p>{`itens: ${quantidadeTotal} subtotal: ${subtotalEmCentavos}`}</p>;
+}
+
+function renderizar(produto: ProdutoDetalhePublico) {
+  return render(
+    <ProvedorCarrinho slugUnidade="bh">
+      <MontagemProduto produto={produto} />
+      <Resumo />
+    </ProvedorCarrinho>,
+  );
+}
+
+describe("montagem do produto", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("impede adicionar enquanto o grupo obrigatório não está satisfeito", () => {
+    renderizar(BOWL);
+
+    expect(screen.getByRole("button", { name: /adicionar/i })).toBeDisabled();
+    expect(screen.getByText(/selecione 1 opção/i)).toBeInTheDocument();
+  });
+
+  it("libera e adiciona depois da escolha obrigatória", async () => {
+    renderizar(BOWL);
+
+    await usuario.click(screen.getByRole("checkbox", { name: /Frango/ }));
+    await usuario.click(screen.getByRole("button", { name: /adicionar/i }));
+
+    expect(screen.getByText("itens: 1 subtotal: 3200")).toBeInTheDocument();
+  });
+
+  it("adiciona produto sem grupos direto", async () => {
+    renderizar(ESPRESSO);
+
+    await usuario.click(screen.getByRole("button", { name: /adicionar/i }));
+
+    expect(screen.getByText("itens: 1 subtotal: 850")).toBeInTheDocument();
+  });
+
+  it("respeita a quantidade escolhida", async () => {
+    renderizar(ESPRESSO);
+
+    const quantidade = screen.getByRole("spinbutton", { name: /quantidade/i });
+    await usuario.clear(quantidade);
+    await usuario.type(quantidade, "3");
+    await usuario.click(screen.getByRole("button", { name: /adicionar/i }));
+
+    expect(screen.getByText("itens: 3 subtotal: 2550")).toBeInTheDocument();
+  });
+
+  it("guarda a observação do item", async () => {
+    renderizar(ESPRESSO);
+
+    await usuario.type(
+      screen.getByRole("textbox", { name: /observação/i }),
+      "sem açúcar",
+    );
+    await usuario.click(screen.getByRole("button", { name: /adicionar/i }));
+
+    expect(localStorage.getItem("belocafe.carrinho.bh")).toContain("sem açúcar");
+  });
+
+  it("mostra o total da escolha corrente antes de adicionar", async () => {
+    renderizar(BOWL);
+
+    await usuario.click(screen.getByRole("checkbox", { name: /Frango/ }));
+
+    expect(screen.getByRole("button", { name: /adicionar/i }).textContent).toContain(
+      "32,00",
+    );
+  });
+
+  it("reinicia a montagem depois de adicionar", async () => {
+    renderizar(BOWL);
+
+    await usuario.click(screen.getByRole("checkbox", { name: /Frango/ }));
+    await usuario.click(screen.getByRole("button", { name: /adicionar/i }));
+
+    expect(screen.getByRole("checkbox", { name: /Frango/ })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: /adicionar/i })).toBeDisabled();
+  });
+});
