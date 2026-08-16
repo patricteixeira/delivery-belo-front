@@ -1,0 +1,159 @@
+import { render, screen, within } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import { describe, expect, it } from "vitest";
+
+import PaginaCardapio from "@/app/(publico)/[slug_unidade]/page";
+import { ProvedorCarrinho } from "@/dominios/carrinho/provedor-carrinho";
+import { servidor } from "@/testes/msw/servidor";
+
+const ORIGEM = "http://127.0.0.1:8000";
+
+const CARDAPIO = {
+  unidade: { nome: "Belô Café Savassi", slug: "bh" },
+  categorias: [
+    {
+      id: 1,
+      nome: "Cafés",
+      ordem: 1,
+      produtos: [
+        {
+          id: 10,
+          nome: "Espresso",
+          descricao: "Café espresso.",
+          preco: "8.50",
+          chave_foto: "cardapio/espresso.webp",
+          ordem: 1,
+        },
+        {
+          id: 11,
+          nome: "Coado",
+          descricao: "Método coado do dia.",
+          preco: "12.00",
+          chave_foto: "",
+          ordem: 2,
+        },
+      ],
+    },
+    {
+      id: 2,
+      nome: "Brunch",
+      ordem: 2,
+      produtos: [
+        {
+          id: 20,
+          nome: "Bowl",
+          descricao: "Bowl montado pelo cliente.",
+          preco: "24.00",
+          chave_foto: "",
+          ordem: 1,
+        },
+      ],
+    },
+  ],
+};
+
+const INFORMACOES = {
+  nome: "Belô Café Savassi",
+  slug: "bh",
+  atendimento: {
+    aceita_retirada: true,
+    aceita_entrega: true,
+    tempo_estimado_retirada_min: 15,
+    tempo_estimado_entrega_min: 45,
+  },
+  frete: { modo: "gratis", valor: "0.00", faixas: [] },
+};
+
+function prepararBackend(cardapio: typeof CARDAPIO = CARDAPIO) {
+  servidor.use(
+    http.get(`${ORIGEM}/api/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+    http.get(`${ORIGEM}/api/unidades/bh/informacoes/`, () =>
+      HttpResponse.json(INFORMACOES),
+    ),
+  );
+}
+
+async function renderizarCardapio(slug = "bh") {
+  const elemento = await PaginaCardapio({
+    params: Promise.resolve({ slug_unidade: slug }),
+  });
+
+  return render(<ProvedorCarrinho slugUnidade={slug}>{elemento}</ProvedorCarrinho>);
+}
+
+describe("cardápio público da unidade", () => {
+  it("apresenta o nome da casa como título", async () => {
+    prepararBackend();
+    await renderizarCardapio();
+
+    expect(
+      screen.getByRole("heading", { name: "Belô Café Savassi", level: 1 }),
+    ).toBeInTheDocument();
+  });
+
+  it("apresenta as categorias na ordem editorial", async () => {
+    prepararBackend();
+    await renderizarCardapio();
+
+    const titulos = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((titulo) => titulo.textContent);
+
+    expect(titulos).toEqual(["Cafés", "Brunch"]);
+  });
+
+  it("apresenta os produtos com preço formatado", async () => {
+    prepararBackend();
+    await renderizarCardapio();
+
+    expect(screen.getByRole("heading", { name: "Espresso" })).toBeInTheDocument();
+
+    const item = screen.getByRole("article", { name: "Espresso" });
+
+    expect(item.textContent).toContain("8,50");
+  });
+
+  it("liga cada produto ao seu detalhe", async () => {
+    prepararBackend();
+    await renderizarCardapio();
+
+    const item = screen.getByRole("article", { name: "Espresso" });
+
+    expect(within(item).getByRole("link")).toHaveAttribute("href", "/bh/produto/10");
+  });
+
+  it("informa os tempos estimados da unidade", async () => {
+    prepararBackend();
+    await renderizarCardapio();
+
+    const estimativas = screen.getByTestId("estimativas");
+
+    expect(estimativas.textContent).toContain("15");
+    expect(estimativas.textContent).toContain("45");
+  });
+
+  it("reserva o espaço da foto sem renderizar imagem enquanto não há storage", async () => {
+    prepararBackend();
+    await renderizarCardapio();
+
+    const item = screen.getByRole("article", { name: "Espresso" });
+
+    expect(within(item).getByTestId("slot-foto")).toBeInTheDocument();
+    expect(within(item).queryByRole("img")).not.toBeInTheDocument();
+  });
+
+  it("mostra vazio legítimo quando a unidade não tem cardápio publicável", async () => {
+    prepararBackend({ unidade: { nome: "Belô Café Savassi", slug: "bh" }, categorias: [] });
+    await renderizarCardapio();
+
+    expect(screen.getByText(/nenhum item disponível/i)).toBeInTheDocument();
+  });
+
+  it("não oferece nenhum caminho de finalização", async () => {
+    prepararBackend();
+    await renderizarCardapio();
+
+    expect(screen.queryByRole("button", { name: /finalizar/i })).toBeNull();
+    expect(screen.queryByRole("link", { name: /pagamento/i })).toBeNull();
+  });
+});

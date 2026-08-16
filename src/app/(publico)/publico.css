@@ -112,3 +112,92 @@
   border-color: var(--barro-escuro);
   background: var(--barro-escuro);
 }
+
+/* Cardápio da unidade */
+
+.publico-categoria {
+  margin: clamp(2.5rem, 8vw, 4rem) 0 1.25rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--linha);
+  font-family: var(--fonte-editorial);
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 460;
+}
+
+.publico-produtos {
+  display: grid;
+  gap: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .publico-produtos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.publico-produto {
+  display: grid;
+  grid-template-columns: 5.5rem 1fr;
+  gap: 1rem;
+  height: 100%;
+  padding: 1rem;
+  border: 1px solid var(--linha);
+  background: var(--papel-claro);
+}
+
+.publico-foto {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.publico-foto-vazia {
+  border: 1px dashed var(--linha-forte);
+  background: repeating-linear-gradient(
+    135deg,
+    transparent 0 7px,
+    rgb(36 23 19 / 7%) 7px 8px
+  );
+}
+
+.publico-produto h3 {
+  margin: 0 0 0.35rem;
+  font-family: var(--fonte-editorial);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+.publico-produto-texto p {
+  margin: 0 0 0.5rem;
+  color: var(--cafe-suave);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+
+.publico-produto-texto .publico-preco {
+  color: var(--cafe);
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+
+.publico-abrir-produto {
+  display: inline-block;
+  min-height: 2.75rem;
+  padding: 0.75rem 0;
+  color: var(--barro-escuro);
+  font-size: 0.8125rem;
+  font-weight: 640;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.publico-vazio {
+  max-width: var(--medida-conteudo);
+  margin-top: 2.5rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--linha-forte);
+  color: var(--cafe-suave);
+}
