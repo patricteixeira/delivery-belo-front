@@ -1,7 +1,7 @@
 # Mapa de execução do frontend
 
-**Estado em 31 de julho de 2026:** M0, M1, M2, M3, M4, M5 e M6 implementados e
-validados; o endurecimento e aceite integrado M7 estão em andamento.
+**Estado em 16 de agosto de 2026:** M0, M1, M2, M3, M4, M5 e M6 implementados e
+validados; o M7 está em aceite final, limitado aos gates humanos e ambientais abaixo.
 
 O mapa ordena fatias verticais verificáveis. Cada item de código segue Red, Green,
 Refactor e termina com documentação coerente.
@@ -107,7 +107,7 @@ Evidência desta fatia:
 - múltiplas unidades exigem escolha explícita e troca deliberada;
 - ausência de vínculo e `slug` inválido não montam o conteúdo da unidade;
 - gerente vê a navegação administrativa e atendente recebe apenas pedidos;
-- a fatia permanece coberta na suíte consolidada de `90` testes Vitest e `32` execuções
+- a fatia permanece coberta na suíte consolidada de `91` testes Vitest e `32` execuções
   Playwright em celular, tablets e desktop.
 
 ## M4 — Fila operacional de pedidos
@@ -192,7 +192,7 @@ Evidência desta fatia:
 - alterações não salvas protegem fechamento e navegação, enquanto sucesso só é
   anunciado depois da resposta e redefine o estado-base;
 - Playwright percorre o frete por faixa nos quatro viewports com axe e sem rolagem
-  horizontal; a suíte consolidada possui `90` testes Vitest e `32` execuções E2E.
+  horizontal; a suíte consolidada possui `91` testes Vitest e `32` execuções E2E.
 
 O fluxo foi repetido em 31 de julho de 2026 contra Next.js, Django, PostgreSQL e Redis
 reais, com sessão, CSRF, alteração e recarga da configuração persistida.
@@ -237,7 +237,7 @@ Evidência desta fatia:
   explicitam a consequência;
 - Playwright cria a hierarquia completa, indisponibiliza e remove em ordem segura nos
   quatro viewports, com axe sem violações e sem rolagem horizontal;
-- a suíte consolidada possui `90` testes Vitest e `32` execuções Playwright.
+- a suíte consolidada possui `91` testes Vitest e `32` execuções Playwright.
 
 Entrega e cardápio também foram repetidos em 31 de julho de 2026 contra o processo
 Django real: disponibilidade de produto e CRUD de categoria foram persistidos e
@@ -245,10 +245,10 @@ restaurados pelo fluxo integrado.
 
 ## M7 — Endurecimento e aceite integrado
 
-**Estado:** em andamento. Gates automatizados, documentação e runtime Django real estão
-verdes; dependências de produção têm auditoria limpa. A cadeia de lint mantém `9`
-alertas altos transitivos sem correção compatível indicada pelo npm. Verificações
-humanas e infraestrutura de produção permanecem abertas.
+**Estado:** aceite final. Lint, tipos, `91` testes, build, `32` jornadas E2E, auditoria
+completa de dependências e o aceite opt-in contra Django, PostgreSQL e Redis reais estão
+verdes em 16 de agosto. Leitor de tela, alto contraste, zoom e julgamento visual
+continuam humanos.
 
 Objetivo: provar o primeiro marco como produto operacional coerente.
 
@@ -286,6 +286,5 @@ as decisões externas acima não bloqueiam seus marcos de frontend.
 ## Próxima ação executável
 
 Executar a rodada humana de teclado, foco, leitor de tela, alto contraste e zoom nos
-quatro viewports definidos. Só depois fechar o checklist de produção; o código
-automatizado e o runtime integrado, por si sós, não declaram esse aceite humano
-concluído.
+quatro viewports definidos. Só depois declarar o M7 concluído; automação e axe não
+substituem esse aceite humano.
