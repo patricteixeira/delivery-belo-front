@@ -1,0 +1,68 @@
+"use client";
+
+import { grupoAtingiuMaximo } from "@/dominios/cardapio-publico/regras-selecao";
+import type { GrupoAdicionalPublico } from "@/dominios/cardapio-publico/tipos";
+import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
+
+interface PropriedadesSelecaoAdicionais {
+  grupos: GrupoAdicionalPublico[];
+  selecionados: number[];
+  aoAlternar(adicionalId: number): void;
+}
+
+export function SelecaoAdicionais({
+  grupos,
+  selecionados,
+  aoAlternar,
+}: PropriedadesSelecaoAdicionais) {
+  return (
+    <div className="publico-grupos">
+      {grupos.map((grupo) => {
+        const noLimite = grupoAtingiuMaximo(grupo, selecionados);
+        const obrigatorio = grupo.minimo_selecoes > 0;
+
+        return (
+          <fieldset key={grupo.id} className="publico-grupo">
+            <legend>
+              {grupo.nome}{" "}
+              <span className="publico-grupo-regra">
+                {obrigatorio ? "obrigatório" : "opcional"} · limite de{" "}
+                {grupo.maximo_selecoes}
+              </span>
+            </legend>
+
+            {noLimite ? (
+              <p className="publico-grupo-aviso" role="status">
+                Limite de {grupo.maximo_selecoes} atingido neste grupo. Desmarque uma
+                opção para trocar.
+              </p>
+            ) : null}
+
+            <ul>
+              {grupo.adicionais.map((adicional) => {
+                const marcado = selecionados.includes(adicional.id);
+
+                return (
+                  <li key={adicional.id}>
+                    <label>
+                      <input
+                        checked={marcado}
+                        disabled={noLimite && !marcado}
+                        onChange={() => aoAlternar(adicional.id)}
+                        type="checkbox"
+                      />
+                      <span>{adicional.nome}</span>
+                      <span className="publico-acrescimo">
+                        + {formatarReais(paraCentavos(adicional.acrescimo_preco))}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          </fieldset>
+        );
+      })}
+    </div>
+  );
+}
