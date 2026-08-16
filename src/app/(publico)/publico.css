@@ -1,0 +1,114 @@
+/* Site público: celular-first, invertendo o painel, que é tablet-first.
+   Reaproveita os tokens de identidade já definidos em globals.css. */
+
+.publico {
+  --medida-conteudo: 68ch;
+
+  display: flow-root;
+  min-height: 100vh;
+}
+
+.publico-secao {
+  position: relative;
+  z-index: 30;
+  width: min(100% - 2.5rem, 78rem);
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+}
+
+.publico-titulo {
+  margin: 0;
+  color: var(--cafe);
+  font-family: var(--fonte-editorial);
+  font-size: clamp(2.5rem, 11vw, 5.5rem);
+  font-weight: 460;
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+}
+
+.publico-linha-fina {
+  max-width: var(--medida-conteudo);
+  margin: 1.25rem 0 0;
+  color: var(--cafe-suave);
+  font-size: clamp(1rem, 3.6vw, 1.15rem);
+  line-height: 1.5;
+}
+
+/* Entrada editorial */
+
+.publico-casas {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: clamp(2.5rem, 9vw, 4rem);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 48rem) {
+  .publico-casas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.publico-casa {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: clamp(1.5rem, 5vw, 2.25rem);
+  border: 1px solid var(--linha);
+  background: var(--papel-claro);
+}
+
+.publico-casa h2 {
+  margin: 0;
+  font-family: var(--fonte-editorial);
+  font-size: clamp(1.75rem, 6vw, 2.25rem);
+  font-weight: 460;
+  line-height: 1.05;
+}
+
+.publico-casa > p {
+  margin: 0;
+  color: var(--cafe-suave);
+  line-height: 1.5;
+}
+
+.publico-casa dl {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  color: var(--cafe-suave);
+  font-size: 0.9375rem;
+}
+
+.publico-casa dt {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.publico-casa dd {
+  margin: 0;
+}
+
+.publico-entrar {
+  align-self: flex-start;
+  min-height: 2.75rem;
+  margin-top: auto;
+  padding: 0.875rem 1.5rem;
+  border: 1px solid var(--cafe);
+  color: var(--papel-claro);
+  background: var(--cafe);
+  font-size: 0.8125rem;
+  font-weight: 640;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.publico-entrar:hover {
+  border-color: var(--barro-escuro);
+  background: var(--barro-escuro);
+}
