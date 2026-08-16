@@ -22,7 +22,7 @@ describe("leitura pública", () => {
     );
 
     expect(dados).toEqual({ nome: "Belô Café BH" });
-    expect(String(buscar.mock.calls[0][0])).toBe(
+    expect(String(buscar.mock.calls[0]?.[0])).toBe(
       `${ORIGEM}/api/unidades/bh/informacoes/`,
     );
   });
@@ -36,7 +36,9 @@ describe("leitura pública", () => {
       revalidarSegundos: 60,
     });
 
-    const opcoes = buscar.mock.calls[0][1];
+    const opcoes = buscar.mock.calls[0]?.[1] as RequestInit & {
+      next?: { revalidate: number };
+    };
 
     expect(opcoes.next).toEqual({ revalidate: 60 });
     expect(opcoes.credentials).toBeUndefined();
