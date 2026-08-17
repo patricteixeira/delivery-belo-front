@@ -19,6 +19,11 @@ function formatarEndereco(
   return `${completo.logradouro}, ${completo.numero}${complemento} — ${completo.bairro}, ${completo.cidade}`;
 }
 
+// A entrada apresenta o estado operacional de cada casa, que muda com o relógio. Sem
+// esta declaração, o Next tenta pré-renderizá-la durante a build — quando a origem da
+// API não está configurada e o backend sequer existe.
+export const dynamic = "force-dynamic";
+
 export default async function PaginaEntrada() {
   const unidades = await listarUnidadesPublicas();
   const agora = new Date();
