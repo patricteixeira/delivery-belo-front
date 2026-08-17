@@ -63,6 +63,9 @@ export default defineConfig({
       url: `${origemApiFalsa}/api/unidades/bh/informacoes/`,
       env: {
         PORTA_API_FALSA: String(portaApiFalsa),
+        // `CASA_ABERTA=0` sobe o mesmo servidor com as casas fechadas, para o
+        // cenário de e2e correspondente.
+        CASA_ABERTA: process.env.CASA_ABERTA ?? "1",
       },
       reuseExistingServer: !process.env.CI,
       timeout: 30_000,

@@ -30,6 +30,13 @@ trava essa ausência.
 Fotos de produto ainda não existem: o slot mantém proporção fixa reservada e renderiza
 um vazio desenhado até `NEXT_PUBLIC_BASE_FOTOS` apontar um storage.
 
+Endereço, expediente e a lista de casas vêm da API. Cada casa mostra se está aberta e,
+quando fechada, quando reabre — e **casa fechada impede adicionar ao carrinho**, com a
+razão em texto. O carrinho já montado permanece intacto.
+
+O painel ganhou a tela `/administracao/{slug_unidade}/perfil-publico`, onde gerentes e
+administradores editam endereço e expediente.
+
 ## Estado atual
 
 Em **31 de julho de 2026**, os marcos M0, M1, M2, M3, M4, M5 e M6 estão implementados e

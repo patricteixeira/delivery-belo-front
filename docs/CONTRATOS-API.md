@@ -17,6 +17,8 @@ backend.
 | Cardápio administrativo | implementado no branch principal | `docs/API-CARDAPIO-ADMINISTRATIVO.md` |
 | Cardápio público | implementado no branch principal | `docs/API-CARDAPIO.md` |
 | Informações públicas da unidade | implementada no branch principal | `docs/API-UNIDADES.md` |
+| Listagem pública de unidades | implementada no branch principal | `docs/API-UNIDADES.md` |
+| Perfil público administrativo | implementado no branch principal | `docs/API-PERFIL-PUBLICO-ADMINISTRATIVO.md` |
 
 ### 1.1 Contratos públicos consumidos pelo site
 
@@ -24,10 +26,15 @@ Consumidos por Server Components, sem cookie, sessão ou CSRF, com `revalidate` 
 segundos:
 
 ```http
-GET /api/unidades/{slug_unidade}/cardapio/
-GET /api/unidades/{slug_unidade}/produtos/{produto_id}/
-GET /api/unidades/{slug_unidade}/informacoes/
+GET /api/unidades/                                  sem cache
+GET /api/unidades/{slug_unidade}/informacoes/       sem cache
+GET /api/unidades/{slug_unidade}/cardapio/          revalidação de 60 s
+GET /api/unidades/{slug_unidade}/produtos/{id}/     revalidação de 60 s
 ```
+
+As duas primeiras carregam `aberto_agora`, que muda com o relógio, e por isso não são
+cacheadas (D-FE-022). `horarios_funcionamento` usa `dia_semana` de 0 a 6 começando na
+segunda, e dia ausente significa fechado.
 
 O contrato público não expõe `ativo`, `disponivel` nem `categoria_id`: o backend já
 filtra o que não pode ser comprado. Por isso os tipos em
@@ -36,8 +43,12 @@ filtra o que não pode ser comprado. Por isso os tipos em
 `chave_foto` chega no contrato, mas não existe storage nem derivação de URL. O frontend
 isola isso em `resolverUrlFoto`, que devolve vazio até `NEXT_PUBLIC_BASE_FOTOS` existir.
 
-`Unidade` não possui endereço, horário nem telefone, e não existe rota que liste
-unidades. Esses dados vivem como conteúdo editorial no frontend (D-FE-020).
+Endereço, expediente e a listagem de unidades passaram a ser contrato do backend
+(D-FE-023). Só a apresentação editorial de cada casa continua versionada no frontend.
+
+O contrato administrativo do perfil público é
+`GET/PATCH /api/administracao/unidades/{slug_unidade}/perfil-publico/`, com `endereco` e
+`horarios_funcionamento`, restrito a `admin_geral` e `gerente_unidade`.
 
 Não existe rota pública de checkout, e o site não a presume.
 

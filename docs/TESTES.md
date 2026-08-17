@@ -286,3 +286,18 @@ Dois defeitos foram encontrados por esse E2E e não seriam vistos por teste de u
 hidratação divergente ao ler `localStorage` na inicialização do reducer, e `role="status"`
 aplicado a um `<ul>`, que substituía o papel implícito de lista e deixava os `<li>` sem
 contêiner para leitores de tela.
+
+## Casa fechada
+
+O servidor de API falso do E2E aceita `CASA_ABERTA=0` e devolve as casas fechadas, sem
+simular relógio nem reimplementar a regra de expediente — ela é do backend e tem teste
+próprio lá.
+
+```bash
+CASA_ABERTA=0 npx playwright test casa-fechada
+```
+
+`e2e/casa-fechada.spec.ts` cobre o aviso na entrada, o aviso no cardápio com o horário de
+reabertura, o bloqueio de adicionar com a razão em texto, e axe nas rotas públicas nesse
+estado. Sem a variável, os testes se declaram pulados em vez de falharem, para que
+`npm run verify` continue verde sem esconder o cenário.

@@ -373,6 +373,16 @@ herdando isso seria não indexável e carregaria TanStack Query sem uso.
 | Contexto principal | tablet | celular |
 | Origem da API | `NEXT_PUBLIC_ORIGEM_API` | `ORIGEM_API_SERVIDOR` |
 
+Leituras que carregam `aberto_agora` não são cacheadas: `/api/unidades/` e
+`/informacoes/` usam `no-store`, enquanto `/cardapio/` e `/produtos/{id}/` mantêm os 60
+segundos. Isso evita reimplementar a regra de expediente no navegador e, de quebra,
+impede que a entrada seja pré-renderizada na build, quando a API não existe.
+
+O domínio `perfil-publico` cobre a tela administrativa de endereço e expediente em
+`/administracao/{slug_unidade}/perfil-publico`, visível apenas para `admin_geral` e
+`gerente_unidade`. `unidades-publicas` guarda a apresentação editorial das casas e a
+tradução do estado operacional em texto.
+
 Domínios acrescentados: `cardapio-publico` (tipos, leitura, seleção de adicionais,
 montagem, slot de foto), `carrinho` (reducer, persistência, provedor, revalidação,
 painel) e `unidades-publicas` (conteúdo editorial das casas). `dinheiro` centraliza a

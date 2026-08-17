@@ -5,6 +5,24 @@
 import { createServer } from "node:http";
 
 const porta = Number(process.env.PORTA_API_FALSA ?? "8100");
+// O mesmo servidor atende os dois cenários; o horário real não é simulado aqui porque
+// a regra de expediente é do backend e já tem teste próprio lá.
+const casaAberta = process.env.CASA_ABERTA !== "0";
+
+const EXPEDIENTE = Array.from({ length: 7 }, (_, dia_semana) => ({
+  dia_semana,
+  abre: "08:00",
+  fecha: "22:00",
+}));
+
+const ENDERECO_SAVASSI = {
+  cep: "30140-071",
+  logradouro: "Rua Antônio de Albuquerque",
+  numero: "123",
+  bairro: "Savassi",
+  cidade: "Belo Horizonte",
+  complemento: "",
+};
 
 const CARDAPIO = {
   unidade: { nome: "Belô Café Savassi", slug: "bh" },
@@ -74,9 +92,31 @@ const PRODUTOS = {
   },
 };
 
+const UNIDADES = {
+  unidades: [
+    {
+      nome: "Belô Café Jardins",
+      slug: "sp",
+      endereco: {},
+      horarios_funcionamento: EXPEDIENTE,
+      aberto_agora: casaAberta,
+    },
+    {
+      nome: "Belô Café Savassi",
+      slug: "bh",
+      endereco: ENDERECO_SAVASSI,
+      horarios_funcionamento: EXPEDIENTE,
+      aberto_agora: casaAberta,
+    },
+  ],
+};
+
 const INFORMACOES = {
   nome: "Belô Café Savassi",
   slug: "bh",
+  endereco: ENDERECO_SAVASSI,
+  horarios_funcionamento: EXPEDIENTE,
+  aberto_agora: casaAberta,
   atendimento: {
     aceita_retirada: true,
     aceita_entrega: true,
@@ -104,7 +144,15 @@ createServer((requisicao, resposta) => {
   const url = new URL(requisicao.url ?? "/", `http://127.0.0.1:${porta}`);
   const partes = url.pathname.split("/").filter(Boolean);
 
-  if (partes[0] !== "api" || partes[1] !== "unidades" || partes[2] !== "bh") {
+  if (partes[0] !== "api" || partes[1] !== "unidades") {
+    return responder(resposta, NAO_ENCONTRADO, 404);
+  }
+
+  if (partes.length === 2) {
+    return responder(resposta, UNIDADES);
+  }
+
+  if (partes[2] !== "bh") {
     return responder(resposta, NAO_ENCONTRADO, 404);
   }
 
