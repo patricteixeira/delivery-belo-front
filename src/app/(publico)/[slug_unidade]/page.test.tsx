@@ -52,9 +52,18 @@ const CARDAPIO = {
   ],
 };
 
+const EXPEDIENTE_PUBLICO = Array.from({ length: 7 }, (_, dia_semana) => ({
+  dia_semana,
+  abre: "08:00",
+  fecha: "22:00",
+}));
+
 const INFORMACOES = {
   nome: "Belô Café Savassi",
   slug: "bh",
+  endereco: {},
+  horarios_funcionamento: EXPEDIENTE_PUBLICO,
+  aberto_agora: true,
   atendimento: {
     aceita_retirada: true,
     aceita_entrega: true,
@@ -64,11 +73,14 @@ const INFORMACOES = {
   frete: { modo: "gratis", valor: "0.00", faixas: [] },
 };
 
-function prepararBackend(cardapio: typeof CARDAPIO = CARDAPIO) {
+function prepararBackend(
+  cardapio: typeof CARDAPIO = CARDAPIO,
+  abertoAgora = true,
+) {
   servidor.use(
     http.get(`${ORIGEM}/api/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
     http.get(`${ORIGEM}/api/unidades/bh/informacoes/`, () =>
-      HttpResponse.json(INFORMACOES),
+      HttpResponse.json({ ...INFORMACOES, aberto_agora: abertoAgora }),
     ),
   );
 }
@@ -147,6 +159,20 @@ describe("cardápio público da unidade", () => {
     await renderizarCardapio();
 
     expect(screen.getByText(/nenhum item disponível/i)).toBeInTheDocument();
+  });
+
+  it("avisa quando a casa está fechada, com o horário de reabertura", async () => {
+    prepararBackend(CARDAPIO, false);
+    await renderizarCardapio();
+
+    expect(screen.getByText(/Fechada agora, abre/)).toBeInTheDocument();
+  });
+
+  it("não avisa nada quando a casa está aberta", async () => {
+    prepararBackend();
+    await renderizarCardapio();
+
+    expect(screen.queryByText(/Fechada agora/)).toBeNull();
   });
 
   it("não oferece nenhum caminho de finalização", async () => {

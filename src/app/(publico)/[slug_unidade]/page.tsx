@@ -10,6 +10,7 @@ import type {
   InformacoesUnidade,
 } from "@/dominios/cardapio-publico/tipos";
 import { AtalhoCarrinho } from "@/dominios/carrinho/atalho-carrinho";
+import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 interface PropriedadesPaginaCardapio {
@@ -48,6 +49,12 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
         minutos · Entrega em cerca de{" "}
         {informacoes.atendimento.tempo_estimado_entrega_min} minutos.
       </p>
+
+      {informacoes.aberto_agora ? null : (
+        <p className="publico-aviso-fechada">
+          {descreverEstado(informacoes, new Date())}
+        </p>
+      )}
 
       <ListaCardapio slugUnidade={slug_unidade} categorias={cardapio.categorias} />
 

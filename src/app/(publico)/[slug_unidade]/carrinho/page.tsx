@@ -1,8 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { lerCardapioPublico } from "@/dominios/cardapio-publico/api-cardapio-publico";
-import type { CardapioPublico } from "@/dominios/cardapio-publico/tipos";
+import {
+  lerCardapioPublico,
+  lerInformacoesUnidade,
+} from "@/dominios/cardapio-publico/api-cardapio-publico";
+import type {
+  CardapioPublico,
+  InformacoesUnidade,
+} from "@/dominios/cardapio-publico/tipos";
+import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
 import { PainelCarrinho } from "@/dominios/carrinho/painel-carrinho";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
@@ -12,9 +19,14 @@ interface PropriedadesPaginaCarrinho {
 
 // A busca fica isolada da renderização: JSX construído dentro de try/catch daria a
 // impressão falsa de que erros de renderização seriam capturados aqui.
-async function carregarCardapio(slugUnidade: string): Promise<CardapioPublico> {
+async function carregarCardapio(
+  slugUnidade: string,
+): Promise<[CardapioPublico, InformacoesUnidade]> {
   try {
-    return await lerCardapioPublico(slugUnidade);
+    return await Promise.all([
+      lerCardapioPublico(slugUnidade),
+      lerInformacoesUnidade(slugUnidade),
+    ]);
   } catch (causa) {
     if (causa instanceof ErroApi && causa.status === 404) {
       notFound();
@@ -26,7 +38,7 @@ async function carregarCardapio(slugUnidade: string): Promise<CardapioPublico> {
 
 export default async function PaginaCarrinho({ params }: PropriedadesPaginaCarrinho) {
   const { slug_unidade } = await params;
-  const cardapio = await carregarCardapio(slug_unidade);
+  const [cardapio, informacoes] = await carregarCardapio(slug_unidade);
 
   return (
     <main className="publico-secao" id="conteudo-principal">
@@ -35,6 +47,12 @@ export default async function PaginaCarrinho({ params }: PropriedadesPaginaCarri
       </Link>
 
       <h1 className="publico-titulo publico-titulo-produto">Seu pedido</h1>
+
+      {informacoes.aberto_agora ? null : (
+        <p className="publico-aviso-fechada">
+          {descreverEstado(informacoes, new Date())}
+        </p>
+      )}
 
       <PainelCarrinho cardapio={cardapio} />
     </main>

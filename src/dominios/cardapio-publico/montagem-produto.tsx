@@ -10,9 +10,13 @@ import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
 
 interface PropriedadesMontagemProduto {
   produto: ProdutoDetalhePublico;
+  abertoAgora: boolean;
 }
 
-export function MontagemProduto({ produto }: PropriedadesMontagemProduto) {
+export function MontagemProduto({
+  produto,
+  abertoAgora,
+}: PropriedadesMontagemProduto) {
   const { adicionar } = useCarrinho();
   const [selecionados, definirSelecionados] = useState<number[]>([]);
   const [quantidade, definirQuantidade] = useState(1);
@@ -29,6 +33,12 @@ export function MontagemProduto({ produto }: PropriedadesMontagemProduto) {
   );
 
   const pendencias = pendenciasDaSelecao(produto.grupos_adicionais, selecionados);
+
+  // Casa fechada bloqueia sozinha: não adianta listar o que falta escolher se nada
+  // pode ser adicionado agora.
+  const impedimentos = abertoAgora
+    ? pendencias
+    : ["Esta casa está fechada agora e não aceita novos itens."];
 
   const totalEmCentavos =
     (paraCentavos(produto.preco) +
@@ -101,10 +111,10 @@ export function MontagemProduto({ produto }: PropriedadesMontagemProduto) {
           papel implícito de lista e deixaria os <li> sem contêiner para leitores
           de tela. */}
       <div role="status">
-        {pendencias.length > 0 ? (
+        {impedimentos.length > 0 ? (
           <ul className="publico-pendencias">
-            {pendencias.map((pendencia) => (
-              <li key={pendencia}>{pendencia}</li>
+            {impedimentos.map((impedimento) => (
+              <li key={impedimento}>{impedimento}</li>
             ))}
           </ul>
         ) : null}
@@ -112,7 +122,7 @@ export function MontagemProduto({ produto }: PropriedadesMontagemProduto) {
 
       <button
         className="publico-adicionar"
-        disabled={pendencias.length > 0}
+        disabled={impedimentos.length > 0}
         onClick={confirmar}
         type="button"
       >
