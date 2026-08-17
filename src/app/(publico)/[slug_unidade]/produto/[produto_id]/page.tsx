@@ -1,10 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { lerProdutoPublico } from "@/dominios/cardapio-publico/api-cardapio-publico";
+import {
+  lerInformacoesUnidade,
+  lerProdutoPublico,
+} from "@/dominios/cardapio-publico/api-cardapio-publico";
 import { FotoProduto } from "@/dominios/cardapio-publico/foto-produto";
 import { MontagemProduto } from "@/dominios/cardapio-publico/montagem-produto";
-import type { ProdutoDetalhePublico } from "@/dominios/cardapio-publico/tipos";
+import type {
+  InformacoesUnidade,
+  ProdutoDetalhePublico,
+} from "@/dominios/cardapio-publico/tipos";
+import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
 import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
@@ -17,9 +24,12 @@ interface PropriedadesPaginaProduto {
 async function carregarProduto(
   slugUnidade: string,
   produtoId: number,
-): Promise<ProdutoDetalhePublico> {
+): Promise<[ProdutoDetalhePublico, InformacoesUnidade]> {
   try {
-    return await lerProdutoPublico(slugUnidade, produtoId);
+    return await Promise.all([
+      lerProdutoPublico(slugUnidade, produtoId),
+      lerInformacoesUnidade(slugUnidade),
+    ]);
   } catch (causa) {
     if (causa instanceof ErroApi && causa.status === 404) {
       notFound();
@@ -37,7 +47,7 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
     notFound();
   }
 
-  const produto = await carregarProduto(slug_unidade, identificador);
+  const [produto, informacoes] = await carregarProduto(slug_unidade, identificador);
 
   return (
     <main className="publico-secao" id="conteudo-principal">
@@ -56,7 +66,16 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
             {formatarReais(paraCentavos(produto.preco))}
           </p>
 
-          <MontagemProduto produto={produto} />
+          {informacoes.aberto_agora ? null : (
+            <p className="publico-aviso-fechada">
+              {descreverEstado(informacoes, new Date())}
+            </p>
+          )}
+
+          <MontagemProduto
+            produto={produto}
+            abertoAgora={informacoes.aberto_agora}
+          />
         </div>
       </article>
     </main>

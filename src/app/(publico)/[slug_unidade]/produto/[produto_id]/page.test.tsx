@@ -26,9 +26,33 @@ const BOWL = {
   ],
 };
 
-function prepararProduto() {
+const EXPEDIENTE_PUBLICO = Array.from({ length: 7 }, (_, dia_semana) => ({
+  dia_semana,
+  abre: "08:00",
+  fecha: "22:00",
+}));
+
+const INFORMACOES = {
+  nome: "Belô Café Savassi",
+  slug: "bh",
+  endereco: {},
+  horarios_funcionamento: EXPEDIENTE_PUBLICO,
+  aberto_agora: true,
+  atendimento: {
+    aceita_retirada: true,
+    aceita_entrega: true,
+    tempo_estimado_retirada_min: 15,
+    tempo_estimado_entrega_min: 45,
+  },
+  frete: { modo: "gratis", valor: "0.00", faixas: [] },
+};
+
+function prepararProduto(abertoAgora = true) {
   servidor.use(
     http.get(`${ORIGEM}/api/unidades/bh/produtos/20/`, () => HttpResponse.json(BOWL)),
+    http.get(`${ORIGEM}/api/unidades/bh/informacoes/`, () =>
+      HttpResponse.json({ ...INFORMACOES, aberto_agora: abertoAgora }),
+    ),
   );
 }
 
@@ -77,6 +101,23 @@ describe("página de produto", () => {
     expect(screen.getByTestId("slot-foto")).toBeInTheDocument();
   });
 
+  it("bloqueia adicionar quando a casa está fechada", async () => {
+    prepararProduto(false);
+    await renderizarProduto();
+
+    expect(screen.getByRole("button", { name: /adicionar/i })).toBeDisabled();
+    expect(screen.getByText(/fechada agora e não aceita novos itens/i)).toBeInTheDocument();
+  });
+
+  it("com a casa aberta, o impedimento é a escolha pendente, não o horário", async () => {
+    prepararProduto();
+    await renderizarProduto();
+
+    // O Bowl tem grupo obrigatório: continua bloqueado, mas por outra razão.
+    expect(screen.queryByText(/fechada agora/i)).toBeNull();
+    expect(screen.getByText(/selecione 1 opção/i)).toBeInTheDocument();
+  });
+
   it("trata identificador não numérico como não encontrado", async () => {
     await expect(renderizarProduto("abc")).rejects.toThrow();
   });
@@ -88,6 +129,9 @@ describe("página de produto", () => {
           { erro: { codigo: "NAO_ENCONTRADO", mensagem: "Recurso não encontrado." } },
           { status: 404 },
         ),
+      ),
+      http.get(`${ORIGEM}/api/unidades/bh/informacoes/`, () =>
+        HttpResponse.json(INFORMACOES),
       ),
     );
 

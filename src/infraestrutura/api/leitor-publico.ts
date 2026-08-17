@@ -63,7 +63,12 @@ export async function lerRecursoPublico<T>(
     headers: { Accept: "application/json" },
   };
 
-  if (opcoes.revalidarSegundos !== undefined) {
+  if (opcoes.revalidarSegundos === undefined) {
+    // Sem revalidação declarada, a leitura carrega estado que muda com o relógio.
+    // `no-store` mantém o dado fresco e impede que a página seja pré-renderizada na
+    // build, quando a API sequer existe.
+    configuracao.cache = "no-store";
+  } else {
     (configuracao as RequestInit & { next?: { revalidate: number } }).next = {
       revalidate: opcoes.revalidarSegundos,
     };

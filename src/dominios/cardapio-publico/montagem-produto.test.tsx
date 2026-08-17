@@ -46,11 +46,42 @@ function Resumo() {
 function renderizar(produto: ProdutoDetalhePublico) {
   return render(
     <ProvedorCarrinho slugUnidade="bh">
-      <MontagemProduto produto={produto} />
+      <MontagemProduto produto={produto} abertoAgora />
       <Resumo />
     </ProvedorCarrinho>,
   );
 }
+
+describe("montagem do produto com a casa fechada", () => {
+  beforeEach(() => {
+    localStorage.clear();
+  });
+
+  it("impede adicionar e explica a razão em texto", () => {
+    render(
+      <ProvedorCarrinho slugUnidade="bh">
+        <MontagemProduto produto={ESPRESSO} abertoAgora={false} />
+        <Resumo />
+      </ProvedorCarrinho>,
+    );
+
+    expect(screen.getByRole("button", { name: /adicionar/i })).toBeDisabled();
+    expect(screen.getByText(/fechada agora e não aceita novos itens/i)).toBeInTheDocument();
+  });
+
+  it("mantém o bloqueio mesmo com os grupos obrigatórios satisfeitos", async () => {
+    render(
+      <ProvedorCarrinho slugUnidade="bh">
+        <MontagemProduto produto={BOWL} abertoAgora={false} />
+        <Resumo />
+      </ProvedorCarrinho>,
+    );
+
+    await usuario.click(screen.getByRole("checkbox", { name: /Frango/ }));
+
+    expect(screen.getByRole("button", { name: /adicionar/i })).toBeDisabled();
+  });
+});
 
 describe("montagem do produto", () => {
   beforeEach(() => {

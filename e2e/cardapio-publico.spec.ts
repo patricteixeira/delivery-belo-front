@@ -8,6 +8,9 @@ test.describe("compra pública até o carrinho", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Belô Café");
 
+    await expect(
+      page.getByRole("article", { name: /Savassi/ }),
+    ).toContainText("Aberta agora");
     await page.getByRole("article", { name: /Savassi/ }).getByRole("link").click();
     await expect(page).toHaveURL(/\/bh$/);
     await expect(page.getByRole("heading", { name: "Cafés" })).toBeVisible();

@@ -2,6 +2,7 @@ import type {
   CardapioPublico,
   InformacoesUnidade,
   ProdutoDetalhePublico,
+  UnidadePublica,
 } from "@/dominios/cardapio-publico/tipos";
 import { lerRecursoPublico } from "@/infraestrutura/api/leitor-publico";
 
@@ -29,11 +30,19 @@ export function lerProdutoPublico(
   );
 }
 
+// Sem revalidação: a resposta carrega `aberto_agora`, que muda com o relógio. Duplicar
+// a regra de expediente no navegador para poder cachear faria as duas divergirem, e o
+// custo de uma leitura fresca é irrelevante a este volume.
 export function lerInformacoesUnidade(
   slugUnidade: string,
 ): Promise<InformacoesUnidade> {
   return lerRecursoPublico<InformacoesUnidade>(
     `${caminhoUnidade(slugUnidade)}/informacoes/`,
-    { revalidarSegundos: REVALIDACAO_PUBLICA_SEGUNDOS },
+  );
+}
+
+export function listarUnidadesPublicas(): Promise<UnidadePublica[]> {
+  return lerRecursoPublico<{ unidades: UnidadePublica[] }>("/api/unidades/").then(
+    (resposta) => resposta.unidades,
   );
 }

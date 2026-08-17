@@ -5,6 +5,7 @@ import {
   lerCardapioPublico,
   lerInformacoesUnidade,
   lerProdutoPublico,
+  listarUnidadesPublicas,
 } from "@/dominios/cardapio-publico/api-cardapio-publico";
 import { servidor } from "@/testes/msw/servidor";
 
@@ -117,5 +118,48 @@ describe("api pública do cardápio", () => {
     const informacoes = await lerInformacoesUnidade("bh");
 
     expect(informacoes.atendimento.tempo_estimado_entrega_min).toBe(45);
+  });
+});
+
+describe("listagem pública de unidades", () => {
+  it("devolve as unidades ativas com o estado operacional", async () => {
+    servidor.use(
+      http.get(`${ORIGEM}/api/unidades/`, () =>
+        HttpResponse.json({
+          unidades: [
+            {
+              nome: "Belô Café Savassi",
+              slug: "bh",
+              endereco: {
+                cep: "30140-071",
+                logradouro: "Rua Antônio de Albuquerque",
+                numero: "123",
+                bairro: "Savassi",
+                cidade: "Belo Horizonte",
+                complemento: "",
+              },
+              horarios_funcionamento: [
+                { dia_semana: 0, abre: "08:00", fecha: "22:00" },
+              ],
+              aberto_agora: true,
+            },
+          ],
+        }),
+      ),
+    );
+
+    const unidades = await listarUnidadesPublicas();
+
+    expect(unidades).toHaveLength(1);
+    expect(unidades[0]?.slug).toBe("bh");
+    expect(unidades[0]?.aberto_agora).toBe(true);
+  });
+
+  it("devolve lista vazia quando não há unidade ativa", async () => {
+    servidor.use(
+      http.get(`${ORIGEM}/api/unidades/`, () => HttpResponse.json({ unidades: [] })),
+    );
+
+    await expect(listarUnidadesPublicas()).resolves.toEqual([]);
   });
 });

@@ -215,3 +215,46 @@ liste unidades. Enquanto for assim, esses dados são conteúdo editorial version
 `src/dominios/unidades-publicas/conteudo-casas.ts`. Custo aceito: segunda fonte de
 verdade que a cliente não edita pelo painel. Tempos estimados e frete continuam vindo de
 `/api/unidades/{slug}/informacoes/`.
+
+## D-FE-021 — Estado operacional vem do backend e bloqueia adicionar
+
+**Status:** decidida em 17 de agosto de 2026.
+
+O site público passa a mostrar se cada casa está aberta e, quando fechada, quando
+reabre. `aberto_agora` é calculado pelo backend no fuso da unidade; o frontend só
+escolhe o texto e, quando fechada, qual é o próximo dia com expediente.
+
+**Casa fechada impede adicionar ao carrinho.** O controle explica a razão em texto,
+nunca apenas por cor ou esmaecimento. O carrinho já montado permanece intacto e
+persistido — o que fica indisponível é acrescentar itens novos.
+
+Consequência aceita: quem navega fora do horário não consegue montar o pedido para o
+dia seguinte.
+
+## D-FE-022 — Leituras com estado operacional não são cacheadas
+
+**Status:** decidida em 17 de agosto de 2026.
+
+`GET /api/unidades/` e `GET /api/unidades/{slug}/informacoes/` carregam `aberto_agora`,
+que muda com o relógio, e por isso são lidas com `no-store`. `/cardapio/` e
+`/produtos/{id}/`, que são o payload pesado, mantêm a revalidação de 60 segundos.
+
+A alternativa seria receber só o expediente e calcular o estado no navegador, mas isso
+duplicaria a regra em dois lugares, que divergiriam. Ao volume deste projeto o custo de
+uma leitura fresca por renderização é irrelevante.
+
+Consequência técnica: as páginas públicas passaram a ser dinâmicas. Sem o `no-store`
+explícito, o Next tentava pré-renderizar a entrada durante a build, quando a API sequer
+existe.
+
+## D-FE-023 — Endereço e expediente saem do frontend
+
+**Status:** decidida em 17 de agosto de 2026, revogando parte da D-FE-020.
+
+Endereço, expediente e a lista de unidades passam a vir da API. `conteudo-casas.ts`
+guarda apenas a apresentação editorial de cada casa, que segue amarrada à direção visual
+ainda não desenhada.
+
+O layout público da unidade deixou de conferir o slug contra uma lista local: o backend
+devolve `404` uniforme para unidade inexistente ou inativa, e manter a lista seria uma
+segunda fonte de verdade sobre quais casas existem.
