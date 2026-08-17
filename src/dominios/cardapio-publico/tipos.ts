@@ -52,9 +52,38 @@ export interface ProdutoDetalhePublico {
   grupos_adicionais: GrupoAdicionalPublico[];
 }
 
+export interface HorarioFuncionamentoPublico {
+  dia_semana: number;
+  abre: string;
+  fecha: string;
+}
+
+export interface EnderecoPublico {
+  cep: string;
+  logradouro: string;
+  numero: string;
+  bairro: string;
+  cidade: string;
+  complemento: string;
+}
+
+/** Objeto vazio significa endereço não informado, conforme o contrato. */
+export type EnderecoPublicoOuVazio = EnderecoPublico | Record<string, never>;
+
+export interface UnidadePublica {
+  nome: string;
+  slug: string;
+  endereco: EnderecoPublicoOuVazio;
+  horarios_funcionamento: HorarioFuncionamentoPublico[];
+  aberto_agora: boolean;
+}
+
 export interface InformacoesUnidade {
   nome: string;
   slug: string;
+  endereco: EnderecoPublicoOuVazio;
+  horarios_funcionamento: HorarioFuncionamentoPublico[];
+  aberto_agora: boolean;
   atendimento: {
     aceita_retirada: boolean;
     aceita_entrega: boolean;

@@ -45,6 +45,31 @@ describe("leitura pública", () => {
     expect(new Headers(opcoes.headers).has("X-CSRFToken")).toBe(false);
   });
 
+  it("declara no-store quando não há revalidação, para não virar página estática", async () => {
+    const buscar = vi.fn().mockResolvedValue(respostaJson({}));
+
+    await lerRecursoPublico("/api/unidades/", { buscar, origem: ORIGEM });
+
+    const opcoes = buscar.mock.calls[0]?.[1] as RequestInit & {
+      next?: { revalidate: number };
+    };
+
+    expect(opcoes.cache).toBe("no-store");
+    expect(opcoes.next).toBeUndefined();
+  });
+
+  it("não declara no-store quando há revalidação", async () => {
+    const buscar = vi.fn().mockResolvedValue(respostaJson({}));
+
+    await lerRecursoPublico("/api/unidades/bh/cardapio/", {
+      buscar,
+      origem: ORIGEM,
+      revalidarSegundos: 60,
+    });
+
+    expect((buscar.mock.calls[0]?.[1] as RequestInit).cache).toBeUndefined();
+  });
+
   it("normaliza o envelope de erro do backend", async () => {
     const buscar = vi.fn().mockResolvedValue(
       respostaJson(

@@ -488,3 +488,28 @@
   text-align: center;
   text-decoration: none;
 }
+
+/* Estado operacional da casa */
+
+.publico-estado {
+  margin: 0;
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--musgo);
+  font-size: 0.9375rem;
+  font-weight: 620;
+}
+
+.publico-estado-fechada {
+  border-left-color: var(--barro);
+  color: var(--barro-escuro);
+}
+
+.publico-aviso-fechada {
+  max-width: var(--medida-conteudo);
+  margin: 1.5rem 0 0;
+  padding: 0.875rem 1rem;
+  border-left: 3px solid var(--barro);
+  background: var(--papel-claro);
+  color: var(--barro-escuro);
+  font-weight: 620;
+}
