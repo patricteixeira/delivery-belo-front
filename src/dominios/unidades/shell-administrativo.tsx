@@ -82,6 +82,7 @@ export function ShellAdministrativo({
   const caminhoPedidos = `/administracao/${unidade.slug}/pedidos`;
   const caminhoEntrega = `/administracao/${unidade.slug}/configuracao-entrega`;
   const caminhoCardapio = `/administracao/${unidade.slug}/cardapio`;
+  const caminhoPerfilPublico = `/administracao/${unidade.slug}/perfil-publico`;
 
   return (
     <div className="shell-administrativo">
@@ -124,6 +125,15 @@ export function ShellAdministrativo({
               >
                 <span aria-hidden="true">03</span>
                 Cardápio
+              </Link>
+              <Link
+                href={caminhoPerfilPublico}
+                aria-current={
+                  caminhoAtual === caminhoPerfilPublico ? "page" : undefined
+                }
+              >
+                <span aria-hidden="true">04</span>
+                Perfil público
               </Link>
             </>
           ) : null}

@@ -87,6 +87,10 @@ describe("shell administrativo por unidade", () => {
       "href",
       "/administracao/bh/cardapio",
     );
+    expect(screen.getByRole("link", { name: "Perfil público" })).toHaveAttribute(
+      "href",
+      "/administracao/bh/perfil-publico",
+    );
     expect(screen.getByRole("link", { name: "Trocar unidade" })).toHaveAttribute(
       "href",
       "/administracao",
@@ -107,6 +111,9 @@ describe("shell administrativo por unidade", () => {
     expect(screen.getByRole("link", { name: "Pedidos" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Entrega" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Cardápio" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Perfil público" }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Trocar unidade" })).not.toBeInTheDocument();
   });
 
