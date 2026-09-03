@@ -10,6 +10,7 @@ import {
 } from "@/dominios/perfil-publico/api-perfil-publico";
 import {
   NOMES_DIAS,
+  resumirExpediente,
   validarExpediente,
 } from "@/dominios/perfil-publico/regras-expediente";
 import {
@@ -84,6 +85,10 @@ export function FormularioPerfilPublico() {
     [alteracoes],
   );
   const semExpediente = (alteracoes?.horarios_funcionamento ?? []).length === 0;
+  const resumo = useMemo(
+    () => resumirExpediente(alteracoes?.horarios_funcionamento ?? []),
+    [alteracoes],
+  );
 
   const mutacao = useMutation({
     mutationFn: (dados: AlteracoesPerfilPublico) =>
@@ -108,7 +113,8 @@ export function FormularioPerfilPublico() {
 
   if (!permiteAdministracao) {
     return (
-      <section className="painel-secao">
+      <section className="estado-perfil" role="alert">
+        <p className="rotulo-marco">Acesso restrito</p>
         <h2>Perfil público</h2>
         <p>
           Você está sem permissão para consultar ou alterar o perfil público desta
@@ -119,100 +125,168 @@ export function FormularioPerfilPublico() {
   }
 
   return (
-    <section className="painel-secao perfil-publico">
-      <h2>Perfil público</h2>
-      <p className="perfil-publico-linha-fina">
-        Endereço e expediente desta casa, como o público vê. O estado de aberta ou
-        fechada vem apenas do expediente.
-      </p>
+    <section className="modulo-perfil" aria-labelledby="titulo-perfil-publico">
+      <header className="cabecalho-perfil">
+        <div>
+          <p className="rotulo-marco">A casa por fora</p>
+          <h2 id="titulo-perfil-publico">Perfil público</h2>
+          <p className="apoio-cabecalho-perfil">
+            Endereço e expediente desta casa, como o público vê. O estado de aberta ou
+            fechada vem apenas do expediente.
+          </p>
+        </div>
+        <span className="carimbo-perfil" aria-hidden="true">
+          04 / VITRINE
+        </span>
+      </header>
 
-      <form
-        onSubmit={handleSubmit(() => {
-          if (alteracoes) {
-            mutacao.mutate(alteracoes);
-          }
-        })}
-      >
-        <fieldset className="perfil-publico-endereco">
-          <legend>Endereço</legend>
-
-          {CAMPOS_ENDERECO.map(({ campo, rotulo }) => (
-            <label key={campo}>
-              <span>{rotulo}</span>
-              <input type="text" {...register(`endereco.${campo}` as const)} />
-            </label>
-          ))}
-        </fieldset>
-
-        <div className="perfil-publico-semana">
-          {NOMES_DIAS.map((nome, dia) => {
-            const aberto = rascunho.dias?.[dia]?.aberto ?? false;
-
-            return (
-              <fieldset key={nome} className="perfil-publico-dia">
-                <legend>{nome}</legend>
-
-                <label>
-                  <input
-                    type="checkbox"
-                    {...register(`dias.${dia}.aberto` as const)}
-                  />
-                  <span>{ROTULOS_ABERTURA[dia]}</span>
-                </label>
-
-                <label>
-                  <span>Abre</span>
-                  <input
-                    disabled={!aberto}
-                    type="time"
-                    {...register(`dias.${dia}.abre` as const)}
-                  />
-                </label>
-
-                <label>
-                  <span>Fecha</span>
-                  <input
-                    disabled={!aberto}
-                    type="time"
-                    {...register(`dias.${dia}.fecha` as const)}
-                  />
-                </label>
-              </fieldset>
-            );
+      <div className="corpo-perfil">
+        <form
+          className="formulario-perfil"
+          onSubmit={handleSubmit(() => {
+            if (alteracoes) {
+              mutacao.mutate(alteracoes);
+            }
           })}
-        </div>
-
-        {/* `role="status"` fica no invólucro: aplicado ao <ul>, substituiria o papel
-            implícito de lista e deixaria os <li> sem contêiner para leitores de tela. */}
-        <div role="status">
-          {semExpediente ? (
-            <p className="perfil-publico-aviso">
-              Esta casa não aceita pedidos enquanto nenhum dia estiver aberto.
-            </p>
-          ) : null}
-
-          {pendencias.length > 0 ? (
-            <ul className="perfil-publico-pendencias">
-              {pendencias.map((pendencia) => (
-                <li key={pendencia}>{pendencia}</li>
-              ))}
-            </ul>
-          ) : null}
-
-          {mensagem ? (
-            <p className={`perfil-publico-mensagem perfil-publico-${mensagem.tipo}`}>
-              {mensagem.texto}
-            </p>
-          ) : null}
-        </div>
-
-        <button
-          disabled={pendencias.length > 0 || mutacao.isPending}
-          type="submit"
         >
-          {mutacao.isPending ? "Salvando…" : "Salvar perfil público"}
-        </button>
-      </form>
+          <fieldset>
+            <legend>
+              Endereço <span>01</span>
+            </legend>
+            <p className="apoio-secao-perfil">
+              É o que aparece na entrada do site e orienta quem vai retirar o pedido.
+            </p>
+
+            <div className="grade-endereco">
+              {CAMPOS_ENDERECO.map(({ campo, rotulo }) => (
+                <div className="campo-perfil" key={campo}>
+                  <label>
+                    <span>{rotulo}</span>
+                    <input type="text" {...register(`endereco.${campo}` as const)} />
+                  </label>
+                </div>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend>
+              Expediente <span>02</span>
+            </legend>
+            <p className="apoio-secao-perfil">
+              Cada dia aberto aceita um intervalo. Dia sem marcação é dia fechado, e a
+              casa deixa de receber pedidos nesse dia.
+            </p>
+
+            <div className="semana-expediente">
+              {NOMES_DIAS.map((nome, dia) => {
+                const aberto = rascunho.dias?.[dia]?.aberto ?? false;
+
+                return (
+                  <fieldset
+                    className={`dia-expediente${aberto ? "" : " dia-expediente--fechado"}`}
+                    key={nome}
+                  >
+                    <legend>{nome}</legend>
+
+                    <label className="chave-dia">
+                      <input
+                        type="checkbox"
+                        {...register(`dias.${dia}.aberto` as const)}
+                      />
+                      <span>{ROTULOS_ABERTURA[dia]}</span>
+                    </label>
+
+                    <div className="horas-dia">
+                      <label>
+                        <span>Abre</span>
+                        <input
+                          disabled={!aberto}
+                          type="time"
+                          {...register(`dias.${dia}.abre` as const)}
+                        />
+                      </label>
+
+                      <label>
+                        <span>Fecha</span>
+                        <input
+                          disabled={!aberto}
+                          type="time"
+                          {...register(`dias.${dia}.fecha` as const)}
+                        />
+                      </label>
+                    </div>
+                  </fieldset>
+                );
+              })}
+            </div>
+          </fieldset>
+
+          {/* `role="status"` fica no invólucro: aplicado ao <ul>, substituiria o papel
+              implícito de lista e deixaria os <li> sem contêiner para leitores de tela. */}
+          <div className="avisos-perfil" role="status">
+            {semExpediente ? (
+              <p className="mensagem-perfil mensagem-perfil--atencao">
+                Esta casa não aceita pedidos enquanto nenhum dia estiver aberto.
+              </p>
+            ) : null}
+
+            {pendencias.length > 0 ? (
+              <ul className="pendencias-perfil">
+                {pendencias.map((pendencia) => (
+                  <li key={pendencia}>{pendencia}</li>
+                ))}
+              </ul>
+            ) : null}
+
+            {mensagem ? (
+              <p className={`mensagem-perfil mensagem-perfil--${mensagem.tipo}`}>
+                {mensagem.texto}
+              </p>
+            ) : null}
+          </div>
+
+          <div className="acoes-perfil">
+            <p>O site público muda assim que você salva.</p>
+            <button
+              className="botao-principal"
+              disabled={pendencias.length > 0 || mutacao.isPending}
+              type="submit"
+            >
+              {mutacao.isPending ? "Salvando…" : "Salvar perfil público"}
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </form>
+
+        <aside className="resumo-perfil" aria-label="Resumo do perfil público">
+          <p className="rotulo-marco">Leitura antes de salvar</p>
+          <strong>{resumo.titulo}</strong>
+          <span>{resumo.detalhe}</span>
+
+          <dl>
+            {NOMES_DIAS.map((nome, dia) => {
+              const diaRascunho = rascunho.dias?.[dia];
+
+              return (
+                <div key={nome}>
+                  <dt>{nome}</dt>
+                  <dd>
+                    {diaRascunho?.aberto
+                      ? `${diaRascunho.abre} – ${diaRascunho.fecha}`
+                      : "fechada"}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+
+          <p>
+            Não existe pausa manual. Para fechar a casa hoje, desmarque o dia; para
+            reabrir, marque de novo.
+          </p>
+        </aside>
+      </div>
     </section>
   );
 }
