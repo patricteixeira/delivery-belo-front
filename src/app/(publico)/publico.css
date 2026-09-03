@@ -21,9 +21,9 @@
   color: var(--cafe);
   font-family: var(--fonte-editorial);
   font-size: clamp(2.5rem, 11vw, 5.5rem);
-  font-weight: 460;
+  font-weight: 540;
   line-height: 0.94;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 
 .publico-linha-fina {
@@ -64,8 +64,9 @@
   margin: 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.75rem, 6vw, 2.25rem);
-  font-weight: 460;
+  font-weight: 540;
   line-height: 1.05;
+  letter-spacing: -0.025em;
 }
 
 .publico-casa > p {
@@ -121,7 +122,8 @@
   border-bottom: 1px solid var(--linha);
   font-family: var(--fonte-editorial);
   font-size: clamp(1.5rem, 5vw, 2rem);
-  font-weight: 460;
+  font-weight: 580;
+  letter-spacing: -0.02em;
 }
 
 .publico-produtos {
@@ -167,7 +169,7 @@
   margin: 0 0 0.35rem;
   font-family: var(--fonte-editorial);
   font-size: 1.125rem;
-  font-weight: 500;
+  font-weight: 580;
 }
 
 .publico-produto-texto p {
@@ -180,7 +182,6 @@
 .publico-produto-texto .publico-preco {
   color: var(--cafe);
   font-weight: 640;
-  font-variant-numeric: tabular-nums;
 }
 
 .publico-abrir-produto {
@@ -256,6 +257,7 @@
 }
 
 .publico-acrescimo {
+  font-family: var(--fonte-tabular);
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
@@ -288,6 +290,7 @@
 
 .publico-titulo-produto {
   font-size: clamp(2rem, 8vw, 3.25rem);
+  letter-spacing: -0.03em;
 }
 
 .publico-categoria-etiqueta {
@@ -303,7 +306,6 @@
   margin: 1rem 0 1.5rem;
   font-size: 1.5rem;
   font-weight: 640;
-  font-variant-numeric: tabular-nums;
 }
 
 .publico-montagem-campos {
@@ -455,6 +457,7 @@
 }
 
 .publico-linha-valor {
+  font-family: var(--fonte-tabular);
   margin: 0;
   font-weight: 640;
   font-variant-numeric: tabular-nums;

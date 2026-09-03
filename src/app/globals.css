@@ -11,8 +11,15 @@
   --musgo: #56604a;
   --linha: rgb(36 23 19 / 22%);
   --linha-forte: rgb(36 23 19 / 46%);
-  --fonte-editorial: "Fraunces Variable", "Iowan Old Style", serif;
-  --fonte-operacional: "Public Sans Variable", "Avenir Next", sans-serif;
+  /* Uma família só, dois papéis. O contraste que antes vinha do par serifa/sem
+     serifa passa a vir agora de peso, corpo e entreletra. */
+  --fonte-editorial: var(--fonte-nohemi), "Avenir Next", sans-serif;
+  --fonte-operacional: var(--fonte-nohemi), "Avenir Next", sans-serif;
+  /* O "1" do Nohemi é bem mais estreito que os outros algarismos, então a caixa
+     tabular o cerca de vão: em prosa isso parte "R$ 12,00" ao meio. A face tabular
+     fica reservada ao que alinha em coluna — horários, totais, número do pedido. */
+  --fonte-tabular: var(--fonte-nohemi-tabular), var(--fonte-nohemi), "Avenir Next",
+    sans-serif;
 }
 
 * {
@@ -31,7 +38,6 @@ body {
     radial-gradient(circle at 14% 8%, rgb(255 255 255 / 52%), transparent 26rem),
     linear-gradient(135deg, var(--papel-claro), var(--papel));
   font-family: var(--fonte-operacional);
-  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -76,6 +82,15 @@ textarea {
   font: inherit;
 }
 
+/* `time` cobre "Recebido às 11:42" e o relógio da fila, que reescreve os segundos. */
+time,
+.total-pedido,
+.horas-dia input,
+.resumo-perfil dd {
+  font-family: var(--fonte-tabular);
+  font-variant-numeric: tabular-nums;
+}
+
 button {
   color: inherit;
 }
@@ -118,9 +133,8 @@ h3 {
   max-width: 6ch;
   font-family: var(--fonte-editorial);
   font-size: clamp(2rem, 4vw, 3.4rem);
-  font-variation-settings: "opsz" 90, "SOFT" 70, "WONK" 1;
   font-weight: 650;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.042em;
   line-height: 0.78;
 }
 
@@ -189,9 +203,8 @@ h3 {
   margin: clamp(2rem, 5vh, 4.5rem) 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(4rem, 7vw, 7.5rem);
-  font-variation-settings: "opsz" 100, "SOFT" 36, "WONK" 1;
   font-weight: 430;
-  letter-spacing: -0.08em;
+  letter-spacing: -0.05em;
   line-height: 0.75;
 }
 
@@ -273,7 +286,6 @@ h3 {
 .grupo-campo label {
   font-family: var(--fonte-editorial);
   font-size: 1rem;
-  font-variation-settings: "opsz" 40;
   font-weight: 620;
 }
 
@@ -472,7 +484,7 @@ h3 {
   font-family: var(--fonte-editorial);
   font-size: clamp(2.5rem, 6vw, 5rem);
   font-weight: 450;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
   line-height: 0.9;
 }
 
@@ -543,9 +555,8 @@ h3 {
   margin: clamp(2rem, 6vh, 5rem) 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(3.7rem, 7vw, 7rem);
-  font-variation-settings: "opsz" 100, "SOFT" 40, "WONK" 1;
   font-weight: 430;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.048em;
   line-height: 0.78;
 }
 
@@ -660,9 +671,8 @@ h3 {
   margin: clamp(2rem, 6vh, 5rem) 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(4.1rem, 7.5vw, 7.8rem);
-  font-variation-settings: "opsz" 100, "SOFT" 38, "WONK" 1;
   font-weight: 430;
-  letter-spacing: -0.08em;
+  letter-spacing: -0.05em;
   line-height: 0.76;
 }
 
@@ -720,7 +730,6 @@ h3 {
 .nome-escolha-unidade {
   font-family: var(--fonte-editorial);
   font-size: clamp(1.65rem, 3vw, 2.65rem);
-  font-variation-settings: "opsz" 70, "SOFT" 45;
   font-weight: 530;
   letter-spacing: -0.045em;
   line-height: 1;
@@ -830,7 +839,6 @@ h3 {
   overflow: hidden;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.55rem, 3vw, 2.75rem);
-  font-variation-settings: "opsz" 80, "SOFT" 42;
   font-weight: 540;
   letter-spacing: -0.045em;
   text-overflow: ellipsis;
@@ -917,9 +925,8 @@ h3 {
   margin: clamp(2rem, 6vh, 5rem) 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(4.5rem, 10vw, 9.5rem);
-  font-variation-settings: "opsz" 110, "SOFT" 36, "WONK" 1;
   font-weight: 420;
-  letter-spacing: -0.085em;
+  letter-spacing: -0.052em;
   line-height: 0.72;
 }
 
@@ -979,9 +986,8 @@ h3 {
   margin: 1.4rem 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(3.4rem, 6.5vw, 6.8rem);
-  font-variation-settings: "opsz" 105, "SOFT" 34, "WONK" 1;
   font-weight: 430;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.048em;
   line-height: 0.78;
 }
 
@@ -1207,7 +1213,7 @@ h3 {
 }
 
 .numero-pedido {
-  font-family: var(--fonte-editorial);
+  font-family: var(--fonte-tabular);
   font-size: clamp(1.7rem, 3vw, 2.35rem);
   font-weight: 640;
   letter-spacing: -0.05em;
@@ -1501,14 +1507,16 @@ h3 {
   justify-self: center;
 }
 
-.modulo-configuracao {
+.modulo-configuracao,
+.modulo-perfil {
   display: grid;
   grid-column: 1 / -1;
   min-width: 0;
   gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.cabecalho-configuracao {
+.cabecalho-configuracao,
+.cabecalho-perfil {
   display: grid;
   padding-bottom: clamp(1.5rem, 3vw, 2.5rem);
   border-bottom: 1px solid var(--linha-forte);
@@ -1517,18 +1525,19 @@ h3 {
   gap: 2rem;
 }
 
-.cabecalho-configuracao h2 {
+.cabecalho-configuracao h2,
+.cabecalho-perfil h2 {
   max-width: 10ch;
   margin: 1.4rem 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(3.4rem, 6.5vw, 6.8rem);
-  font-variation-settings: "opsz" 105, "SOFT" 34, "WONK" 1;
   font-weight: 430;
-  letter-spacing: -0.075em;
+  letter-spacing: -0.048em;
   line-height: 0.78;
 }
 
-.cabecalho-configuracao > div > p:last-child {
+.cabecalho-configuracao > div > p:last-child,
+.apoio-cabecalho-perfil {
   max-width: 38rem;
   margin: 1.25rem 0 0;
   color: var(--cafe-suave);
@@ -1536,7 +1545,8 @@ h3 {
   line-height: 1.6;
 }
 
-.carimbo-configuracao {
+.carimbo-configuracao,
+.carimbo-perfil {
   padding: 0.7rem 0.85rem;
   border: 1px solid var(--linha-forte);
   color: var(--barro-escuro);
@@ -1545,7 +1555,8 @@ h3 {
   letter-spacing: 0.13em;
 }
 
-.corpo-configuracao {
+.corpo-configuracao,
+.corpo-perfil {
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1.5fr) minmax(15rem, 0.5fr);
@@ -1553,12 +1564,14 @@ h3 {
   gap: clamp(2rem, 5vw, 5rem);
 }
 
-.formulario-configuracao {
+.formulario-configuracao,
+.formulario-perfil {
   display: grid;
   min-width: 0;
 }
 
-.formulario-configuracao fieldset {
+.formulario-configuracao fieldset,
+.formulario-perfil > fieldset {
   min-width: 0;
   padding: clamp(1.5rem, 3vw, 2.5rem) 0;
   border: 0;
@@ -1566,7 +1579,8 @@ h3 {
   margin: 0;
 }
 
-.formulario-configuracao fieldset:first-child {
+.formulario-configuracao fieldset:first-child,
+.formulario-perfil > fieldset:first-child {
   border-top: 0;
   padding-top: 0;
 }
@@ -1575,7 +1589,8 @@ h3 {
   opacity: 0.72;
 }
 
-.formulario-configuracao legend {
+.formulario-configuracao legend,
+.formulario-perfil > fieldset > legend {
   display: flex;
   padding: 0;
   font-family: var(--fonte-editorial);
@@ -1586,7 +1601,8 @@ h3 {
   gap: 0.85rem;
 }
 
-.formulario-configuracao legend span {
+.formulario-configuracao legend span,
+.formulario-perfil > fieldset > legend span {
   color: var(--barro-escuro);
   font-family: var(--fonte-operacional);
   font-size: 0.62rem;
@@ -1594,7 +1610,8 @@ h3 {
   letter-spacing: 0.12em;
 }
 
-.apoio-secao-configuracao {
+.apoio-secao-configuracao,
+.apoio-secao-perfil {
   max-width: 43rem;
   margin: 0.75rem 0 1.5rem;
   color: var(--cafe-suave);
@@ -1821,7 +1838,8 @@ h3 {
   gap: 1.5rem;
 }
 
-.acoes-configuracao {
+.acoes-configuracao,
+.acoes-perfil {
   display: grid;
   padding-top: 1.5rem;
   border-top: 1px solid var(--linha-forte);
@@ -1830,7 +1848,8 @@ h3 {
   gap: 1.5rem;
 }
 
-.acoes-configuracao p {
+.acoes-configuracao p,
+.acoes-perfil p {
   margin: 0;
   color: var(--cafe-suave);
   font-size: 0.68rem;
@@ -1839,7 +1858,8 @@ h3 {
   text-transform: uppercase;
 }
 
-.resumo-configuracao {
+.resumo-configuracao,
+.resumo-perfil {
   position: sticky;
   top: 2rem;
   display: grid;
@@ -1853,7 +1873,8 @@ h3 {
   gap: 0.85rem;
 }
 
-.resumo-configuracao > strong {
+.resumo-configuracao > strong,
+.resumo-perfil > strong {
   margin-top: 1.25rem;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.8rem, 3vw, 2.7rem);
@@ -1862,13 +1883,15 @@ h3 {
   line-height: 0.95;
 }
 
-.resumo-configuracao > span {
+.resumo-configuracao > span,
+.resumo-perfil > span {
   color: var(--barro-escuro);
   font-size: 0.73rem;
   font-weight: 750;
 }
 
-.resumo-configuracao dl {
+.resumo-configuracao dl,
+.resumo-perfil dl {
   display: grid;
   padding: 1rem 0;
   border-top: 1px solid var(--linha);
@@ -1877,34 +1900,41 @@ h3 {
   gap: 0.6rem;
 }
 
-.resumo-configuracao dl div {
+.resumo-configuracao dl div,
+.resumo-perfil dl div {
   display: flex;
   justify-content: space-between;
   gap: 1rem;
 }
 
 .resumo-configuracao dt,
-.resumo-configuracao dd {
+.resumo-configuracao dd,
+.resumo-perfil dt,
+.resumo-perfil dd {
   margin: 0;
   font-size: 0.7rem;
 }
 
-.resumo-configuracao dt {
+.resumo-configuracao dt,
+.resumo-perfil dt {
   color: var(--cafe-suave);
 }
 
-.resumo-configuracao dd {
+.resumo-configuracao dd,
+.resumo-perfil dd {
   font-weight: 760;
 }
 
-.resumo-configuracao > p:last-child {
+.resumo-configuracao > p:last-child,
+.resumo-perfil > p:last-child {
   margin: 0;
   color: var(--cafe-suave);
   font-size: 0.71rem;
   line-height: 1.6;
 }
 
-.mensagem-configuracao {
+.mensagem-configuracao,
+.mensagem-perfil {
   padding: 0.9rem 1rem;
   border-left: 4px solid var(--barro);
   margin: 0;
@@ -1913,12 +1943,14 @@ h3 {
   line-height: 1.5;
 }
 
-.mensagem-configuracao--sucesso {
+.mensagem-configuracao--sucesso,
+.mensagem-perfil--sucesso {
   border-left-color: var(--musgo);
   background: rgb(86 96 74 / 9%);
 }
 
-.estado-configuracao {
+.estado-configuracao,
+.estado-perfil {
   display: grid;
   grid-column: 1 / -1;
   max-width: 44rem;
@@ -1937,7 +1969,7 @@ h3 {
   font-family: var(--fonte-editorial);
   font-size: clamp(2.2rem, 5vw, 4.6rem);
   font-weight: 460;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.038em;
   line-height: 0.9;
 }
 
@@ -1970,9 +2002,8 @@ h3 {
   margin: 1.3rem 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(4.8rem, 10vw, 10rem);
-  font-variation-settings: "opsz" 110, "SOFT" 22, "WONK" 1;
   font-weight: 410;
-  letter-spacing: -0.09em;
+  letter-spacing: -0.055em;
   line-height: 0.7;
 }
 
@@ -2006,7 +2037,7 @@ h3 {
   font-family: var(--fonte-editorial);
   font-size: 3.8rem;
   font-weight: 440;
-  letter-spacing: -0.07em;
+  letter-spacing: -0.045em;
   line-height: 1;
 }
 
@@ -2389,7 +2420,7 @@ h3 {
   font-family: var(--fonte-editorial);
   font-size: clamp(2.2rem, 5vw, 4rem);
   font-weight: 460;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.04em;
   line-height: 0.9;
 }
 
@@ -2563,7 +2594,7 @@ h3 {
   font-family: var(--fonte-editorial);
   font-size: clamp(2.2rem, 5vw, 4.6rem);
   font-weight: 460;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.038em;
   line-height: 0.9;
 }
 
@@ -2722,11 +2753,13 @@ h3 {
     grid-template-columns: 1fr;
   }
 
-  .corpo-configuracao {
+  .corpo-configuracao,
+  .corpo-perfil {
     grid-template-columns: 1fr;
   }
 
-  .resumo-configuracao {
+  .resumo-configuracao,
+  .resumo-perfil {
     position: static;
     max-width: 32rem;
   }
@@ -2923,7 +2956,8 @@ h3 {
     grid-template-columns: 1fr;
   }
 
-  .cabecalho-configuracao {
+  .cabecalho-configuracao,
+  .cabecalho-perfil {
     grid-template-columns: 1fr;
   }
 
@@ -3003,11 +3037,13 @@ h3 {
     width: 100%;
   }
 
-  .cabecalho-configuracao h2 {
+  .cabecalho-configuracao h2,
+  .cabecalho-perfil h2 {
     font-size: clamp(3.5rem, 17vw, 5rem);
   }
 
-  .carimbo-configuracao {
+  .carimbo-configuracao,
+  .carimbo-perfil {
     width: fit-content;
   }
 
@@ -3039,11 +3075,13 @@ h3 {
     grid-row: 1;
   }
 
-  .acoes-configuracao {
+  .acoes-configuracao,
+  .acoes-perfil {
     grid-template-columns: 1fr;
   }
 
-  .acoes-configuracao .botao-principal {
+  .acoes-configuracao .botao-principal,
+  .acoes-perfil .botao-principal {
     width: 100%;
   }
 
@@ -3087,5 +3125,185 @@ h3 {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* Perfil público — endereço e expediente da casa.
+   O esqueleto (módulo, cabeçalho, corpo, resumo) é compartilhado com a configuração
+   de entrega; aqui ficam só a grade de endereço e a semana de expediente. */
+
+.grade-endereco {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0 1.75rem;
+}
+
+.campo-perfil {
+  display: grid;
+  min-width: 0;
+  margin-top: 1.5rem;
+  gap: 0.5rem;
+}
+
+.campo-perfil label {
+  display: grid;
+  min-width: 0;
+  gap: 0.35rem;
+}
+
+.campo-perfil label > span {
+  color: var(--cafe-suave);
+  font-size: 0.66rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.campo-perfil input {
+  width: 100%;
+  min-width: 0;
+  min-height: 3.1rem;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--linha-forte);
+  border-radius: 0;
+  color: var(--cafe);
+  background: transparent;
+  font-family: var(--fonte-editorial);
+  font-size: 1.08rem;
+  font-weight: 520;
+}
+
+.campo-perfil input:focus {
+  border-bottom-color: var(--barro);
+  background: rgb(255 255 255 / 34%);
+}
+
+.semana-expediente {
+  display: grid;
+  margin-top: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 0.75rem;
+}
+
+/* Bloco, não grid: um fieldset com display grid deixa de recortar a borda sob o
+   legend, e o nome do dia passa a ser cortado pela linha do cartão. */
+.dia-expediente {
+  display: block;
+  min-width: 0;
+  padding: 0.35rem 1rem 1.15rem;
+  border: 1px solid var(--linha-forte);
+  margin: 0;
+  background: var(--papel-claro);
+  box-shadow: inset 0.22rem 0 0 var(--barro);
+  transition: background-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* O dia fechado continua legível e operável: perde o realce, não o contraste. */
+.dia-expediente--fechado {
+  background: rgb(255 255 255 / 20%);
+  box-shadow: inset 0.22rem 0 0 transparent;
+}
+
+.dia-expediente > legend {
+  padding: 0;
+  font-family: var(--fonte-editorial);
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.chave-dia {
+  display: grid;
+  margin-top: 0.35rem;
+  min-width: 0;
+  cursor: pointer;
+  grid-template-columns: 1rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.chave-dia input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: var(--barro-escuro);
+}
+
+.chave-dia > span {
+  color: var(--cafe-suave);
+  font-size: 0.68rem;
+  font-weight: 720;
+  letter-spacing: 0.05em;
+}
+
+.horas-dia {
+  display: grid;
+  margin-top: 0.9rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.horas-dia label {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.horas-dia label > span {
+  color: var(--cafe-suave);
+  font-size: 0.62rem;
+  font-weight: 750;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+
+.horas-dia input {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--linha);
+  border-radius: 0;
+  color: var(--cafe);
+  background: rgb(255 255 255 / 42%);
+}
+
+.horas-dia input:disabled {
+  border-style: dashed;
+  color: var(--cafe-suave);
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.avisos-perfil:empty {
+  display: none;
+}
+
+.avisos-perfil {
+  display: grid;
+  padding-top: 1.5rem;
+  gap: 0.75rem;
+}
+
+.mensagem-perfil--atencao {
+  border-left-color: var(--musgo);
+  background: rgb(86 96 74 / 9%);
+}
+
+.pendencias-perfil {
+  display: grid;
+  padding: 0.9rem 1rem 0.9rem 2.1rem;
+  border-left: 4px solid var(--barro-escuro);
+  margin: 0;
+  background: rgb(184 74 50 / 9%);
+  font-size: 0.78rem;
+  gap: 0.35rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 40rem) {
+  .semana-expediente {
+    grid-template-columns: 1fr;
   }
 }
