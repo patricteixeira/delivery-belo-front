@@ -27,8 +27,11 @@ cliente, e a D-008 proíbe publicar a rota pública de checkout antes de existir
 online que conclua a compra. O carrinho não oferece caminho de finalização, e um teste
 trava essa ausência.
 
-Fotos de produto ainda não existem: o slot mantém proporção fixa reservada e renderiza
-um vazio desenhado até `NEXT_PUBLIC_BASE_FOTOS` apontar um storage.
+As fotos do cardápio publicado das casas vivem em `public/cardapio/<unidade>/`, servidas
+como estático, e `NEXT_PUBLIC_BASE_FOTOS=/cardapio` liga o seam. `Produto.chave_foto`
+guarda a chave relativa (`bh/espresso.webp`). Nem todo item tem foto: quem não tem
+mantém o slot de proporção fixa com o vazio desenhado, que continua sendo o
+comportamento quando a variável está ausente.
 
 Endereço, expediente e a lista de casas vêm da API. Cada casa mostra se está aberta e,
 quando fechada, quando reabre — e **casa fechada impede adicionar ao carrinho**, com a
@@ -129,13 +132,15 @@ NEXT_PUBLIC_ORIGEM_API=http://localhost:8000
 # Opcional. Origem usada pelos componentes de servidor do site público.
 # Recai sobre NEXT_PUBLIC_ORIGEM_API quando ausente.
 ORIGEM_API_SERVIDOR=http://localhost:8000
-# Opcional. Base pública das fotos de produto. Enquanto ausente, o cardápio
-# renderiza o slot vazio desenhado em vez de imagem.
-NEXT_PUBLIC_BASE_FOTOS=
+# Base pública das fotos de produto. Aponta para public/cardapio/, servido pelo
+# próprio Next. Ausente, o cardápio renderiza o slot vazio desenhado.
+NEXT_PUBLIC_BASE_FOTOS=/cardapio
 ```
 
-Ambas aceitam somente uma origem HTTP/HTTPS, sem credenciais, caminho, query ou
-fragmento. Segredos nunca usam prefixo `NEXT_PUBLIC_`.
+`NEXT_PUBLIC_ORIGEM_API` e `ORIGEM_API_SERVIDOR` aceitam somente uma origem HTTP/HTTPS,
+sem credenciais, caminho, query ou fragmento. `NEXT_PUBLIC_BASE_FOTOS` aceita também um
+caminho relativo, que é o caso enquanto as fotos são servidas pelo próprio Next.
+Segredos nunca usam prefixo `NEXT_PUBLIC_`.
 
 `ORIGEM_API_SERVIDOR` existe porque, sob Docker, o endereço da API alcançável pelo
 processo do Next difere do endereço alcançável pelo navegador.
