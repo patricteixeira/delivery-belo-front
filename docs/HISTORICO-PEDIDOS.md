@@ -77,3 +77,8 @@ Validação local em 06/09/2026:
 Capturas e PDF ficam em `test-results/` (ignorados pelo Git). A API não foi
 interceptada no aceite real; apenas `window.print` foi substituído. A impressão
 física na Epson e a auditoria humana com leitor de tela permanecem separadas.
+
+O primeiro CI completo revelou transbordamento do menu de gestão em tablet na
+vertical após incluir o sexto destino. Um teste de navegação reproduziu a falha
+localmente; a navegação agora permite quebrar a linha, mantendo todos os links
+dentro da tela. A regressão confere o menu completo antes de trocar para atendimento.

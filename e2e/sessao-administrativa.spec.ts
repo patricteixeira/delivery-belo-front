@@ -580,6 +580,16 @@ test("exige escolha entre unidades e adapta a navegação ao papel", async ({
   await expect(page.getByRole("link", { name: "Entrega" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Cardápio" })).toBeVisible();
 
+  // O menu completo da gestão, incluindo Histórico, deve caber na tela.
+  const navegacaoGestao = page.getByRole("navigation", { name: "Navegação da unidade" });
+  await expect(navegacaoGestao.getByRole("link", { name: "Histórico" })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)).toBe(false);
+  for (const link of await navegacaoGestao.getByRole("link").all()) {
+    const caixa = (await link.boundingBox())!;
+    expect(caixa.x).toBeGreaterThanOrEqual(0);
+    expect(caixa.x + caixa.width).toBeLessThanOrEqual(page.viewportSize()!.width);
+  }
+
   await page.getByRole("link", { name: "Trocar unidade" }).click();
   await page
     .getByRole("link", { name: "Belô Café Savassi. Atendimento" })
