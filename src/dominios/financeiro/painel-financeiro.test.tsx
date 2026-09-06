@@ -26,6 +26,7 @@ const periodo = { inicio: "2026-09-01", fim: "2026-09-02" };
 function renderizar(
   papel: PapelUnidade = "gerente_unidade",
   comparativo = false,
+  atalho?: "mes",
 ) {
   const cliente = criarClienteConsultas();
   cliente.setDefaultOptions({ queries: { retry: false } });
@@ -34,7 +35,12 @@ function renderizar(
       <ProvedorUnidadeAtual
         unidade={{ id: 1, nome: `Belô Café ${slug}`, slug, papel }}
       >
-        <PainelFinanceiro periodo={periodo} comparativo={comparativo} />
+        <PainelFinanceiro
+          periodo={periodo}
+          comparativo={comparativo}
+          hoje="2026-09-06"
+          atalho={atalho}
+        />
       </ProvedorUnidadeAtual>
     </QueryClientProvider>
   );
@@ -45,6 +51,99 @@ describe("financeiro administrativo", () => {
   beforeEach(() => {
     navegar.mockReset();
     servidor.use(http.get(url, () => HttpResponse.json(financeiroBh)));
+  });
+
+  it.each([
+    ["Dia", "dia", "2026-09-06"],
+    ["Semana", "semana", "2026-08-31"],
+    ["Mês", "mes", "2026-09-01"],
+    ["Bimestre", "bimestre", "2026-09-01"],
+    ["Trimestre", "trimestre", "2026-07-01"],
+    ["Semestre", "semestre", "2026-07-01"],
+    ["Ano", "ano", "2026-01-01"],
+  ])(
+    "aplica %s com um clique e registra a escolha na URL",
+    async (rotulo, atalho, inicio) => {
+      renderizar();
+      await userEvent.click(screen.getByRole("button", { name: rotulo }));
+      expect(navegar).toHaveBeenCalledWith(
+        `/administracao/bh/financeiro?inicio=${inicio}&fim=2026-09-06&atalho=${atalho}`,
+        { scroll: false },
+      );
+    },
+  );
+
+  it("preserva a visão comparativa ao aplicar um atalho", async () => {
+    servidor.use(
+      http.get(
+        "http://127.0.0.1:8000/api/administracao/relatorios/financeiro/comparativo/",
+        () => HttpResponse.json(financeiroComparativo),
+      ),
+    );
+    renderizar("admin_geral", true);
+    await userEvent.click(screen.getByRole("button", { name: "Ano" }));
+    expect(navegar).toHaveBeenCalledWith(
+      "/administracao/bh/financeiro?inicio=2026-01-01&fim=2026-09-06&atalho=ano&visao=comparativo",
+      { scroll: false },
+    );
+  });
+
+  it("restaura a seleção e mantém o atalho no link de comparação", async () => {
+    renderizar("admin_geral", false, "mes");
+    expect(screen.getByRole("button", { name: "Mês" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(
+      screen.getByRole("link", { name: "Comparar unidades" }),
+    ).toHaveAttribute(
+      "href",
+      "/administracao/bh/financeiro?inicio=2026-09-01&fim=2026-09-02&atalho=mes&visao=comparativo",
+    );
+  });
+
+  it("personalizado foca a data e a edição manual retira o atalho ao aplicar", async () => {
+    renderizar("gerente_unidade", false, "mes");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Personalizado" }),
+    );
+    expect(screen.getByLabelText("De")).toHaveFocus();
+    expect(navegar).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("button", { name: "Personalizado" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    fireEvent.change(screen.getByLabelText("De"), {
+      target: { value: "2026-08-15" },
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Aplicar período" }),
+    );
+    expect(navegar).toHaveBeenCalledWith(
+      "/administracao/bh/financeiro?inicio=2026-08-15&fim=2026-09-02",
+      { scroll: false },
+    );
+  });
+
+  it("reaplicar um atalho descarta datas manuais e limpa o erro mesmo sem remontar", async () => {
+    renderizar("gerente_unidade", false, "mes");
+    fireEvent.change(screen.getByLabelText("De"), {
+      target: { value: "2026-09-30" },
+    });
+    expect(
+      screen.getByRole("button", { name: "Personalizado" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    fireEvent.submit(
+      screen.getByRole("form", { name: "Período do relatório" }),
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("1 a 366 dias");
+    await userEvent.click(screen.getByRole("button", { name: "Mês" }));
+    expect(screen.getByLabelText("De")).toHaveValue("2026-09-01");
+    expect(screen.getByLabelText("Até")).toHaveValue("2026-09-06");
+    expect(screen.getByRole("button", { name: "Mês" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("consulta período e unidade e apresenta indicadores sem recalcular dinheiro", async () => {

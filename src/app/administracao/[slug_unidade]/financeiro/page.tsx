@@ -1,9 +1,15 @@
 import { PainelFinanceiro } from "@/dominios/financeiro/painel-financeiro";
+import { obterAtalhoSelecionado } from "@/dominios/financeiro/atalhos-periodo";
 import { ShellAdministrativo } from "@/dominios/unidades/shell-administrativo";
 
 interface Propriedades {
   params: Promise<{ slug_unidade: string }>;
-  searchParams: Promise<{ inicio?: string; fim?: string; visao?: string }>;
+  searchParams: Promise<{
+    inicio?: string;
+    fim?: string;
+    visao?: string;
+    atalho?: string | string[];
+  }>;
 }
 
 export default async function PaginaFinanceiro({
@@ -23,11 +29,20 @@ export default async function PaginaFinanceiro({
     inicio: filtros.inicio ?? `${hoje.slice(0, 7)}-01`,
     fim: filtros.fim ?? hoje,
   };
+  const atalho = obterAtalhoSelecionado(
+    filtros.atalho ??
+      (filtros.inicio === undefined && filtros.fim === undefined
+        ? "mes"
+        : undefined),
+    periodo,
+  );
   return (
     <ShellAdministrativo slugUnidade={slugUnidade}>
       <PainelFinanceiro
         periodo={periodo}
         comparativo={filtros.visao === "comparativo"}
+        hoje={hoje}
+        atalho={atalho}
       />
     </ShellAdministrativo>
   );

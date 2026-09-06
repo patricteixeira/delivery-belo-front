@@ -7,13 +7,39 @@ Gerentes e administradores consultam faturamento confirmado, pedidos válidos,
 ticket médio, estornos das vendas selecionadas e composição por itens, descontos
 e entrega. O período inicial vai do primeiro dia do mês até hoje no fuso de BH/SP
 (`America/Sao_Paulo`). Datas aplicadas ficam na URL e sobrevivem a recargas.
-É possível consultar qualquer intervalo de 1 a 366 dias, incluindo um dia, semana
-ou mês. O gráfico mostra evolução diária, com tabela acessível dos valores.
+É possível consultar qualquer intervalo de 1 a 366 dias. O gráfico mostra evolução
+diária, com tabela acessível dos valores.
 Há tabelas dos 20 produtos mais vendidos e de vendas por categoria.
 
 Administradores gerais têm a visão **Comparar unidades**, restrita pelo servidor
 aos seus vínculos ativos de administrador. A rota administrativa continua indicando
 a unidade de entrada; a consulta e o cache incluem unidade, visão e período.
+
+## Atalhos do período
+
+**Dia, Semana, Mês, Bimestre, Trimestre, Semestre e Ano** aplicam a consulta com um
+clique, do começo do período atual até hoje, incluindo ambas as datas:
+
+| Atalho | Início |
+| --- | --- |
+| Dia | Hoje |
+| Semana | Segunda-feira da semana atual |
+| Mês | Primeiro dia do mês atual |
+| Bimestre | Primeiro dia de jan/mar/mai/jul/set/nov, conforme o bimestre atual |
+| Trimestre | Primeiro dia de jan/abr/jul/out, conforme o trimestre atual |
+| Semestre | 1º de janeiro ou 1º de julho |
+| Ano | 1º de janeiro |
+
+A data de referência vem do servidor no fuso `America/Sao_Paulo`. Os atalhos não
+representam janelas móveis de 7/30/60 dias. O estado inicial seleciona **Mês**.
+**Personalizado** foca o campo **De**; editar **De** ou **Até** também seleciona
+esse modo. As datas manuais só consultam ao acionar **Aplicar período**.
+
+`inicio`, `fim` e `atalho` preservam a seleção na URL e na troca para o comparativo.
+Reabrir uma URL histórica mantém suas datas absolutas; clicar novamente num atalho
+consulta o período atual. Atalho desconhecido, repetido ou incompatível com as datas
+é tratado como personalizado, sem substituir o intervalo salvo. O parâmetro
+`atalho` pertence à navegação; a API continua recebendo somente as datas.
 
 ## Como interpretar
 
@@ -46,10 +72,15 @@ relatório exibido. O horário de atualização usa o relógio local da estaçã
 
 ## Verificação
 
-- TDD: os testes falharam pela ausência da tela/link antes da implementação.
-- 280 testes Vitest passaram na suíte completa; lint, tipos e build passaram.
-- 12 cenários Playwright passaram em celular, tablet retrato/paisagem e desktop,
+- TDD: os testes falharam pela ausência da tela/link e, no incremento dos atalhos,
+  pela ausência dos botões/cálculos e pela reaplicação que conservava datas inválidas.
+- 315 testes Vitest passaram na suíte completa, com `npm test -- --maxWorkers=1`.
+  Essa execução evita os limites de tempo atingidos na execução concorrente local.
+  Lint, tipos e build passaram.
+- 20 cenários Playwright passaram em celular, tablet retrato/paisagem e desktop,
   incluindo axe WCAG 2.2 AA, filtros, recarga, comparativo e restrição do atendente.
+- Atalhos cobrem calendário, ano bissexto, viradas de período, URL histórica,
+  uso por teclado, retorno ao personalizado e reaplicação após edição inválida.
 - Inspeção das capturas de celular e desktop; tabelas extensas têm rolagem própria
   acessível, sem exceder a largura da página. Auditoria humana com leitor de tela
   e uso pela proprietária continuam separadas do aceite automatizado.

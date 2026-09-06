@@ -3,7 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import {
   consultarFinanceiro,
@@ -14,6 +14,11 @@ import {
   DetalhesFinanceiros,
   ResumoDoFinanceiro,
 } from "@/dominios/financeiro/resultados-financeiros";
+import {
+  atalhosFinanceiros,
+  calcularPeriodoRapido,
+  type AtalhoFinanceiro,
+} from "@/dominios/financeiro/atalhos-periodo";
 import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import { podeAdministrarUnidade } from "@/dominios/unidades/rotulos-unidade";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
@@ -23,9 +28,16 @@ import estilos from "./painel-financeiro.module.css";
 interface Propriedades {
   periodo: PeriodoFinanceiro;
   comparativo: boolean;
+  hoje: string;
+  atalho?: AtalhoFinanceiro;
 }
 
-export function PainelFinanceiro({ periodo, comparativo }: Propriedades) {
+export function PainelFinanceiro({
+  periodo,
+  comparativo,
+  hoje,
+  atalho,
+}: Propriedades) {
   const unidade = useUnidadeAtual();
   if (!podeAdministrarUnidade(unidade.papel)) {
     return (
@@ -48,22 +60,34 @@ export function PainelFinanceiro({ periodo, comparativo }: Propriedades) {
   }
   return (
     <ConsultaFinanceira
-      key={`${unidade.slug}-${periodo.inicio}-${periodo.fim}-${comparativo}`}
+      key={`${unidade.slug}-${periodo.inicio}-${periodo.fim}-${comparativo}-${atalho}`}
       periodo={periodo}
       comparativo={comparativo}
+      hoje={hoje}
+      atalho={atalho}
     />
   );
 }
 
-function ConsultaFinanceira({ periodo, comparativo }: Propriedades) {
+function ConsultaFinanceira({
+  periodo,
+  comparativo,
+  hoje,
+  atalho,
+}: Propriedades) {
   const unidade = useUnidadeAtual();
   const roteador = useRouter();
   const cliente = useQueryClient();
   const redirecionou = useRef(false);
   const [rascunho, definirRascunho] = useState(periodo);
+  const [atalhoRascunho, definirAtalhoRascunho] = useState(atalho);
+  const campoInicio = useRef<HTMLInputElement>(null);
+  const [aplicandoPeriodo, iniciarAplicacao] = useTransition();
   const [erroPeriodo, definirErroPeriodo] = useState("");
   const caminho = `/administracao/${unidade.slug}/financeiro`;
-  const parametros = new URLSearchParams(periodo);
+  const parametrosPeriodo = new URLSearchParams(periodo);
+  if (atalho) parametrosPeriodo.set("atalho", atalho);
+  const parametros = new URLSearchParams(parametrosPeriodo);
   if (comparativo) parametros.set("visao", "comparativo");
   const retorno = `${caminho}?${parametros}`;
   const intervaloValido = periodoValido(periodo);
@@ -101,9 +125,22 @@ function ConsultaFinanceira({ periodo, comparativo }: Propriedades) {
       return;
     }
     definirErroPeriodo("");
-    const novosParametros = new URLSearchParams(rascunho);
+    navegarParaPeriodo(rascunho, atalhoRascunho);
+  }
+
+  function navegarParaPeriodo(
+    novoPeriodo: PeriodoFinanceiro,
+    novoAtalho?: AtalhoFinanceiro,
+  ) {
+    definirRascunho(novoPeriodo);
+    definirAtalhoRascunho(novoAtalho);
+    definirErroPeriodo("");
+    const novosParametros = new URLSearchParams(novoPeriodo);
+    if (novoAtalho) novosParametros.set("atalho", novoAtalho);
     if (comparativo) novosParametros.set("visao", "comparativo");
-    roteador.replace(`${caminho}?${novosParametros}`, { scroll: false });
+    iniciarAplicacao(() =>
+      roteador.replace(`${caminho}?${novosParametros}`, { scroll: false }),
+    );
   }
 
   return (
@@ -126,20 +163,60 @@ function ConsultaFinanceira({ periodo, comparativo }: Propriedades) {
       </header>
       <nav className={estilos.visoes} aria-label="Visão financeira">
         <Link
-          href={`${caminho}?${new URLSearchParams(periodo)}`}
+          href={`${caminho}?${parametrosPeriodo}`}
           aria-current={!comparativo ? "page" : undefined}
         >
           Esta unidade
         </Link>
         {unidade.papel === "admin_geral" ? (
           <Link
-            href={`${caminho}?${new URLSearchParams(periodo)}&visao=comparativo`}
+            href={`${caminho}?${parametrosPeriodo}&visao=comparativo`}
             aria-current={comparativo ? "page" : undefined}
           >
             Comparar unidades
           </Link>
         ) : null}
       </nav>
+      <fieldset
+        className={estilos.atalhos}
+        disabled={aplicandoPeriodo}
+        aria-describedby="orientacao-atalhos"
+      >
+        <legend>Atalhos do período</legend>
+        <div>
+          {atalhosFinanceiros.map((opcao) => (
+            <button
+              key={opcao.valor}
+              type="button"
+              aria-pressed={atalhoRascunho === opcao.valor}
+              onClick={() =>
+                navegarParaPeriodo(
+                  calcularPeriodoRapido(opcao.valor, hoje),
+                  opcao.valor,
+                )
+              }
+            >
+              {opcao.rotulo}
+            </button>
+          ))}
+          <button
+            type="button"
+            aria-pressed={!atalhoRascunho}
+            onClick={() => {
+              definirAtalhoRascunho(undefined);
+              campoInicio.current?.focus();
+            }}
+          >
+            Personalizado
+          </button>
+        </div>
+      </fieldset>
+      <p className={estilos.orientacaoAtalhos} id="orientacao-atalhos">
+        Atalhos consultam o período atual até hoje. Semana de segunda a domingo;
+        demais períodos seguem o calendário. Para outras datas, personalize
+        abaixo.
+      </p>
+      {aplicandoPeriodo ? <p role="status">Aplicando período…</p> : null}
       <form
         aria-label="Período do relatório"
         className={estilos.filtros}
@@ -154,12 +231,15 @@ function ConsultaFinanceira({ periodo, comparativo }: Propriedades) {
         <label>
           De
           <input
+            ref={campoInicio}
             type="date"
             required
+            disabled={aplicandoPeriodo}
             value={rascunho.inicio}
-            onChange={(evento) =>
-              definirRascunho({ ...rascunho, inicio: evento.target.value })
-            }
+            onChange={(evento) => {
+              definirRascunho({ ...rascunho, inicio: evento.target.value });
+              definirAtalhoRascunho(undefined);
+            }}
             aria-describedby={erroPeriodo ? "erro-periodo" : undefined}
           />
         </label>
@@ -168,14 +248,18 @@ function ConsultaFinanceira({ periodo, comparativo }: Propriedades) {
           <input
             type="date"
             required
+            disabled={aplicandoPeriodo}
             value={rascunho.fim}
-            onChange={(evento) =>
-              definirRascunho({ ...rascunho, fim: evento.target.value })
-            }
+            onChange={(evento) => {
+              definirRascunho({ ...rascunho, fim: evento.target.value });
+              definirAtalhoRascunho(undefined);
+            }}
             aria-describedby={erroPeriodo ? "erro-periodo" : undefined}
           />
         </label>
-        <button type="submit">Aplicar período</button>
+        <button type="submit" disabled={aplicandoPeriodo}>
+          Aplicar período
+        </button>
       </form>
       {erroPeriodo ? (
         <p role="alert" id="erro-periodo">
