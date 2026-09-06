@@ -258,3 +258,17 @@ ainda não desenhada.
 O layout público da unidade deixou de conferir o slug contra uma lista local: o backend
 devolve `404` uniforme para unidade inexistente ou inativa, e manter a lista seria uma
 segunda fonte de verdade sobre quais casas existem.
+
+## D-FE-024 — Synapsis atual em toda a interface
+
+**Status:** solicitada e implementada em 6 de setembro de 2026.
+
+Site público e painel usam a entrega final Synapsis de 06/09/2026, com faces reais
+100, 300, 400, 500, 600, 700 e 900. Os pesos intermediários do CSS foram aproximados
+ao peso disponível mais próximo, com desempate para o mais forte. Tamanhos,
+entreletras, cores e organização das telas permanecem os mesmos.
+
+Os arquivos são locais, em WOFF2, sem síntese de peso ou itálico e carregados conforme
+o uso. Horários e valores alinhados usam o recurso `tnum` nativo. A fonte anterior,
+a face auxiliar de algarismos e seu gerador foram removidos. Versões e integridade
+estão em [`TIPOGRAFIA.md`](TIPOGRAFIA.md).

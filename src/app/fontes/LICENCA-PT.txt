@@ -1,0 +1,111 @@
+SYNAPSIS — LICENÇA PARTICULAR DE USO NOMINAL
+Versão da licença: 1.0 — 6 de setembro de 2026
+Titular: Digital Artisan Patric Teixeira
+Copyright © 2026 Digital Artisan Patric Teixeira. Todos os direitos reservados.
+
+1. NATUREZA E OBJETO
+Synapsis é uma família tipográfica particular, não oferecida à venda. Não é
+freeware, fonte de uso pessoal gratuito, software livre, open source nem obra
+colocada em domínio público. Esta licença abrange os arquivos de fonte e seus
+recursos, bem como o material autoral que os acompanha, na medida dos direitos
+detidos pelo Titular. A ausência de cobrança não concede permissão de uso.
+
+2. REGRA GERAL: NENHUM USO POR TERCEIROS SEM AUTORIZAÇÃO
+É proibido utilizar a Synapsis em qualquer finalidade, comercial ou não, pessoal,
+profissional, acadêmica, experimental, interna ou pública, sem autorização prévia
+e expressa do Titular nos termos desta licença. Receber, baixar, encontrar ou
+possuir um arquivo não equivale a obter uma autorização.
+
+3. DUAS CONDIÇÕES CUMULATIVAS
+Uma autorização de uso por terceiro somente estará completa quando existirem,
+ao mesmo tempo:
+(a) autorização escrita emitida ou expressamente confirmada pelo Titular,
+identificando o usuário autorizado, o identificador da autorização, os pesos e
+arquivos autorizados, a finalidade, os limites de uso e, quando aplicável, prazo,
+projetos, equipamentos e permissões de incorporação; e
+(b) os próprios arquivos de fonte emitidos pelo Titular para esse usuário,
+contendo nos metadados o mesmo nome nominal e identificador de autorização.
+Os hashes SHA-256 desses arquivos devem corresponder à relação integrante da
+autorização escrita ou a uma atualização expressamente emitida pelo Titular.
+
+Um documento de autorização, sozinho, não autoriza o uso de um arquivo genérico,
+anônimo, destinado a outra pessoa ou alterado por terceiros. Metadados nominais,
+sozinhos, também não substituem a autorização escrita. Uma pessoa não pode
+autorizar a si mesma editando nomes, identificadores, hashes ou outros metadados.
+Em caso de divergência, não utilizar a fonte até obter do Titular o conjunto
+correto de documento e arquivos.
+
+4. CARÁTER PESSOAL E LIMITES
+A autorização é nominal, não exclusiva e intransferível. Não se estende
+automaticamente a clientes, empregados, sócios, empresas do mesmo grupo,
+prestadores, gráficas, colaboradores ou familiares. Quando houver uma pessoa
+jurídica autorizada, o documento deverá delimitar quais usuários ou postos estão
+incluídos. Nenhum direito é concedido além do escopo escrito.
+
+5. DISTRIBUIÇÃO E ACESSO
+Sem permissão escrita específica, é proibido vender, revender, doar, emprestar,
+sublicenciar, compartilhar, publicar, disponibilizar para download ou entregar
+arquivos da fonte a terceiros. Isso inclui repositórios públicos, plataformas
+de fontes, links compartilháveis, servidores e serviços que permitam acesso
+de pessoas não autorizadas. Backups privados sob controle do usuário nominal
+são permitidos apenas para conservar sua cópia autorizada e sem ampliar o uso.
+
+6. MODIFICAÇÃO, CONVERSÃO E IDENTIFICAÇÃO
+Sem permissão específica, terceiros não podem modificar os arquivos, extrair
+glifos para formar outra fonte, converter formatos, criar versões derivadas ou
+remover, substituir ou falsificar a identificação autoral e de autorização.
+Converter o texto de uma composição autorizada em contornos ou imagem é
+permitido somente dentro do escopo daquela autorização; isso não permite
+distribuir um alfabeto reutilizável, um arquivo de fonte ou seus masters.
+
+7. INCORPORAÇÃO E OBRAS PRODUZIDAS
+Uso como webfont, em aplicativos, jogos, serviços de composição, templates
+editáveis ou incorporação em documentos exige permissão expressa pertinente.
+A autorização deve distinguir a mera visualização/impressão da possibilidade
+de editar textos ou reutilizar a fonte. Entregar uma composição final autorizada
+a um cliente não concede a esse cliente o direito de instalar ou usar a fonte.
+Visualizar uma peça final legitimamente publicada não equivale a receber uma
+licença para compor novos textos com Synapsis.
+
+8. CÓPIA DO PROPRIETÁRIO
+A edição identificada nominalmente como cópia do proprietário destina-se
+exclusivamente ao Titular, Digital Artisan Patric Teixeira. Ela não constitui
+uma licença para terceiros. O Titular conserva seus próprios direitos de uso,
+edição, produção de obras e emissão de autorizações. Para autorizar outra pessoa,
+o Titular deverá emitir um novo documento e os respectivos arquivos nominais;
+não deve simplesmente encaminhar a cópia do proprietário.
+
+9. PRAZO E DESCUMPRIMENTO
+Prazo, eventual término e demais condições específicas devem constar da
+autorização individual. O descumprimento deve ser sanado mediante cessação do
+uso não autorizado e contato com o Titular. Qualquer suspensão, resolução ou
+medida de reparação observará a autorização individual e a legislação aplicável;
+esta licença não cria multas automáticas nem obriga a excluir provas cuja
+conservação seja exigida por lei.
+
+10. ALCANCE TÉCNICO
+Metadados e hashes permitem relacionar e conferir arquivos e documentos. Não
+são DRM, assinatura digital, prova independente de identidade nem garantia
+contra falsificação. A autenticidade da autorização depende de sua emissão ou
+confirmação pelo Titular. Uma configuração técnica permissiva de incorporação
+não substitui autorização nem amplia os direitos concedidos neste instrumento.
+
+11. DIREITOS E LEGISLAÇÃO
+Esta licença não transfere titularidade e não reivindica direitos de terceiros
+ou monopólio sobre ideias e características não protegidas. Não restringe
+exceções legais ou direitos irrenunciáveis. Sua interpretação e aplicação
+observarão a legislação brasileira pertinente, sem afastar normas obrigatórias
+aplicáveis ao caso concreto. Questões não previstas exigem manifestação expressa
+do Titular, e não devem ser interpretadas como autorização implícita.
+
+12. IDIOMAS E ACEITE
+Há versões integrais em português e inglês. Ambas expressam as mesmas condições;
+em caso de divergência de tradução, prevalece o texto em português, na medida
+permitida pela legislação aplicável. O aceite desta licença não dispensa as duas
+condições cumulativas da cláusula 3. Uma autorização individual válida deve
+acompanhar a cópia nominal utilizada pelo terceiro.
+
+TITULAR E CANAL DE CONFIRMAÇÃO
+Digital Artisan Patric Teixeira.
+Solicite ou confirme a autorização diretamente pelo canal utilizado pelo
+Titular para fornecê-la. Este documento não contém endereço de contato presumido.

@@ -10,7 +10,7 @@ vi.mock("next/font/local", () => ({
   default: ({ variable }: { variable?: string }) => ({
     className: "fonte-de-teste",
     variable: variable ?? "--fonte-de-teste",
-    style: { fontFamily: "Nohemi" },
+    style: { fontFamily: "Synapsis" },
   }),
 }));
 

@@ -3,6 +3,10 @@
 Frontend do Belô Café: o painel operacional e o site público. Este repositório é
 independente do backend e consome os contratos HTTP publicados por `delivery-belo-back`.
 
+A tipografia do site e do painel usa a entrega Synapsis de **6 de setembro de 2026**,
+com os sete pesos estáticos originais. Origem, versões, pesos e regeneração dos WOFF2
+estão em [`docs/TIPOGRAFIA.md`](docs/TIPOGRAFIA.md).
+
 ## Site público
 
 Em **16 de agosto de 2026** entrou o primeiro incremento voltado ao cliente final:

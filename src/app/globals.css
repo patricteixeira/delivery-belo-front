@@ -13,13 +13,10 @@
   --linha-forte: rgb(36 23 19 / 46%);
   /* Uma família só, dois papéis. O contraste que antes vinha do par serifa/sem
      serifa passa a vir agora de peso, corpo e entreletra. */
-  --fonte-editorial: var(--fonte-nohemi), "Avenir Next", sans-serif;
-  --fonte-operacional: var(--fonte-nohemi), "Avenir Next", sans-serif;
-  /* O "1" do Nohemi é bem mais estreito que os outros algarismos, então a caixa
-     tabular o cerca de vão: em prosa isso parte "R$ 12,00" ao meio. A face tabular
-     fica reservada ao que alinha em coluna — horários, totais, número do pedido. */
-  --fonte-tabular: var(--fonte-nohemi-tabular), var(--fonte-nohemi), "Avenir Next",
-    sans-serif;
+  --fonte-editorial: var(--fonte-synapsis), "Avenir Next", sans-serif;
+  --fonte-operacional: var(--fonte-synapsis), "Avenir Next", sans-serif;
+  /* A Synapsis oferece `tnum` nativo, aplicado aos números alinhados em coluna. */
+  --fonte-tabular: var(--fonte-synapsis), "Avenir Next", sans-serif;
 }
 
 * {
@@ -38,6 +35,7 @@ body {
     radial-gradient(circle at 14% 8%, rgb(255 255 255 / 52%), transparent 26rem),
     linear-gradient(135deg, var(--papel-claro), var(--papel));
   font-family: var(--fonte-operacional);
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -51,7 +49,7 @@ body {
   color: var(--papel-claro);
   background: var(--cafe);
   font-size: 0.75rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.05em;
   text-decoration: none;
   text-transform: uppercase;
@@ -133,7 +131,7 @@ h3 {
   max-width: 6ch;
   font-family: var(--fonte-editorial);
   font-size: clamp(2rem, 4vw, 3.4rem);
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: -0.042em;
   line-height: 0.78;
 }
@@ -141,7 +139,7 @@ h3 {
 .marca-contexto {
   color: var(--cafe-suave);
   font-size: 0.68rem;
-  font-weight: 650;
+  font-weight: 700;
   letter-spacing: 0.18em;
   text-transform: uppercase;
   writing-mode: vertical-rl;
@@ -152,7 +150,7 @@ h3 {
   display: flex;
   color: var(--barro-escuro);
   font-size: 0.72rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   align-items: center;
@@ -203,7 +201,7 @@ h3 {
   margin: clamp(2rem, 5vh, 4.5rem) 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(4rem, 7vw, 7.5rem);
-  font-weight: 430;
+  font-weight: 400;
   letter-spacing: -0.05em;
   line-height: 0.75;
 }
@@ -224,7 +222,7 @@ h3 {
   border-top: 1px solid var(--linha);
   color: var(--musgo);
   font-size: 0.66rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   flex-wrap: wrap;
@@ -265,7 +263,7 @@ h3 {
   border-bottom: 1px solid var(--linha);
   color: var(--cafe-suave);
   font-size: 0.61rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.14em;
   justify-content: space-between;
 }
@@ -286,7 +284,7 @@ h3 {
 .grupo-campo label {
   font-family: var(--fonte-editorial);
   font-size: 1rem;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .grupo-campo input {
@@ -395,7 +393,7 @@ h3 {
   background: transparent;
   cursor: pointer;
   font-size: 0.76rem;
-  font-weight: 760;
+  font-weight: 700;
 }
 
 .nota-seguranca {
@@ -483,7 +481,7 @@ h3 {
   margin: 2rem 0 1rem;
   font-family: var(--fonte-editorial);
   font-size: clamp(2.5rem, 6vw, 5rem);
-  font-weight: 450;
+  font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 0.9;
 }
@@ -528,7 +526,7 @@ h3 {
   background: transparent;
   cursor: pointer;
   font-size: 0.72rem;
-  font-weight: 740;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -555,7 +553,7 @@ h3 {
   margin: clamp(2rem, 6vh, 5rem) 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(3.7rem, 7vw, 7rem);
-  font-weight: 430;
+  font-weight: 400;
   letter-spacing: -0.048em;
   line-height: 0.78;
 }
@@ -585,7 +583,7 @@ h3 {
   margin: 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.35rem, 2vw, 2rem);
-  font-weight: 580;
+  font-weight: 600;
 }
 
 .cabecalho-secao span,
@@ -671,7 +669,7 @@ h3 {
   margin: clamp(2rem, 6vh, 5rem) 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(4.1rem, 7.5vw, 7.8rem);
-  font-weight: 430;
+  font-weight: 400;
   letter-spacing: -0.05em;
   line-height: 0.76;
 }
@@ -694,7 +692,7 @@ h3 {
   border-bottom: 1px solid var(--linha);
   color: var(--barro-escuro);
   font-size: 0.68rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -730,7 +728,7 @@ h3 {
 .nome-escolha-unidade {
   font-family: var(--fonte-editorial);
   font-size: clamp(1.65rem, 3vw, 2.65rem);
-  font-weight: 530;
+  font-weight: 500;
   letter-spacing: -0.045em;
   line-height: 1;
 }
@@ -738,7 +736,7 @@ h3 {
 .papel-escolha-unidade {
   color: var(--cafe-suave);
   font-size: 0.7rem;
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -781,7 +779,7 @@ h3 {
   padding: 1rem 0;
   border-bottom: 1px solid var(--linha);
   color: var(--cafe);
-  font-weight: 720;
+  font-weight: 700;
   text-decoration: none;
 }
 
@@ -830,7 +828,7 @@ h3 {
 .identidade-unidade span {
   color: var(--cafe-suave);
   font-size: 0.66rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
@@ -839,7 +837,7 @@ h3 {
   overflow: hidden;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.55rem, 3vw, 2.75rem);
-  font-weight: 540;
+  font-weight: 500;
   letter-spacing: -0.045em;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -874,7 +872,7 @@ h3 {
   color: var(--cafe-suave);
   font-family: var(--fonte-editorial);
   font-size: 1.25rem;
-  font-weight: 560;
+  font-weight: 600;
   text-decoration: none;
   grid-template-columns: 2rem 1fr;
   align-items: center;
@@ -885,7 +883,7 @@ h3 {
   color: var(--barro-escuro);
   font-family: var(--fonte-operacional);
   font-size: 0.62rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.1em;
 }
 
@@ -904,7 +902,7 @@ h3 {
   margin-top: auto;
   color: var(--barro-escuro);
   font-size: 0.72rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-decoration: underline;
   text-underline-offset: 0.3rem;
@@ -925,7 +923,7 @@ h3 {
   margin: clamp(2rem, 6vh, 5rem) 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(4.5rem, 10vw, 9.5rem);
-  font-weight: 420;
+  font-weight: 400;
   letter-spacing: -0.052em;
   line-height: 0.72;
 }
@@ -986,7 +984,7 @@ h3 {
   margin: 1.4rem 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(3.4rem, 6.5vw, 6.8rem);
-  font-weight: 430;
+  font-weight: 400;
   letter-spacing: -0.048em;
   line-height: 0.78;
 }
@@ -1021,7 +1019,7 @@ h3 {
   background: transparent;
   cursor: pointer;
   font-size: 0.68rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1118,7 +1116,7 @@ h3 {
   margin: 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.25rem, 2vw, 1.75rem);
-  font-weight: 580;
+  font-weight: 600;
   letter-spacing: -0.035em;
 }
 
@@ -1215,7 +1213,7 @@ h3 {
 .numero-pedido {
   font-family: var(--fonte-tabular);
   font-size: clamp(1.7rem, 3vw, 2.35rem);
-  font-weight: 640;
+  font-weight: 600;
   letter-spacing: -0.05em;
   line-height: 0.95;
 }
@@ -1231,7 +1229,7 @@ h3 {
 .total-pedido {
   color: var(--barro-escuro);
   font-size: 0.78rem;
-  font-weight: 780;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -1265,7 +1263,7 @@ h3 {
   color: var(--barro-escuro);
   cursor: pointer;
   font-size: 0.68rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.05em;
 }
 
@@ -1336,7 +1334,7 @@ h3 {
 .valores-pedido div:last-child {
   padding-top: 0.45rem;
   border-top: 1px solid var(--linha);
-  font-weight: 780;
+  font-weight: 700;
 }
 
 .acao-pedido,
@@ -1347,7 +1345,7 @@ h3 {
   border: 1px solid var(--cafe);
   cursor: pointer;
   font-size: 0.7rem;
-  font-weight: 780;
+  font-weight: 700;
 }
 
 .acao-pedido {
@@ -1413,7 +1411,7 @@ h3 {
 
 .formulario-cancelamento label {
   font-size: 0.72rem;
-  font-weight: 720;
+  font-weight: 700;
 }
 
 .formulario-cancelamento textarea {
@@ -1490,7 +1488,7 @@ h3 {
   margin: 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(2rem, 4vw, 3.4rem);
-  font-weight: 480;
+  font-weight: 500;
   letter-spacing: -0.05em;
   line-height: 0.95;
 }
@@ -1531,7 +1529,7 @@ h3 {
   margin: 1.4rem 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(3.4rem, 6.5vw, 6.8rem);
-  font-weight: 430;
+  font-weight: 400;
   letter-spacing: -0.048em;
   line-height: 0.78;
 }
@@ -1551,7 +1549,7 @@ h3 {
   border: 1px solid var(--linha-forte);
   color: var(--barro-escuro);
   font-size: 0.64rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.13em;
 }
 
@@ -1595,7 +1593,7 @@ h3 {
   padding: 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.55rem, 2.6vw, 2.4rem);
-  font-weight: 540;
+  font-weight: 500;
   letter-spacing: -0.04em;
   align-items: baseline;
   gap: 0.85rem;
@@ -1606,7 +1604,7 @@ h3 {
   color: var(--barro-escuro);
   font-family: var(--fonte-operacional);
   font-size: 0.62rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.12em;
 }
 
@@ -1673,7 +1671,7 @@ h3 {
 .modos-frete strong {
   font-family: var(--fonte-editorial);
   font-size: 1.05rem;
-  font-weight: 610;
+  font-weight: 600;
 }
 
 .opcoes-atendimento small,
@@ -1692,7 +1690,7 @@ h3 {
 
 .campo-configuracao label {
   font-size: 0.7rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.05em;
 }
 
@@ -1727,7 +1725,7 @@ h3 {
 .campo-configuracao > div > span {
   color: var(--cafe-suave);
   font-size: 0.7rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1766,7 +1764,7 @@ h3 {
 .editor-faixas h3 {
   font-family: var(--fonte-editorial);
   font-size: 1.25rem;
-  font-weight: 580;
+  font-weight: 600;
 }
 
 .editor-faixas header p {
@@ -1784,7 +1782,7 @@ h3 {
   background: transparent;
   cursor: pointer;
   font-size: 0.66rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1853,7 +1851,7 @@ h3 {
   margin: 0;
   color: var(--cafe-suave);
   font-size: 0.68rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -1878,7 +1876,7 @@ h3 {
   margin-top: 1.25rem;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.8rem, 3vw, 2.7rem);
-  font-weight: 510;
+  font-weight: 500;
   letter-spacing: -0.05em;
   line-height: 0.95;
 }
@@ -1887,7 +1885,7 @@ h3 {
 .resumo-perfil > span {
   color: var(--barro-escuro);
   font-size: 0.73rem;
-  font-weight: 750;
+  font-weight: 700;
 }
 
 .resumo-configuracao dl,
@@ -1922,7 +1920,7 @@ h3 {
 
 .resumo-configuracao dd,
 .resumo-perfil dd {
-  font-weight: 760;
+  font-weight: 700;
 }
 
 .resumo-configuracao > p:last-child,
@@ -1968,7 +1966,7 @@ h3 {
 .estado-configuracao h2 {
   font-family: var(--fonte-editorial);
   font-size: clamp(2.2rem, 5vw, 4.6rem);
-  font-weight: 460;
+  font-weight: 500;
   letter-spacing: -0.038em;
   line-height: 0.9;
 }
@@ -2002,7 +2000,7 @@ h3 {
   margin: 1.3rem 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(4.8rem, 10vw, 10rem);
-  font-weight: 410;
+  font-weight: 400;
   letter-spacing: -0.055em;
   line-height: 0.7;
 }
@@ -2028,7 +2026,7 @@ h3 {
 .resumo-cardapio > small {
   color: var(--cafe-suave);
   font-size: 0.61rem;
-  font-weight: 730;
+  font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -2036,7 +2034,7 @@ h3 {
 .resumo-cardapio > strong {
   font-family: var(--fonte-editorial);
   font-size: 3.8rem;
-  font-weight: 440;
+  font-weight: 400;
   letter-spacing: -0.045em;
   line-height: 1;
 }
@@ -2067,7 +2065,7 @@ h3 {
   background: transparent;
   cursor: pointer;
   font-size: 0.65rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.055em;
   text-transform: uppercase;
 }
@@ -2160,7 +2158,7 @@ h3 {
 .grupo-cardapio h5 {
   margin: 0;
   font-family: var(--fonte-editorial);
-  font-weight: 520;
+  font-weight: 500;
   letter-spacing: -0.045em;
 }
 
@@ -2184,7 +2182,7 @@ h3 {
   border: 1px solid currentColor;
   color: var(--musgo);
   font-size: 0.54rem;
-  font-weight: 780;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   align-items: center;
@@ -2264,7 +2262,7 @@ h3 {
   color: var(--cafe);
   font-family: var(--fonte-editorial);
   font-size: 1.05rem;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .acao-disponibilidade-cardapio {
@@ -2419,7 +2417,7 @@ h3 {
   margin: 1rem 0 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(2.2rem, 5vw, 4rem);
-  font-weight: 460;
+  font-weight: 500;
   letter-spacing: -0.04em;
   line-height: 0.9;
 }
@@ -2431,7 +2429,7 @@ h3 {
   background: transparent;
   cursor: pointer;
   font-size: 0.64rem;
-  font-weight: 760;
+  font-weight: 700;
   text-transform: uppercase;
 }
 
@@ -2463,7 +2461,7 @@ h3 {
 
 .campo-editor-cardapio label {
   font-size: 0.67rem;
-  font-weight: 760;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -2593,7 +2591,7 @@ h3 {
 .estado-cardapio h2 {
   font-family: var(--fonte-editorial);
   font-size: clamp(2.2rem, 5vw, 4.6rem);
-  font-weight: 460;
+  font-weight: 500;
   letter-spacing: -0.038em;
   line-height: 0.9;
 }
@@ -3154,7 +3152,7 @@ h3 {
 .campo-perfil label > span {
   color: var(--cafe-suave);
   font-size: 0.66rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
@@ -3171,7 +3169,7 @@ h3 {
   background: transparent;
   font-family: var(--fonte-editorial);
   font-size: 1.08rem;
-  font-weight: 520;
+  font-weight: 500;
 }
 
 .campo-perfil input:focus {
@@ -3233,7 +3231,7 @@ h3 {
 .chave-dia > span {
   color: var(--cafe-suave);
   font-size: 0.68rem;
-  font-weight: 720;
+  font-weight: 700;
   letter-spacing: 0.05em;
 }
 
@@ -3253,7 +3251,7 @@ h3 {
 .horas-dia label > span {
   color: var(--cafe-suave);
   font-size: 0.62rem;
-  font-weight: 750;
+  font-weight: 700;
   letter-spacing: 0.11em;
   text-transform: uppercase;
 }
