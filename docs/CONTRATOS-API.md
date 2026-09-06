@@ -345,7 +345,7 @@ Não há rotas frontend para:
 - pagamento, Pix, webhook, consulta de pagamento ou estorno;
 - histórico administrativo paginado;
 - promoções e cupons;
-- relatórios financeiros;
+- relatórios adicionais além do financeiro descrito em [FINANCEIRO.md](FINANCEIRO.md);
 - upload de fotos.
 
 Essas ausências são limites de produto, não lacunas a preencher com mocks permanentes.

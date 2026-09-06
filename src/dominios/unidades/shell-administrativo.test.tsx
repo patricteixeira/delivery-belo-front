@@ -95,6 +95,9 @@ describe("shell administrativo por unidade", () => {
       "href",
       "/administracao",
     );
+    expect(screen.getByRole("link", { name: "Financeiro" })).toHaveAttribute(
+      "href", "/administracao/bh/financeiro",
+    );
     expect(screen.getByText("Conteúdo isolado da unidade")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveAttribute("id", "conteudo-principal");
   });

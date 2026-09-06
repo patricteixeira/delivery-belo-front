@@ -43,6 +43,12 @@ administradores editam endereço e expediente.
 
 ## Estado atual
 
+Em 6 de setembro de 2026 foi implementado o **Financeiro** administrativo, conectado
+às consultas do Django: vendas por período/unidade, ticket, evolução diária,
+produtos/categorias, estornos e comparação entre unidades autorizadas. A entrega
+funciona com os registros locais, sem integrar o provedor de pagamento.
+Veja [`docs/FINANCEIRO.md`](docs/FINANCEIRO.md) para uso, regras e testes.
+
 Em **31 de julho de 2026**, os marcos M0, M1, M2, M3, M4, M5 e M6 estão implementados e
 validados localmente:
 
