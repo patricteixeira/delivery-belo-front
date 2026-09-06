@@ -397,13 +397,19 @@ Permanecem fora da árvore:
 - acompanhamento público do pedido;
 - histórico paginado;
 - promoções e relatórios;
-- impressão;
 - upload e transformação de imagens;
 - offline-first/PWA.
 
 Essas capacidades não devem gerar módulos vazios nem tipos especulativos. O carrinho não
 oferece caminho de finalização enquanto o checkout não existir, e um teste trava essa
 ausência.
+
+A impressão da fila usa os snapshots já autorizados da API. `ComandaTermica` projeta o
+pedido em papel de 80 mm; `useImpressaoPedidos` serializa solicitações em memória e
+monta uma superfície de impressão isolada via portal. O disparo automático pertence ao
+sucesso de `confirmado -> em_preparo` iniciado nesta estação, nunca ao polling. Não há
+persistência de comandas, endpoint novo nem confirmação de impressão física pelo browser.
+Configuração e limites estão em [`IMPRESSAO.md`](IMPRESSAO.md).
 
 ## 14. Definition of Done arquitetural
 

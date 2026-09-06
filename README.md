@@ -104,9 +104,14 @@ aceite humano de leitor de tela, alto contraste e zoom permanece pendente. Em 16
 agosto de 2026, o engine preso do Docker Desktop foi recuperado e o aceite opt-in voltou
 a passar contra Django, PostgreSQL e Redis reais; os dados efêmeros foram removidos.
 
-Checkout público, pagamento, histórico paginado, promoções, relatórios, impressão e
+Checkout público, pagamento, histórico paginado, promoções, relatórios e
 upload de fotos permanecem fora do primeiro produto. Não existe Pix, pagamento na
 retirada nem confirmação manual de pagamento.
+
+A fila também oferece comanda térmica de 80 mm, impressão após o aceite nesta estação
+e reimpressão dos pedidos em operação. Epson é a marca confirmada; TM-T20X é a referência
+do requisito. Saída sem diálogo e corte dependem da configuração da estação e do driver.
+Instalação e aceite físico: [`docs/IMPRESSAO.md`](docs/IMPRESSAO.md).
 
 ## Requisitos
 

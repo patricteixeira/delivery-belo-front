@@ -10,6 +10,7 @@ import {
   consultarFilaPedidos,
 } from "@/dominios/pedidos/api-pedidos";
 import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
+import { useImpressaoPedidos } from "@/dominios/pedidos/usar-impressao-pedidos";
 import {
   agruparFilaOperacional,
   substituirPedidoPreservandoFila,
@@ -66,6 +67,7 @@ function nomeEstado(estado: PedidoAdministrativo["estado"]) {
 interface VariaveisAlteracao {
   pedido: PedidoAdministrativo;
   alteracao: AlteracaoEstadoPedido;
+  imprimirAoAceitar: boolean;
 }
 
 interface PropriedadesRaia {
@@ -102,6 +104,7 @@ function RaiaPedidos({
 
 export function QuadroPedidos() {
   const unidade = useUnidadeAtual();
+  const impressao = useImpressaoPedidos(unidade.nome);
   const roteador = useRouter();
   const clienteConsultas = useQueryClient();
   const online = useEstadoConexao();
@@ -123,11 +126,19 @@ export function QuadroPedidos() {
   const sessaoExpirada =
     consulta.error instanceof ErroApi &&
     consulta.error.codigo === "NAO_AUTENTICADO";
+  const { cancelarPendentes } = impressao;
+
+  useEffect(() => {
+    if (consulta.isError) cancelarPendentes();
+  }, [consulta.isError, cancelarPendentes]);
 
   const mutacao = useMutation({
     mutationFn: ({ pedido, alteracao }: VariaveisAlteracao) =>
       alterarEstadoPedido(unidade.slug, pedido.id, alteracao),
     onSuccess: (pedidoAtualizado, variaveis) => {
+      if (variaveis.imprimirAoAceitar && pedidoAtualizado.estado === "em_preparo") {
+        impressao.solicitar(pedidoAtualizado);
+      }
       clienteConsultas.setQueryData<RespostaFilaPedidos>(
         chaveConsulta,
         (respostaAtual) => {
@@ -219,7 +230,9 @@ export function QuadroPedidos() {
     alteracao: AlteracaoEstadoPedido,
   ) {
     setMensagem(undefined);
-    mutacao.mutate({ pedido, alteracao });
+    mutacao.mutate({ pedido, alteracao, imprimirAoAceitar:
+      impressao.automatica && pedido.estado === "confirmado" && alteracao.estado === "em_preparo",
+    });
   }
 
   function renderizarPedido(pedido: PedidoAdministrativo) {
@@ -231,6 +244,8 @@ export function QuadroPedidos() {
         online={online}
         emMutacao={emMutacao === pedido.id}
         alterarEstado={(alteracao) => alterarPedido(pedido, alteracao)}
+        imprimir={() => impressao.solicitar(pedido)}
+        imprimindo={impressao.emAndamento}
       />
     );
   }
@@ -260,6 +275,9 @@ export function QuadroPedidos() {
           </button>
         </div>
       </header>
+
+      {impressao.controles}
+      {!consulta.isError ? impressao.comanda : null}
 
       <div className="filtros-fila" aria-label="Visão da fila">
         <button

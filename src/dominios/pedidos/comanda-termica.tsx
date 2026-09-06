@@ -1,0 +1,65 @@
+import type { PedidoAdministrativo } from "@/dominios/pedidos/tipos";
+
+const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const dataHora = new Intl.DateTimeFormat("pt-BR", {
+  dateStyle: "short",
+  timeStyle: "short",
+  timeZone: "America/Sao_Paulo",
+});
+
+export function ComandaTermica({ pedido, nomeUnidade }: {
+  pedido: PedidoAdministrativo;
+  nomeUnidade: string;
+}) {
+  const endereco = pedido.endereco;
+  return (
+    <article className="comanda-termica" aria-label={`Comanda ${pedido.numero}`}>
+      <header>
+        <p>{nomeUnidade}</p>
+        <h1>{pedido.numero}</h1>
+        <p>{pedido.tipo_entrega === "entrega" ? "ENTREGA" : "RETIRADA"}</p>
+        <p>Pedido em {dataHora.format(new Date(pedido.criado_em))}</p>
+        <p>Horário de Brasília</p>
+      </header>
+      <section>
+        <h2>Cliente</h2>
+        <p>{pedido.cliente.nome}</p>
+        <p>{pedido.cliente.telefone}</p>
+        {pedido.tipo_entrega === "retirada" ? <p>Retirada na unidade</p> : (
+          <address>
+            <p>{[endereco?.logradouro, endereco?.numero].filter(Boolean).join(", ")}</p>
+            {endereco?.complemento ? <p>{endereco.complemento}</p> : null}
+            <p>{[endereco?.bairro, endereco?.cidade].filter(Boolean).join(" — ")}</p>
+            {endereco?.cep ? <p>CEP {endereco.cep}</p> : null}
+          </address>
+        )}
+      </section>
+      <section>
+        <h2>Itens</h2>
+        {pedido.itens.map((item) => (
+          <div className="item-comanda" key={item.id}>
+            <h3>{item.quantidade} × {item.nome}</h3>
+            <p>{moeda.format(Number(item.preco_unitario))} por unidade</p>
+            {item.adicionais.length ? <ul>
+              {item.adicionais.map((adicional) => (
+                <li key={adicional.id}>{adicional.nome} (+ {moeda.format(Number(adicional.acrescimo_preco))} por unidade)</li>
+              ))}
+            </ul> : null}
+            {item.observacao ? <p className="observacao-comanda"><strong>Observação: </strong>{item.observacao}</p> : null}
+          </div>
+        ))}
+      </section>
+      {pedido.observacoes ? <section>
+        <h2>Observações do pedido</h2>
+        <p className="observacao-comanda">{pedido.observacoes}</p>
+      </section> : null}
+      <dl>
+        <div><dt>Subtotal</dt><dd>{moeda.format(Number(pedido.valores.subtotal))}</dd></div>
+        <div><dt>Desconto</dt><dd>{moeda.format(Number(pedido.valores.desconto))}</dd></div>
+        <div><dt>Entrega</dt><dd>{moeda.format(Number(pedido.valores.taxa_entrega))}</dd></div>
+        <div className="total-comanda"><dt>Total</dt><dd>{moeda.format(Number(pedido.valores.total))}</dd></div>
+      </dl>
+      <footer>Documento não fiscal</footer>
+    </article>
+  );
+}

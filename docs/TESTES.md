@@ -301,3 +301,21 @@ CASA_ABERTA=0 npx playwright test casa-fechada
 reabertura, o bloqueio de adicionar com a razão em texto, e axe nas rotas públicas nesse
 estado. Sem a variável, os testes se declaram pulados em vez de falharem, para que
 `npm run verify` continue verde sem esconder o cenário.
+
+## Impressão térmica
+
+`quadro-pedidos.test.tsx` cobre snapshot completo, aceite confirmado, falha da API,
+opção desligada, reimpressão, erro de `window.print`, exclusão de pedidos criados,
+escape de observações, retirada e descarte ao desmontar sem persistência de dados.
+`e2e/impressao-termica.spec.ts` verifica BH/SP, CSS em modo print, acessibilidade,
+comanda extensa, PDF de 80 mm e ausência de repetição ao atualizar/avançar o pedido.
+A impressora física e a configuração silenciosa da estação exigem o aceite em loja
+registrado em [IMPRESSAO.md](IMPRESSAO.md).
+
+Validação local em 06/09/2026: a rodada de impressão e regressão do fluxo operacional
+passou em 17 execuções Playwright com um worker; os três skips repetem somente o caso
+PDF extenso, executado no desktop. BH/SP foram verificados nos quatro viewports, com
+axe. PDFs curtos têm uma página, e a massa extensa tem sete páginas de largura medida
+80,09 mm (arredondamento do Chromium), todas inspecionadas visualmente. Um teste de
+regressão também confirma que a perda de acesso descarta a impressão pendente e que a
+recuperação da consulta não a reenvia. Não houve teste em impressora física.

@@ -272,3 +272,18 @@ Os arquivos são locais, em WOFF2, sem síntese de peso ou itálico e carregados
 o uso. Horários e valores alinhados usam o recurso `tnum` nativo. A fonte anterior,
 a face auxiliar de algarismos e seu gerador foram removidos. Versões e integridade
 estão em [`TIPOGRAFIA.md`](TIPOGRAFIA.md).
+
+## D-FE-025 — Comanda térmica e aceite na estação Epson
+
+**Status:** implementada em 6 de setembro de 2026; aceite físico pendente.
+
+Epson é a marca confirmada pelo responsável; TM-T20X de 80 mm é o modelo de referência
+citado nos requisitos. Esta decisão amplia D-FE-001 para incluir impressão. A estação
+ativa o disparo após `confirmado -> em_preparo`, com resposta bem-sucedida da API. A
+opção é local ao painel aberto, não é restaurada automaticamente e não afeta outra
+unidade. O botão **Imprimir** permite vias adicionais dos pedidos em operação.
+
+`window.print()` usa o driver do sistema. Saída sem diálogo exige configuração externa
+do Chrome dedicado (`--kiosk-printing`). Nenhuma infraestrutura de impressão é instalada
+implicitamente. O pedido nunca depende do sucesso da impressora, e `afterprint` não é
+comprovante físico. Contrato, instalação, limites e aceite: [IMPRESSAO.md](IMPRESSAO.md).

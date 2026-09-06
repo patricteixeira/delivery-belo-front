@@ -57,3 +57,8 @@ Toda alteração de comportamento deve revisar, no mínimo:
 Documentação completa não significa antecipar detalhes incertos. Capacidade dependente
 de pagamento, infraestrutura, retenção jurídica ou outro contrato inexistente permanece
 marcada como futura até a decisão correspondente.
+
+## Impressão térmica
+
+[IMPRESSAO.md](IMPRESSAO.md) descreve a comanda de 80 mm, o aceite na estação Epson,
+a reimpressão, a instalação do driver/Chrome e os testes físicos ainda pendentes.

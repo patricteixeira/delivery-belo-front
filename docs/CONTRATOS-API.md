@@ -346,7 +346,13 @@ Não há rotas frontend para:
 - histórico administrativo paginado;
 - promoções e cupons;
 - relatórios financeiros;
-- upload de fotos;
-- impressão.
+- upload de fotos.
 
 Essas ausências são limites de produto, não lacunas a preencher com mocks permanentes.
+
+## 9. Comanda térmica reutiliza o contrato de pedidos
+
+Impressão manual usa `PedidoAdministrativo` da fila autenticada da unidade. O disparo
+após aceite usa a resposta de sucesso do PATCH de estado, sem recalcular preços ou
+buscar nomes no cardápio atual. Não cria rota pública, arquivo de cliente no servidor,
+estado `impresso` nem outra mutação. A falha de impressão não desfaz o aceite.
