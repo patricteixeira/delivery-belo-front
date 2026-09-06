@@ -112,6 +112,9 @@ describe("shell administrativo por unidade", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Pedidos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Histórico" })).toHaveAttribute(
+      "href", "/administracao/savassi/historico",
+    );
     expect(screen.queryByRole("link", { name: "Entrega" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Cardápio" })).not.toBeInTheDocument();
     expect(

@@ -309,3 +309,17 @@ do calendário até hoje no fuso das casas, com semana iniciada na segunda-feira
 Aplicam a consulta diretamente e preservam a visão. Datas históricas salvas não
 são recalculadas na recarga. Personalizado permite editar o intervalo antes de
 aplicar; a evolução do gráfico permanece diária em todos os períodos.
+
+## D-FE-027 — Histórico e segunda via
+
+**Status:** autorizado em 6 de setembro de 2026, na branch `new/historico-pedidos`.
+
+D-FE-001 é ampliada para incluir o histórico, disponível aos papéis operacionais
+com vínculo ativo. A consulta preserva período, estado, número, página e detalhe
+na URL; não faz polling e não permite transições de pedido. A criação no fuso da
+unidade determina o período, diferentemente da aprovação usada no financeiro.
+
+A reimpressão consulta o detalhe novamente e identifica segunda via, estado e
+**NÃO INICIAR PREPARO**. Falha de acesso ou conexão impede uma nova impressão.
+Dados sensíveis não são persistidos no navegador. Contrato, comportamento e
+evidências: [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
