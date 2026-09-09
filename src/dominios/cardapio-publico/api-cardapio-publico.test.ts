@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   lerCardapioPublico,
+  lerCardapioParaCarrinho,
   lerInformacoesUnidade,
   lerProdutoPublico,
   listarUnidadesPublicas,
@@ -12,6 +13,15 @@ import { servidor } from "@/testes/msw/servidor";
 const ORIGEM = "http://127.0.0.1:8000";
 
 describe("api pública do cardápio", () => {
+  it("lê o catálogo do carrinho sem cache para conferir os valores atuais", async () => {
+    let cache: RequestCache | undefined;
+    servidor.use(http.get(`${ORIGEM}/api/unidades/bh/cardapio/`, ({ request }) => {
+      cache = request.cache;
+      return HttpResponse.json({ unidade: { nome: "Belô Café BH", slug: "bh" }, categorias: [] });
+    }));
+    await lerCardapioParaCarrinho("bh");
+    expect(cache).toBe("no-store");
+  });
   it("consulta o cardápio da unidade preservando a ordem editorial", async () => {
     servidor.use(
       http.get(`${ORIGEM}/api/unidades/bh/cardapio/`, () =>

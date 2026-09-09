@@ -1,9 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 
-import type { CardapioPublico } from "@/dominios/cardapio-publico/tipos";
+import type {
+  CardapioPublico,
+  ProdutoDetalhePublico,
+} from "@/dominios/cardapio-publico/tipos";
 import { useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
+import { SugestoesCarrinho } from "@/dominios/carrinho/sugestoes-carrinho";
 import { subtotalDaLinhaEmCentavos } from "@/dominios/carrinho/reducer-carrinho";
 import {
   conferirLinhas,
@@ -19,11 +24,24 @@ const AVISOS: Record<Divergencia, string> = {
 
 interface PropriedadesPainelCarrinho {
   cardapio: CardapioPublico;
+  abertoAgora: boolean;
 }
 
-export function PainelCarrinho({ cardapio }: PropriedadesPainelCarrinho) {
+export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarrinho) {
   const { slugUnidade, linhas, alterarQuantidade, remover } = useCarrinho();
-  const conferidas = conferirLinhas(linhas, cardapio);
+  const [conferencias, definirConferencias] = useState<{
+    origem: CardapioPublico;
+    produtos: Record<number, ProdutoDetalhePublico>;
+  }>({ origem: cardapio, produtos: {} });
+  const consultados = conferencias.origem === cardapio ? conferencias.produtos : {};
+  const cardapioConferido: CardapioPublico = {
+    ...cardapio,
+    categorias: cardapio.categorias.map((categoria) => ({
+      ...categoria,
+      produtos: categoria.produtos.map((produto) => ({ ...produto, ...consultados[produto.id] })),
+    })),
+  };
+  const conferidas = conferirLinhas(linhas, cardapioConferido);
 
   if (conferidas.length === 0) {
     return (
@@ -101,6 +119,20 @@ export function PainelCarrinho({ cardapio }: PropriedadesPainelCarrinho) {
           </li>
         ))}
       </ul>
+
+      {abertoAgora ? (
+        <SugestoesCarrinho
+          key={slugUnidade}
+          cardapio={cardapioConferido}
+          aoConferirProduto={(produto) => definirConferencias((anteriores) => ({
+            origem: cardapio,
+            produtos: {
+              ...(anteriores.origem === cardapio ? anteriores.produtos : {}),
+              [produto.id]: produto,
+            },
+          }))}
+        />
+      ) : null}
 
       <p className="publico-subtotal" data-testid="subtotal">
         <span>Subtotal</span>

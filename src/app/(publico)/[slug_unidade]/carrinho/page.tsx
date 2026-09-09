@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import {
-  lerCardapioPublico,
+  lerCardapioParaCarrinho,
   lerInformacoesUnidade,
 } from "@/dominios/cardapio-publico/api-cardapio-publico";
 import type {
@@ -24,7 +24,7 @@ async function carregarCardapio(
 ): Promise<[CardapioPublico, InformacoesUnidade]> {
   try {
     return await Promise.all([
-      lerCardapioPublico(slugUnidade),
+      lerCardapioParaCarrinho(slugUnidade),
       lerInformacoesUnidade(slugUnidade),
     ]);
   } catch (causa) {
@@ -54,7 +54,7 @@ export default async function PaginaCarrinho({ params }: PropriedadesPaginaCarri
         </p>
       )}
 
-      <PainelCarrinho cardapio={cardapio} />
+      <PainelCarrinho key={slug_unidade} cardapio={cardapio} abertoAgora={informacoes.aberto_agora} />
     </main>
   );
 }

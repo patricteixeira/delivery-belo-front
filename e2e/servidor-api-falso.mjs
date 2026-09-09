@@ -92,6 +92,22 @@ const PRODUTOS = {
   },
 };
 
+// Complementos exercitam sugestões sobre o mesmo contrato público do Django.
+for (const [id, nome, itens] of [
+  [3, "Softs", [[30, "Coca Cola", "9.00"], [31, "Água sem gás", "8.00"]]],
+  [4, "Sucos", [[40, "Suco de laranja", "16.00"]]],
+  [5, "Sobremesas", [[50, "Brigadeiros da Casa", "10.00"], [51, "Bolo da Ju", "31.00"]]],
+]) {
+  const produtos = itens.map(([produtoId, nomeProduto, preco]) => ({
+    id: produtoId, nome: nomeProduto, descricao: nomeProduto, preco,
+    chave_foto: "", ordem: produtoId,
+  }));
+  CARDAPIO.categorias.push({ id, nome, ordem: id, produtos });
+  for (const produto of produtos) {
+    PRODUTOS[produto.id] = { ...produto, categoria: { id, nome }, grupos_adicionais: [] };
+  }
+}
+
 const UNIDADES = {
   unidades: [
     {

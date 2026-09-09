@@ -43,7 +43,7 @@ function renderizar(linhas: LinhaCarrinho[]) {
 
   return render(
     <ProvedorCarrinho slugUnidade="bh">
-      <PainelCarrinho cardapio={CARDAPIO} />
+      <PainelCarrinho cardapio={CARDAPIO} abertoAgora />
     </ProvedorCarrinho>,
   );
 }

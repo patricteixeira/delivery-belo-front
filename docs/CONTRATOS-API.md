@@ -22,8 +22,7 @@ backend.
 
 ### 1.1 Contratos públicos consumidos pelo site
 
-Consumidos por Server Components, sem cookie, sessão ou CSRF, com `revalidate` de 60
-segundos:
+Consumidos por Server Components, sem cookie, sessão ou CSRF, com a política abaixo:
 
 ```http
 GET /api/unidades/                                  sem cache
@@ -35,6 +34,12 @@ GET /api/unidades/{slug_unidade}/produtos/{id}/     revalidação de 60 s
 As duas primeiras carregam `aberto_agora`, que muda com o relógio, e por isso não são
 cacheadas (D-FE-022). `horarios_funcionamento` usa `dia_semana` de 0 a 6 começando na
 segunda, e dia ausente significa fechado.
+
+Exceção de frescor no carrinho (09/09/2026): a página lê `/cardapio/` com `no-store`.
+A inclusão de uma sugestão consulta `/produtos/{id}/` e `/informacoes/` diretamente
+no navegador, também com `no-store`, usando os mesmos contratos públicos e o slug
+atual. Não há novo endpoint, mutação remota ou mudança na política de cache da
+navegação comum. Regras de inclusão: [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
 
 O contrato público não expõe `ativo`, `disponivel` nem `categoria_id`: o backend já
 filtra o que não pode ser comprado. Por isso os tipos em

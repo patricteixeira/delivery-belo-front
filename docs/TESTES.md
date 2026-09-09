@@ -287,6 +287,17 @@ hidratação divergente ao ler `localStorage` na inicialização do reducer, e `
 aplicado a um `<ul>`, que substituía o papel implícito de lista e deixava os `<li>` sem
 contêiner para leitores de tela.
 
+## Sugestões no carrinho
+
+Em 09/09/2026, a fatia adiciona 11 testes da seleção contextual, 12 da interação e
+um da leitura sem cache. Cobrem isolamento por unidade, categorias reconhecidas,
+produtos já incluídos, preço, opções, fechamento, falhas e cancelamento ao esvaziar.
+
+`e2e/sugestoes-carrinho.spec.ts` percorre inclusão, subtotal, foco, persistência,
+remoção e estado vazio nos quatro viewports, com axe no estado preenchido e
+verificação de rolagem horizontal. A API é falsa; não equivale a integração real
+com Django. Detalhes: [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
+
 ## Casa fechada
 
 O servidor de API falso do E2E aceita `CASA_ABERTA=0` e devolve as casas fechadas, sem

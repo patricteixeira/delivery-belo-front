@@ -289,6 +289,16 @@ Executar a rodada humana de teclado, foco, leitor de tela, alto contraste e zoom
 quatro viewports definidos. Só depois declarar o M7 concluído; automação e axe não
 substituem esse aceite humano.
 
+## Sugestões no carrinho — 09/09/2026
+
+**Estado:** implementadas localmente na branch `new/sugestoes-carrinho`.
+
+A seção oferece até três complementos da unidade, confere preço e expediente e
+preserva a montagem existente. Seleção e interação têm testes de comportamento;
+o E2E verifica inclusão, recarga e remoção em quatro viewports com API falsa.
+Publicação/CI desta fatia e integração com Django real não foram realizadas.
+O checkout segue futuro. Ver [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
+
 ## Impressão Epson de 80 mm
 
 A fatia térmica amplia a fila com comanda e disparo após aceite, preservando os contratos

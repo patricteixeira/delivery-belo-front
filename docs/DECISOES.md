@@ -237,7 +237,9 @@ dia seguinte.
 
 `GET /api/unidades/` e `GET /api/unidades/{slug}/informacoes/` carregam `aberto_agora`,
 que muda com o relógio, e por isso são lidas com `no-store`. `/cardapio/` e
-`/produtos/{id}/`, que são o payload pesado, mantêm a revalidação de 60 segundos.
+`/produtos/{id}/`, que são o payload pesado, mantêm a revalidação de 60 segundos
+na navegação comum. Desde 09/09/2026, a leitura do catálogo no carrinho e as consultas
+de produto/expediente para incluir sugestões usam `no-store` (D-FE-028).
 
 A alternativa seria receber só o expediente e calcular o estado no navegador, mas isso
 duplicaria a regra em dois lugares, que divergiriam. Ao volume deste projeto o custo de
@@ -290,8 +292,8 @@ comprovante físico. Contrato, instalação, limites e aceite: [IMPRESSAO.md](IM
 
 ## D-FE-026 — Financeiro administrativo sem dependência do provedor
 
-**Status:** código e testes concluídos na branch `new/financeiro-administrativo`
-em 6 de setembro de 2026; integração ao branch principal pendente.
+**Status:** código e testes concluídos em 6 de setembro de 2026; integrado à
+`main` em 9 de setembro de 2026 no conjunto da PR #11.
 
 Por autorização do responsável, D-FE-001 é ampliada para incluir o financeiro,
 consumindo o contrato testado na branch de mesmo nome do backend. A integração
@@ -312,7 +314,8 @@ aplicar; a evolução do gráfico permanece diária em todos os períodos.
 
 ## D-FE-027 — Histórico e segunda via
 
-**Status:** autorizado em 6 de setembro de 2026, na branch `new/historico-pedidos`.
+**Status:** autorizado em 6 de setembro de 2026; integrado à `main` em 9 de
+setembro de 2026 no conjunto da PR #11.
 
 D-FE-001 é ampliada para incluir o histórico, disponível aos papéis operacionais
 com vínculo ativo. A consulta preserva período, estado, número, página e detalhe
@@ -323,3 +326,19 @@ A reimpressão consulta o detalhe novamente e identifica segunda via, estado e
 **NÃO INICIAR PREPARO**. Falha de acesso ou conexão impede uma nova impressão.
 Dados sensíveis não são persistidos no navegador. Contrato, comportamento e
 evidências: [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
+
+## D-FE-028 — Complementos contextuais com inclusão explícita
+
+**Status:** solicitado e implementado localmente em 9 de setembro de 2026 na
+branch `new/sugestoes-carrinho`; publicação desta fatia pendente.
+
+O carrinho de uma casa aberta oferece até três complementos do catálogo da unidade,
+com a chamada **Adicionar mais alguma coisa?**. A seleção usa curadoria por contexto,
+exclui itens já presentes e não alega frequência de compra de outros clientes.
+
+A inclusão confere produto e expediente sem cache; grupos de opções exigem montagem
+no detalhe. Preço alterado exige novo clique após apresentação do valor atual.
+Falha, indisponibilidade ou fechamento preservam o pedido. O carrinho vazio não
+mostra sugestões. O checkout continua sujeito a D-008/D-016 do projeto.
+
+Comportamento, limites da curadoria e evidências: [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
