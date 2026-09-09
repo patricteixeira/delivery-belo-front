@@ -43,6 +43,17 @@ administradores editam endereço e expediente.
 
 ## Estado atual
 
+O menu **Histórico** consulta pedidos de todos os estados, com filtros, paginação,
+detalhes e segunda via identificada para a Epson. Veja [HISTORICO-PEDIDOS.md](docs/HISTORICO-PEDIDOS.md).
+
+Em 6 de setembro de 2026 foi implementado o **Financeiro** administrativo, conectado
+às consultas do Django: vendas por período/unidade, ticket, evolução diária,
+produtos/categorias, estornos e comparação entre unidades autorizadas. A entrega
+funciona com os registros locais, sem integrar o provedor de pagamento.
+Atalhos de dia, semana, mês, bimestre, trimestre, semestre e ano consultam do início
+do período atual até hoje; também há intervalo personalizado e seleção salva na URL.
+Veja [`docs/FINANCEIRO.md`](docs/FINANCEIRO.md) para uso, regras e testes.
+
 Em **31 de julho de 2026**, os marcos M0, M1, M2, M3, M4, M5 e M6 estão implementados e
 validados localmente:
 
@@ -104,9 +115,14 @@ aceite humano de leitor de tela, alto contraste e zoom permanece pendente. Em 16
 agosto de 2026, o engine preso do Docker Desktop foi recuperado e o aceite opt-in voltou
 a passar contra Django, PostgreSQL e Redis reais; os dados efêmeros foram removidos.
 
-Checkout público, pagamento, histórico paginado, promoções, relatórios, impressão e
+Checkout público, pagamento, histórico paginado, promoções, relatórios e
 upload de fotos permanecem fora do primeiro produto. Não existe Pix, pagamento na
 retirada nem confirmação manual de pagamento.
+
+A fila também oferece comanda térmica de 80 mm, impressão após o aceite nesta estação
+e reimpressão dos pedidos em operação. Epson é a marca confirmada; TM-T20X é a referência
+do requisito. Saída sem diálogo e corte dependem da configuração da estação e do driver.
+Instalação e aceite físico: [`docs/IMPRESSAO.md`](docs/IMPRESSAO.md).
 
 ## Requisitos
 

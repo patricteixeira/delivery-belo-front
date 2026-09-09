@@ -18,6 +18,8 @@ interface PropriedadesCartaoPedido {
   online: boolean;
   emMutacao: boolean;
   alterarEstado: (alteracao: AlteracaoEstadoPedido) => void;
+  imprimir: () => void;
+  imprimindo: boolean;
 }
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
@@ -71,6 +73,8 @@ export function CartaoPedido({
   online,
   emMutacao,
   alterarEstado,
+  imprimir,
+  imprimindo,
 }: PropriedadesCartaoPedido) {
   const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
   const [cancelando, setCancelando] = useState(false);
@@ -174,6 +178,14 @@ export function CartaoPedido({
 
       {pedido.estado === "criado" ? (
         <p className="nota-pagamento">A confirmação depende do pagamento online.</p>
+      ) : null}
+
+      {["confirmado", "em_preparo", "pronto"].includes(pedido.estado) ? (
+        <button className="acao-secundaria-pedido" type="button"
+          aria-label={`Imprimir pedido ${pedido.numero}`}
+          disabled={!online || emMutacao || imprimindo} onClick={imprimir}>
+          Imprimir
+        </button>
       ) : null}
 
       {proximaAcao && !confirmandoConclusao ? (

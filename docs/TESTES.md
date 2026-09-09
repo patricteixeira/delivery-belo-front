@@ -301,3 +301,40 @@ CASA_ABERTA=0 npx playwright test casa-fechada
 reabertura, o bloqueio de adicionar com a razão em texto, e axe nas rotas públicas nesse
 estado. Sem a variável, os testes se declaram pulados em vez de falharem, para que
 `npm run verify` continue verde sem esconder o cenário.
+
+## Impressão térmica
+
+`quadro-pedidos.test.tsx` cobre snapshot completo, aceite confirmado, falha da API,
+opção desligada, reimpressão, erro de `window.print`, exclusão de pedidos criados,
+escape de observações, retirada e descarte ao desmontar sem persistência de dados.
+`e2e/impressao-termica.spec.ts` verifica BH/SP, CSS em modo print, acessibilidade,
+comanda extensa, PDF de 80 mm e ausência de repetição ao atualizar/avançar o pedido.
+A impressora física e a configuração silenciosa da estação exigem o aceite em loja
+registrado em [IMPRESSAO.md](IMPRESSAO.md).
+
+Validação local em 06/09/2026: a rodada de impressão e regressão do fluxo operacional
+passou em 17 execuções Playwright com um worker; os três skips repetem somente o caso
+PDF extenso, executado no desktop. BH/SP foram verificados nos quatro viewports, com
+axe. PDFs curtos têm uma página, e a massa extensa tem sete páginas de largura medida
+80,09 mm (arredondamento do Chromium), todas inspecionadas visualmente. Um teste de
+regressão também confirma que a perda de acesso descarta a impressão pendente e que a
+recuperação da consulta não a reenvia. Não houve teste em impressora física.
+
+## Histórico de pedidos
+
+`api-historico.test.ts` e `painel-historico.test.tsx` verificam filtros, contratos,
+isolamento, dados congelados, recarga, falhas de acesso e segunda via. O teste de
+navegação confirma que o atendente acessa o histórico. O E2E percorre lista, página,
+filtros, detalhe, teclado, axe, impressão sem mutação, revogação e desconexão.
+
+```bash
+npm test -- --maxWorkers=1
+npx playwright test e2e/historico.spec.ts e2e/impressao-termica.spec.ts --workers=1
+```
+
+`node scripts/verificar-historico-real.mjs` requer Django local no Docker, porta
+8000, `DEBUG=True`, gateway falso e frontend na porta 3000 consumindo
+`http://localhost:8000`. Cria unidades, usuário, sessão e pedidos temporários com
+marcador exclusivo e os remove ao final. Não intercepta a API; substitui apenas
+`window.print`, gera evidências em `test-results/historico-real/` e verifica que
+revogação impede nova impressão. Não valida a impressora física.

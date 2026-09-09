@@ -343,10 +343,27 @@ Não há rotas frontend para:
 
 - checkout ou criação pública de pedido;
 - pagamento, Pix, webhook, consulta de pagamento ou estorno;
-- histórico administrativo paginado;
 - promoções e cupons;
-- relatórios financeiros;
-- upload de fotos;
-- impressão.
+- relatórios adicionais além do financeiro descrito em [FINANCEIRO.md](FINANCEIRO.md);
+- upload de fotos.
 
 Essas ausências são limites de produto, não lacunas a preencher com mocks permanentes.
+
+## 9. Comanda térmica reutiliza o contrato de pedidos
+
+Impressão manual usa `PedidoAdministrativo` da fila autenticada da unidade. O disparo
+após aceite usa a resposta de sucesso do PATCH de estado, sem recalcular preços ou
+buscar nomes no cardápio atual. Não cria rota pública, arquivo de cliente no servidor,
+estado `impresso` nem outra mutação. A falha de impressão não desfaz o aceite.
+
+## 10. Histórico administrativo
+
+`GET /api/administracao/unidades/{slug_unidade}/pedidos/historico/` recebe `inicio`,
+`fim`, `estado`, `numero` e `pagina`. Retorna resumos e paginação fixa de 20 registros.
+`GET /api/administracao/unidades/{slug_unidade}/pedidos/historico/{pedido_id}/`
+retorna snapshots completos e eventos com motivo de cancelamento quando registrado.
+As duas rotas exigem vínculo operacional ativo e não permitem escrita.
+
+A segunda via usa o detalhe recém-consultado, identifica estado e histórico e não
+dispara preparo. Cache somente em memória, descarte ao desmontar e tratamento de
+sessão seguem [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).

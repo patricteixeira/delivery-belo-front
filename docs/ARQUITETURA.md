@@ -395,15 +395,27 @@ Permanecem fora da árvore:
 - checkout e criação pública de pedidos;
 - pagamento, webhook, QR Code e estorno;
 - acompanhamento público do pedido;
-- histórico paginado;
-- promoções e relatórios;
-- impressão;
+- promoções e relatórios adicionais ao financeiro;
 - upload e transformação de imagens;
 - offline-first/PWA.
 
 Essas capacidades não devem gerar módulos vazios nem tipos especulativos. O carrinho não
 oferece caminho de finalização enquanto o checkout não existir, e um teste trava essa
 ausência.
+
+A impressão da fila usa os snapshots já autorizados da API. `ComandaTermica` projeta o
+pedido em papel de 80 mm; `useImpressaoPedidos` serializa solicitações em memória e
+monta uma superfície de impressão isolada via portal. O disparo automático pertence ao
+sucesso de `confirmado -> em_preparo` iniciado nesta estação, nunca ao polling. Não há
+persistência de comandas, endpoint novo nem confirmação de impressão física pelo browser.
+Configuração e limites estão em [`IMPRESSAO.md`](IMPRESSAO.md).
+
+O histórico usa uma rota própria por unidade e os módulos `api-historico` e
+`painel-historico` no domínio de pedidos. Consulta resumos paginados e carrega o
+detalhe somente quando aberto; filtros e página ficam na URL, dados pessoais
+somente no cache em memória, descartado ao desmontar. Não participa do polling.
+A segunda via reutiliza a superfície térmica com identificação de histórico e
+revalida o acesso na API antes da solicitação. Contrato: [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
 
 ## 14. Definition of Done arquitetural
 

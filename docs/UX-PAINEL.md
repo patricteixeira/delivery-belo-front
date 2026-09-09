@@ -101,7 +101,8 @@ mantendo uma visão acessível de todas as etapas sem rolagem horizontal obrigat
 
 Pedidos `criado` aparecem apenas em um filtro deliberado para gerente/administrador,
 principalmente para cancelamento permitido. `concluido` e `cancelado` não aparecem: o
-histórico terá contrato próprio.
+menu **Histórico** usa o [contrato próprio](HISTORICO-PEDIDOS.md), com todos os
+estados, filtros, paginação e segunda via.
 
 ### Cartão de pedido
 
@@ -327,3 +328,12 @@ Cada tela só entra como concluída quando:
 - a unidade atual permanece inequívoca;
 - não há promessa visual de capacidade futura;
 - o fluxo foi verificado em celular, tablet e desktop.
+
+## Impressão na cozinha
+
+A fila oferece **Imprimir** por pedido em operação e a opção **Imprimir ao iniciar
+preparo nesta estação**. A opção fica desligada a cada abertura do quadro e explica a
+necessidade de configuração da Epson. O aceite continua independente da impressora.
+Falha do navegador preserva a etapa operacional e oferece nova tentativa explícita.
+Abertura/fechamento do diálogo não é apresentada como confirmação de saída do papel.
+Comanda, configuração e limites: [IMPRESSAO.md](IMPRESSAO.md).

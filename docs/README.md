@@ -7,6 +7,12 @@ disponível, próximo marco e capacidade futura.
 
 ## Ordem de leitura
 
+Incremento de histórico: [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md), com código e
+testes na branch `new/historico-pedidos`, dependente do incremento financeiro.
+
+Incremento financeiro: [FINANCEIRO.md](FINANCEIRO.md), com código e testes na branch
+`new/financeiro-administrativo`, ainda sem merge no branch principal.
+
 1. [`DECISOES.md`](DECISOES.md) — decisões vigentes e limites do primeiro marco.
 2. [`CONTRATOS-API.md`](CONTRATOS-API.md) — rotas, permissões, cache e erros consumidos.
 3. [`ARQUITETURA.md`](ARQUITETURA.md) — módulos, dados, estado remoto e fronteiras.
@@ -57,3 +63,8 @@ Toda alteração de comportamento deve revisar, no mínimo:
 Documentação completa não significa antecipar detalhes incertos. Capacidade dependente
 de pagamento, infraestrutura, retenção jurídica ou outro contrato inexistente permanece
 marcada como futura até a decisão correspondente.
+
+## Impressão térmica
+
+[IMPRESSAO.md](IMPRESSAO.md) descreve a comanda de 80 mm, o aceite na estação Epson,
+a reimpressão, a instalação do driver/Chrome e os testes físicos ainda pendentes.

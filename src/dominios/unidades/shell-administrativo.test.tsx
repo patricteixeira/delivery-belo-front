@@ -95,6 +95,9 @@ describe("shell administrativo por unidade", () => {
       "href",
       "/administracao",
     );
+    expect(screen.getByRole("link", { name: "Financeiro" })).toHaveAttribute(
+      "href", "/administracao/bh/financeiro",
+    );
     expect(screen.getByText("Conteúdo isolado da unidade")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveAttribute("id", "conteudo-principal");
   });
@@ -109,6 +112,9 @@ describe("shell administrativo por unidade", () => {
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Pedidos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Histórico" })).toHaveAttribute(
+      "href", "/administracao/savassi/historico",
+    );
     expect(screen.queryByRole("link", { name: "Entrega" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Cardápio" })).not.toBeInTheDocument();
     expect(
