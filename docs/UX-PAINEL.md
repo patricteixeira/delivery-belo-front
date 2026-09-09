@@ -101,7 +101,8 @@ mantendo uma visão acessível de todas as etapas sem rolagem horizontal obrigat
 
 Pedidos `criado` aparecem apenas em um filtro deliberado para gerente/administrador,
 principalmente para cancelamento permitido. `concluido` e `cancelado` não aparecem: o
-histórico terá contrato próprio.
+menu **Histórico** usa o [contrato próprio](HISTORICO-PEDIDOS.md), com todos os
+estados, filtros, paginação e segunda via.
 
 ### Cartão de pedido
 

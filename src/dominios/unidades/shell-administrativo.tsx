@@ -142,6 +142,10 @@ export function ShellAdministrativo({
               </Link>
             </>
           ) : null}
+          <Link href={`/administracao/${unidade.slug}/historico`} aria-current={caminhoAtual === `/administracao/${unidade.slug}/historico` ? "page" : undefined}>
+            <span aria-hidden="true">06</span>
+            Histórico
+          </Link>
         </nav>
         {sessao.unidades.length > 1 ? (
           <Link className="troca-unidade" href="/administracao">

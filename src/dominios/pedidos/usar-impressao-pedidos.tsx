@@ -9,6 +9,7 @@ import type { PedidoAdministrativo } from "@/dominios/pedidos/tipos";
 interface SolicitacaoImpressao {
   sequencia: number;
   pedido: PedidoAdministrativo;
+  segundaVia: boolean;
 }
 
 function ImpressaoPedido({ solicitacao, nomeUnidade, finalizar }: {
@@ -47,7 +48,7 @@ function ImpressaoPedido({ solicitacao, nomeUnidade, finalizar }: {
     <div className="superficie-comanda">
       {/* Esta regra existe apenas enquanto há uma comanda, sem alterar outras páginas. */}
       <style media="print">{"@page { size: auto; margin: 0; }"}</style>
-      <ComandaTermica pedido={solicitacao.pedido} nomeUnidade={nomeUnidade} />
+      <ComandaTermica pedido={solicitacao.pedido} nomeUnidade={nomeUnidade} segundaVia={solicitacao.segundaVia} />
     </div>,
     document.body,
   );
@@ -58,9 +59,9 @@ export function useImpressaoPedidos(nomeUnidade: string) {
   const [fila, definirFila] = useState<SolicitacaoImpressao[]>([]);
   const [erro, definirErro] = useState<string>();
   const sequencia = useRef(0);
-  const solicitar = useCallback((pedido: PedidoAdministrativo) => {
-    if (!["confirmado", "em_preparo", "pronto"].includes(pedido.estado)) return;
-    const solicitacao = { sequencia: ++sequencia.current, pedido };
+  const solicitar = useCallback((pedido: PedidoAdministrativo, segundaVia = false) => {
+    if (!segundaVia && !["confirmado", "em_preparo", "pronto"].includes(pedido.estado)) return;
+    const solicitacao = { sequencia: ++sequencia.current, pedido, segundaVia };
     definirErro(undefined);
     definirFila((atual) => [...atual, solicitacao]);
   }, []);
@@ -77,6 +78,7 @@ export function useImpressaoPedidos(nomeUnidade: string) {
     solicitar,
     cancelarPendentes,
     emAndamento: Boolean(atual),
+    erro,
     controles: <section className="controle-impressao" aria-label="Impressão da cozinha">
       <label>
         <input type="checkbox" checked={automatica} onChange={(evento) => definirAutomatica(evento.target.checked)} />

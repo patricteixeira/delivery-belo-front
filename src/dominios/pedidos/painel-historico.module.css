@@ -1,0 +1,291 @@
+.painel {
+  color: var(--cafe);
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-bottom: 2rem;
+}
+.painel button,
+.painel input,
+.painel select {
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--cafe-suave);
+  background: transparent;
+  border-radius: 0;
+}
+.painel button {
+  cursor: pointer;
+  padding: 0.65rem 1rem;
+  font-weight: 600;
+}
+.painel button:disabled {
+  cursor: wait;
+  opacity: 0.5;
+}
+.painel :is(button, a, input, select):focus-visible {
+  outline: 3px solid var(--barro-escuro);
+  outline-offset: 4px;
+}
+.painel a {
+  color: inherit;
+  text-underline-offset: 0.3em;
+}
+.abertura {
+  margin-bottom: 2.5rem;
+}
+.abertura h2 {
+  margin: 0.6rem 0;
+  font-size: clamp(3rem, 6vw, 5.5rem);
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.07em;
+}
+.abertura h2 span {
+  color: var(--barro-escuro);
+}
+.abertura > p:last-child {
+  max-width: 48ch;
+  line-height: 1.5;
+}
+.filtros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(11rem, 1.2fr) minmax(
+      10rem,
+      1fr
+    );
+  gap: 1rem;
+  align-items: end;
+  border-top: 1px solid var(--cafe-suave);
+  padding-top: 1.4rem;
+}
+.filtros label {
+  display: grid;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  min-width: 0;
+}
+.filtros input,
+.filtros select {
+  min-width: 0;
+  width: 100%;
+  padding: 0.6rem;
+  box-sizing: border-box;
+  font-weight: 400;
+}
+.filtros button {
+  background: var(--cafe);
+  color: var(--papel-claro);
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+.nota {
+  color: var(--cafe-suave);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+.resumo,
+.cabecalhoPedido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 2rem 0 1rem;
+}
+.resumo strong {
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--cafe);
+}
+.pedido {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(9rem, 1.2fr) auto auto;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--cafe-suave);
+}
+.pedido h3 {
+  font-size: 1.3rem;
+  margin: 0 0 0.5rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pedido p {
+  margin: 0.3rem 0;
+  overflow-wrap: anywhere;
+}
+.pedido time {
+  font-size: 0.8rem;
+  color: var(--cafe-suave);
+}
+.pedido a {
+  grid-column: 1 / -1;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.85rem;
+}
+.estado {
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-left: 3px solid var(--barro-escuro);
+  padding-left: 0.65rem;
+}
+.valor {
+  font-size: 1.15rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.paginacao {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  font-size: 0.85rem;
+}
+.paginacao a,
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.paginacao p {
+  text-align: center;
+}
+.vazio {
+  padding: 2rem 0;
+  border-block: 1px solid var(--cafe-suave);
+}
+.aviso {
+  padding: 1rem;
+  border-left: 3px solid var(--barro-escuro);
+  margin: 1.5rem 0;
+}
+.cabecalhoPedido {
+  align-items: flex-start;
+  border-block: 1px solid var(--cafe-suave);
+  padding: 1.2rem 0;
+}
+.cabecalhoPedido h3 {
+  font-size: clamp(1.7rem, 4vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  margin: 1rem 0;
+  overflow-wrap: anywhere;
+}
+.cabecalhoPedido h3:focus {
+  outline: none;
+}
+.cabecalhoPedido button {
+  flex-shrink: 0;
+}
+.dadosPedido {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem;
+  margin-top: 2rem;
+}
+.dadosPedido p,
+.secao p {
+  overflow-wrap: anywhere;
+}
+.dadosPedido h4,
+.secao h4 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 1.5rem;
+}
+.dadosPedido address {
+  font-style: normal;
+  line-height: 1.6;
+}
+.valores {
+  margin: 0;
+}
+.valores > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--cafe-suave);
+}
+.valores dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.valores > div:last-child {
+  border-bottom: 2px solid var(--cafe);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.secao {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--cafe-suave);
+}
+.itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.itens > li {
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--cafe-suave);
+  line-height: 1.6;
+}
+.itens > li > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.eventos {
+  padding-left: 1.3rem;
+}
+.eventos li {
+  padding: 0.5rem 0 1rem 0.5rem;
+}
+.eventos time {
+  font-size: 0.85rem;
+  color: var(--cafe-suave);
+}
+@media (max-width: 1100px) {
+  .filtros {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pedido {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .dadosPedido {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+  .cabecalhoPedido {
+    flex-direction: column;
+  }
+  .filtros button {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+  .resumo {
+    align-items: flex-start;
+  }
+  .paginacao {
+    gap: 0.5rem;
+  }
+  .pedido {
+    column-gap: 1rem;
+  }
+}

@@ -43,6 +43,9 @@ administradores editam endereço e expediente.
 
 ## Estado atual
 
+O menu **Histórico** consulta pedidos de todos os estados, com filtros, paginação,
+detalhes e segunda via identificada para a Epson. Veja [HISTORICO-PEDIDOS.md](docs/HISTORICO-PEDIDOS.md).
+
 Em 6 de setembro de 2026 foi implementado o **Financeiro** administrativo, conectado
 às consultas do Django: vendas por período/unidade, ticket, evolução diária,
 produtos/categorias, estornos e comparação entre unidades autorizadas. A entrega
