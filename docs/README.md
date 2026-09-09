@@ -7,6 +7,12 @@ disponível, próximo marco e capacidade futura.
 
 ## Ordem de leitura
 
+Incremento de histórico: [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md), com código e
+testes na branch `new/historico-pedidos`, dependente do incremento financeiro.
+
+Incremento financeiro: [FINANCEIRO.md](FINANCEIRO.md), com código e testes na branch
+`new/financeiro-administrativo`, ainda sem merge no branch principal.
+
 1. [`DECISOES.md`](DECISOES.md) — decisões vigentes e limites do primeiro marco.
 2. [`CONTRATOS-API.md`](CONTRATOS-API.md) — rotas, permissões, cache e erros consumidos.
 3. [`ARQUITETURA.md`](ARQUITETURA.md) — módulos, dados, estado remoto e fronteiras.

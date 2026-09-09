@@ -32,8 +32,9 @@ Atualizar a fila, retomar foco ou avançar para pronto/concluído não gera outr
 Cada aceite imprime na estação que executou a ação; esta entrega não encaminha aceites
 de outro computador para uma estação central de cozinha. Aceites simultâneos locais
 são serializados em memória. Uma interrupção ou fechamento do navegador exige conferir
-o papel e reimprimir o pedido que permaneça em operação. Histórico de concluídos e
-fila durável com confirmação física não fazem parte desta implementação.
+o papel e reimprimir o pedido. O [Histórico](HISTORICO-PEDIDOS.md) permite segunda
+via em qualquer estado, com identificação explícita e sem iniciar preparo.
+Fila durável com confirmação física não faz parte desta implementação.
 
 ## Instalação no computador da loja
 

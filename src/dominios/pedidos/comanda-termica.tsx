@@ -7,9 +7,10 @@ const dataHora = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
 });
 
-export function ComandaTermica({ pedido, nomeUnidade }: {
+export function ComandaTermica({ pedido, nomeUnidade, segundaVia = false }: {
   pedido: PedidoAdministrativo;
   nomeUnidade: string;
+  segundaVia?: boolean;
 }) {
   const endereco = pedido.endereco;
   return (
@@ -17,6 +18,11 @@ export function ComandaTermica({ pedido, nomeUnidade }: {
       <header>
         <p>{nomeUnidade}</p>
         <h1>{pedido.numero}</h1>
+        {segundaVia ? <>
+          <p><strong>SEGUNDA VIA · HISTÓRICO</strong></p>
+          <p>Estado: {({ criado: "Criado", confirmado: "Confirmado", em_preparo: "Em preparo", pronto: "Pronto", concluido: "Concluído", cancelado: "Cancelado" })[pedido.estado]}</p>
+          <p><strong>NÃO INICIAR PREPARO</strong></p>
+        </> : null}
         <p>{pedido.tipo_entrega === "entrega" ? "ENTREGA" : "RETIRADA"}</p>
         <p>Pedido em {dataHora.format(new Date(pedido.criado_em))}</p>
         <p>Horário de Brasília</p>

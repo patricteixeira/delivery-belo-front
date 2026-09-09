@@ -287,3 +287,39 @@ unidade. O botão **Imprimir** permite vias adicionais dos pedidos em operação
 do Chrome dedicado (`--kiosk-printing`). Nenhuma infraestrutura de impressão é instalada
 implicitamente. O pedido nunca depende do sucesso da impressora, e `afterprint` não é
 comprovante físico. Contrato, instalação, limites e aceite: [IMPRESSAO.md](IMPRESSAO.md).
+
+## D-FE-026 — Financeiro administrativo sem dependência do provedor
+
+**Status:** código e testes concluídos na branch `new/financeiro-administrativo`
+em 6 de setembro de 2026; integração ao branch principal pendente.
+
+Por autorização do responsável, D-FE-001 é ampliada para incluir o financeiro,
+consumindo o contrato testado na branch de mesmo nome do backend. A integração
+do conjunto permanece coordenada por PRs, preservando a Fase 5 local e a impressão.
+
+O backend calcula todos os indicadores. Datas, atalho e visão ficam na URL; unidade,
+período e visão compõem a chave de consulta. O painel inclui evolução diária com
+tabela acessível, produtos/categorias e comparação autorizada. A linguagem distingue
+vendas confirmadas, estornos destas vendas e valores simulados. O relatório não
+introduz integração de pagamento, saldo bancário, lucro ou ação de estorno no
+navegador. Detalhes: [FINANCEIRO.md](FINANCEIRO.md).
+
+Os atalhos de dia, semana, mês, bimestre, trimestre, semestre e ano usam períodos
+do calendário até hoje no fuso das casas, com semana iniciada na segunda-feira.
+Aplicam a consulta diretamente e preservam a visão. Datas históricas salvas não
+são recalculadas na recarga. Personalizado permite editar o intervalo antes de
+aplicar; a evolução do gráfico permanece diária em todos os períodos.
+
+## D-FE-027 — Histórico e segunda via
+
+**Status:** autorizado em 6 de setembro de 2026, na branch `new/historico-pedidos`.
+
+D-FE-001 é ampliada para incluir o histórico, disponível aos papéis operacionais
+com vínculo ativo. A consulta preserva período, estado, número, página e detalhe
+na URL; não faz polling e não permite transições de pedido. A criação no fuso da
+unidade determina o período, diferentemente da aprovação usada no financeiro.
+
+A reimpressão consulta o detalhe novamente e identifica segunda via, estado e
+**NÃO INICIAR PREPARO**. Falha de acesso ou conexão impede uma nova impressão.
+Dados sensíveis não são persistidos no navegador. Contrato, comportamento e
+evidências: [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
