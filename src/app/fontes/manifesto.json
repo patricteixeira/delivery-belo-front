@@ -1,0 +1,62 @@
+{
+  "familia": "Synapsis",
+  "titular": "Digital Artisan Patric Teixeira",
+  "fontes": [
+    {
+      "arquivo": "Synapsis-Thin.woff2",
+      "estilo": "Thin",
+      "peso": 100,
+      "versao": "1.204",
+      "sha256_ttf_origem": "07e004b9c7a8de8f3b598953580638dc54b5e193a86757fc4aba8762e99802cc",
+      "sha256_woff2": "e4df6e458a83b4c9ab268a9eadffb50c7c566a6fbc4ce3cfb3251aa6ebf6d2a2"
+    },
+    {
+      "arquivo": "Synapsis-Light.woff2",
+      "estilo": "Light",
+      "peso": 300,
+      "versao": "1.101",
+      "sha256_ttf_origem": "663488b84c404d8b816bc71687e4b24cd9b0e62b7f5f23fc4f0bd93b0a27fe19",
+      "sha256_woff2": "a436c22969960f1c35d80f2d4740a32b21e389290e2baf56e6ca0362b4696857"
+    },
+    {
+      "arquivo": "Synapsis-Regular.woff2",
+      "estilo": "Regular",
+      "peso": 400,
+      "versao": "1.214",
+      "sha256_ttf_origem": "42980bec520d8b1618860b3f268655830af49b19404e414f0a2b67243dceb11c",
+      "sha256_woff2": "b88b316d2f69342bf10dbb6dfb4a67543893e949d8fb236628d3d9881ffec02e"
+    },
+    {
+      "arquivo": "Synapsis-Medium.woff2",
+      "estilo": "Medium",
+      "peso": 500,
+      "versao": "1.214",
+      "sha256_ttf_origem": "0d5e93c0c117876abe031c9c5e31d7303e33b420f6a30c483c14c41cbfd410dc",
+      "sha256_woff2": "8952f1db4f1303281c3f2fdbcd5c4f2e5d1a6be0cb7017e1ac8220f5be45602c"
+    },
+    {
+      "arquivo": "Synapsis-Semibold.woff2",
+      "estilo": "Semibold",
+      "peso": 600,
+      "versao": "1.234",
+      "sha256_ttf_origem": "1ce0358914ed10dab155b3462b0c6864f6c405ad9bdbdddba7823e6bb572de45",
+      "sha256_woff2": "c4350f58dbeb7643b81a8950a77e80d8f4686026863ad4638fec17f05caf0bd5"
+    },
+    {
+      "arquivo": "Synapsis-Bold.woff2",
+      "estilo": "Bold",
+      "peso": 700,
+      "versao": "1.240",
+      "sha256_ttf_origem": "e17de5ebc222406e553d03c4e80f0b63476546ffdcc28d2a23c17a3b3da780f6",
+      "sha256_woff2": "c16c792fefe911e185c3f016f50c51cb5a809ca17abae9909d681d7e6991ec8b"
+    },
+    {
+      "arquivo": "Synapsis-Black.woff2",
+      "estilo": "Black",
+      "peso": 900,
+      "versao": "1.244",
+      "sha256_ttf_origem": "7337bfba3cf5893e72574c2a684db746cc66129d084569e9dd8214eafc6e91b2",
+      "sha256_woff2": "505f739eeb34879c81e8a006fe044dc50e80db0abebe613eaf369d0619e236be"
+    }
+  ]
+}

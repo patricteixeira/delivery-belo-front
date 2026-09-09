@@ -1,8 +1,8 @@
 import { onlineManager, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { HttpResponse, http } from "msw";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 
 import type { PapelUnidade } from "@/dominios/autenticacao/tipos";
 import {
@@ -388,5 +388,166 @@ describe("quadro operacional de pedidos", () => {
     expect(obterIntervaloAtualizacaoFila(true, true)).toBe(10_000);
     expect(obterIntervaloAtualizacaoFila(false, true)).toBe(false);
     expect(obterIntervaloAtualizacaoFila(true, false)).toBe(false);
+  });
+});
+
+describe("impressão térmica na operação", () => {
+  let imprimir: ReturnType<typeof vi.spyOn>;
+  let pedido: PedidoAdministrativo;
+  let alterar: Mock<() => Promise<Response>>;
+
+  beforeEach(() => {
+    imprimir = vi.spyOn(window, "print").mockImplementation(() => {});
+    pedido = criarPedido();
+    alterar = vi.fn(async () => HttpResponse.json(pedido));
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    onlineManager.setOnline(true);
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/pedidos/`, () =>
+        HttpResponse.json(respostaFila([pedido])),
+      ),
+      http.patch(`${origemApi}/api/administracao/unidades/bh/pedidos/42/estado/`, alterar),
+    );
+  });
+
+  afterEach(() => imprimir.mockRestore());
+
+  it("imprime o snapshot completo por botão sem alterar o pedido", async () => {
+    renderizarQuadro();
+    await userEvent.click(await screen.findByRole("button", { name: "Imprimir pedido BH-042" }));
+    await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
+    const comanda = screen.getByRole("article", { name: "Comanda BH-042" });
+    expect(comanda).toHaveTextContent("Belô Café BH");
+    expect(comanda).toHaveTextContent("Maria Silva");
+    expect(comanda).toHaveTextContent("+5531999999999");
+    expect(comanda).toHaveTextContent("Rua da Bahia, 100");
+    expect(comanda).toHaveTextContent("Sala 2");
+    expect(comanda).toHaveTextContent("30110-000");
+    expect(comanda).toHaveTextContent("2 × Pão de queijo recheado");
+    expect(comanda).toHaveTextContent("Sem cebola");
+    expect(comanda).toHaveTextContent("Queijo extra");
+    expect(comanda).toHaveTextContent("Entregar na recepção");
+    expect(comanda).toHaveTextContent("TotalR$ 30,00");
+    expect(comanda).toHaveTextContent("Documento não fiscal");
+    expect(alterar).not.toHaveBeenCalled();
+    act(() => window.dispatchEvent(new Event("afterprint")));
+    expect(screen.queryByRole("article", { name: "Comanda BH-042" })).not.toBeInTheDocument();
+  });
+
+  it("só imprime automaticamente depois do aceite confirmado pelo servidor", async () => {
+    let liberar!: () => void;
+    const espera = new Promise<void>((resolver) => { liberar = resolver; });
+    alterar.mockImplementation(async () => {
+      await espera;
+      pedido = { ...pedido, estado: "em_preparo", observacoes: "Snapshot da resposta confirmada" };
+      return HttpResponse.json(pedido);
+    });
+    renderizarQuadro();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
+    expect(imprimir).not.toHaveBeenCalled();
+    liberar();
+    await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("article", { name: "Comanda BH-042" })).toHaveTextContent("Snapshot da resposta confirmada");
+    act(() => window.dispatchEvent(new Event("afterprint")));
+    await userEvent.click(screen.getByRole("button", { name: "Atualizar agora" }));
+    expect(imprimir).toHaveBeenCalledTimes(1);
+  });
+
+  it("não imprime quando o servidor rejeita o aceite", async () => {
+    alterar.mockImplementation(async () => HttpResponse.json({ erro: { codigo: "TRANSICAO_INVALIDA", mensagem: "Pedido mudou" } }, { status: 409 }));
+    renderizarQuadro();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
+    await screen.findByText("O pedido mudou em outro atendimento. A fila foi atualizada.");
+    expect(imprimir).not.toHaveBeenCalled();
+  });
+
+  it("não dispara automaticamente quando a estação não foi ativada", async () => {
+    alterar.mockImplementation(async () => {
+      pedido = { ...pedido, estado: "em_preparo" };
+      return HttpResponse.json(pedido);
+    });
+    renderizarQuadro();
+    expect(screen.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" })).not.toBeChecked();
+    await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
+    await screen.findByText("BH-042 avançou para Em preparo.");
+    expect(imprimir).not.toHaveBeenCalled();
+  });
+
+  it("permite reimpressão explícita sem tomar o fechamento do diálogo como sucesso físico", async () => {
+    renderizarQuadro();
+    const botao = await screen.findByRole("button", { name: "Imprimir pedido BH-042" });
+    await userEvent.click(botao);
+    await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
+    expect(botao).toBeDisabled();
+    act(() => window.dispatchEvent(new Event("afterprint")));
+    expect(screen.queryByText(/impresso com sucesso/i)).not.toBeInTheDocument();
+    await userEvent.click(botao);
+    await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(2));
+    expect(alterar).not.toHaveBeenCalled();
+  });
+
+  it("preserva o pedido aceito quando o navegador falha ao imprimir", async () => {
+    imprimir.mockImplementation(() => { throw new Error("Impressão indisponível"); });
+    alterar.mockImplementation(async () => {
+      pedido = { ...pedido, estado: "em_preparo" };
+      return HttpResponse.json(pedido);
+    });
+    renderizarQuadro();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
+    expect(await screen.findByText(/Não foi possível abrir a impressão de BH-042/)).toBeInTheDocument();
+    expect(within(screen.getByLabelText("Pedidos em preparo")).getByText("BH-042")).toBeInTheDocument();
+    expect(alterar).toHaveBeenCalledTimes(1);
+  });
+
+  it("não oferece impressão de comanda para pedido ainda criado", async () => {
+    pedido = criarPedido("criado");
+    renderizarQuadro();
+    await userEvent.click(screen.getByRole("button", { name: "Pedidos criados" }));
+    await screen.findByText("BH-042");
+    expect(screen.queryByRole("button", { name: "Imprimir pedido BH-042" })).not.toBeInTheDocument();
+  });
+
+  it("imprime retirada sem endereço e escapa observações recebidas", async () => {
+    pedido = { ...pedido, tipo_entrega: "retirada", endereco: null, observacoes: '<script>alert("teste")</script>' };
+    renderizarQuadro();
+    await userEvent.click(await screen.findByRole("button", { name: "Imprimir pedido BH-042" }));
+    await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
+    const comanda = screen.getByRole("article", { name: "Comanda BH-042" });
+    expect(comanda).toHaveTextContent("Retirada na unidade");
+    expect(comanda).not.toHaveTextContent("Rua da Bahia");
+    expect(comanda).toHaveTextContent('<script>alert("teste")</script>');
+    expect(comanda.querySelector("script")).toBeNull();
+  });
+
+  it("remove a comanda ao sair do painel e não persiste dados pessoais", async () => {
+    const gravarLocal = vi.spyOn(Storage.prototype, "setItem");
+    const { unmount } = renderizarQuadro();
+    await userEvent.click(await screen.findByRole("button", { name: "Imprimir pedido BH-042" }));
+    await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
+    unmount();
+    expect(screen.queryByRole("article", { name: "Comanda BH-042" })).not.toBeInTheDocument();
+    expect(gravarLocal).not.toHaveBeenCalled();
+    gravarLocal.mockRestore();
+  });
+
+  it("descarta a impressão pendente ao perder acesso e não repete quando a consulta se recupera", async () => {
+    renderizarQuadro();
+    await userEvent.click(await screen.findByRole("button", { name: "Imprimir pedido BH-042" }));
+    await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
+    servidor.use(http.get(`${origemApi}/api/administracao/unidades/bh/pedidos/`, () =>
+      HttpResponse.json({ erro: { codigo: "SEM_PERMISSAO", mensagem: "Sem vínculo" } }, { status: 403 }),
+    ));
+    await userEvent.click(screen.getByRole("button", { name: "Atualizar agora" }));
+    await screen.findByText("Seu vínculo não permite consultar esta fila.");
+    expect(screen.queryByRole("article", { name: "Comanda BH-042" })).not.toBeInTheDocument();
+    servidor.use(http.get(`${origemApi}/api/administracao/unidades/bh/pedidos/`, () => HttpResponse.json(respostaFila([pedido]))));
+    await userEvent.click(screen.getByRole("button", { name: "Atualizar agora" }));
+    await screen.findByRole("button", { name: "Imprimir pedido BH-042" });
+    // A consulta recuperada deve liberar uma nova tentativa explícita, sem redespacho.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Imprimir pedido BH-042" })).toBeEnabled());
+    expect(imprimir).toHaveBeenCalledTimes(1);
   });
 });

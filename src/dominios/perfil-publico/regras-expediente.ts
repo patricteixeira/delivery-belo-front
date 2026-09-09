@@ -40,3 +40,44 @@ export function validarExpediente(horarios: HorarioFuncionamento[]): string[] {
 
   return erros;
 }
+
+export interface ResumoExpediente {
+  dias: number;
+  titulo: string;
+  detalhe: string;
+}
+
+/**
+ * Traduz o expediente para a mesma frase que a pessoa lê no site público, para que a
+ * conferência antes de salvar não dependa de somar sete linhas de formulário na cabeça.
+ */
+export function resumirExpediente(
+  horarios: HorarioFuncionamento[],
+): ResumoExpediente {
+  const [primeiro] = horarios;
+
+  if (primeiro === undefined) {
+    return {
+      dias: 0,
+      titulo: "fechada",
+      detalhe: "Nenhum dia aberto. A casa não recebe pedidos.",
+    };
+  }
+
+  const titulo =
+    horarios.length === NOMES_DIAS.length
+      ? "todo dia"
+      : `${horarios.length} ${horarios.length === 1 ? "dia" : "dias"}`;
+
+  const mesmoHorario = horarios.every(
+    (horario) => horario.abre === primeiro.abre && horario.fecha === primeiro.fecha,
+  );
+
+  return {
+    dias: horarios.length,
+    titulo,
+    detalhe: mesmoHorario
+      ? `${primeiro.abre} às ${primeiro.fecha}`
+      : "Horários variam por dia.",
+  };
+}

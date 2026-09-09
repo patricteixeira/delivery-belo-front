@@ -21,9 +21,9 @@
   color: var(--cafe);
   font-family: var(--fonte-editorial);
   font-size: clamp(2.5rem, 11vw, 5.5rem);
-  font-weight: 460;
+  font-weight: 500;
   line-height: 0.94;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.035em;
 }
 
 .publico-linha-fina {
@@ -64,8 +64,9 @@
   margin: 0;
   font-family: var(--fonte-editorial);
   font-size: clamp(1.75rem, 6vw, 2.25rem);
-  font-weight: 460;
+  font-weight: 500;
   line-height: 1.05;
+  letter-spacing: -0.025em;
 }
 
 .publico-casa > p {
@@ -102,7 +103,7 @@
   color: var(--papel-claro);
   background: var(--cafe);
   font-size: 0.8125rem;
-  font-weight: 640;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-decoration: none;
   text-transform: uppercase;
@@ -121,7 +122,8 @@
   border-bottom: 1px solid var(--linha);
   font-family: var(--fonte-editorial);
   font-size: clamp(1.5rem, 5vw, 2rem);
-  font-weight: 460;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
 .publico-produtos {
@@ -167,7 +169,7 @@
   margin: 0 0 0.35rem;
   font-family: var(--fonte-editorial);
   font-size: 1.125rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .publico-produto-texto p {
@@ -179,8 +181,7 @@
 
 .publico-produto-texto .publico-preco {
   color: var(--cafe);
-  font-weight: 640;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .publico-abrir-produto {
@@ -189,7 +190,7 @@
   padding: 0.75rem 0;
   color: var(--barro-escuro);
   font-size: 0.8125rem;
-  font-weight: 640;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -256,6 +257,7 @@
 }
 
 .publico-acrescimo {
+  font-family: var(--fonte-tabular);
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }
@@ -269,7 +271,7 @@
   padding-block: 0.75rem;
   color: var(--cafe-suave);
   font-size: 0.8125rem;
-  font-weight: 640;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -288,6 +290,7 @@
 
 .publico-titulo-produto {
   font-size: clamp(2rem, 8vw, 3.25rem);
+  letter-spacing: -0.03em;
 }
 
 .publico-categoria-etiqueta {
@@ -302,8 +305,7 @@
 .publico-preco-detalhe {
   margin: 1rem 0 1.5rem;
   font-size: 1.5rem;
-  font-weight: 640;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .publico-montagem-campos {
@@ -347,7 +349,7 @@
   border: 1px solid var(--cafe);
   color: var(--papel-claro);
   background: var(--cafe);
-  font-weight: 680;
+  font-weight: 700;
   letter-spacing: 0.03em;
   cursor: pointer;
 }
@@ -455,8 +457,9 @@
 }
 
 .publico-linha-valor {
+  font-family: var(--fonte-tabular);
   margin: 0;
-  font-weight: 640;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
@@ -484,7 +487,7 @@
   border: 1px solid var(--cafe);
   color: var(--papel-claro);
   background: var(--cafe);
-  font-weight: 640;
+  font-weight: 600;
   text-align: center;
   text-decoration: none;
 }
@@ -496,7 +499,7 @@
   padding-left: 0.75rem;
   border-left: 3px solid var(--musgo);
   font-size: 0.9375rem;
-  font-weight: 620;
+  font-weight: 600;
 }
 
 .publico-estado-fechada {
@@ -511,5 +514,5 @@
   border-left: 3px solid var(--barro);
   background: var(--papel-claro);
   color: var(--barro-escuro);
-  font-weight: 620;
+  font-weight: 600;
 }

@@ -276,7 +276,7 @@ Gate do primeiro marco:
 - provedor e meio de pagamento online;
 - domínio e hospedagem finais;
 - WhatsApp por unidade ou central;
-- impressão automática;
+- instalação da Epson e validação física da impressão automática;
 - retenção jurídica;
 - confirmações editoriais para carga completa do cardápio de BH.
 
@@ -288,3 +288,9 @@ as decisões externas acima não bloqueiam seus marcos de frontend.
 Executar a rodada humana de teclado, foco, leitor de tela, alto contraste e zoom nos
 quatro viewports definidos. Só depois declarar o M7 concluído; automação e axe não
 substituem esse aceite humano.
+
+## Impressão Epson de 80 mm
+
+A fatia térmica amplia a fila com comanda e disparo após aceite, preservando os contratos
+existentes. Instalação do driver, Chrome dedicado e aceite em papel nas duas unidades
+continuam pendentes. Ver [IMPRESSAO.md](IMPRESSAO.md).
