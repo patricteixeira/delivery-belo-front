@@ -10,8 +10,10 @@ estão em [`docs/TIPOGRAFIA.md`](docs/TIPOGRAFIA.md).
 ## Site público
 
 Em **9 de setembro de 2026**, a branch local `new/sugestoes-carrinho` acrescenta até
-três complementos contextuais no carrinho, conferindo preço e expediente antes de
-incluir. Regras, evidências e limites: [SUGESTOES-CARRINHO.md](docs/SUGESTOES-CARRINHO.md).
+três complementos contextuais no carrinho de **BH**, conferindo preço e expediente
+antes de incluir. Há cobertura dos 151 produtos BH e de 11.476 combinações de dois
+itens. SP está fora da implantação atual e não exibe a seção. Regras, evidências e
+limites: [SUGESTOES-CARRINHO.md](docs/SUGESTOES-CARRINHO.md).
 
 Em **16 de agosto de 2026** entrou o primeiro incremento voltado ao cliente final:
 

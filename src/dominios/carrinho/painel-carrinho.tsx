@@ -120,7 +120,7 @@ export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarr
         ))}
       </ul>
 
-      {abertoAgora ? (
+      {abertoAgora && slugUnidade === "bh" ? (
         <SugestoesCarrinho
           key={slugUnidade}
           cardapio={cardapioConferido}

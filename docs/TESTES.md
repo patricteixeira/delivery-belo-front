@@ -289,14 +289,26 @@ contêiner para leitores de tela.
 
 ## Sugestões no carrinho
 
-Em 09/09/2026, a fatia adiciona 11 testes da seleção contextual, 12 da interação e
-um da leitura sem cache. Cobrem isolamento por unidade, categorias reconhecidas,
-produtos já incluídos, preço, opções, fechamento, falhas e cancelamento ao esvaziar.
+Em 09/09/2026, a fatia possui 11 testes básicos da seleção contextual, 163 da cobertura
+BH/contexto, 164 da interação/renderização e um da leitura sem cache. Cada um dos
+151 produtos BH é exercitado na seleção e no painel React. SP tem um teste explícito
+de sugestões desativadas. Os testes também cobrem combos, adicionais, quantidades,
+categorias novas, carrinhos completos, preço, opções, fechamento, falhas e cancelamento.
+
+`node scripts/auditar-sugestoes-bh.mjs` verifica os 11.476 pares com repetição do
+catálogo BH e gera uma matriz de 151 produtos com suas três ofertas. A fonte é uma
+fixture do catálogo versionado, não uma consulta ao banco em execução. A suíte
+Vitest completa passou com 668 testes em 49 arquivos.
 
 `e2e/sugestoes-carrinho.spec.ts` percorre inclusão, subtotal, foco, persistência,
-remoção e estado vazio nos quatro viewports, com axe no estado preenchido e
+remoção, estado vazio e pedido com comida/café/suco nos quatro viewports, com axe no estado preenchido e
 verificação de rolagem horizontal. A API é falsa; não equivale a integração real
 com Django. Detalhes: [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
+
+A rodada conjunta de cardápio e sugestões passou em 39/40 execuções; todos os oito
+casos de sugestões passaram. A recarga do carrinho falhou em tablet retrato e passou
+5/5 ao ser repetida isoladamente sem mudanças. A intermitência permanece registrada;
+não é uma rodada integralmente verde.
 
 ## Casa fechada
 

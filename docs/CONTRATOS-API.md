@@ -36,7 +36,8 @@ cacheadas (D-FE-022). `horarios_funcionamento` usa `dia_semana` de 0 a 6 começa
 segunda, e dia ausente significa fechado.
 
 Exceção de frescor no carrinho (09/09/2026): a página lê `/cardapio/` com `no-store`.
-A inclusão de uma sugestão consulta `/produtos/{id}/` e `/informacoes/` diretamente
+A seção de sugestões está ativada somente em BH nesta etapa. A inclusão de uma
+sugestão consulta `/produtos/{id}/` e `/informacoes/` diretamente
 no navegador, também com `no-store`, usando os mesmos contratos públicos e o slug
 atual. Não há novo endpoint, mutação remota ou mudança na política de cache da
 navegação comum. Regras de inclusão: [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).

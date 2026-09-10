@@ -332,9 +332,15 @@ evidências: [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
 **Status:** solicitado e implementado localmente em 9 de setembro de 2026 na
 branch `new/sugestoes-carrinho`; publicação desta fatia pendente.
 
-O carrinho de uma casa aberta oferece até três complementos do catálogo da unidade,
+**Ativação restrita a BH**, conforme a orientação do responsável: SP não será
+implantada agora. Um teste verifica que a seção não aparece no carrinho de SP.
+
+O carrinho de BH aberta oferece até três complementos do catálogo da unidade,
 com a chamada **Adicionar mais alguma coisa?**. A seleção usa curadoria por contexto,
 exclui itens já presentes e não alega frequência de compra de outros clientes.
+Todos os 151 produtos BH possuem cobertura. Quantidades, combos, adicionais e
+demais produtos do pedido alteram a oferta; um pedido com todas as famílias presentes
+continua recebendo alternativas disponíveis. Categorias novas têm uma regra geral.
 
 A inclusão confere produto e expediente sem cache; grupos de opções exigem montagem
 no detalhe. Preço alterado exige novo clique após apresentação do valor atual.

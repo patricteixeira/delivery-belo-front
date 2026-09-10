@@ -7,6 +7,7 @@ import { PainelCarrinho } from "@/dominios/carrinho/painel-carrinho";
 import { ProvedorCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { CARDAPIO_SUGESTOES, linhaDoProduto } from "@/testes/fixtures/sugestoes";
 import { servidor } from "@/testes/msw/servidor";
+import catalogoBH from "@/testes/fixtures/catalogo-bh-publicado.json";
 
 const ORIGEM = "http://127.0.0.1:8000/api/unidades/bh";
 const COCA = { ...CARDAPIO_SUGESTOES.categorias[1]!.produtos[0]!, categoria: { id: 2, nome: "Softs / Cervejas" }, grupos_adicionais: [] };
@@ -120,6 +121,30 @@ describe("sugestões no carrinho", () => {
     tela.rerender(<ProvedorCarrinho slugUnidade="bh"><PainelCarrinho cardapio={novo} abertoAgora /></ProvedorCarrinho>);
     expect(screen.getByTestId("subtotal")).toHaveTextContent("76,00");
     expect(screen.getByText(/Agora custa/)).toHaveTextContent("12,00");
+  });
+
+  it.each(catalogoBH.cardapio.categorias.flatMap((categoria) => categoria.produtos))(
+    "exibe três ofertas na tela quando o pedido contém $nome",
+    (produto) => {
+      gravarCarrinhoArmazenado("bh", [{
+        linha_id: `${produto.id}||`, produto_id: produto.id, quantidade: 1,
+        adicionais_ids: [], observacao: "",
+        exibicao: { nome: produto.nome, preco: produto.preco, adicionais: [] },
+      }]);
+      render(<ProvedorCarrinho slugUnidade="bh"><PainelCarrinho cardapio={catalogoBH.cardapio} abertoAgora /></ProvedorCarrinho>);
+      const ofertas = within(sugestoes()).getAllByRole("article");
+      expect(ofertas).toHaveLength(3);
+      expect(within(sugestoes()).queryByRole("link", { name: produto.nome })).toBeNull();
+      expect(within(sugestoes()).getAllByRole("button", { name: /^Adicionar / })).toHaveLength(3);
+    },
+  );
+  it("mantém as sugestões desativadas em SP durante a implantação exclusiva de BH", () => {
+    const cardapio = structuredClone(CARDAPIO_SUGESTOES);
+    cardapio.unidade.slug = "sp";
+    gravarCarrinhoArmazenado("sp", [linhaDoProduto(1)]);
+    render(<ProvedorCarrinho slugUnidade="sp"><PainelCarrinho cardapio={cardapio} abertoAgora /></ProvedorCarrinho>);
+    expect(screen.getByText("Galinhada Belô")).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Adicionar mais alguma coisa?" })).toBeNull();
   });
   it("não repõe itens se o carrinho for esvaziado durante a consulta", async () => {
     let liberar!: () => void;

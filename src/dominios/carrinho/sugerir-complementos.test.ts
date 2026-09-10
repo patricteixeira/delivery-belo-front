@@ -37,10 +37,9 @@ describe("complementos coerentes com o pedido", () => {
     cardapio.categorias[2]!.produtos[0]!.preco = "18.00";
     expect(sugerirComplementos(cardapio, [linhaDoProduto(1)], "bh")).toEqual([expect.objectContaining({ id: 6, preco: "18.00" })]);
   });
-  it("não mistura unidades, nem sugere para carrinho vazio ou só de empório", () => {
+  it("não mistura unidades, nem sugere para carrinho vazio", () => {
     expect(sugeridos([], CARDAPIO_SUGESTOES)).toEqual([]);
     expect(sugeridos([1], CARDAPIO_SUGESTOES, "sp")).toEqual([]);
-    expect(sugeridos([15])).toEqual([]);
   });
   it("reconhece categorias em maiúsculas usadas em SP e mantém os produtos dessa unidade", () => {
     const cardapio = structuredClone(CARDAPIO_SUGESTOES);

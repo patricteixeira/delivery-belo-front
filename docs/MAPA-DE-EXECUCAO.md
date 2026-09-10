@@ -293,9 +293,15 @@ substituem esse aceite humano.
 
 **Estado:** implementadas localmente na branch `new/sugestoes-carrinho`.
 
-A seção oferece até três complementos da unidade, confere preço e expediente e
-preserva a montagem existente. Seleção e interação têm testes de comportamento;
-o E2E verifica inclusão, recarga e remoção em quatro viewports com API falsa.
+A seção está ativada somente em BH; SP fica fora da implantação atual. Os 151
+produtos BH recebem três ofertas nos testes da seleção e do painel; 11.476 pares
+foram auditados sem repetição de produtos já incluídos. A seleção considera o pedido
+inteiro, quantidades, combos e adicionais. A inclusão confere preço e expediente e
+preserva a montagem existente. O E2E verifica inclusão, recarga, remoção e carrinho
+completo em quatro viewports com API falsa.
+Rodada conjunta: 39/40 aprovados, incluindo todos os oito casos de sugestões. A
+recarga em tablet retrato falhou uma vez e passou 5/5 na repetição isolada sem
+mudanças; causa não confirmada.
 Publicação/CI desta fatia e integração com Django real não foram realizadas.
 O checkout segue futuro. Ver [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
 

@@ -1,0 +1,1388 @@
+{
+  "origem": "cardapio/dados/cardapio_belo_cafe.json",
+  "sha256": "497bcd1097a5165bab41abd5d44431e8b8aa32bde78b931c344725671b8758c8",
+  "cardapio": {
+    "unidade": {
+      "slug": "bh",
+      "nome": "Belô Café BH"
+    },
+    "categorias": [
+      {
+        "id": 1,
+        "nome": "Entrada",
+        "ordem": 1,
+        "produtos": [
+          {
+            "id": 1,
+            "nome": "MIX DE QUINOA TROPICAL",
+            "descricao": "Com coalhada seca",
+            "preco": "0.00",
+            "chave_foto": "",
+            "ordem": 1
+          },
+          {
+            "id": 2,
+            "nome": "CREME DE CEBOLA AVELUDADO",
+            "descricao": "Com torradinha.",
+            "preco": "0.00",
+            "chave_foto": "",
+            "ordem": 2
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "nome": "PRATOS",
+        "ordem": 2,
+        "produtos": [
+          {
+            "id": 3,
+            "nome": "ANCHO COM ALIGOT DE BATATA",
+            "descricao": "acompanha arroz branco, saladinha de tomate, cebolas baby tostadinha e molho de mostarda.",
+            "preco": "55.00",
+            "chave_foto": "",
+            "ordem": 1
+          },
+          {
+            "id": 4,
+            "nome": "TILÁPIA",
+            "descricao": "Com purê de couve flor e legumes grelhados.",
+            "preco": "55.00",
+            "chave_foto": "",
+            "ordem": 2
+          },
+          {
+            "id": 5,
+            "nome": "FRICASSÊ DE FRANGO",
+            "descricao": "Com chips de batata e arroz",
+            "preco": "55.00",
+            "chave_foto": "",
+            "ordem": 3
+          },
+          {
+            "id": 6,
+            "nome": "MACARRÃO NA CHAPA (opção Vegetariana)",
+            "descricao": "Acompanha legumes na chapa e cubos de frango ao molho oriental.",
+            "preco": "55.00",
+            "chave_foto": "",
+            "ordem": 4
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "nome": "SOBREMESA",
+        "ordem": 3,
+        "produtos": [
+          {
+            "id": 7,
+            "nome": "CREME AERADO BRANCO COM DOCE DE PÊSSEGO",
+            "descricao": "",
+            "preco": "0.00",
+            "chave_foto": "",
+            "ordem": 1
+          },
+          {
+            "id": 8,
+            "nome": "BOLO FLORESTA NEGRA",
+            "descricao": "",
+            "preco": "0.00",
+            "chave_foto": "",
+            "ordem": 2
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "nome": "Entradinhas do Brunch",
+        "ordem": 4,
+        "produtos": [
+          {
+            "id": 9,
+            "nome": "Iogurte da Casa",
+            "descricao": "Iogurte artesanal, geleia de frutas vermelhas, mix de frutas, granola e mel.",
+            "preco": "29.00",
+            "chave_foto": "bh/iogurte_da_casa.webp",
+            "ordem": 1
+          },
+          {
+            "id": 10,
+            "nome": "Saladex",
+            "descricao": "Mix de frutas frescas, mel e granola.",
+            "preco": "26.00",
+            "chave_foto": "bh/saladex.webp",
+            "ordem": 2
+          },
+          {
+            "id": 11,
+            "nome": "Açai Belô",
+            "descricao": "Açai,granola especial, banana e morango.",
+            "preco": "34.00",
+            "chave_foto": "bh/acai_belo.webp",
+            "ordem": 3
+          },
+          {
+            "id": 12,
+            "nome": "Ovos mexidos cremosos",
+            "descricao": "Mix de frutas frescas, mel e granola.",
+            "preco": "17.00",
+            "chave_foto": "bh/ovos_mexidos_cremosos.webp",
+            "ordem": 4
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "nome": "BRUNCH",
+        "ordem": 5,
+        "produtos": [
+          {
+            "id": 13,
+            "nome": "Uai Sô!",
+            "descricao": "Pães de queijo, carne de panela desfiada, cebola caramelizada, requeijão com raspas, barbecue de goiabada, doce de leite, 1 broa.",
+            "preco": "69.00",
+            "chave_foto": "bh/uai_so.webp",
+            "ordem": 1
+          },
+          {
+            "id": 14,
+            "nome": "Americane-se",
+            "descricao": "Panquecas de fubá, waffle de pão de queijo, ovos mexidos cremosos, geleia da casa, mel e frutas do dia.",
+            "preco": "69.00",
+            "chave_foto": "bh/americane_se.webp",
+            "ordem": 2
+          },
+          {
+            "id": 15,
+            "nome": "Mix Belô",
+            "descricao": "Ovos caipira cremosos, salmão curado na casa, mix de cogumelos, coalhada seca e baguete artesanal.",
+            "preco": "59.00",
+            "chave_foto": "bh/mix_belo.webp",
+            "ordem": 3
+          },
+          {
+            "id": 16,
+            "nome": "Hora do Café",
+            "descricao": "Ovos mexidos, bacon, 2 fatias de brioche tostadas, coado, suco de laranja 150ml.",
+            "preco": "57.00",
+            "chave_foto": "bh/hora_do_cafe.webp",
+            "ordem": 4
+          },
+          {
+            "id": 17,
+            "nome": "Brunch Belô",
+            "descricao": "Cestinha com pães, broa de fubá, ovos mexidos com tomates confit e bacon, creme de queijo canastra, geleia e manteiga. Iogurte com granola e fruta do dia, 2 bebidas quentes e 2 bebidas geladas.\n(Suco de laranja, café, Capuccino, latte ou coado, o prato serve 2 pessoas)",
+            "preco": "159.00",
+            "chave_foto": "bh/brunch_belo.webp",
+            "ordem": 5
+          },
+          {
+            "id": 18,
+            "nome": "Belô Jour",
+            "descricao": "2 croissants, 1 croque monsieur, manteiga, geleia, nutella e morangos",
+            "preco": "95.00",
+            "chave_foto": "bh/belo_jour.webp",
+            "ordem": 6
+          },
+          {
+            "id": 19,
+            "nome": "Brunch Da Chef",
+            "descricao": "Ovos mexidos cremosos, grana padano, bacon assado em fatias, creme de abacate e pão rústico na chapa.",
+            "preco": "55.00",
+            "chave_foto": "",
+            "ordem": 7
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "nome": "Sanduiches",
+        "ordem": 6,
+        "produtos": [
+          {
+            "id": 20,
+            "nome": "Ciabatta Churrasco",
+            "descricao": "Ciabatta fermentação natural, filé mignom, muçarela e vinagrete.",
+            "preco": "52.00",
+            "chave_foto": "bh/ciabatta_churrasco.webp",
+            "ordem": 1
+          },
+          {
+            "id": 21,
+            "nome": "Ciabatta carne de panela",
+            "descricao": "Ciabatta fermentação natural, carne de panela reduzida na cerveja preta, queijo canastra, cebola caramelizada, bacon.",
+            "preco": "45.00",
+            "chave_foto": "bh/ciabatta_carne_de_panela.webp",
+            "ordem": 2
+          },
+          {
+            "id": 22,
+            "nome": "Ciabatta frango cremoso",
+            "descricao": "Ciabatta fermentação natural, frango desfiado, requeijão de raspas e bacon.",
+            "preco": "45.00",
+            "chave_foto": "bh/ciabatta_frango_cremoso.webp",
+            "ordem": 3
+          },
+          {
+            "id": 23,
+            "nome": "Ciabatta Caprese",
+            "descricao": "Ciabatta fermentação natural, creme de queijo canastra, pesto, tomatinhos confit e rúcula.",
+            "preco": "42.00",
+            "chave_foto": "bh/ciabatta_caprese.webp",
+            "ordem": 4
+          },
+          {
+            "id": 24,
+            "nome": "Ciabatta Vegana",
+            "descricao": "Pão de fermentação natural, hummus, mix de cogumelos, tomate confit e cebola caramelizada.",
+            "preco": "42.00",
+            "chave_foto": "bh/ciabatta_vegana.webp",
+            "ordem": 5
+          },
+          {
+            "id": 25,
+            "nome": "Misto Belô",
+            "descricao": "Pão Fermentação natural, presunto do dia, queijo canastra e crosta de parmesão.",
+            "preco": "36.00",
+            "chave_foto": "bh/misto_belo.webp",
+            "ordem": 6
+          },
+          {
+            "id": 26,
+            "nome": "Tostado Belô",
+            "descricao": "Brioche tostado na manteiga, requeijão de raspas, carne de panela na cerveja, e bacon.",
+            "preco": "42.00",
+            "chave_foto": "bh/tostado_belo.webp",
+            "ordem": 7
+          },
+          {
+            "id": 27,
+            "nome": "Tostado Mineiro",
+            "descricao": "Brioche tostado na manteiga, queijo canastra e mel.",
+            "preco": "29.00",
+            "chave_foto": "bh/tostado_mineiro.webp",
+            "ordem": 8
+          },
+          {
+            "id": 28,
+            "nome": "Croque Monsieur ou Madame(acrescimo ovo)",
+            "descricao": "Brioche, requeijão com raspas, presunto do dia gratinado com molho Bechamel.",
+            "preco": "44.00",
+            "chave_foto": "bh/croque_monsieur_ou_madameacrescimo_ovo.webp",
+            "ordem": 9
+          },
+          {
+            "id": 29,
+            "nome": "Prensadinho de Banana",
+            "descricao": "Brioche, banana prata,queijo canastra,doce de leite e canela.",
+            "preco": "39.00",
+            "chave_foto": "bh/prensadinho_de_banana.webp",
+            "ordem": 10
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "nome": "Toast",
+        "ordem": 7,
+        "produtos": [
+          {
+            "id": 30,
+            "nome": "TOAST PARMA",
+            "descricao": "Pão de fermentação natural, ovos cremosos, creme de queijo canastra e parma.",
+            "preco": "48.00",
+            "chave_foto": "bh/toast_parma.webp",
+            "ordem": 1
+          },
+          {
+            "id": 31,
+            "nome": "Salmão Toast",
+            "descricao": "Salmão marinado, pasta de avocado, molho de limão siciliano e páprica.",
+            "preco": "49.00",
+            "chave_foto": "bh/salmao_toast.webp",
+            "ordem": 2
+          },
+          {
+            "id": 32,
+            "nome": "Avocado Toast",
+            "descricao": "Pão de fermentação natural,pasta de avocado e ervas laminas de avocado, creme de queijo canastra e ovo estalado.",
+            "preco": "44.00",
+            "chave_foto": "bh/avocado_toast.webp",
+            "ordem": 3
+          },
+          {
+            "id": 33,
+            "nome": "Ovito Toast",
+            "descricao": "Ovos mexidos, creme de queijo canastra e farofa de bacon.",
+            "preco": "42.00",
+            "chave_foto": "bh/ovito_toast.webp",
+            "ordem": 4
+          },
+          {
+            "id": 34,
+            "nome": "Mamma Mia Toast",
+            "descricao": "Presunto do dia, Gorgonzola, Figo fresco, Mel e castanhas.",
+            "preco": "49.00",
+            "chave_foto": "bh/mamma_mia_toast.webp",
+            "ordem": 5
+          },
+          {
+            "id": 35,
+            "nome": "Toast Rabanada de Frutas",
+            "descricao": "Pão rústico tostado com açucar mascavo, creme branco e frutas da estação",
+            "preco": "42.00",
+            "chave_foto": "bh/toast_rabanada_de_frutas.webp",
+            "ordem": 6
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "nome": "LANCHES",
+        "ordem": 8,
+        "produtos": [
+          {
+            "id": 36,
+            "nome": "Pão de Queijo carne de panela e queijo canastra.",
+            "descricao": "",
+            "preco": "28.00",
+            "chave_foto": "bh/pao_de_queijo_carne_de_panela_e_queijo_canastra.webp",
+            "ordem": 1
+          },
+          {
+            "id": 37,
+            "nome": "Pão de Queijo de Frango com Requeijão de Raspas",
+            "descricao": "",
+            "preco": "28.00",
+            "chave_foto": "bh/pao_de_queijo_de_frango_com_requeijao_de_raspas.webp",
+            "ordem": 2
+          },
+          {
+            "id": 38,
+            "nome": "Pão de Queijo Caprese",
+            "descricao": "Creme de queijo, tomate confit e rúcula.",
+            "preco": "28.00",
+            "chave_foto": "bh/pao_de_queijo_caprese.webp",
+            "ordem": 3
+          },
+          {
+            "id": 39,
+            "nome": "Croissant Belô",
+            "descricao": "Carne de panela, queijo canastra,cebola caramelizada e bacon.",
+            "preco": "44.00",
+            "chave_foto": "bh/croissant_belo.webp",
+            "ordem": 4
+          },
+          {
+            "id": 40,
+            "nome": "Croissant de Frango",
+            "descricao": "Recheado com frango cremoso e requeijão de raspas",
+            "preco": "44.00",
+            "chave_foto": "bh/croissant_de_frango.webp",
+            "ordem": 5
+          },
+          {
+            "id": 41,
+            "nome": "Croissant Caprese",
+            "descricao": "Recheado com Creme de queijo canastra, pesto, tomate confit e rúcula.",
+            "preco": "43.00",
+            "chave_foto": "bh/croissant_caprese.webp",
+            "ordem": 6
+          },
+          {
+            "id": 42,
+            "nome": "Croissant Tradicional",
+            "descricao": "Croissant Tradicional",
+            "preco": "24.00",
+            "chave_foto": "bh/croissant_tradicional.webp",
+            "ordem": 7
+          },
+          {
+            "id": 43,
+            "nome": "OMELETE",
+            "descricao": "ESCOLHA O SABOR",
+            "preco": "0.00",
+            "chave_foto": "bh/omelete.webp",
+            "ordem": 8
+          },
+          {
+            "id": 44,
+            "nome": "Waffle De Pão De Queijo Recheado",
+            "descricao": "Frango ou carne de panela, bacon e requeijão de raspas",
+            "preco": "39.00",
+            "chave_foto": "bh/waffle_de_pao_de_queijo_recheado.webp",
+            "ordem": 9
+          },
+          {
+            "id": 45,
+            "nome": "Pão na Chapa",
+            "descricao": "O clássico pão douradinho na manteiga.",
+            "preco": "13.00",
+            "chave_foto": "bh/pao_na_chapa.webp",
+            "ordem": 10
+          },
+          {
+            "id": 46,
+            "nome": "Pão de Queijo",
+            "descricao": "",
+            "preco": "7.00",
+            "chave_foto": "bh/pao_de_queijo.webp",
+            "ordem": 11
+          },
+          {
+            "id": 47,
+            "nome": "Broinha de fubá com queijo",
+            "descricao": "Consulte sabores.",
+            "preco": "12.00",
+            "chave_foto": "bh/broinha_de_fuba_com_queijo.webp",
+            "ordem": 12
+          },
+          {
+            "id": 48,
+            "nome": "Croissant Misto",
+            "descricao": "Recheado com presunto royalle e queijo.",
+            "preco": "37.00",
+            "chave_foto": "",
+            "ordem": 13
+          },
+          {
+            "id": 49,
+            "nome": "Croissant Com Queijo Tostado e Mel",
+            "descricao": "Recheado com queijo canastra em crosta e mel.",
+            "preco": "37.00",
+            "chave_foto": "",
+            "ordem": 14
+          }
+        ]
+      },
+      {
+        "id": 9,
+        "nome": "Entradinhas",
+        "ordem": 9,
+        "produtos": [
+          {
+            "id": 50,
+            "nome": "Croqueta de Fraldinha com Queijo",
+            "descricao": "6 unidades",
+            "preco": "52.00",
+            "chave_foto": "",
+            "ordem": 1
+          },
+          {
+            "id": 51,
+            "nome": "Burrata da Casa",
+            "descricao": "Burrata com figos caramelizados no mel e ervas, pistaches e cesta de pães quentinhos",
+            "preco": "69.00",
+            "chave_foto": "bh/burrata_da_casa.webp",
+            "ordem": 2
+          },
+          {
+            "id": 52,
+            "nome": "Brusquetas Cremosas",
+            "descricao": "Alho Poró, Caprese, Cogumelo com Bacon. (6 unidades)",
+            "preco": "59.00",
+            "chave_foto": "bh/brusquetas_cremosas.webp",
+            "ordem": 3
+          },
+          {
+            "id": 53,
+            "nome": "Dadinho de Tapioca",
+            "descricao": "Dadinho de Tapioca (10 unidades)",
+            "preco": "49.00",
+            "chave_foto": "bh/dadinho_de_tapioca.webp",
+            "ordem": 4
+          },
+          {
+            "id": 54,
+            "nome": "Steak Tarttare com Pão Tostado",
+            "descricao": "Filé mingnon, castanha de caju, finalizado com ceboulette.",
+            "preco": "69.00",
+            "chave_foto": "",
+            "ordem": 5
+          }
+        ]
+      },
+      {
+        "id": 10,
+        "nome": "Bolws e Saladas",
+        "ordem": 10,
+        "produtos": [
+          {
+            "id": 55,
+            "nome": "Salada Belô",
+            "descricao": "Mix de Folhas, lâminas de salmão curado na casa, manga, milho na chapa, lâminas de avocado, molho agridoce e flôr de sal.",
+            "preco": "57.00",
+            "chave_foto": "bh/salada_belo.webp",
+            "ordem": 1
+          },
+          {
+            "id": 56,
+            "nome": "Salada Caesar",
+            "descricao": "Folhas, Frango Grelhado, croutons, Bacon, Crocante, Queijo Canastra e Molho da Casa.",
+            "preco": "52.00",
+            "chave_foto": "bh/salada_caesar.webp",
+            "ordem": 2
+          },
+          {
+            "id": 57,
+            "nome": "Bowl 1",
+            "descricao": "Arroz negro cremoso com legumes e cogumelos, creme de burrata, folhas diversas, pimenta dedo de moça e gergelim torrado.",
+            "preco": "0.00",
+            "chave_foto": "bh/bowl_1.webp",
+            "ordem": 3
+          },
+          {
+            "id": 58,
+            "nome": "Bowl 2",
+            "descricao": "Salada de Quinoas coloridas, tomatinho confit, guacamole, mix de folhas com molho de ervas e castanhas.",
+            "preco": "0.00",
+            "chave_foto": "bh/bowl_2.webp",
+            "ordem": 4
+          },
+          {
+            "id": 59,
+            "nome": "Bowl 3",
+            "descricao": "Bowl de farfalle ao molho oriental,vegetais tostados, milho, cogumelos, tomatinhos e brocolis.",
+            "preco": "0.00",
+            "chave_foto": "bh/bowl_3.webp",
+            "ordem": 5
+          },
+          {
+            "id": 60,
+            "nome": "Chaufa Veggie",
+            "descricao": "Bowl com arroz frito e cogumelos, Legumes Salteados, ovo estalado.(Para opção vegana, consulte nosso garçom)",
+            "preco": "54.00",
+            "chave_foto": "bh/chaufa_veggie.webp",
+            "ordem": 6
+          },
+          {
+            "id": 61,
+            "nome": "Bowl Jaonês",
+            "descricao": "Salmão com cream cheese, arroz japonês, sunomono, manga, cebola roxa marinada, cenoura e abacate.",
+            "preco": "69.00",
+            "chave_foto": "",
+            "ordem": 7
+          }
+        ]
+      },
+      {
+        "id": 11,
+        "nome": "Principais",
+        "ordem": 11,
+        "produtos": [
+          {
+            "id": 62,
+            "nome": "Galinhada Belô",
+            "descricao": "Arroz soltinho puxado dom frango cozido lentamente, açafrão-da-terra, alho, cebola, tomatinhos sweet grape e milho cozido. Acompanha farofa crocante com bacon.",
+            "preco": "76.00",
+            "chave_foto": "",
+            "ordem": 1
+          },
+          {
+            "id": 63,
+            "nome": "Filé Belô",
+            "descricao": "Escalope de filé grelhados, purê de raízes, molho de tomate fresco, fonduta de queijo canastra finalizado com crisp de batata roxa.",
+            "preco": "95.00",
+            "chave_foto": "bh/file_belo.webp",
+            "ordem": 2
+          },
+          {
+            "id": 64,
+            "nome": "Filé ou Ancho Macarrão Cacio e Pepe",
+            "descricao": "Massa do dia ao molho cacio e pepe e medalhão de filé ou ancho com farofa de amêndoas.",
+            "preco": "87.00",
+            "chave_foto": "bh/file_ou_ancho_macarrao_cacio_e_pepe.webp",
+            "ordem": 3
+          },
+          {
+            "id": 65,
+            "nome": "Pirarucu Belô",
+            "descricao": "Lombo de Pirarucu grelhado na manteiga de ervas, purê de banana da terra e vinagrete de castanhas",
+            "preco": "97.00",
+            "chave_foto": "",
+            "ordem": 4
+          },
+          {
+            "id": 66,
+            "nome": "Salmão com Risoto De Limão",
+            "descricao": "Salmão grelhado com risoto de limão siciliano.",
+            "preco": "99.00",
+            "chave_foto": "bh/salmao_com_risoto_de_limao.webp",
+            "ordem": 5
+          },
+          {
+            "id": 67,
+            "nome": "Risoto Pomodoro Al Mare",
+            "descricao": "Risoto de tomates assados e queijo parmesão. Acompanha camarões e polvo grelhado.",
+            "preco": "107.00",
+            "chave_foto": "",
+            "ordem": 6
+          },
+          {
+            "id": 68,
+            "nome": "Belo Fit",
+            "descricao": "Salmão Grelhado, purê de batata roxa e salada com legumes.",
+            "preco": "74.00",
+            "chave_foto": "",
+            "ordem": 7
+          },
+          {
+            "id": 69,
+            "nome": "Salada Espcial Com Hamburguer Falafel",
+            "descricao": "Mix de folhas, cubinho de beterraba defumada, castanha caramelizada, milho espanhol crocante, creme de burrata e hambúrguer falafel.",
+            "preco": "66.00",
+            "chave_foto": "",
+            "ordem": 8
+          },
+          {
+            "id": 70,
+            "nome": "Belozinho Kids",
+            "descricao": "Consulte garçom.",
+            "preco": "38.00",
+            "chave_foto": "bh/belozinho_kids.webp",
+            "ordem": 9
+          }
+        ]
+      },
+      {
+        "id": 12,
+        "nome": "Sobremesas",
+        "ordem": 12,
+        "produtos": [
+          {
+            "id": 71,
+            "nome": "Bolo da Ju",
+            "descricao": "Bolo gelado de coco, servido com redução de 3 leites e compota de abacaxi.",
+            "preco": "34.00",
+            "chave_foto": "bh/bolo_da_ju.webp",
+            "ordem": 1
+          },
+          {
+            "id": 72,
+            "nome": "Creme Brulée De Doce De Leite",
+            "descricao": "Com flor de sal.",
+            "preco": "32.00",
+            "chave_foto": "bh/creme_brulee_de_doce_de_leite.webp",
+            "ordem": 2
+          },
+          {
+            "id": 73,
+            "nome": "Brownie",
+            "descricao": "Delicioso Brownie com sorvete de creme",
+            "preco": "34.00",
+            "chave_foto": "bh/brownie.webp",
+            "ordem": 3
+          },
+          {
+            "id": 74,
+            "nome": "Affogato Mineiro",
+            "descricao": "Sorvete de caramelo salgado, farofa de biscoito amanteigado, raspas de chocolate amargo e espresso.",
+            "preco": "26.00",
+            "chave_foto": "bh/affogato_mineiro.webp",
+            "ordem": 4
+          },
+          {
+            "id": 75,
+            "nome": "Brigadeiros da casa",
+            "descricao": "Sabores na vitrine",
+            "preco": "9.00",
+            "chave_foto": "bh/brigadeiros_da_casa.webp",
+            "ordem": 5
+          },
+          {
+            "id": 76,
+            "nome": "Tortas e Doces Belô",
+            "descricao": "Consulte opções na vitrini.",
+            "preco": "29.00",
+            "chave_foto": "bh/tortas_e_doces_belo.webp",
+            "ordem": 6
+          },
+          {
+            "id": 77,
+            "nome": "Docim com Queijo",
+            "descricao": "Doce de Leite ou goiabada cremosa com queijo canastra.",
+            "preco": "12.00",
+            "chave_foto": "bh/docim_com_queijo.webp",
+            "ordem": 7
+          },
+          {
+            "id": 78,
+            "nome": "Pavê de Vó",
+            "descricao": "",
+            "preco": "29.00",
+            "chave_foto": "bh/pave_de_vo.webp",
+            "ordem": 8
+          },
+          {
+            "id": 79,
+            "nome": "Croissant de Morango com Nutella",
+            "descricao": "Croissante recheado com morango e nutella",
+            "preco": "42.00",
+            "chave_foto": "bh/croissant_de_morango_com_nutella.webp",
+            "ordem": 9
+          },
+          {
+            "id": 80,
+            "nome": "Pão De Queijo Doce",
+            "descricao": "Recheado com queijo e doce de leite ou Goiabada.",
+            "preco": "26.00",
+            "chave_foto": "",
+            "ordem": 10
+          },
+          {
+            "id": 81,
+            "nome": "Croissant Doce de Leite ou Goiabada",
+            "descricao": "Croissante recheado com doce de leite ou goiabada e queijo canastra",
+            "preco": "39.00",
+            "chave_foto": "",
+            "ordem": 11
+          },
+          {
+            "id": 82,
+            "nome": "Belônoffee",
+            "descricao": "Sorvete de caramelo salgado, calda de doce de leite, biscoff crocante e banana brulée",
+            "preco": "26.00",
+            "chave_foto": "",
+            "ordem": 12
+          },
+          {
+            "id": 83,
+            "nome": "Rabanada Original",
+            "descricao": "Rabanada de pão brioche, creme de chantilly fresco e chocolate branco e coulis de frutas vermelhas.",
+            "preco": "39.00",
+            "chave_foto": "",
+            "ordem": 13
+          }
+        ]
+      },
+      {
+        "id": 13,
+        "nome": "Cafés",
+        "ordem": 13,
+        "produtos": [
+          {
+            "id": 84,
+            "nome": "Espresso",
+            "descricao": "Caféespecial100%arábico",
+            "preco": "10.00",
+            "chave_foto": "bh/espresso.webp",
+            "ordem": 1
+          },
+          {
+            "id": 85,
+            "nome": "Espresso Duplo",
+            "descricao": "",
+            "preco": "16.00",
+            "chave_foto": "bh/espresso_duplo.webp",
+            "ordem": 2
+          },
+          {
+            "id": 86,
+            "nome": "Espresso Carioca",
+            "descricao": "",
+            "preco": "10.00",
+            "chave_foto": "bh/espresso_carioca.webp",
+            "ordem": 3
+          },
+          {
+            "id": 87,
+            "nome": "Americano",
+            "descricao": "Expresso Diluido",
+            "preco": "10.00",
+            "chave_foto": "bh/americano.webp",
+            "ordem": 4
+          },
+          {
+            "id": 88,
+            "nome": "Café Descafeinado",
+            "descricao": "Café Descafeinado",
+            "preco": "11.00",
+            "chave_foto": "bh/cafe_descafeinado.webp",
+            "ordem": 5
+          },
+          {
+            "id": 89,
+            "nome": "Coadinho Especial Belô",
+            "descricao": "Café coado",
+            "preco": "13.00",
+            "chave_foto": "bh/coadinho_especial_belo.webp",
+            "ordem": 6
+          },
+          {
+            "id": 90,
+            "nome": "Prensa Francesa",
+            "descricao": "",
+            "preco": "17.00",
+            "chave_foto": "bh/prensa_francesa.webp",
+            "ordem": 7
+          },
+          {
+            "id": 91,
+            "nome": "Latte",
+            "descricao": "Café espresso, leite vaporizado.",
+            "preco": "13.00",
+            "chave_foto": "bh/latte.webp",
+            "ordem": 8
+          },
+          {
+            "id": 92,
+            "nome": "Matcha Latte",
+            "descricao": "Matcha com leite cremoso",
+            "preco": "22.00",
+            "chave_foto": "bh/matcha_latte.webp",
+            "ordem": 9
+          },
+          {
+            "id": 93,
+            "nome": "Cappuccino Cremoso",
+            "descricao": "Mistura de cappuccino batido com leite.",
+            "preco": "15.00",
+            "chave_foto": "bh/cappuccino_cremoso.webp",
+            "ordem": 10
+          },
+          {
+            "id": 94,
+            "nome": "Cappuccino 70%",
+            "descricao": "Café espresso, leite vaporizado, chocolate 70%.",
+            "preco": "16.00",
+            "chave_foto": "bh/cappuccino_70.webp",
+            "ordem": 11
+          },
+          {
+            "id": 95,
+            "nome": "Mochaccino",
+            "descricao": "Espresso, leite cremoso, Ganache de Chocolate.",
+            "preco": "22.00",
+            "chave_foto": "bh/mochaccino.webp",
+            "ordem": 12
+          },
+          {
+            "id": 96,
+            "nome": "Caramel Latte",
+            "descricao": "Espresso, doce de leite Mineiro e leite cremoso.",
+            "preco": "22.00",
+            "chave_foto": "bh/caramel_latte.webp",
+            "ordem": 13
+          },
+          {
+            "id": 97,
+            "nome": "Nutellinha",
+            "descricao": "Espresso, Nutella, leite cremoso.",
+            "preco": "22.00",
+            "chave_foto": "bh/nutellinha.webp",
+            "ordem": 14
+          },
+          {
+            "id": 98,
+            "nome": "Chocolate Quente",
+            "descricao": "",
+            "preco": "22.00",
+            "chave_foto": "bh/chocolate_quente.webp",
+            "ordem": 15
+          },
+          {
+            "id": 99,
+            "nome": "Opção com Leite Vegetal",
+            "descricao": "Leite de aveia.",
+            "preco": "6.00",
+            "chave_foto": "",
+            "ordem": 16
+          }
+        ]
+      },
+      {
+        "id": 14,
+        "nome": "Gelados",
+        "ordem": 14,
+        "produtos": [
+          {
+            "id": 100,
+            "nome": "Shake Proteico",
+            "descricao": "Leite vegetal, Whey, iogurte natural, geleia da casa e morango.",
+            "preco": "33.00",
+            "chave_foto": "bh/shake_proteico.webp",
+            "ordem": 1
+          },
+          {
+            "id": 101,
+            "nome": "Iced Matcha",
+            "descricao": "Matcha, leite vegetal, e geleia da casa.",
+            "preco": "23.00",
+            "chave_foto": "bh/iced_matcha.webp",
+            "ordem": 2
+          },
+          {
+            "id": 102,
+            "nome": "Milk shake Belô",
+            "descricao": "Sorvete de creme, doce de leite Viçosa, chantilly e crocante de biscoito de paçoca.",
+            "preco": "32.00",
+            "chave_foto": "bh/milk_shake_belo.webp",
+            "ordem": 3
+          },
+          {
+            "id": 103,
+            "nome": "Frappé de Nutella",
+            "descricao": "Sorvete de Baunilha, Nutella, Cafe espresso.",
+            "preco": "32.00",
+            "chave_foto": "bh/frappe_de_nutella.webp",
+            "ordem": 4
+          },
+          {
+            "id": 104,
+            "nome": "Frappé Doce de Leite",
+            "descricao": "Sorvete de creme, doce de leite, espresso, chantilly.",
+            "preco": "32.00",
+            "chave_foto": "bh/frappe_doce_de_leite.webp",
+            "ordem": 5
+          },
+          {
+            "id": 105,
+            "nome": "Cappuccino Gelado com Creme",
+            "descricao": "Nosso delicioso cappuccino, batido com leite e gelo.",
+            "preco": "25.00",
+            "chave_foto": "bh/cappuccino_gelado_com_creme.webp",
+            "ordem": 6
+          },
+          {
+            "id": 106,
+            "nome": "Iced Coffee",
+            "descricao": "Espresso, leite gelado, gelo.",
+            "preco": "15.00",
+            "chave_foto": "bh/iced_coffee.webp",
+            "ordem": 7
+          },
+          {
+            "id": 107,
+            "nome": "Iced Coffee Caramel Salgado",
+            "descricao": "Espresso, leite gelado, gelo e caramelo Salgado.",
+            "preco": "25.00",
+            "chave_foto": "bh/iced_coffee_caramel_salgado.webp",
+            "ordem": 8
+          },
+          {
+            "id": 108,
+            "nome": "Chocolate Gelado",
+            "descricao": "Leite gelado e Chocolate.",
+            "preco": "23.00",
+            "chave_foto": "",
+            "ordem": 9
+          }
+        ]
+      },
+      {
+        "id": 15,
+        "nome": "Moktails/ Sucos",
+        "ordem": 15,
+        "produtos": [
+          {
+            "id": 109,
+            "nome": "Belozin",
+            "descricao": "Abacaxi, Caramelo Salgado e Três Limões.",
+            "preco": "23.00",
+            "chave_foto": "bh/belozin.webp",
+            "ordem": 1
+          },
+          {
+            "id": 110,
+            "nome": "Lemonades",
+            "descricao": "Consulte Sabores",
+            "preco": "19.00",
+            "chave_foto": "bh/lemonades.webp",
+            "ordem": 2
+          },
+          {
+            "id": 111,
+            "nome": "Soda Italiana",
+            "descricao": "Tangerina, Limão Siciliano, Morango, Maçã Verde, Maracujá, Gengibre ou Amora",
+            "preco": "18.00",
+            "chave_foto": "bh/soda_italiana.webp",
+            "ordem": 3
+          },
+          {
+            "id": 112,
+            "nome": "Suco de laranja",
+            "descricao": "Suco de laranja integral.",
+            "preco": "16.00",
+            "chave_foto": "bh/suco_de_laranja.webp",
+            "ordem": 4
+          },
+          {
+            "id": 113,
+            "nome": "Limonada Suíça",
+            "descricao": "Opção com leite condensado",
+            "preco": "16.00",
+            "chave_foto": "bh/limonada_suica.webp",
+            "ordem": 5
+          },
+          {
+            "id": 114,
+            "nome": "Suco Verde",
+            "descricao": "Laranja, abacaxi, couve, hortelã, gengibre.",
+            "preco": "17.00",
+            "chave_foto": "bh/suco_verde.webp",
+            "ordem": 6
+          },
+          {
+            "id": 115,
+            "nome": "Suco laranja com frutas vermelhas",
+            "descricao": "Laranja com frutas vermelhas.",
+            "preco": "17.00",
+            "chave_foto": "bh/suco_laranja_com_frutas_vermelhas.webp",
+            "ordem": 7
+          },
+          {
+            "id": 116,
+            "nome": "Suco de Açaí",
+            "descricao": "Açaí com Laranja",
+            "preco": "28.00",
+            "chave_foto": "bh/suco_de_acai.webp",
+            "ordem": 8
+          },
+          {
+            "id": 117,
+            "nome": "Suco de Laranja, manga, maracujá",
+            "descricao": "Suco de Laranja, manga, maracujá",
+            "preco": "17.00",
+            "chave_foto": "bh/suco_de_laranja_manga_maracuja.webp",
+            "ordem": 9
+          }
+        ]
+      },
+      {
+        "id": 16,
+        "nome": "Chás Gelados / Infusões",
+        "ordem": 16,
+        "produtos": [
+          {
+            "id": 118,
+            "nome": "Chá Matte da Serra",
+            "descricao": "Chá Mate tostado, gengibre, abacaxi e hortelã",
+            "preco": "23.00",
+            "chave_foto": "bh/cha_matte_da_serra.webp",
+            "ordem": 1
+          },
+          {
+            "id": 119,
+            "nome": "Chá Azedim",
+            "descricao": "Banchá, Yuzu, Mel, Limão Siciliano e gengibre.",
+            "preco": "23.00",
+            "chave_foto": "bh/cha_azedim.webp",
+            "ordem": 2
+          },
+          {
+            "id": 120,
+            "nome": "Chá Hibisco Tropical",
+            "descricao": "Hibisco, maracujá e pêra.",
+            "preco": "23.00",
+            "chave_foto": "bh/cha_hibisco_tropical.webp",
+            "ordem": 3
+          }
+        ]
+      },
+      {
+        "id": 17,
+        "nome": "Drinks clássicos",
+        "ordem": 17,
+        "produtos": [
+          {
+            "id": 121,
+            "nome": "Mimosa taça",
+            "descricao": "Espumante com suco de laranja.",
+            "preco": "29.00",
+            "chave_foto": "bh/mimosa_taca.webp",
+            "ordem": 1
+          },
+          {
+            "id": 122,
+            "nome": "Mimosa Jarra",
+            "descricao": "Espumante com suco de laranja.",
+            "preco": "129.00",
+            "chave_foto": "bh/mimosa_jarra.webp",
+            "ordem": 2
+          },
+          {
+            "id": 123,
+            "nome": "Aperol Spritz",
+            "descricao": "Aperol, espumante e água com gás",
+            "preco": "39.00",
+            "chave_foto": "bh/aperol_spritz.webp",
+            "ordem": 3
+          },
+          {
+            "id": 124,
+            "nome": "Spritz da Ju",
+            "descricao": "Vodka, flor de sabugueiro, lichia, espumante e limão",
+            "preco": "37.00",
+            "chave_foto": "",
+            "ordem": 4
+          },
+          {
+            "id": 125,
+            "nome": "Caipirinha",
+            "descricao": "Cachaça, açucar e limão",
+            "preco": "32.00",
+            "chave_foto": "bh/caipirinha.webp",
+            "ordem": 5
+          },
+          {
+            "id": 126,
+            "nome": "Negroni",
+            "descricao": "Gin, vermute rosso e Campari.",
+            "preco": "38.00",
+            "chave_foto": "bh/negroni.webp",
+            "ordem": 6
+          },
+          {
+            "id": 127,
+            "nome": "Carajillo",
+            "descricao": "Espresso com licor 43",
+            "preco": "35.00",
+            "chave_foto": "bh/carajillo.webp",
+            "ordem": 7
+          },
+          {
+            "id": 128,
+            "nome": "Bela Donna",
+            "descricao": "Aperol, Xarope de coco, mão siciliano e rum",
+            "preco": "41.00",
+            "chave_foto": "",
+            "ordem": 8
+          },
+          {
+            "id": 129,
+            "nome": "Maré Rubra",
+            "descricao": "Infusão de Hibisco, Limão Siciliano e xarope de açúcar.",
+            "preco": "42.00",
+            "chave_foto": "",
+            "ordem": 9
+          },
+          {
+            "id": 130,
+            "nome": "Clericot Jarra",
+            "descricao": "Vinho branco, espumante e frutas.",
+            "preco": "129.00",
+            "chave_foto": "",
+            "ordem": 10
+          }
+        ]
+      },
+      {
+        "id": 18,
+        "nome": "Softs / Cervejas",
+        "ordem": 18,
+        "produtos": [
+          {
+            "id": 131,
+            "nome": "Água S/ Gás",
+            "descricao": "",
+            "preco": "9.00",
+            "chave_foto": "bh/agua_s_gas.webp",
+            "ordem": 1
+          },
+          {
+            "id": 132,
+            "nome": "Água Com Gás",
+            "descricao": "",
+            "preco": "9.00",
+            "chave_foto": "bh/agua_com_gas.webp",
+            "ordem": 2
+          },
+          {
+            "id": 133,
+            "nome": "Coca Cola",
+            "descricao": "",
+            "preco": "10.00",
+            "chave_foto": "bh/coca_cola.webp",
+            "ordem": 3
+          },
+          {
+            "id": 134,
+            "nome": "Coca Cola Zero",
+            "descricao": "",
+            "preco": "10.00",
+            "chave_foto": "bh/coca_cola_zero.webp",
+            "ordem": 4
+          },
+          {
+            "id": 135,
+            "nome": "Long Neck",
+            "descricao": "",
+            "preco": "16.00",
+            "chave_foto": "",
+            "ordem": 5
+          }
+        ]
+      },
+      {
+        "id": 19,
+        "nome": "Vinhos Brancos",
+        "ordem": 19,
+        "produtos": [
+          {
+            "id": 136,
+            "nome": "Aresti Sauvignon Blanc",
+            "descricao": "",
+            "preco": "129.00",
+            "chave_foto": "bh/aresti_sauvignon_blanc.webp",
+            "ordem": 1
+          },
+          {
+            "id": 137,
+            "nome": "Vigia Superior Chardonnay",
+            "descricao": "",
+            "preco": "129.00",
+            "chave_foto": "",
+            "ordem": 2
+          },
+          {
+            "id": 138,
+            "nome": "Feudo Dei Venti",
+            "descricao": "Vinho leve e fresco, com boa acidez",
+            "preco": "149.00",
+            "chave_foto": "bh/feudo_dei_venti.webp",
+            "ordem": 3
+          }
+        ]
+      },
+      {
+        "id": 20,
+        "nome": "Vinhos Rosés",
+        "ordem": 20,
+        "produtos": [
+          {
+            "id": 139,
+            "nome": ".Com Rosé",
+            "descricao": "Apresenta um sabor frutado, sem ser excessivo, sendo seco, elegante, fresco e revigorante. É um rosé com um sentido profundamente gastronômico, que anima e realça o sabor dos pratos de verão.",
+            "preco": "139.00",
+            "chave_foto": "bh/com_rose.webp",
+            "ordem": 1
+          }
+        ]
+      },
+      {
+        "id": 21,
+        "nome": "Vinhos Tintos",
+        "ordem": 21,
+        "produtos": [
+          {
+            "id": 140,
+            "nome": "Gravedad Carménère",
+            "descricao": "As uvas são provenientes de nossos vinhedos localizados em Villa Alegre, 285 km ao sul de Santiago, no Vale do Maule. Este local tem um clima do tipo mediterrâneo, onde as chuvas de inverno são normais e os verões são secos, com variações acentuadas de temperatura entre o dia e a noite. Isso permite que as uvas obtenham o desenvolvimento de tanino maduro, além de excelentes aromas e concentração de cor. Os solos são uma combinação de solo arenoso e cinzas vulcânicas. O terreno é plano e recebem excelente exposição solar.",
+            "preco": "139.00",
+            "chave_foto": "bh/gravedad_carmenere.webp",
+            "ordem": 1
+          },
+          {
+            "id": 141,
+            "nome": "VIGIA SUPERIOR CABERNET SAUVIGNON",
+            "descricao": "De cor vermelhas intensa com tons violetas, aromas de tabaco e café, na boca framboesa e barris do sul do Chile, com o final típico de Cabernet Sauvignon de ameixa macia. É um vinho com um sabor marcante, taninos médios, com acidez baixa e um final equilibrado. O Vigia Superior Cabernet Sauvignon apresenta uma expressão rica e intensa, com aromas de frutas negras, como cassis, cerejas e ameixas, além de notas herbáceas, como pimentas e uma leve pitada de especiarias.",
+            "preco": "139.00",
+            "chave_foto": "bh/vigia_superior_cabernet_sauvignon.webp",
+            "ordem": 2
+          },
+          {
+            "id": 142,
+            "nome": "Vigia Gran Reserva Pinot Noir",
+            "descricao": "O Vigia Gran Reserva Pinot Noir tem um corpo leve a médio, com taninos macios e uma acidez refrescante, proporcionando uma boa estrutura e um final longo e elegante. O vinho é um aperitivo perfeito para acompanhar sobremesas de cereja e pratos com legumes fritos e/ou peixes grelhados. Este é um dos vinhos mais icônicos da vinícola. Um corte excepcional de várias variedades de uvas tintas, o Gran Reserva é um vinho complexo, encorpado e cheio de sabor.",
+            "preco": "169.00",
+            "chave_foto": "bh/vigia_gran_reserva_pinot_noir.webp",
+            "ordem": 3
+          }
+        ]
+      },
+      {
+        "id": 22,
+        "nome": "Vinho Verde",
+        "ordem": 22,
+        "produtos": [
+          {
+            "id": 143,
+            "nome": "Vinho Verde Fonte Sagrada",
+            "descricao": "Cor amarelo citrino. Apresenta aromas\nintensos de frutas cítricas e brancas e notas florais. Em boca é ligeiramente volumoso, com boa acidez e final de boca refrescante.",
+            "preco": "159.00",
+            "chave_foto": "bh/vinho_verde_fonte_sagrada.webp",
+            "ordem": 1
+          }
+        ]
+      },
+      {
+        "id": 23,
+        "nome": "Espumantes",
+        "ordem": 23,
+        "produtos": [
+          {
+            "id": 144,
+            "nome": "Espumante Occasione brut",
+            "descricao": "Occasione, ocasião no idioma italiano, nasceu com o intuito de comemorarmos as mais diversas conquistas diárias. Elaborados para momentos cotidianos, buscando desmistificar e estimular a cultura de vinhos brasileiros em nosso país. Uma linha para apreciar sem cerimônias. Muito frescor, leveza e alegria, a cara do brasileiro!",
+            "preco": "163.00",
+            "chave_foto": "bh/espumante_occasione_brut.webp",
+            "ordem": 1
+          },
+          {
+            "id": 145,
+            "nome": "Espumante Occasione Brut rosé",
+            "descricao": "O Espumante brasileiro Casa Pedrucci Occasione Brut Rosé é proveniente da Serra Gaúcha - RS. Apresenta coloração rosa de boa intensidade e brilhante, com numerosas e finas borbulhas. Seus aromas são frutados, com notas de pequenas frutas vermelhas como morango, amora e framboesa. Ao paladar, tem um toque adocicado, mas também excelente frescor. As frutas que sentimos no aroma também marcam o paladar, com persistência e harmonia.",
+            "preco": "163.00",
+            "chave_foto": "bh/espumante_occasione_brut_rose.webp",
+            "ordem": 2
+          }
+        ]
+      },
+      {
+        "id": 24,
+        "nome": "Empório",
+        "ordem": 24,
+        "produtos": [
+          {
+            "id": 146,
+            "nome": "Xicara de cerâmica artesanal 110 ml",
+            "descricao": "Xicara de cerâmica artesanal, com proteção térmica estilo Stanley.",
+            "preco": "130.00",
+            "chave_foto": "bh/xicara_de_ceramica_artesanal_110_ml.webp",
+            "ordem": 1
+          },
+          {
+            "id": 147,
+            "nome": "Xicara de cerâmica artesanal 200 ml",
+            "descricao": "Xicara de cerâmica artesanal, com proteção térmica estilo Stanley.",
+            "preco": "160.00",
+            "chave_foto": "bh/xicara_de_ceramica_artesanal_200_ml.webp",
+            "ordem": 2
+          },
+          {
+            "id": 148,
+            "nome": "Café Belô grão 250 grs",
+            "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
+            "preco": "58.00",
+            "chave_foto": "bh/cafe_belo_grao_250_grs.webp",
+            "ordem": 3
+          },
+          {
+            "id": 149,
+            "nome": "Café Belô moído 250 grs",
+            "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
+            "preco": "58.00",
+            "chave_foto": "bh/cafe_belo_moido_250_grs.webp",
+            "ordem": 4
+          },
+          {
+            "id": 150,
+            "nome": "Café Belô grão de 1 kg",
+            "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
+            "preco": "129.00",
+            "chave_foto": "",
+            "ordem": 5
+          },
+          {
+            "id": 151,
+            "nome": "Cappuccino Belô 1kg",
+            "descricao": "Preparo pronto artesanal do nosso delicioso cappuccino.",
+            "preco": "80.00",
+            "chave_foto": "",
+            "ordem": 6
+          }
+        ]
+      }
+    ]
+  }
+}

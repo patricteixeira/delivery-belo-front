@@ -1,6 +1,23 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+test("um pedido com comida, café e suco continua recebendo três ofertas", async ({ page }) => {
+  await page.goto("/bh/produto/20");
+  await page.getByRole("checkbox", { name: /Frango/ }).check();
+  await page.getByRole("button", { name: /adicionar ao pedido/i }).click();
+  for (const produto of [10, 40]) {
+    await page.goto(`/bh/produto/${produto}`);
+    await page.getByRole("button", { name: /adicionar ao pedido/i }).click();
+  }
+  await page.goto("/bh/carrinho");
+  const ofertas = page.getByRole("region", { name: "Adicionar mais alguma coisa?" });
+  await expect(ofertas.getByRole("article")).toHaveCount(3);
+  await expect(ofertas.getByRole("link", { name: "Espresso", exact: true })).toHaveCount(0);
+  await expect(ofertas.getByRole("link", { name: "Suco de laranja", exact: true })).toHaveCount(0);
+  await expect(page.getByTestId("subtotal")).toContainText("56,50");
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze()).violations).toEqual([]);
+});
+
 test("sugere complementos, inclui explicitamente, persiste e permite remover", async ({ page }, informacoesTeste) => {
   // O SSR já usa a API falsa; estas leituras novas saem do navegador.
   await page.route("http://127.0.0.1:8000/api/unidades/bh/**", async (rota) => {

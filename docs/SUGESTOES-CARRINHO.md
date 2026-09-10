@@ -3,7 +3,11 @@
 **Estado:** implementadas e validadas localmente em 09/09/2026 na branch
 `new/sugestoes-carrinho`, ainda sem publicação ou merge desta fatia.
 
-O carrinho preenchido de uma casa aberta oferece **Adicionar mais alguma coisa?**
+**Escopo de implantação: BH.** SP está fora desta etapa por orientação do responsável
+em 09/09/2026. A seção exige explicitamente o slug `bh`, com teste que comprova sua
+ausência em SP. A separação dos carrinhos e catálogos por unidade continua válida.
+
+O carrinho preenchido de BH, quando a casa está aberta, oferece **Adicionar mais alguma coisa?**
 antes do subtotal. Exibe até três produtos com foto quando disponível, nome, preço
 e ação explícita. Não usa histórico de compras nem afirma que outros clientes
 compraram aquela combinação.
@@ -13,42 +17,77 @@ compraram aquela combinação.
 | Contexto prioritário | Famílias preferidas, em ordem |
 |---|---|
 | Refeição | Refrigerante, suco, doce; água e café como alternativas |
+| Petisco | Refrigerante, suco, água; doce e café como alternativas |
 | Lanche | Café, suco, doce; água e refrigerante como alternativas |
 | Café | Lanche, doce, água |
+| Chá | Lanche, doce, água |
 | Doce | Café, água, lanche |
 | Apenas bebida fria | Lanche, doce, café |
-| Contexto desconhecido | Não sugere |
+| Vinho, cerveja ou drink | Petisco, água, doce |
+| Café do empório | Xícara, doce, lanche |
+| Xícara do empório | Café para levar, doce, lanche |
+| Opção/adicional avulso | Lanche, doce, água |
+| Categoria nova sem classificação | Suco, doce, café |
 
 As regras normalizam acentos e caixa para reconhecer categorias e nomes do catálogo
-atual. Refeição tem precedência sobre lanche, café, doce e bebida quando coexistem.
+atual. Refeição tem precedência sobre petisco, lanche, café, chá, doce e bebida
+quando coexistem. Sobremesas são reconhecidas também em categorias de sanduíches.
 A curadoria favorece itens como Coca Cola, suco de laranja, brigadeiros, espresso e
 pão de queijo, sem fixar IDs ou preços. Dentro das alternativas, preserva uma ordem
 determinística. Não há sorteio, dependência nova ou chamada a serviço de recomendação.
 
 Produtos já no carrinho, fora do catálogo público atual ou com preço-base não
-positivo são excluídos. Empório, álcool e itens identificados como opções/adicionais
-não são sugeridos. Famílias já representadas são retiradas; refrigerante, suco ou
-água existentes retiram as três famílias de bebida fria da oferta. Primeiro se
-diversificam famílias, depois se completam vagas com alternativas elegíveis.
-Se não houver três opções pertinentes, aparecem menos opções.
+positivo são excluídos. Álcool e itens identificados como opções/adicionais não são
+oferecidos como complementos, mas fornecem contexto quando já estão no carrinho.
+Empório recebe combinações próprias.
 
-Essa curadoria é conservadora e depende dos nomes/categorias reconhecidos. Uma nova
-categoria editorial pode exigir ajuste nas regras e teste de comportamento.
+A seleção considera todas as linhas, suas quantidades e os nomes dos adicionais
+escolhidos. Em combos, considera café, suco e doce descritos como integrantes da
+montagem. Essa leitura é limitada às categorias de combos/brunch/box ou nome iniciado
+por combo; café usado como ingrediente de um prato não conta como bebida.
+
+Famílias ainda ausentes têm prioridade. Bebidas frias atendem o pedido quando sua
+quantidade alcança a de refeições/lanches/petiscos: três pratos com uma Coca ainda
+recebem sugestão de suco. Primeiro se diversificam famílias, depois se completam as
+vagas com alternativas; famílias já presentes podem voltar ao final. Um carrinho
+com comida, bebida e doce continua recebendo ofertas, sem repetir produtos incluídos.
+Se os candidatos disponíveis se esgotarem, aparecem menos de três opções.
+
+A seleção é uma curadoria por regras de nomes/categorias, sem histórico de vendas
+ou modelo estatístico. Categorias novas recebem uma combinação geral; mudanças
+editoriais devem ser conferidas pela matriz abaixo.
 
 ### Conferência com o catálogo versionado
 
-Execução direta da função sobre `cardapio_belo_cafe.json` em 09/09/2026:
+O catálogo BH versionado possui **151 produtos em 24 categorias**. Todos receberam
+três sugestões na seleção e na renderização do painel React. A auditoria também
+verificou **11.476 pares com repetição**: dois produtos diferentes ou duas unidades
+do mesmo produto, sempre com três ofertas distintas e nenhum produto já incluído.
+Essa contagem comprova cobertura; a pertinência é definida pelas regras e pelos
+testes de contexto, não inferida apenas da quantidade de ofertas.
+
+A [matriz completa dos 151 produtos](evidencias-sugestoes/cobertura-bh.md) está
+disponível também em [CSV](evidencias-sugestoes/cobertura-bh.csv) e
+[JSON](evidencias-sugestoes/cobertura-bh.json). Exemplos da execução em 09/09/2026:
 
 | Unidade e produto no pedido | Sugestões obtidas |
 |---|---|
 | BH — Galinhada Belô | Coca Cola R$ 10,00; suco de laranja R$ 16,00; brigadeiros da casa R$ 9,00 |
 | BH — Espresso | Pão de queijo R$ 7,00; brigadeiros da casa R$ 9,00; água sem gás R$ 9,00 |
 | BH — Brigadeiros da casa | Espresso R$ 10,00; água sem gás R$ 9,00; pão de queijo R$ 7,00 |
-| SP — Pão de queijo | Espresso R$ 10,00; suco de laranja R$ 21,00; bolo da Ju R$ 36,00 |
+| BH — Chá Matte da Serra | Pão de queijo R$ 7,00; brigadeiros da casa R$ 9,00; água sem gás R$ 9,00 |
+| BH — Aresti Sauvignon Blanc | Burrata da Casa R$ 69,00; água sem gás R$ 9,00; brigadeiros da casa R$ 9,00 |
 
 São valores do arquivo versionado, não uma consulta ao banco em execução ou garantia
 de preço futuro. A auditoria separada do LiveMenu não foi aplicada ao catálogo nesta
 fatia. O iFood foi usado como referência de interação, sem importar seus preços.
+
+A fixture `src/testes/fixtures/catalogo-bh-publicado.json` preserva nomes,
+descrições, preços e fotos do arquivo de origem, com IDs sequenciais próprios para
+teste. Seu SHA-256 de origem é
+`497bcd1097a5165bab41abd5d44431e8b8aa32bde78b931c344725671b8758c8`.
+Ao atualizar o catálogo do backend, atualizar a fixture BH e executar novamente a
+auditoria; a fixture não é importada pelo código de aplicação.
 
 ## Inclusão e estados de falha
 
@@ -91,14 +130,22 @@ abre modal, não adiciona automaticamente e não impede continuar a navegação.
 O ciclo TDD registrou falha inicial por ausência da seleção/seção, depois reproduziu
 dois riscos: subtotal descartando um produto incluído pelo preço recém-consultado e
 consulta anterior prevalecendo sobre um catálogo novo. Ambos foram corrigidos antes
-da validação final. Há 11 testes da seleção, 12 da interação e um novo teste de
-leitura sem cache, além da regressão existente.
+da validação final. A ampliação da cobertura reproduziu falhas de categorias sem
+oferta antes da correção. O bloqueio de SP também teve falha confirmada antes da
+condição de ativação.
+
+Há 11 testes básicos da seleção, 163 de cobertura/contexto (151 produtos e 12
+cenários), 164 do painel (151 produtos e 13 cenários, incluindo SP desativado) e
+um novo teste de leitura sem cache, além da regressão existente. Casos do pedido
+inteiro incluem chá, vinho, empório, combos, adicionais, quantidade e todas as
+famílias principais já presentes.
 
 ```bash
 npm test -- --maxWorkers=2
 npm run lint
 npm run typecheck
 npm run build
+node scripts/auditar-sugestoes-bh.mjs
 npx playwright test e2e/cardapio-publico.spec.ts e2e/sugestoes-carrinho.spec.ts --workers=1
 ```
 
@@ -108,10 +155,19 @@ rolagem horizontal. Capturas de celular e desktop foram inspecionadas visualment
 Isso não representa integração desta fatia contra Django real, homologação humana
 com leitor de tela ou validação de pagamento.
 
-Resultados locais: **353 testes Vitest em 48 arquivos**, lint, tipagem e build
-passaram. A rodada Playwright de cardápio público e sugestões passou em **36
-execuções**, nos quatro viewports. A suíte administrativa completa de Playwright
-não foi repetida nesta fatia.
+Resultados locais: **668 testes Vitest em 49 arquivos**, lint, tipagem e build
+passaram. A auditoria dos 11.476 pares passou. O E2E cobre também um pedido com
+comida, café e suco, além da inclusão, persistência e remoção de sugestões.
+A suíte administrativa completa de Playwright não foi repetida nesta fatia.
+
+A rodada Playwright de cardápio público e sugestões teve **39/40 execuções
+aprovadas**. Os oito casos de sugestões (dois cenários em quatro viewports)
+passaram. O teste existente `preserva o carrinho depois de recarregar` falhou em
+tablet retrato: não encontrou Espresso e a tela mostrou carrinho vazio. A repetição
+isolada do mesmo teste, sem alterar código ou teste, passou **5/5**. Há uma falha
+intermitente local ainda sem causa confirmada; esta rodada completa não é verde.
+O trace mostra navegação imediata após o clique, mas não comprova sozinho em que
+ponto a inclusão/persistência deixou de ocorrer.
 
 Capturas do E2E com dados fixos: [celular](evidencias-sugestoes/celular.png) e
 [desktop](evidencias-sugestoes/desktop.png). O bowl dessa fixture está na categoria
