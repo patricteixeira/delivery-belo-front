@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import catalogo from "@/testes/fixtures/catalogo-bh-publicado.json";
+import { catalogoBH as catalogo } from "@/testes/fixtures/catalogo-bh";
 import type { CardapioPublico, ProdutoResumoPublico } from "@/dominios/cardapio-publico/tipos";
 import type { LinhaCarrinho } from "@/dominios/carrinho/tipos";
 import { sugerirComplementos } from "@/dominios/carrinho/sugerir-complementos";

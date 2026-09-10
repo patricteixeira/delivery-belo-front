@@ -1,6 +1,6 @@
 {
   "origem": "cardapio/dados/cardapio_belo_cafe.json",
-  "sha256": "497bcd1097a5165bab41abd5d44431e8b8aa32bde78b931c344725671b8758c8",
+  "sha256": "d1973093b4edece28ceb96326e4f2c382465e805a030cfcfeeea917510caee2f",
   "cardapio": {
     "unidade": {
       "slug": "bh",
@@ -18,7 +18,13 @@
             "descricao": "Com coalhada seca",
             "preco": "0.00",
             "chave_foto": "",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": null,
+            "venda_avulsa": false,
+            "informacoes": {
+              "secao": "Executivo",
+              "observacao_venda": "Incluído no almoço executivo"
+            }
           },
           {
             "id": 2,
@@ -26,7 +32,13 @@
             "descricao": "Com torradinha.",
             "preco": "0.00",
             "chave_foto": "",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": null,
+            "venda_avulsa": false,
+            "informacoes": {
+              "secao": "Executivo",
+              "observacao_venda": "Incluído no almoço executivo"
+            }
           }
         ]
       },
@@ -41,7 +53,12 @@
             "descricao": "acompanha arroz branco, saladinha de tomate, cebolas baby tostadinha e molho de mostarda.",
             "preco": "55.00",
             "chave_foto": "",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "55.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Executivo"
+            }
           },
           {
             "id": 4,
@@ -49,7 +66,12 @@
             "descricao": "Com purê de couve flor e legumes grelhados.",
             "preco": "55.00",
             "chave_foto": "",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "55.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Executivo"
+            }
           },
           {
             "id": 5,
@@ -57,7 +79,12 @@
             "descricao": "Com chips de batata e arroz",
             "preco": "55.00",
             "chave_foto": "",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "55.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Executivo"
+            }
           },
           {
             "id": 6,
@@ -65,7 +92,13 @@
             "descricao": "Acompanha legumes na chapa e cubos de frango ao molho oriental.",
             "preco": "55.00",
             "chave_foto": "",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "55.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Executivo",
+              "destaques": "Vegetariano"
+            }
           }
         ]
       },
@@ -80,7 +113,13 @@
             "descricao": "",
             "preco": "0.00",
             "chave_foto": "",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": null,
+            "venda_avulsa": false,
+            "informacoes": {
+              "secao": "Executivo",
+              "observacao_venda": "Incluído no almoço executivo"
+            }
           },
           {
             "id": 8,
@@ -88,7 +127,13 @@
             "descricao": "",
             "preco": "0.00",
             "chave_foto": "",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": null,
+            "venda_avulsa": false,
+            "informacoes": {
+              "secao": "Executivo",
+              "observacao_venda": "Incluído no almoço executivo"
+            }
           }
         ]
       },
@@ -103,7 +148,12 @@
             "descricao": "Iogurte artesanal, geleia de frutas vermelhas, mix de frutas, granola e mel.",
             "preco": "29.00",
             "chave_foto": "bh/iogurte_da_casa.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "29.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 10,
@@ -111,7 +161,12 @@
             "descricao": "Mix de frutas frescas, mel e granola.",
             "preco": "26.00",
             "chave_foto": "bh/saladex.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "26.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 11,
@@ -119,7 +174,12 @@
             "descricao": "Açai,granola especial, banana e morango.",
             "preco": "34.00",
             "chave_foto": "bh/acai_belo.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "34.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 12,
@@ -127,7 +187,12 @@
             "descricao": "Mix de frutas frescas, mel e granola.",
             "preco": "17.00",
             "chave_foto": "bh/ovos_mexidos_cremosos.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "17.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           }
         ]
       },
@@ -142,7 +207,12 @@
             "descricao": "Pães de queijo, carne de panela desfiada, cebola caramelizada, requeijão com raspas, barbecue de goiabada, doce de leite, 1 broa.",
             "preco": "69.00",
             "chave_foto": "bh/uai_so.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "69.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 14,
@@ -150,7 +220,12 @@
             "descricao": "Panquecas de fubá, waffle de pão de queijo, ovos mexidos cremosos, geleia da casa, mel e frutas do dia.",
             "preco": "69.00",
             "chave_foto": "bh/americane_se.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "69.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 15,
@@ -158,7 +233,12 @@
             "descricao": "Ovos caipira cremosos, salmão curado na casa, mix de cogumelos, coalhada seca e baguete artesanal.",
             "preco": "59.00",
             "chave_foto": "bh/mix_belo.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "59.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 16,
@@ -166,7 +246,12 @@
             "descricao": "Ovos mexidos, bacon, 2 fatias de brioche tostadas, coado, suco de laranja 150ml.",
             "preco": "57.00",
             "chave_foto": "bh/hora_do_cafe.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "57.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 17,
@@ -174,7 +259,12 @@
             "descricao": "Cestinha com pães, broa de fubá, ovos mexidos com tomates confit e bacon, creme de queijo canastra, geleia e manteiga. Iogurte com granola e fruta do dia, 2 bebidas quentes e 2 bebidas geladas.\n(Suco de laranja, café, Capuccino, latte ou coado, o prato serve 2 pessoas)",
             "preco": "159.00",
             "chave_foto": "bh/brunch_belo.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "159.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 18,
@@ -182,15 +272,25 @@
             "descricao": "2 croissants, 1 croque monsieur, manteiga, geleia, nutella e morangos",
             "preco": "95.00",
             "chave_foto": "bh/belo_jour.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "95.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 19,
             "nome": "Brunch Da Chef",
             "descricao": "Ovos mexidos cremosos, grana padano, bacon assado em fatias, creme de abacate e pão rústico na chapa.",
             "preco": "55.00",
-            "chave_foto": "",
-            "ordem": 7
+            "chave_foto": "bh/brunch-da-chef-20260909.webp",
+            "ordem": 7,
+            "preco_minimo": "55.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           }
         ]
       },
@@ -205,7 +305,12 @@
             "descricao": "Ciabatta fermentação natural, filé mignom, muçarela e vinagrete.",
             "preco": "52.00",
             "chave_foto": "bh/ciabatta_churrasco.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "52.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 21,
@@ -213,7 +318,12 @@
             "descricao": "Ciabatta fermentação natural, carne de panela reduzida na cerveja preta, queijo canastra, cebola caramelizada, bacon.",
             "preco": "45.00",
             "chave_foto": "bh/ciabatta_carne_de_panela.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "45.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 22,
@@ -221,7 +331,12 @@
             "descricao": "Ciabatta fermentação natural, frango desfiado, requeijão de raspas e bacon.",
             "preco": "45.00",
             "chave_foto": "bh/ciabatta_frango_cremoso.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "45.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 23,
@@ -229,7 +344,12 @@
             "descricao": "Ciabatta fermentação natural, creme de queijo canastra, pesto, tomatinhos confit e rúcula.",
             "preco": "42.00",
             "chave_foto": "bh/ciabatta_caprese.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "42.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 24,
@@ -237,7 +357,12 @@
             "descricao": "Pão de fermentação natural, hummus, mix de cogumelos, tomate confit e cebola caramelizada.",
             "preco": "42.00",
             "chave_foto": "bh/ciabatta_vegana.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "42.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 25,
@@ -245,7 +370,12 @@
             "descricao": "Pão Fermentação natural, presunto do dia, queijo canastra e crosta de parmesão.",
             "preco": "36.00",
             "chave_foto": "bh/misto_belo.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "36.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 26,
@@ -253,7 +383,12 @@
             "descricao": "Brioche tostado na manteiga, requeijão de raspas, carne de panela na cerveja, e bacon.",
             "preco": "42.00",
             "chave_foto": "bh/tostado_belo.webp",
-            "ordem": 7
+            "ordem": 7,
+            "preco_minimo": "42.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 27,
@@ -261,7 +396,12 @@
             "descricao": "Brioche tostado na manteiga, queijo canastra e mel.",
             "preco": "29.00",
             "chave_foto": "bh/tostado_mineiro.webp",
-            "ordem": 8
+            "ordem": 8,
+            "preco_minimo": "29.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 28,
@@ -269,7 +409,12 @@
             "descricao": "Brioche, requeijão com raspas, presunto do dia gratinado com molho Bechamel.",
             "preco": "44.00",
             "chave_foto": "bh/croque_monsieur_ou_madameacrescimo_ovo.webp",
-            "ordem": 9
+            "ordem": 9,
+            "preco_minimo": "44.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 29,
@@ -277,7 +422,12 @@
             "descricao": "Brioche, banana prata,queijo canastra,doce de leite e canela.",
             "preco": "39.00",
             "chave_foto": "bh/prensadinho_de_banana.webp",
-            "ordem": 10
+            "ordem": 10,
+            "preco_minimo": "39.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           }
         ]
       },
@@ -292,7 +442,12 @@
             "descricao": "Pão de fermentação natural, ovos cremosos, creme de queijo canastra e parma.",
             "preco": "48.00",
             "chave_foto": "bh/toast_parma.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "48.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 31,
@@ -300,7 +455,12 @@
             "descricao": "Salmão marinado, pasta de avocado, molho de limão siciliano e páprica.",
             "preco": "49.00",
             "chave_foto": "bh/salmao_toast.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "49.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 32,
@@ -308,7 +468,12 @@
             "descricao": "Pão de fermentação natural,pasta de avocado e ervas laminas de avocado, creme de queijo canastra e ovo estalado.",
             "preco": "44.00",
             "chave_foto": "bh/avocado_toast.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "44.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 33,
@@ -316,7 +481,12 @@
             "descricao": "Ovos mexidos, creme de queijo canastra e farofa de bacon.",
             "preco": "42.00",
             "chave_foto": "bh/ovito_toast.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "42.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 34,
@@ -324,7 +494,12 @@
             "descricao": "Presunto do dia, Gorgonzola, Figo fresco, Mel e castanhas.",
             "preco": "49.00",
             "chave_foto": "bh/mamma_mia_toast.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "49.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 35,
@@ -332,7 +507,12 @@
             "descricao": "Pão rústico tostado com açucar mascavo, creme branco e frutas da estação",
             "preco": "42.00",
             "chave_foto": "bh/toast_rabanada_de_frutas.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "42.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           }
         ]
       },
@@ -347,7 +527,12 @@
             "descricao": "",
             "preco": "28.00",
             "chave_foto": "bh/pao_de_queijo_carne_de_panela_e_queijo_canastra.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "28.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 37,
@@ -355,7 +540,12 @@
             "descricao": "",
             "preco": "28.00",
             "chave_foto": "bh/pao_de_queijo_de_frango_com_requeijao_de_raspas.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "28.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 38,
@@ -363,7 +553,12 @@
             "descricao": "Creme de queijo, tomate confit e rúcula.",
             "preco": "28.00",
             "chave_foto": "bh/pao_de_queijo_caprese.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "28.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 39,
@@ -371,7 +566,12 @@
             "descricao": "Carne de panela, queijo canastra,cebola caramelizada e bacon.",
             "preco": "44.00",
             "chave_foto": "bh/croissant_belo.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "44.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 40,
@@ -379,7 +579,12 @@
             "descricao": "Recheado com frango cremoso e requeijão de raspas",
             "preco": "44.00",
             "chave_foto": "bh/croissant_de_frango.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "44.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 41,
@@ -387,7 +592,12 @@
             "descricao": "Recheado com Creme de queijo canastra, pesto, tomate confit e rúcula.",
             "preco": "43.00",
             "chave_foto": "bh/croissant_caprese.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "43.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 42,
@@ -395,7 +605,12 @@
             "descricao": "Croissant Tradicional",
             "preco": "24.00",
             "chave_foto": "bh/croissant_tradicional.webp",
-            "ordem": 7
+            "ordem": 7,
+            "preco_minimo": "24.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 43,
@@ -403,7 +618,12 @@
             "descricao": "ESCOLHA O SABOR",
             "preco": "0.00",
             "chave_foto": "bh/omelete.webp",
-            "ordem": 8
+            "ordem": 8,
+            "preco_minimo": "34.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 44,
@@ -411,7 +631,12 @@
             "descricao": "Frango ou carne de panela, bacon e requeijão de raspas",
             "preco": "39.00",
             "chave_foto": "bh/waffle_de_pao_de_queijo_recheado.webp",
-            "ordem": 9
+            "ordem": 9,
+            "preco_minimo": "39.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 45,
@@ -419,7 +644,12 @@
             "descricao": "O clássico pão douradinho na manteiga.",
             "preco": "13.00",
             "chave_foto": "bh/pao_na_chapa.webp",
-            "ordem": 10
+            "ordem": 10,
+            "preco_minimo": "13.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 46,
@@ -427,7 +657,12 @@
             "descricao": "",
             "preco": "7.00",
             "chave_foto": "bh/pao_de_queijo.webp",
-            "ordem": 11
+            "ordem": 11,
+            "preco_minimo": "7.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 47,
@@ -435,23 +670,38 @@
             "descricao": "Consulte sabores.",
             "preco": "12.00",
             "chave_foto": "bh/broinha_de_fuba_com_queijo.webp",
-            "ordem": 12
+            "ordem": 12,
+            "preco_minimo": "12.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 48,
             "nome": "Croissant Misto",
             "descricao": "Recheado com presunto royalle e queijo.",
             "preco": "37.00",
-            "chave_foto": "",
-            "ordem": 13
+            "chave_foto": "bh/croissant-misto-20260909.webp",
+            "ordem": 13,
+            "preco_minimo": "37.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           },
           {
             "id": 49,
             "nome": "Croissant Com Queijo Tostado e Mel",
             "descricao": "Recheado com queijo canastra em crosta e mel.",
             "preco": "37.00",
-            "chave_foto": "",
-            "ordem": 14
+            "chave_foto": "bh/croissant-com-queijo-tostado-e-mel-20260909.webp",
+            "ordem": 14,
+            "preco_minimo": "37.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Cardápio do dia"
+            }
           }
         ]
       },
@@ -465,16 +715,26 @@
             "nome": "Croqueta de Fraldinha com Queijo",
             "descricao": "6 unidades",
             "preco": "52.00",
-            "chave_foto": "",
-            "ordem": 1
+            "chave_foto": "bh/croqueta-de-fraldinha-com-queijo-20260909.webp",
+            "ordem": 1,
+            "preco_minimo": "52.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Entradinhas"
+            }
           },
           {
             "id": 51,
             "nome": "Burrata da Casa",
-            "descricao": "Burrata com figos caramelizados no mel e ervas, pistaches e cesta de pães quentinhos",
+            "descricao": "Burrata gratinada com passata de tomate, castanha de caju e pesto. Servida com pães quentinhos.",
             "preco": "69.00",
-            "chave_foto": "bh/burrata_da_casa.webp",
-            "ordem": 2
+            "chave_foto": "bh/burrata-da-casa-20260909.webp",
+            "ordem": 2,
+            "preco_minimo": "69.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Entradinhas"
+            }
           },
           {
             "id": 52,
@@ -482,7 +742,12 @@
             "descricao": "Alho Poró, Caprese, Cogumelo com Bacon. (6 unidades)",
             "preco": "59.00",
             "chave_foto": "bh/brusquetas_cremosas.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "59.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Entradinhas"
+            }
           },
           {
             "id": 53,
@@ -490,15 +755,25 @@
             "descricao": "Dadinho de Tapioca (10 unidades)",
             "preco": "49.00",
             "chave_foto": "bh/dadinho_de_tapioca.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "49.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Entradinhas"
+            }
           },
           {
             "id": 54,
             "nome": "Steak Tarttare com Pão Tostado",
             "descricao": "Filé mingnon, castanha de caju, finalizado com ceboulette.",
             "preco": "69.00",
-            "chave_foto": "",
-            "ordem": 5
+            "chave_foto": "bh/steak-tarttare-com-pao-tostado-20260909.webp",
+            "ordem": 5,
+            "preco_minimo": "69.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Entradinhas"
+            }
           }
         ]
       },
@@ -513,7 +788,12 @@
             "descricao": "Mix de Folhas, lâminas de salmão curado na casa, manga, milho na chapa, lâminas de avocado, molho agridoce e flôr de sal.",
             "preco": "57.00",
             "chave_foto": "bh/salada_belo.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "57.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 56,
@@ -521,7 +801,12 @@
             "descricao": "Folhas, Frango Grelhado, croutons, Bacon, Crocante, Queijo Canastra e Molho da Casa.",
             "preco": "52.00",
             "chave_foto": "bh/salada_caesar.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "52.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 57,
@@ -529,7 +814,12 @@
             "descricao": "Arroz negro cremoso com legumes e cogumelos, creme de burrata, folhas diversas, pimenta dedo de moça e gergelim torrado.",
             "preco": "0.00",
             "chave_foto": "bh/bowl_1.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "54.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 58,
@@ -537,7 +827,12 @@
             "descricao": "Salada de Quinoas coloridas, tomatinho confit, guacamole, mix de folhas com molho de ervas e castanhas.",
             "preco": "0.00",
             "chave_foto": "bh/bowl_2.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "54.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 59,
@@ -545,7 +840,12 @@
             "descricao": "Bowl de farfalle ao molho oriental,vegetais tostados, milho, cogumelos, tomatinhos e brocolis.",
             "preco": "0.00",
             "chave_foto": "bh/bowl_3.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "54.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 60,
@@ -553,15 +853,26 @@
             "descricao": "Bowl com arroz frito e cogumelos, Legumes Salteados, ovo estalado.(Para opção vegana, consulte nosso garçom)",
             "preco": "54.00",
             "chave_foto": "bh/chaufa_veggie.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "54.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos",
+              "destaques": "Vegano"
+            }
           },
           {
             "id": 61,
             "nome": "Bowl Jaonês",
             "descricao": "Salmão com cream cheese, arroz japonês, sunomono, manga, cebola roxa marinada, cenoura e abacate.",
             "preco": "69.00",
-            "chave_foto": "",
-            "ordem": 7
+            "chave_foto": "bh/bowl-jaones-20260909.webp",
+            "ordem": 7,
+            "preco_minimo": "69.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           }
         ]
       },
@@ -575,8 +886,13 @@
             "nome": "Galinhada Belô",
             "descricao": "Arroz soltinho puxado dom frango cozido lentamente, açafrão-da-terra, alho, cebola, tomatinhos sweet grape e milho cozido. Acompanha farofa crocante com bacon.",
             "preco": "76.00",
-            "chave_foto": "",
-            "ordem": 1
+            "chave_foto": "bh/galinhada-belo-20260909.webp",
+            "ordem": 1,
+            "preco_minimo": "76.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 63,
@@ -584,7 +900,12 @@
             "descricao": "Escalope de filé grelhados, purê de raízes, molho de tomate fresco, fonduta de queijo canastra finalizado com crisp de batata roxa.",
             "preco": "95.00",
             "chave_foto": "bh/file_belo.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "95.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 64,
@@ -592,15 +913,25 @@
             "descricao": "Massa do dia ao molho cacio e pepe e medalhão de filé ou ancho com farofa de amêndoas.",
             "preco": "87.00",
             "chave_foto": "bh/file_ou_ancho_macarrao_cacio_e_pepe.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "87.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 65,
             "nome": "Pirarucu Belô",
             "descricao": "Lombo de Pirarucu grelhado na manteiga de ervas, purê de banana da terra e vinagrete de castanhas",
             "preco": "97.00",
-            "chave_foto": "",
-            "ordem": 4
+            "chave_foto": "bh/pirarucu-belo-20260909.webp",
+            "ordem": 4,
+            "preco_minimo": "97.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 66,
@@ -608,31 +939,51 @@
             "descricao": "Salmão grelhado com risoto de limão siciliano.",
             "preco": "99.00",
             "chave_foto": "bh/salmao_com_risoto_de_limao.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "99.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 67,
             "nome": "Risoto Pomodoro Al Mare",
             "descricao": "Risoto de tomates assados e queijo parmesão. Acompanha camarões e polvo grelhado.",
             "preco": "107.00",
-            "chave_foto": "",
-            "ordem": 6
+            "chave_foto": "bh/risoto-pomodoro-al-mare-20260909.webp",
+            "ordem": 6,
+            "preco_minimo": "107.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 68,
             "nome": "Belo Fit",
             "descricao": "Salmão Grelhado, purê de batata roxa e salada com legumes.",
             "preco": "74.00",
-            "chave_foto": "",
-            "ordem": 7
+            "chave_foto": "bh/belo-fit-20260909.webp",
+            "ordem": 7,
+            "preco_minimo": "74.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 69,
-            "nome": "Salada Espcial Com Hamburguer Falafel",
+            "nome": "Salada Especial Com Hamburguer Falafel",
             "descricao": "Mix de folhas, cubinho de beterraba defumada, castanha caramelizada, milho espanhol crocante, creme de burrata e hambúrguer falafel.",
             "preco": "66.00",
-            "chave_foto": "",
-            "ordem": 8
+            "chave_foto": "bh/salada-especial-com-hamburguer-falafel-20260909.webp",
+            "ordem": 8,
+            "preco_minimo": "66.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           },
           {
             "id": 70,
@@ -640,7 +991,12 @@
             "descricao": "Consulte garçom.",
             "preco": "38.00",
             "chave_foto": "bh/belozinho_kids.webp",
-            "ordem": 9
+            "ordem": 9,
+            "preco_minimo": "38.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos"
+            }
           }
         ]
       },
@@ -655,15 +1011,25 @@
             "descricao": "Bolo gelado de coco, servido com redução de 3 leites e compota de abacaxi.",
             "preco": "34.00",
             "chave_foto": "bh/bolo_da_ju.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "34.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 72,
             "nome": "Creme Brulée De Doce De Leite",
             "descricao": "Com flor de sal.",
             "preco": "32.00",
-            "chave_foto": "bh/creme_brulee_de_doce_de_leite.webp",
-            "ordem": 2
+            "chave_foto": "bh/creme-brulee-de-doce-de-leite-20260909.webp",
+            "ordem": 2,
+            "preco_minimo": "32.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 73,
@@ -671,7 +1037,12 @@
             "descricao": "Delicioso Brownie com sorvete de creme",
             "preco": "34.00",
             "chave_foto": "bh/brownie.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "34.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 74,
@@ -679,7 +1050,12 @@
             "descricao": "Sorvete de caramelo salgado, farofa de biscoito amanteigado, raspas de chocolate amargo e espresso.",
             "preco": "26.00",
             "chave_foto": "bh/affogato_mineiro.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "26.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 75,
@@ -687,7 +1063,12 @@
             "descricao": "Sabores na vitrine",
             "preco": "9.00",
             "chave_foto": "bh/brigadeiros_da_casa.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "9.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 76,
@@ -695,7 +1076,12 @@
             "descricao": "Consulte opções na vitrini.",
             "preco": "29.00",
             "chave_foto": "bh/tortas_e_doces_belo.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "29.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 77,
@@ -703,7 +1089,12 @@
             "descricao": "Doce de Leite ou goiabada cremosa com queijo canastra.",
             "preco": "12.00",
             "chave_foto": "bh/docim_com_queijo.webp",
-            "ordem": 7
+            "ordem": 7,
+            "preco_minimo": "12.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 78,
@@ -711,7 +1102,12 @@
             "descricao": "",
             "preco": "29.00",
             "chave_foto": "bh/pave_de_vo.webp",
-            "ordem": 8
+            "ordem": 8,
+            "preco_minimo": "29.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 79,
@@ -719,7 +1115,12 @@
             "descricao": "Croissante recheado com morango e nutella",
             "preco": "42.00",
             "chave_foto": "bh/croissant_de_morango_com_nutella.webp",
-            "ordem": 9
+            "ordem": 9,
+            "preco_minimo": "42.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 80,
@@ -727,7 +1128,12 @@
             "descricao": "Recheado com queijo e doce de leite ou Goiabada.",
             "preco": "26.00",
             "chave_foto": "",
-            "ordem": 10
+            "ordem": 10,
+            "preco_minimo": "26.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 81,
@@ -735,7 +1141,12 @@
             "descricao": "Croissante recheado com doce de leite ou goiabada e queijo canastra",
             "preco": "39.00",
             "chave_foto": "",
-            "ordem": 11
+            "ordem": 11,
+            "preco_minimo": "39.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 82,
@@ -743,7 +1154,12 @@
             "descricao": "Sorvete de caramelo salgado, calda de doce de leite, biscoff crocante e banana brulée",
             "preco": "26.00",
             "chave_foto": "",
-            "ordem": 12
+            "ordem": 12,
+            "preco_minimo": "26.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           },
           {
             "id": 83,
@@ -751,7 +1167,12 @@
             "descricao": "Rabanada de pão brioche, creme de chantilly fresco e chocolate branco e coulis de frutas vermelhas.",
             "preco": "39.00",
             "chave_foto": "",
-            "ordem": 13
+            "ordem": 13,
+            "preco_minimo": "39.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Para adoçar"
+            }
           }
         ]
       },
@@ -766,7 +1187,13 @@
             "descricao": "Caféespecial100%arábico",
             "preco": "10.00",
             "chave_foto": "bh/espresso.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "10.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "80ml"
+            }
           },
           {
             "id": 85,
@@ -774,7 +1201,13 @@
             "descricao": "",
             "preco": "16.00",
             "chave_foto": "bh/espresso_duplo.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "16.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "180ml"
+            }
           },
           {
             "id": 86,
@@ -782,7 +1215,13 @@
             "descricao": "",
             "preco": "10.00",
             "chave_foto": "bh/espresso_carioca.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "10.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "80ml"
+            }
           },
           {
             "id": 87,
@@ -790,7 +1229,13 @@
             "descricao": "Expresso Diluido",
             "preco": "10.00",
             "chave_foto": "bh/americano.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "10.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "180ml"
+            }
           },
           {
             "id": 88,
@@ -798,7 +1243,12 @@
             "descricao": "Café Descafeinado",
             "preco": "11.00",
             "chave_foto": "bh/cafe_descafeinado.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "11.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 89,
@@ -806,7 +1256,13 @@
             "descricao": "Café coado",
             "preco": "13.00",
             "chave_foto": "bh/coadinho_especial_belo.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "13.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "200ml"
+            }
           },
           {
             "id": 90,
@@ -814,7 +1270,13 @@
             "descricao": "",
             "preco": "17.00",
             "chave_foto": "bh/prensa_francesa.webp",
-            "ordem": 7
+            "ordem": 7,
+            "preco_minimo": "17.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "300ml"
+            }
           },
           {
             "id": 91,
@@ -822,7 +1284,13 @@
             "descricao": "Café espresso, leite vaporizado.",
             "preco": "13.00",
             "chave_foto": "bh/latte.webp",
-            "ordem": 8
+            "ordem": 8,
+            "preco_minimo": "13.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "180ml"
+            }
           },
           {
             "id": 92,
@@ -830,7 +1298,13 @@
             "descricao": "Matcha com leite cremoso",
             "preco": "22.00",
             "chave_foto": "bh/matcha_latte.webp",
-            "ordem": 9
+            "ordem": 9,
+            "preco_minimo": "22.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "240ml"
+            }
           },
           {
             "id": 93,
@@ -838,7 +1312,13 @@
             "descricao": "Mistura de cappuccino batido com leite.",
             "preco": "15.00",
             "chave_foto": "bh/cappuccino_cremoso.webp",
-            "ordem": 10
+            "ordem": 10,
+            "preco_minimo": "15.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "200ml"
+            }
           },
           {
             "id": 94,
@@ -846,7 +1326,13 @@
             "descricao": "Café espresso, leite vaporizado, chocolate 70%.",
             "preco": "16.00",
             "chave_foto": "bh/cappuccino_70.webp",
-            "ordem": 11
+            "ordem": 11,
+            "preco_minimo": "16.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "200ml"
+            }
           },
           {
             "id": 95,
@@ -854,7 +1340,13 @@
             "descricao": "Espresso, leite cremoso, Ganache de Chocolate.",
             "preco": "22.00",
             "chave_foto": "bh/mochaccino.webp",
-            "ordem": 12
+            "ordem": 12,
+            "preco_minimo": "22.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "240ml"
+            }
           },
           {
             "id": 96,
@@ -862,7 +1354,13 @@
             "descricao": "Espresso, doce de leite Mineiro e leite cremoso.",
             "preco": "22.00",
             "chave_foto": "bh/caramel_latte.webp",
-            "ordem": 13
+            "ordem": 13,
+            "preco_minimo": "22.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "200ml"
+            }
           },
           {
             "id": 97,
@@ -870,7 +1368,13 @@
             "descricao": "Espresso, Nutella, leite cremoso.",
             "preco": "22.00",
             "chave_foto": "bh/nutellinha.webp",
-            "ordem": 14
+            "ordem": 14,
+            "preco_minimo": "22.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "240ml"
+            }
           },
           {
             "id": 98,
@@ -878,7 +1382,13 @@
             "descricao": "",
             "preco": "22.00",
             "chave_foto": "bh/chocolate_quente.webp",
-            "ordem": 15
+            "ordem": 15,
+            "preco_minimo": "22.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "240ml"
+            }
           },
           {
             "id": 99,
@@ -886,7 +1396,12 @@
             "descricao": "Leite de aveia.",
             "preco": "6.00",
             "chave_foto": "",
-            "ordem": 16
+            "ordem": 16,
+            "preco_minimo": "6.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           }
         ]
       },
@@ -901,7 +1416,12 @@
             "descricao": "Leite vegetal, Whey, iogurte natural, geleia da casa e morango.",
             "preco": "33.00",
             "chave_foto": "bh/shake_proteico.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "33.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 101,
@@ -909,7 +1429,12 @@
             "descricao": "Matcha, leite vegetal, e geleia da casa.",
             "preco": "23.00",
             "chave_foto": "bh/iced_matcha.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "23.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 102,
@@ -917,7 +1442,12 @@
             "descricao": "Sorvete de creme, doce de leite Viçosa, chantilly e crocante de biscoito de paçoca.",
             "preco": "32.00",
             "chave_foto": "bh/milk_shake_belo.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "32.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 103,
@@ -925,7 +1455,12 @@
             "descricao": "Sorvete de Baunilha, Nutella, Cafe espresso.",
             "preco": "32.00",
             "chave_foto": "bh/frappe_de_nutella.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "32.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 104,
@@ -933,7 +1468,12 @@
             "descricao": "Sorvete de creme, doce de leite, espresso, chantilly.",
             "preco": "32.00",
             "chave_foto": "bh/frappe_doce_de_leite.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "32.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 105,
@@ -941,7 +1481,12 @@
             "descricao": "Nosso delicioso cappuccino, batido com leite e gelo.",
             "preco": "25.00",
             "chave_foto": "bh/cappuccino_gelado_com_creme.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "25.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 106,
@@ -949,7 +1494,12 @@
             "descricao": "Espresso, leite gelado, gelo.",
             "preco": "15.00",
             "chave_foto": "bh/iced_coffee.webp",
-            "ordem": 7
+            "ordem": 7,
+            "preco_minimo": "15.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 107,
@@ -957,7 +1507,12 @@
             "descricao": "Espresso, leite gelado, gelo e caramelo Salgado.",
             "preco": "25.00",
             "chave_foto": "bh/iced_coffee_caramel_salgado.webp",
-            "ordem": 8
+            "ordem": 8,
+            "preco_minimo": "25.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 108,
@@ -965,7 +1520,12 @@
             "descricao": "Leite gelado e Chocolate.",
             "preco": "23.00",
             "chave_foto": "",
-            "ordem": 9
+            "ordem": 9,
+            "preco_minimo": "23.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           }
         ]
       },
@@ -980,7 +1540,12 @@
             "descricao": "Abacaxi, Caramelo Salgado e Três Limões.",
             "preco": "23.00",
             "chave_foto": "bh/belozin.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "23.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 110,
@@ -988,7 +1553,12 @@
             "descricao": "Consulte Sabores",
             "preco": "19.00",
             "chave_foto": "bh/lemonades.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "19.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 111,
@@ -996,7 +1566,12 @@
             "descricao": "Tangerina, Limão Siciliano, Morango, Maçã Verde, Maracujá, Gengibre ou Amora",
             "preco": "18.00",
             "chave_foto": "bh/soda_italiana.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "18.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 112,
@@ -1004,7 +1579,12 @@
             "descricao": "Suco de laranja integral.",
             "preco": "16.00",
             "chave_foto": "bh/suco_de_laranja.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "16.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 113,
@@ -1012,7 +1592,12 @@
             "descricao": "Opção com leite condensado",
             "preco": "16.00",
             "chave_foto": "bh/limonada_suica.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "16.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 114,
@@ -1020,7 +1605,12 @@
             "descricao": "Laranja, abacaxi, couve, hortelã, gengibre.",
             "preco": "17.00",
             "chave_foto": "bh/suco_verde.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "17.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 115,
@@ -1028,7 +1618,12 @@
             "descricao": "Laranja com frutas vermelhas.",
             "preco": "17.00",
             "chave_foto": "bh/suco_laranja_com_frutas_vermelhas.webp",
-            "ordem": 7
+            "ordem": 7,
+            "preco_minimo": "17.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 116,
@@ -1036,7 +1631,12 @@
             "descricao": "Açaí com Laranja",
             "preco": "28.00",
             "chave_foto": "bh/suco_de_acai.webp",
-            "ordem": 8
+            "ordem": 8,
+            "preco_minimo": "28.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 117,
@@ -1044,7 +1644,12 @@
             "descricao": "Suco de Laranja, manga, maracujá",
             "preco": "17.00",
             "chave_foto": "bh/suco_de_laranja_manga_maracuja.webp",
-            "ordem": 9
+            "ordem": 9,
+            "preco_minimo": "17.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           }
         ]
       },
@@ -1059,7 +1664,12 @@
             "descricao": "Chá Mate tostado, gengibre, abacaxi e hortelã",
             "preco": "23.00",
             "chave_foto": "bh/cha_matte_da_serra.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "23.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 119,
@@ -1067,7 +1677,12 @@
             "descricao": "Banchá, Yuzu, Mel, Limão Siciliano e gengibre.",
             "preco": "23.00",
             "chave_foto": "bh/cha_azedim.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "23.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 120,
@@ -1075,7 +1690,12 @@
             "descricao": "Hibisco, maracujá e pêra.",
             "preco": "23.00",
             "chave_foto": "bh/cha_hibisco_tropical.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "23.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           }
         ]
       },
@@ -1090,7 +1710,12 @@
             "descricao": "Espumante com suco de laranja.",
             "preco": "29.00",
             "chave_foto": "bh/mimosa_taca.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "29.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 122,
@@ -1098,7 +1723,12 @@
             "descricao": "Espumante com suco de laranja.",
             "preco": "129.00",
             "chave_foto": "bh/mimosa_jarra.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "129.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 123,
@@ -1106,7 +1736,12 @@
             "descricao": "Aperol, espumante e água com gás",
             "preco": "39.00",
             "chave_foto": "bh/aperol_spritz.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "39.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 124,
@@ -1114,7 +1749,12 @@
             "descricao": "Vodka, flor de sabugueiro, lichia, espumante e limão",
             "preco": "37.00",
             "chave_foto": "",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "37.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 125,
@@ -1122,7 +1762,12 @@
             "descricao": "Cachaça, açucar e limão",
             "preco": "32.00",
             "chave_foto": "bh/caipirinha.webp",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "32.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 126,
@@ -1130,7 +1775,12 @@
             "descricao": "Gin, vermute rosso e Campari.",
             "preco": "38.00",
             "chave_foto": "bh/negroni.webp",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "38.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 127,
@@ -1138,7 +1788,12 @@
             "descricao": "Espresso com licor 43",
             "preco": "35.00",
             "chave_foto": "bh/carajillo.webp",
-            "ordem": 7
+            "ordem": 7,
+            "preco_minimo": "35.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 128,
@@ -1146,7 +1801,12 @@
             "descricao": "Aperol, Xarope de coco, mão siciliano e rum",
             "preco": "41.00",
             "chave_foto": "",
-            "ordem": 8
+            "ordem": 8,
+            "preco_minimo": "41.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 129,
@@ -1154,7 +1814,12 @@
             "descricao": "Infusão de Hibisco, Limão Siciliano e xarope de açúcar.",
             "preco": "42.00",
             "chave_foto": "",
-            "ordem": 9
+            "ordem": 9,
+            "preco_minimo": "42.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 130,
@@ -1162,7 +1827,12 @@
             "descricao": "Vinho branco, espumante e frutas.",
             "preco": "129.00",
             "chave_foto": "",
-            "ordem": 10
+            "ordem": 10,
+            "preco_minimo": "129.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           }
         ]
       },
@@ -1177,7 +1847,12 @@
             "descricao": "",
             "preco": "9.00",
             "chave_foto": "bh/agua_s_gas.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "9.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 132,
@@ -1185,7 +1860,12 @@
             "descricao": "",
             "preco": "9.00",
             "chave_foto": "bh/agua_com_gas.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "9.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 133,
@@ -1193,7 +1873,12 @@
             "descricao": "",
             "preco": "10.00",
             "chave_foto": "bh/coca_cola.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "10.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 134,
@@ -1201,7 +1886,12 @@
             "descricao": "",
             "preco": "10.00",
             "chave_foto": "bh/coca_cola_zero.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "10.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas"
+            }
           },
           {
             "id": 135,
@@ -1209,7 +1899,13 @@
             "descricao": "",
             "preco": "16.00",
             "chave_foto": "",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "16.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Bebidas",
+              "volume": "330 ml"
+            }
           }
         ]
       },
@@ -1224,7 +1920,20 @@
             "descricao": "",
             "preco": "129.00",
             "chave_foto": "bh/aresti_sauvignon_blanc.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "129.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Chile",
+              "regiao": "Vale de Curicó",
+              "produtor": "Aresti",
+              "tipo_vinho": "Branco",
+              "safra": "2020",
+              "uvas": "Sauvignon Blanc",
+              "teor_alcoolico": "14%"
+            }
           },
           {
             "id": 137,
@@ -1232,7 +1941,20 @@
             "descricao": "",
             "preco": "129.00",
             "chave_foto": "",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "129.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Chile",
+              "regiao": "Vale Central",
+              "produtor": "Tagua Tagua - BTT",
+              "tipo_vinho": "Branco",
+              "safra": "2023",
+              "uvas": "Chardonnay",
+              "teor_alcoolico": "13%"
+            }
           },
           {
             "id": 138,
@@ -1240,7 +1962,20 @@
             "descricao": "Vinho leve e fresco, com boa acidez",
             "preco": "149.00",
             "chave_foto": "bh/feudo_dei_venti.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "149.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Itália",
+              "regiao": "Trentino-Alto Adige",
+              "produtor": "Cantine Minini",
+              "tipo_vinho": "Branco",
+              "safra": "2021",
+              "uvas": "Pinot Grigio",
+              "teor_alcoolico": "12%"
+            }
           }
         ]
       },
@@ -1255,7 +1990,19 @@
             "descricao": "Apresenta um sabor frutado, sem ser excessivo, sendo seco, elegante, fresco e revigorante. É um rosé com um sentido profundamente gastronômico, que anima e realça o sabor dos pratos de verão.",
             "preco": "139.00",
             "chave_foto": "bh/com_rose.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "139.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Portugal",
+              "regiao": "Alentejo",
+              "produtor": "Tiago Cabaço Winery",
+              "tipo_vinho": "Rosé",
+              "uvas": "Touriga Nacional",
+              "teor_alcoolico": "12.5%"
+            }
           }
         ]
       },
@@ -1270,7 +2017,20 @@
             "descricao": "As uvas são provenientes de nossos vinhedos localizados em Villa Alegre, 285 km ao sul de Santiago, no Vale do Maule. Este local tem um clima do tipo mediterrâneo, onde as chuvas de inverno são normais e os verões são secos, com variações acentuadas de temperatura entre o dia e a noite. Isso permite que as uvas obtenham o desenvolvimento de tanino maduro, além de excelentes aromas e concentração de cor. Os solos são uma combinação de solo arenoso e cinzas vulcânicas. O terreno é plano e recebem excelente exposição solar.",
             "preco": "139.00",
             "chave_foto": "bh/gravedad_carmenere.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "139.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Chile",
+              "regiao": "Vale Central",
+              "produtor": "Gravedad",
+              "tipo_vinho": "Tinto",
+              "safra": "2020",
+              "uvas": "Carménère",
+              "teor_alcoolico": "12.5%"
+            }
           },
           {
             "id": 141,
@@ -1278,7 +2038,20 @@
             "descricao": "De cor vermelhas intensa com tons violetas, aromas de tabaco e café, na boca framboesa e barris do sul do Chile, com o final típico de Cabernet Sauvignon de ameixa macia. É um vinho com um sabor marcante, taninos médios, com acidez baixa e um final equilibrado. O Vigia Superior Cabernet Sauvignon apresenta uma expressão rica e intensa, com aromas de frutas negras, como cassis, cerejas e ameixas, além de notas herbáceas, como pimentas e uma leve pitada de especiarias.",
             "preco": "139.00",
             "chave_foto": "bh/vigia_superior_cabernet_sauvignon.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "139.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Chile",
+              "regiao": "Vale Central",
+              "produtor": "Bodegas Tagua Tagua",
+              "tipo_vinho": "Tinto",
+              "safra": "2023",
+              "uvas": "Cabernet Sauvignon",
+              "teor_alcoolico": "13%"
+            }
           },
           {
             "id": 142,
@@ -1286,7 +2059,19 @@
             "descricao": "O Vigia Gran Reserva Pinot Noir tem um corpo leve a médio, com taninos macios e uma acidez refrescante, proporcionando uma boa estrutura e um final longo e elegante. O vinho é um aperitivo perfeito para acompanhar sobremesas de cereja e pratos com legumes fritos e/ou peixes grelhados. Este é um dos vinhos mais icônicos da vinícola. Um corte excepcional de várias variedades de uvas tintas, o Gran Reserva é um vinho complexo, encorpado e cheio de sabor.",
             "preco": "169.00",
             "chave_foto": "bh/vigia_gran_reserva_pinot_noir.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "169.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Chile",
+              "regiao": "Vale Central",
+              "produtor": "Bodegas Tagua Tagua",
+              "tipo_vinho": "Tinto",
+              "uvas": "Pinot Noir",
+              "teor_alcoolico": "14%"
+            }
           }
         ]
       },
@@ -1301,7 +2086,19 @@
             "descricao": "Cor amarelo citrino. Apresenta aromas\nintensos de frutas cítricas e brancas e notas florais. Em boca é ligeiramente volumoso, com boa acidez e final de boca refrescante.",
             "preco": "159.00",
             "chave_foto": "bh/vinho_verde_fonte_sagrada.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "159.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Portugal",
+              "regiao": "Vinho verde",
+              "produtor": "Caves Campelo",
+              "tipo_vinho": "Branco",
+              "uvas": "Loureiro, Trajadura, Arinto, Avesso",
+              "teor_alcoolico": "10%"
+            }
           }
         ]
       },
@@ -1316,7 +2113,20 @@
             "descricao": "Occasione, ocasião no idioma italiano, nasceu com o intuito de comemorarmos as mais diversas conquistas diárias. Elaborados para momentos cotidianos, buscando desmistificar e estimular a cultura de vinhos brasileiros em nosso país. Uma linha para apreciar sem cerimônias. Muito frescor, leveza e alegria, a cara do brasileiro!",
             "preco": "163.00",
             "chave_foto": "bh/espumante_occasione_brut.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": null,
+            "venda_avulsa": false,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Brasil",
+              "regiao": "Serra Gaúcha",
+              "produtor": "Casa Pedrucci",
+              "tipo_vinho": "Espumante",
+              "uvas": "Assemblage",
+              "teor_alcoolico": "12.5%",
+              "observacao_venda": "Sem opção disponível"
+            }
           },
           {
             "id": 145,
@@ -1324,7 +2134,20 @@
             "descricao": "O Espumante brasileiro Casa Pedrucci Occasione Brut Rosé é proveniente da Serra Gaúcha - RS. Apresenta coloração rosa de boa intensidade e brilhante, com numerosas e finas borbulhas. Seus aromas são frutados, com notas de pequenas frutas vermelhas como morango, amora e framboesa. Ao paladar, tem um toque adocicado, mas também excelente frescor. As frutas que sentimos no aroma também marcam o paladar, com persistência e harmonia.",
             "preco": "163.00",
             "chave_foto": "bh/espumante_occasione_brut_rose.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": null,
+            "venda_avulsa": false,
+            "informacoes": {
+              "secao": "Carta de Vinhos",
+              "volume": "750ml",
+              "pais": "Brasil",
+              "regiao": "Serra Gaúcha",
+              "produtor": "Casa Pedrucci",
+              "tipo_vinho": "Espumante",
+              "uvas": "Merlot, Pinot Noir",
+              "teor_alcoolico": "11.5%",
+              "observacao_venda": "Sem opção disponível"
+            }
           }
         ]
       },
@@ -1339,7 +2162,12 @@
             "descricao": "Xicara de cerâmica artesanal, com proteção térmica estilo Stanley.",
             "preco": "130.00",
             "chave_foto": "bh/xicara_de_ceramica_artesanal_110_ml.webp",
-            "ordem": 1
+            "ordem": 1,
+            "preco_minimo": "130.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Empório Belô"
+            }
           },
           {
             "id": 147,
@@ -1347,7 +2175,12 @@
             "descricao": "Xicara de cerâmica artesanal, com proteção térmica estilo Stanley.",
             "preco": "160.00",
             "chave_foto": "bh/xicara_de_ceramica_artesanal_200_ml.webp",
-            "ordem": 2
+            "ordem": 2,
+            "preco_minimo": "160.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Empório Belô"
+            }
           },
           {
             "id": 148,
@@ -1355,7 +2188,12 @@
             "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
             "preco": "58.00",
             "chave_foto": "bh/cafe_belo_grao_250_grs.webp",
-            "ordem": 3
+            "ordem": 3,
+            "preco_minimo": "58.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Empório Belô"
+            }
           },
           {
             "id": 149,
@@ -1363,7 +2201,12 @@
             "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
             "preco": "58.00",
             "chave_foto": "bh/cafe_belo_moido_250_grs.webp",
-            "ordem": 4
+            "ordem": 4,
+            "preco_minimo": "58.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Empório Belô"
+            }
           },
           {
             "id": 150,
@@ -1371,7 +2214,12 @@
             "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
             "preco": "129.00",
             "chave_foto": "",
-            "ordem": 5
+            "ordem": 5,
+            "preco_minimo": "129.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Empório Belô"
+            }
           },
           {
             "id": 151,
@@ -1379,7 +2227,12 @@
             "descricao": "Preparo pronto artesanal do nosso delicioso cappuccino.",
             "preco": "80.00",
             "chave_foto": "",
-            "ordem": 6
+            "ordem": 6,
+            "preco_minimo": "80.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Empório Belô"
+            }
           }
         ]
       }

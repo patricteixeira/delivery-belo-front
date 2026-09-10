@@ -24,7 +24,7 @@ export default defineConfig({
     baseURL: origemLocal,
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
-    video: "retain-on-failure",
+    video: process.env.CI ? "retain-on-failure" : "off",
   },
   projects: [
     {

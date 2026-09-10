@@ -12,7 +12,7 @@ import type {
   ProdutoDetalhePublico,
 } from "@/dominios/cardapio-publico/tipos";
 import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
-import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
+import { descreverPrecoProduto, InformacoesProduto } from "@/dominios/cardapio-publico/apresentacao-produto";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 interface PropriedadesPaginaProduto {
@@ -63,8 +63,9 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
           <h1 className="publico-titulo publico-titulo-produto">{produto.nome}</h1>
           <p className="publico-linha-fina">{produto.descricao}</p>
           <p className="publico-preco-detalhe">
-            {formatarReais(paraCentavos(produto.preco))}
+            {descreverPrecoProduto(produto)}
           </p>
+          <InformacoesProduto informacoes={produto.informacoes} />
 
           {informacoes.aberto_agora ? null : (
             <p className="publico-aviso-fechada">
@@ -72,10 +73,10 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
             </p>
           )}
 
-          <MontagemProduto
+          {produto.venda_avulsa === false ? null : <MontagemProduto
             produto={produto}
             abertoAgora={informacoes.aberto_agora}
-          />
+          />}
         </div>
       </article>
     </main>

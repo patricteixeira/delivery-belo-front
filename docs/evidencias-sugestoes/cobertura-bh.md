@@ -76,7 +76,7 @@ Gerado por `node scripts/auditar-sugestoes-bh.mjs`.
 | Principais | Salmão com Risoto De Limão | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Principais | Risoto Pomodoro Al Mare | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Principais | Belo Fit | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
-| Principais | Salada Espcial Com Hamburguer Falafel | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
+| Principais | Salada Especial Com Hamburguer Falafel | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Principais | Belozinho Kids | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Sobremesas | Bolo da Ju | Espresso — R$ 10,00 | Água S/ Gás — R$ 9,00 | Pão de Queijo — R$ 7,00 |
 | Sobremesas | Creme Brulée De Doce De Leite | Espresso — R$ 10,00 | Água S/ Gás — R$ 9,00 | Pão de Queijo — R$ 7,00 |

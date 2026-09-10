@@ -5,7 +5,7 @@
     "produtosComTresSugestoes": 151,
     "paresVerificados": 11476,
     "falhasPares": [],
-    "sha256CatalogoOrigem": "497bcd1097a5165bab41abd5d44431e8b8aa32bde78b931c344725671b8758c8",
+    "sha256CatalogoOrigem": "d1973093b4edece28ceb96326e4f2c382465e805a030cfcfeeea917510caee2f",
     "fonte": "Catálogo versionado; não representa consulta ao banco em execução."
   },
   "produtos": [
@@ -1303,7 +1303,7 @@
     },
     {
       "categoria": "Principais",
-      "produto": "Salada Espcial Com Hamburguer Falafel",
+      "produto": "Salada Especial Com Hamburguer Falafel",
       "preco": "66.00",
       "sugestoes": [
         {

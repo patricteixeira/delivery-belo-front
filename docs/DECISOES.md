@@ -329,8 +329,7 @@ evidências: [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
 
 ## D-FE-028 — Complementos contextuais com inclusão explícita
 
-**Status:** solicitado e implementado localmente em 9 de setembro de 2026 na
-branch `new/sugestoes-carrinho`; publicação desta fatia pendente.
+**Status:** implementado e consolidado na `main` em 9 de setembro de 2026.
 
 **Ativação restrita a BH**, conforme a orientação do responsável: SP não será
 implantada agora. Um teste verifica que a seção não aparece no carrinho de SP.
@@ -348,3 +347,14 @@ Falha, indisponibilidade ou fechamento preservam o pedido. O carrinho vazio não
 mostra sugestões. O checkout continua sujeito a D-008/D-016 do projeto.
 
 Comportamento, limites da curadoria e evidências: [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
+
+## D-FE-029 — Cardápio BH conforme LiveMenu
+
+A atualização de 09/09/2026 usa os dados e as imagens do LiveMenu de BH. Treze fotos
+foram baixadas com nomes versionados; onze faltavam e duas substituem imagens antigas.
+A lista e o detalhe usam `preco_minimo`, `venda_avulsa` e `informacoes` da API.
+Componentes do executivo e espumantes sem opção ativa são informativos, sem inclusão
+avulsa. O carrinho revalida essa restrição e exclui esses produtos das recomendações.
+SP conserva seu catálogo e permanece com recomendações desativadas.
+
+Ver [ATUALIZACAO-LIVEMENU-BH.md](ATUALIZACAO-LIVEMENU-BH.md).

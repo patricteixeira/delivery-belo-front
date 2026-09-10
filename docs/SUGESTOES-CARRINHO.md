@@ -1,7 +1,6 @@
 # Sugestões contextuais no carrinho
 
-**Estado:** implementadas e validadas localmente em 09/09/2026 na branch
-`new/sugestoes-carrinho`, ainda sem publicação ou merge desta fatia.
+**Estado:** implementadas e consolidadas na `main` em 09/09/2026.
 
 **Escopo de implantação: BH.** SP está fora desta etapa por orientação do responsável
 em 09/09/2026. A seção exige explicitamente o slug `bh`, com teste que comprova sua
@@ -36,8 +35,8 @@ A curadoria favorece itens como Coca Cola, suco de laranja, brigadeiros, espress
 pão de queijo, sem fixar IDs ou preços. Dentro das alternativas, preserva uma ordem
 determinística. Não há sorteio, dependência nova ou chamada a serviço de recomendação.
 
-Produtos já no carrinho, fora do catálogo público atual ou com preço-base não
-positivo são excluídos. Álcool e itens identificados como opções/adicionais não são
+Produtos já no carrinho, fora do catálogo público atual, sem venda avulsa ou com
+preço-base não positivo são excluídos. Álcool e itens identificados como opções/adicionais não são
 oferecidos como complementos, mas fornecem contexto quando já estão no carrinho.
 Empório recebe combinações próprias.
 
@@ -79,15 +78,17 @@ disponível também em [CSV](evidencias-sugestoes/cobertura-bh.csv) e
 | BH — Aresti Sauvignon Blanc | Burrata da Casa R$ 69,00; água sem gás R$ 9,00; brigadeiros da casa R$ 9,00 |
 
 São valores do arquivo versionado, não uma consulta ao banco em execução ou garantia
-de preço futuro. A auditoria separada do LiveMenu não foi aplicada ao catálogo nesta
-fatia. O iFood foi usado como referência de interação, sem importar seus preços.
+de preço futuro. A atualização do LiveMenu foi aplicada antes da consolidação na
+main, incluindo fotos e restrições de venda. O iFood foi referência de interação,
+sem importar seus preços. Dos 151 registros, seis são informativos e não permitem
+venda avulsa; sua presença em carrinhos antigos também é coberta pela matriz.
 
 A fixture `src/testes/fixtures/catalogo-bh-publicado.json` preserva nomes,
 descrições, preços e fotos do arquivo de origem, com IDs sequenciais próprios para
 teste. Seu SHA-256 de origem é
-`497bcd1097a5165bab41abd5d44431e8b8aa32bde78b931c344725671b8758c8`.
-Ao atualizar o catálogo do backend, atualizar a fixture BH e executar novamente a
-auditoria; a fixture não é importada pelo código de aplicação.
+`d1973093b4edece28ceb96326e4f2c382465e805a030cfcfeeea917510caee2f`.
+Ao atualizar o catálogo do backend, executar `node scripts/atualizar-fixture-bh.mjs`
+e `node scripts/auditar-sugestoes-bh.mjs`; a fixture não é importada pelo código de aplicação.
 
 ## Inclusão e estados de falha
 
@@ -135,7 +136,7 @@ oferta antes da correção. O bloqueio de SP também teve falha confirmada antes
 condição de ativação.
 
 Há 11 testes básicos da seleção, 163 de cobertura/contexto (151 produtos e 12
-cenários), 164 do painel (151 produtos e 13 cenários, incluindo SP desativado) e
+cenários), 165 do painel (151 produtos e 14 cenários, incluindo SP desativado) e
 um novo teste de leitura sem cache, além da regressão existente. Casos do pedido
 inteiro incluem chá, vinho, empório, combos, adicionais, quantidade e todas as
 famílias principais já presentes.
@@ -152,15 +153,17 @@ npx playwright test e2e/cardapio-publico.spec.ts e2e/sugestoes-carrinho.spec.ts 
 O E2E usa o servidor de API falso e dados fixos, com verificações em celular, tablet
 retrato, tablet paisagem e desktop. Confere axe no carrinho preenchido e ausência de
 rolagem horizontal. Capturas de celular e desktop foram inspecionadas visualmente.
-Isso não representa integração desta fatia contra Django real, homologação humana
+Esses E2E usam API falsa. Separadamente, a atualização do LiveMenu conferiu por HTTP
+os 151 resumos e 151 detalhes no Django local real. Não houve homologação humana
 com leitor de tela ou validação de pagamento.
 
-Resultados locais: **668 testes Vitest em 49 arquivos**, lint, tipagem e build
-passaram. A auditoria dos 11.476 pares passou. O E2E cobre também um pedido com
+Resultados locais após atualizar o LiveMenu: **677 testes Vitest em 50 arquivos**,
+lint, tipagem e build passaram. A auditoria dos 11.476 pares passou. O E2E cobre também um pedido com
 comida, café e suco, além da inclusão, persistência e remoção de sugestões.
-A suíte administrativa completa de Playwright não foi repetida nesta fatia.
+A consolidação repete a suíte completa de Playwright; o registro histórico abaixo
+permanece para rastrear a intermitência anterior.
 
-A rodada Playwright de cardápio público e sugestões teve **39/40 execuções
+A rodada inicial de Playwright de cardápio público e sugestões teve **39/40 execuções
 aprovadas**. Os oito casos de sugestões (dois cenários em quatro viewports)
 passaram. O teste existente `preserva o carrinho depois de recarregar` falhou em
 tablet retrato: não encontrou Espresso e a tela mostrou carrinho vazio. A repetição
@@ -178,6 +181,18 @@ a Galinhada segue a combinação de refrigerante, suco e doce descrita acima.
 
 O checkout público segue indisponível, conforme D-008/D-016 do projeto; a seção está no
 carrinho atual e poderá ser reaproveitada na revisão final quando esse fluxo existir.
-Não foram alterados contratos do backend, catálogo, preços, fotos ou infraestrutura.
-As mudanças estão na branch local indicada acima; resultados locais não são prova
-de CI ou publicação.
+Na consolidação, a atualização do LiveMenu evoluiu o contrato público, o catálogo e
+as fotos de BH. Ver [ATUALIZACAO-LIVEMENU-BH.md](ATUALIZACAO-LIVEMENU-BH.md).
+A publicação na main é registrada separadamente do aceite operacional em produção.
+
+## Encerramento da validação local
+
+A rodada completa de E2E após as correções do LiveMenu foi interrompida em
+09/09/2026 para liberar a estação, após relato de travamentos pelo responsável.
+Ela não é contabilizada como aprovação completa. Testes unitários, lint, tipos,
+build e conferências de catálogo/imagens anteriores à interrupção passaram.
+A conclusão da regressão completa fica no GitHub Actions.
+
+Os testes e containers Belô iniciados nesta rodada foram encerrados. Vitest local
+passa a usar um worker sem paralelismo entre arquivos; vídeo Playwright fica no CI.
+Regras: [VALIDACAO-LOCAL.md](VALIDACAO-LOCAL.md).

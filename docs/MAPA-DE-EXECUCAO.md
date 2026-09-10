@@ -291,7 +291,7 @@ substituem esse aceite humano.
 
 ## Sugestões no carrinho — 09/09/2026
 
-**Estado:** implementadas localmente na branch `new/sugestoes-carrinho`.
+**Estado:** implementadas e consolidadas na `main`.
 
 A seção está ativada somente em BH; SP fica fora da implantação atual. Os 151
 produtos BH recebem três ofertas nos testes da seleção e do painel; 11.476 pares
@@ -302,7 +302,8 @@ completo em quatro viewports com API falsa.
 Rodada conjunta: 39/40 aprovados, incluindo todos os oito casos de sugestões. A
 recarga em tablet retrato falhou uma vez e passou 5/5 na repetição isolada sem
 mudanças; causa não confirmada.
-Publicação/CI desta fatia e integração com Django real não foram realizadas.
+A consolidação inclui a atualização do LiveMenu de BH. Foram conferidos 151 resumos
+e 151 detalhes no Django local real; esse aceite de leitura não cobre pagamentos.
 O checkout segue futuro. Ver [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
 
 ## Impressão Epson de 80 mm

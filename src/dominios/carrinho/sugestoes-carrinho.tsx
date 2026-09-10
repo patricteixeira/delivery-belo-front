@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState } from "react";
 import { FotoProduto } from "@/dominios/cardapio-publico/foto-produto";
+import { descreverPrecoProduto } from "@/dominios/cardapio-publico/apresentacao-produto";
 import type {
   CardapioPublico,
   InformacoesUnidade,
@@ -65,6 +66,11 @@ export function SugestoesCarrinho({
         return;
       }
       aoConferirProduto(atual);
+      if (atual.venda_avulsa === false) {
+        definirIndisponiveis((anteriores) => [...anteriores, produto.id]);
+        definirMensagem("Este item não está mais disponível para venda avulsa. Seu pedido foi preservado.");
+        return;
+      }
       if (atual.grupos_adicionais.length > 0) {
         definirComOpcoes((anteriores) => [...anteriores, produto.id]);
         definirMensagem(`${atual.nome} tem opções. Abra o produto para escolher antes de adicionar.`);
@@ -126,7 +132,7 @@ export function SugestoesCarrinho({
                     <Link href={`/${slugUnidade}/produto/${produto.id}`}>{produto.nome}</Link>
                   </h3>
                   <p className="publico-sugestao-preco">
-                    {formatarReais(paraCentavos(produto.preco))}
+                    {descreverPrecoProduto(produto)}
                   </p>
                   {temOpcoes ? (
                     <Link className="publico-sugestao-acao"

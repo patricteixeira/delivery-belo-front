@@ -43,6 +43,9 @@ jobs:
       - name: Executar testes locais
         run: npm test
 
+      - name: Conferir fotos do cardápio de BH
+        run: node scripts/verificar-fotos-bh.mjs
+
       - name: Construir para produção
         run: npm run build
 

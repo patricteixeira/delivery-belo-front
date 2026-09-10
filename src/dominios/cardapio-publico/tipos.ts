@@ -1,5 +1,6 @@
 // O contrato público não expõe `ativo`, `disponivel` nem `categoria_id`: o backend
-// já filtra o que não pode ser comprado antes de publicar.
+// filtra itens ocultos/indisponíveis. Componentes informativos publicados usam
+// `venda_avulsa: false` para impedir compra independente.
 
 export interface AdicionalPublico {
   id: number;
@@ -22,6 +23,9 @@ export interface ProdutoResumoPublico {
   preco: string;
   chave_foto: string;
   ordem: number;
+  preco_minimo?: string | null;
+  venda_avulsa?: boolean;
+  informacoes?: Record<string, string>;
 }
 
 export interface CategoriaPublica {
@@ -50,6 +54,9 @@ export interface ProdutoDetalhePublico {
     nome: string;
   };
   grupos_adicionais: GrupoAdicionalPublico[];
+  preco_minimo?: string | null;
+  venda_avulsa?: boolean;
+  informacoes?: Record<string, string>;
 }
 
 export interface HorarioFuncionamentoPublico {

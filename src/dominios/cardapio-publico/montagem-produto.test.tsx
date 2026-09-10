@@ -88,6 +88,17 @@ describe("montagem do produto", () => {
     localStorage.clear();
   });
 
+  it("exige opções para base zero e cobra a montagem escolhida", async () => {
+    renderizar({ ...BOWL, preco: "0.00", preco_minimo: "7.00" });
+    expect(screen.getByRole("button", { name: /Escolha as opções/ })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /0,00/ })).toBeNull();
+    await usuario.click(screen.getByRole("checkbox", { name: /Frango/ }));
+    const adicionar = screen.getByRole("button", { name: /Adicionar ao pedido/ });
+    expect(adicionar).toHaveTextContent("8,00");
+    await usuario.click(adicionar);
+    expect(screen.getByText("itens: 1 subtotal: 800")).toBeVisible();
+  });
+
   it("impede adicionar enquanto o grupo obrigatório não está satisfeito", () => {
     renderizar(BOWL);
 

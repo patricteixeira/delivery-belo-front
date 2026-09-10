@@ -1,0 +1,113 @@
+{
+  "unidade": "bh",
+  "sha256_fonte": "fb010b2bdaff1fd02f22965e0acad1ba2a80cbea09eca081a17cd0b0c8fcf3a7",
+  "sha256_catalogo": "d1973093b4edece28ceb96326e4f2c382465e805a030cfcfeeea917510caee2f",
+  "sp_preservado": true,
+  "alteracoes_textuais": [
+    {
+      "produto": "Burrata da Casa",
+      "campo": "descricao",
+      "anterior": "Burrata com figos caramelizados no mel e ervas, pistaches e cesta de pães quentinhos",
+      "atual": "Burrata gratinada com passata de tomate, castanha de caju e pesto. Servida com pães quentinhos."
+    },
+    {
+      "produto": "Salada Especial Com Hamburguer Falafel",
+      "campo": "nome",
+      "anterior": "Salada Espcial Com Hamburguer Falafel",
+      "atual": "Salada Especial Com Hamburguer Falafel"
+    }
+  ],
+  "fotos": [
+    {
+      "produto": "Brunch Da Chef",
+      "chave_foto": "bh/brunch-da-chef-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/96e67fd0-a657-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "7019c514f59d7b60c853b9fb2a74755c079c0e3b223385a88bbf8449880acfda",
+      "bytes": 67530
+    },
+    {
+      "produto": "Croissant Misto",
+      "chave_foto": "bh/croissant-misto-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/34230840-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "cf66ca35d50ee80197a4ebf01e49b08a9c211fe059527bdd81b097e184659063",
+      "bytes": 28016
+    },
+    {
+      "produto": "Croissant Com Queijo Tostado e Mel",
+      "chave_foto": "bh/croissant-com-queijo-tostado-e-mel-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/44247990-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "d58f6f47ec969e0dd67c811057d5a3b9b247f604d5ea9adfaebcc4f5715643f8",
+      "bytes": 47952
+    },
+    {
+      "produto": "Croqueta de Fraldinha com Queijo",
+      "chave_foto": "bh/croqueta-de-fraldinha-com-queijo-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/1a9d10f0-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "42650fd87054dfd82d55e78709ea4a43a5e2f251ac6bfb06a974f8e4569a734e",
+      "bytes": 49226
+    },
+    {
+      "produto": "Burrata da Casa",
+      "chave_foto": "bh/burrata-da-casa-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/42c10250-a863-11f1-9bbf-55e1446656fd.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "52ddbc3fa7b9d0fb419578a6002b134c98203f63b537a10b82fc8ec274720f0c",
+      "bytes": 91740
+    },
+    {
+      "produto": "Steak Tarttare com Pão Tostado",
+      "chave_foto": "bh/steak-tarttare-com-pao-tostado-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/24d4e160-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "b991967ce3ee23c0180d4b74b3b5b4cd276f362af86a3bad6b2baee4adc07f70",
+      "bytes": 65890
+    },
+    {
+      "produto": "Bowl Jaonês",
+      "chave_foto": "bh/bowl-jaones-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/0b9e1b80-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "219174a544084ea0ad6c766b4a11e9c65d985d27741a32aa5aa122a39f7361e7",
+      "bytes": 89414
+    },
+    {
+      "produto": "Galinhada Belô",
+      "chave_foto": "bh/galinhada-belo-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/fa589170-a657-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "3721db129cbf7246e013163932b5ef91f890146099442eb377194dcbf54553e7",
+      "bytes": 113502
+    },
+    {
+      "produto": "Pirarucu Belô",
+      "chave_foto": "bh/pirarucu-belo-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/e3898750-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "fc0685cc37045604337f8e6c4b7df19c7428a3d1338f3a1ccf22729f3505612c",
+      "bytes": 51914
+    },
+    {
+      "produto": "Risoto Pomodoro Al Mare",
+      "chave_foto": "bh/risoto-pomodoro-al-mare-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/c2866830-a657-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "873910a33fbdd0002ddb37658b0d86771c46c3805cebe42d23df4973223c0b87",
+      "bytes": 46126
+    },
+    {
+      "produto": "Belo Fit",
+      "chave_foto": "bh/belo-fit-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/271ba7a0-a659-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "f3a23de41891812891f3aece6c96b83c118b170890128d3ca6291ee3a355f8d6",
+      "bytes": 52168
+    },
+    {
+      "produto": "Salada Especial Com Hamburguer Falafel",
+      "chave_foto": "bh/salada-especial-com-hamburguer-falafel-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/e9facf50-a657-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "bb1739a1bd4bf0832e9b84255dd660b895c138277d5b306365e95dd36500ef0c",
+      "bytes": 67858
+    },
+    {
+      "produto": "Creme Brulée De Doce De Leite",
+      "chave_foto": "bh/creme-brulee-de-doce-de-leite-20260909.webp",
+      "url": "https://static.tagme.com.br/pubimg/thumbs/MenuItem/ad6614f0-a657-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(70):format(webp)",
+      "sha256": "5592d08afe72770465b8ee9ac5e56ac048e3c8f79ad8fee1acd377f9473620c7",
+      "bytes": 64966
+    }
+  ]
+}

@@ -40,7 +40,7 @@ export function conferirLinhas(
   return linhas.map((linha) => {
     const produto = produtos.get(linha.produto_id);
 
-    if (!produto) {
+    if (!produto || produto.venda_avulsa === false) {
       const divergencias: Divergencia[] = ["produto_indisponivel"];
 
       if (linha.adicionais_ids.length > 0) {

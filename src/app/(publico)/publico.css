@@ -308,6 +308,20 @@
   font-weight: 600;
 }
 
+.publico-ficha-produto {
+  margin-block: 1rem;
+}
+
+.publico-ficha-produto > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 1fr) 2fr;
+  gap: 1rem;
+  padding-block: .35rem;
+}
+
+.publico-ficha-produto dt { font-weight: 600; }
+.publico-ficha-produto dd { margin: 0; overflow-wrap: anywhere; }
+
 .publico-montagem-campos {
   display: grid;
   gap: 0.35rem;

@@ -141,6 +141,7 @@ export function sugerirComplementos(
       return indice < 0 ? PREFERIDOS[familia].length : indice;
     };
     return produtos.filter((item) => item.familia === familia &&
+      item.produto.venda_avulsa !== false &&
       !escolhidos.has(item.produto.id) && paraCentavos(item.produto.preco) > 0)
       .sort((primeiro, segundo) =>
         prioridade(primeiro.produto.nome) - prioridade(segundo.produto.nome) ||

@@ -9,11 +9,15 @@ estão em [`docs/TIPOGRAFIA.md`](docs/TIPOGRAFIA.md).
 
 ## Site público
 
-Em **9 de setembro de 2026**, a branch local `new/sugestoes-carrinho` acrescenta até
+Em **9 de setembro de 2026**, a entrega consolidada na `main` acrescenta até
 três complementos contextuais no carrinho de **BH**, conferindo preço e expediente
 antes de incluir. Há cobertura dos 151 produtos BH e de 11.476 combinações de dois
 itens. SP está fora da implantação atual e não exibe a seção. Regras, evidências e
 limites: [SUGESTOES-CARRINHO.md](docs/SUGESTOES-CARRINHO.md).
+
+O cardápio de BH também foi atualizado com o LiveMenu: 13 fotos baixadas, textos
+corrigidos, volumes e fichas, preços mínimos e bloqueio de venda avulsa. Evidências:
+[ATUALIZACAO-LIVEMENU-BH.md](docs/ATUALIZACAO-LIVEMENU-BH.md).
 
 Em **16 de agosto de 2026** entrou o primeiro incremento voltado ao cliente final:
 
@@ -265,3 +269,5 @@ Comece pelo [`docs/README.md`](docs/README.md). O mapa executável está em
 - Manter a unidade explícita em rota, chave de consulta e chamada administrativa.
 - Atualizar código, testes, documentação e README na mesma mudança.
 - Não criar capacidade futura, estado global ou dependência sem necessidade observável.
+
+Validação na estação compartilhada: [limites de recursos e CI](docs/VALIDACAO-LOCAL.md).

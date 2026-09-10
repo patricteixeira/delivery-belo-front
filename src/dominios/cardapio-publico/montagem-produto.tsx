@@ -57,6 +57,7 @@ export function MontagemProduto({
   }
 
   function confirmar() {
+    if (produto.venda_avulsa === false || impedimentos.length > 0) return;
     adicionar({
       produto_id: produto.id,
       quantidade: Math.max(quantidade, 1),
@@ -76,6 +77,10 @@ export function MontagemProduto({
     definirSelecionados([]);
     definirQuantidade(1);
     definirObservacao("");
+  }
+
+  if (produto.venda_avulsa === false) {
+    return <p className="publico-nota">{produto.informacoes?.observacao_venda || "Sem opção disponível"}</p>;
   }
 
   return (
@@ -126,7 +131,7 @@ export function MontagemProduto({
         onClick={confirmar}
         type="button"
       >
-        Adicionar ao pedido · {formatarReais(totalEmCentavos)}
+        Adicionar ao pedido · {totalEmCentavos === 0 && pendencias.length > 0 ? "Escolha as opções" : formatarReais(totalEmCentavos)}
       </button>
     </div>
   );

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { FotoProduto } from "@/dominios/cardapio-publico/foto-produto";
 import type { CategoriaPublica } from "@/dominios/cardapio-publico/tipos";
-import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
+import { descreverPrecoProduto } from "@/dominios/cardapio-publico/apresentacao-produto";
 
 interface PropriedadesListaCardapio {
   slugUnidade: string;
@@ -23,6 +23,7 @@ export function ListaCardapio({ slugUnidade, categorias }: PropriedadesListaCard
     <div className="publico-cardapio">
       {categorias.map((categoria) => (
         <section key={categoria.id} aria-labelledby={`categoria-${categoria.id}`}>
+          {categoria.produtos[0]?.informacoes?.secao ? <p className="publico-categoria-etiqueta">{categoria.produtos[0].informacoes.secao}</p> : null}
           <h2 className="publico-categoria" id={`categoria-${categoria.id}`}>
             {categoria.nome}
           </h2>
@@ -36,14 +37,15 @@ export function ListaCardapio({ slugUnidade, categorias }: PropriedadesListaCard
                   <div className="publico-produto-texto">
                     <h3>{produto.nome}</h3>
                     <p>{produto.descricao}</p>
+                    {produto.informacoes?.volume ? <p className="publico-nota">{produto.informacoes.volume}</p> : null}
                     <p className="publico-preco">
-                      {formatarReais(paraCentavos(produto.preco))}
+                      {descreverPrecoProduto(produto)}
                     </p>
                     <Link
                       className="publico-abrir-produto"
                       href={`/${slugUnidade}/produto/${produto.id}`}
                     >
-                      Montar {produto.nome}
+                      {produto.venda_avulsa === false ? "Ver" : "Montar"} {produto.nome}
                     </Link>
                   </div>
                 </article>

@@ -7,7 +7,7 @@ import { PainelCarrinho } from "@/dominios/carrinho/painel-carrinho";
 import { ProvedorCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { CARDAPIO_SUGESTOES, linhaDoProduto } from "@/testes/fixtures/sugestoes";
 import { servidor } from "@/testes/msw/servidor";
-import catalogoBH from "@/testes/fixtures/catalogo-bh-publicado.json";
+import { catalogoBH } from "@/testes/fixtures/catalogo-bh";
 
 const ORIGEM = "http://127.0.0.1:8000/api/unidades/bh";
 const COCA = { ...CARDAPIO_SUGESTOES.categorias[1]!.produtos[0]!, categoria: { id: 2, nome: "Softs / Cervejas" }, grupos_adicionais: [] };
@@ -121,6 +121,14 @@ describe("sugestões no carrinho", () => {
     tela.rerender(<ProvedorCarrinho slugUnidade="bh"><PainelCarrinho cardapio={novo} abertoAgora /></ProvedorCarrinho>);
     expect(screen.getByTestId("subtotal")).toHaveTextContent("76,00");
     expect(screen.getByText(/Agora custa/)).toHaveTextContent("12,00");
+  });
+  it("preserva o pedido quando a consulta atual desautoriza venda avulsa", async () => {
+    servidor.use(http.get(`${ORIGEM}/produtos/2/`, () => HttpResponse.json({ ...COCA, venda_avulsa: false, preco_minimo: null })));
+    renderizar();
+    await usuario.click(screen.getByRole("button", { name: "Adicionar Coca Cola" }));
+    expect(await screen.findByText(/não está mais disponível para venda avulsa/i)).toBeInTheDocument();
+    expect(screen.getByTestId("subtotal")).toHaveTextContent("76,00");
+    expect(screen.queryByRole("button", { name: "Adicionar Coca Cola" })).toBeNull();
   });
 
   it.each(catalogoBH.cardapio.categorias.flatMap((categoria) => categoria.produtos))(
