@@ -5,6 +5,12 @@ const ROTAS_PUBLICAS = ["/", "/bh", "/bh/produto/20", "/bh/carrinho"];
 
 test.describe("compra pública até o carrinho", () => {
   test("edita montagem no carrinho, mantém acessibilidade e persiste após recarregar", async ({ page }) => {
+    // Leituras do navegador usam a mesma API de teste que já atende o SSR.
+    await page.route("http://127.0.0.1:8000/api/unidades/bh/**", async (rota) => {
+      const url = new URL(rota.request().url());
+      const resposta = await rota.fetch({ url: `http://127.0.0.1:${process.env.PORTA_API_FALSA ?? "8100"}${url.pathname}${url.search}` });
+      await rota.fulfill({ response: resposta });
+    });
     await page.goto("/bh/produto/20");
     await page.getByRole("checkbox", { name: /Frango/ }).check();
     await page.getByRole("button", { name: /adicionar ao pedido/i }).click();

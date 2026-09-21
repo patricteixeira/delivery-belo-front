@@ -36,8 +36,8 @@ test("sugere complementos, inclui explicitamente, persiste e permite remover", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: informacoesTeste.outputPath("sugestoes.png"), fullPage: true });
   await sugestoes.getByRole("button", { name: "Adicionar Suco de laranja" }).click();
-  await expect(page.getByRole("status")).toContainText("Adicionado ao pedido: Suco de laranja.");
-  await expect(page.getByRole("status")).toBeFocused();
+  await expect(sugestoes.getByRole("status")).toContainText("Adicionado ao pedido: Suco de laranja.");
+  await expect(sugestoes.getByRole("status")).toBeFocused();
   await expect(page.getByTestId("subtotal")).toContainText("48,00");
   await expect(sugestoes.getByRole("button", { name: "Adicionar Suco de laranja" })).toHaveCount(0);
   await page.reload();
