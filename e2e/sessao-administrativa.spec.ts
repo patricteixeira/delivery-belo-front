@@ -403,7 +403,10 @@ async function simularCardapioAdministrativo(page: Page) {
           const corpoFoto = requisicao.postDataBuffer()!;
           expect(corpoFoto.toString("latin1")).toContain('name="chave_foto_atual"');
           expect(corpoFoto.toString("latin1")).toContain(produto.chave_foto);
-          expect(corpoFoto.includes(await readFile("public/cardapio/bh/coadinho_especial_belo.webp"))).toBe(true);
+          // O protocolo do Chromium omite os bytes de arquivos no postData.
+          // Conferimos o contrato multipart; os bytes são validados no backend.
+          expect(corpoFoto.toString("latin1")).toContain('name="foto"; filename="coadinho_especial_belo.webp"');
+          expect(corpoFoto.toString("latin1")).toContain("Content-Type: image/webp");
           produto.chave_foto = `envios/bh/${"c".repeat(32)}.webp`;
         } else if (requisicao.method() === "DELETE") {
           expect(requisicao.postDataJSON()).toEqual({ chave_foto_atual: produto.chave_foto });
@@ -910,6 +913,8 @@ test("envia foto pelo painel, confere imagem após recarga e remove com confirma
   await page.getByRole("button", { name: "Foto de Espresso" }).click();
   await page.getByLabel("Escolher foto").setInputFiles("public/cardapio/bh/coadinho_especial_belo.webp");
   await expect(page.getByRole("img", { name: "Prévia da nova foto de Espresso" })).toBeVisible();
+  await expect.poll(() => page.getByRole("img", { name: "Prévia da nova foto de Espresso" })
+    .evaluate((imagem: HTMLImageElement) => imagem.naturalWidth)).toBeGreaterThan(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.getByRole("button", { name: "Salvar foto" }).click();
