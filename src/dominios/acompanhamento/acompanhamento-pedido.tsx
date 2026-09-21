@@ -17,6 +17,11 @@ const pagamentos = {
 const falhaConsulta = "Não foi possível atualizar. Os dados exibidos são da última consulta bem-sucedida. Tente novamente.";
 const semConexao = "Você está sem conexão. A consulta será retomada quando a conexão voltar.";
 
+function paginaVisivel() {
+  // Ler novamente após cada await: o documento pode mudar de estado durante a consulta.
+  return document.visibilityState === "visible";
+}
+
 export function AcompanhamentoPedido({ codigoPublico }: { codigoPublico: string }) {
   return <ConsultaPedido key={codigoPublico} codigoPublico={codigoPublico} />;
 }
@@ -46,7 +51,7 @@ function ConsultaPedido({ codigoPublico }: { codigoPublico: string }) {
       if (!navigator.onLine) {
         definirProblema(semConexao); definirConsultando(false); return;
       }
-      if (document.visibilityState === "hidden") return;
+      if (!paginaVisivel()) return;
       const controle = new AbortController();
       requisicao = controle;
       let expirou = false;
@@ -71,7 +76,7 @@ function ConsultaPedido({ codigoPublico }: { codigoPublico: string }) {
         clearTimeout(limite);
         if (ativo && requisicao === controle && (!controle.signal.aborted || expirou)) {
           requisicao = null; definirConsultando(false);
-          if (!encerrado && navigator.onLine && document.visibilityState !== "hidden") {
+          if (!encerrado && navigator.onLine && paginaVisivel()) {
             proxima = setTimeout(() => void consultar(), intervalo);
           }
         }
@@ -79,7 +84,7 @@ function ConsultaPedido({ codigoPublico }: { codigoPublico: string }) {
     }
 
     function mudarVisibilidade() {
-      if (document.visibilityState === "hidden") { suspender(); definirConsultando(false); }
+      if (!paginaVisivel()) { suspender(); definirConsultando(false); }
       else void consultar();
     }
     function desconectar() {
