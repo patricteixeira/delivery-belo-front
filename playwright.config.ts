@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const porta = Number(process.env.PORTA_E2E ?? "3100");
 const origemLocal = `http://127.0.0.1:${porta}`;
 const origemApiTestes = "http://127.0.0.1:8000";
+const usarBuildProducao = process.env.E2E_PRODUCAO === "1";
 
 // As rotas públicas são renderizadas no servidor do Next; `page.route` não alcança
 // essas requisições. Por isso os componentes de servidor apontam para uma API falsa
@@ -71,7 +72,7 @@ export default defineConfig({
       timeout: 30_000,
     },
     {
-      command: `npm run dev -- --hostname 127.0.0.1 --port ${porta}`,
+      command: `npm run ${usarBuildProducao ? "start" : "dev"} -- --hostname 127.0.0.1 --port ${porta}`,
       url: origemLocal,
       env: {
         NEXT_PUBLIC_ORIGEM_API: origemApiTestes,

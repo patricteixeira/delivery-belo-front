@@ -34,7 +34,8 @@ test("acompanha estados de BH, preserva privacidade e continua após recarregar"
   const resposta = await page.goto(caminho);
   expect(resposta?.headers()["referrer-policy"]).toBe("no-referrer");
   expect(resposta?.headers()["x-robots-tag"]).toContain("noindex");
-  expect(resposta?.headers()["cache-control"]).toContain("no-store");
+  // Next dev exige revalidação, mas só a build dinâmica usa no-store no HTML.
+  expect(resposta?.headers()["cache-control"]).toContain(process.env.E2E_PRODUCAO === "1" ? "no-store" : "no-cache");
   await expect(page.getByRole("heading", { name: "Pedido BH-001" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Pedido confirmado");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -58,13 +59,14 @@ test("recupera falha de consulta, retira pedido indisponível e não ativa SP", 
   const estado = { situacao: "confirmado", status: 503 };
   const requisicoes = await simularConsulta(page, estado);
   await page.goto(caminho);
-  await expect(page.getByRole("alert")).toContainText("Não foi possível consultar seu pedido");
+  const acompanhamento = page.getByRole("region", { name: "Acompanhamento do pedido" });
+  await expect(acompanhamento.getByRole("alert")).toContainText("Não foi possível consultar seu pedido");
   estado.status = 200;
   await page.getByRole("button", { name: "Atualizar pedido" }).click();
   await expect(page.getByRole("status")).toHaveText("Pedido confirmado");
   estado.status = 404;
   await page.getByRole("button", { name: "Atualizar pedido" }).click();
-  await expect(page.getByRole("alert")).toContainText("Pedido não encontrado");
+  await expect(acompanhamento.getByRole("alert")).toContainText("Pedido não encontrado");
   await expect(page.getByRole("heading", { name: "Pedido BH-001" })).toHaveCount(0);
   const quantidade = requisicoes.length;
   await page.goto(`/sp/pedido/${codigo}`);

@@ -51,6 +51,13 @@ jobs:
 
       - name: Construir para produção
         run: npm run build
+        env:
+          NEXT_PUBLIC_ORIGEM_API: "http://127.0.0.1:8000"
+
+      - name: Conferir acompanhamento na build de produção
+        run: npm run test:e2e -- e2e/acompanhamento.spec.ts --project chromium-desktop
+        env:
+          E2E_PRODUCAO: "1"
 
       - name: Executar testes ponta a ponta
         run: npm run test:e2e

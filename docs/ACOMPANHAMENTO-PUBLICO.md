@@ -45,5 +45,11 @@ logs de frontend, API e proxy. Não encaminhar esses links para ferramentas de a
 Testes focados cobrem contrato, estados, isolamento da página, falhas, timeout,
 desmontagem, visibilidade, reconexão e metadados. Os cenários Playwright usam API
 simulada e verificam navegador, acessibilidade, cabeçalhos e recarga em quatro telas.
+O CI também executa os dois cenários em desktop contra `next start`, depois da
+build, para conferir `Cache-Control: no-store` no HTML de produção. No servidor
+de desenvolvimento, o Next usa `no-cache, must-revalidate`; as requisições de dados
+continuam `no-store` nos dois ambientes. Esse modo usa `E2E_PRODUCAO=1` e só roda no
+GitHub nesta entrega.
+
 O backend testa a leitura real com banco separadamente. O aceite integrado do
 checkout ao acompanhamento depende da implementação do checkout e do gateway real.
