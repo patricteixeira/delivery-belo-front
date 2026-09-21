@@ -375,3 +375,16 @@ preços dos adicionais, indisponibilidade e limites atuais de seleção.
 SP continua sem edição e sem recomendações. O checkout público continua indisponível;
 nenhum pedido ou pagamento real é criado por esta entrega. A integração do provedor
 real e a homologação operacional continuam pendentes das decisões responsáveis.
+
+## D-FE-031 — Envio de fotos pelo painel de BH
+
+Em 21/09/2026, a continuidade autorizada inclui selecionar uma foto, conferir a
+prévia, salvar e remover com confirmação. A interface só atualiza a chave após
+resposta positiva da API. Erros mantêm o rascunho; conflito exige conferir o catálogo
+atual. Sessão expirada retorna ao login. O endpoint administrativo exige gestor e
+CSRF; o cliente HTTP passa FormData ao navegador sem impor Content-Type JSON.
+
+JPEG, PNG e WebP têm limite de 5 MiB e 16 megapixels no servidor, que gera WebP de
+até 2048 px e remove metadados. Chaves `envios/bh/{uuid}.webp` são servidas pela API;
+as fotos originais continuam na base estática existente. SP não oferece upload.
+A implantação requer aplicar a migração do backend e persistir a pasta de fotos.

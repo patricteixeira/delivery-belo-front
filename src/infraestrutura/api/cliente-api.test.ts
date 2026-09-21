@@ -7,6 +7,23 @@ import { servidor } from "@/testes/msw/servidor";
 const origemApi = "https://api.belo.test";
 
 describe("cliente da API", () => {
+  it("envia arquivo multipart com CSRF sem impor content-type JSON", async () => {
+    document.cookie = "csrftoken=token-foto; path=/";
+    const corpo = new FormData();
+    const arquivo = new File(["conteudo"], "foto.png", { type: "image/png" });
+    corpo.set("foto", arquivo);
+    corpo.set("chave_foto_atual", "antiga.webp");
+    const cliente = criarClienteApi({ origem: origemApi, buscar: async (_url, opcoes) => {
+      const cabecalhos = new Headers(opcoes?.headers);
+      expect(cabecalhos.has("Content-Type")).toBe(false);
+      expect(cabecalhos.get("X-CSRFToken")).toBe("token-foto");
+      expect(opcoes?.credentials).toBe("include");
+      expect(opcoes?.body).toBe(corpo);
+      expect((opcoes?.body as FormData).get("foto")).toBe(arquivo);
+      return HttpResponse.json({ chave_foto: "nova.webp" });
+    } });
+    await expect(cliente.solicitar("/api/foto/", { metodo: "POST", corpo })).resolves.toEqual({ chave_foto: "nova.webp" });
+  });
   it("envia credenciais em leituras sem acrescentar CSRF", async () => {
     servidor.use(
       http.get(`${origemApi}/api/saude/`, ({ request }) => {

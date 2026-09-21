@@ -1,3 +1,5 @@
+import { obterOrigemApi } from "@/infraestrutura/ambiente/origem-api";
+
 /**
  * Seam entre a chave devolvida pelo backend e a URL pública da imagem.
  *
@@ -11,6 +13,11 @@ export function resolverUrlFoto(
 ): string {
   const chave = chaveFoto.trim().replace(/^\/+/, "");
   const raiz = base?.trim().replace(/\/+$/, "") ?? "";
+
+  if (chave.startsWith("envios/")) {
+    const partes = /^envios\/(bh)\/([a-f0-9]{32}\.webp)$/.exec(chave);
+    return partes ? new URL(`/api/unidades/${partes[1]}/fotos/${partes[2]}`, obterOrigemApi()).href : "";
+  }
 
   if (!chave || !raiz) {
     return "";

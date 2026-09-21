@@ -108,8 +108,9 @@ export function criarClienteApi({
 
       const metodo = opcoes.metodo ?? "GET";
       const cabecalhos = new Headers({ Accept: "application/json" });
+      const multipart = opcoes.corpo instanceof FormData;
 
-      if (opcoes.corpo !== undefined) {
+      if (opcoes.corpo !== undefined && !multipart) {
         cabecalhos.set("Content-Type", "application/json");
       }
 
@@ -131,7 +132,7 @@ export function criarClienteApi({
         method: metodo,
         headers: cabecalhos,
         body:
-          opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
+          multipart ? opcoes.corpo as FormData : opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
         credentials: "include",
         signal: opcoes.sinal,
       });

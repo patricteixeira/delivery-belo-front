@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page, type Route } from "@playwright/test";
 
 import type { CardapioAdministrativo } from "@/dominios/cardapio/tipos";
@@ -392,6 +393,23 @@ async function simularCardapioAdministrativo(page: Page) {
         caminho === "/api/administracao/unidades/bh/cardapio/"
       ) {
         await route.fulfill({ status: 200, headers: cabecalhosCors, json: cardapio });
+        return;
+      }
+
+      if (caminho === "/api/administracao/unidades/bh/produtos/10/foto/") {
+        const produto = cardapio.categorias[0]!.produtos[0]!;
+        if (requisicao.method() === "POST") {
+          expect(requisicao.headers()["content-type"]).toContain("multipart/form-data; boundary=");
+          const corpoFoto = requisicao.postDataBuffer()!;
+          expect(corpoFoto.toString("latin1")).toContain('name="chave_foto_atual"');
+          expect(corpoFoto.toString("latin1")).toContain(produto.chave_foto);
+          expect(corpoFoto.includes(await readFile("public/cardapio/bh/coadinho_especial_belo.webp"))).toBe(true);
+          produto.chave_foto = `envios/bh/${"c".repeat(32)}.webp`;
+        } else if (requisicao.method() === "DELETE") {
+          expect(requisicao.postDataJSON()).toEqual({ chave_foto_atual: produto.chave_foto });
+          produto.chave_foto = "";
+        }
+        await route.fulfill({ status: 200, headers: cabecalhosCors, json: produto });
         return;
       }
 
@@ -879,4 +897,33 @@ test("administra o cardápio completo sem perder acessibilidade ou contexto", as
   );
   expect(resultadoAcessibilidadeFinal.violations).toEqual([]);
   expect(possuiRolagemHorizontalFinal).toBe(false);
+});
+
+test("envia foto pelo painel, confere imagem após recarga e remove com confirmação", async ({ page, context }) => {
+  await context.addCookies([{ name: "csrftoken", value: "token-rotacionado", domain: "127.0.0.1", path: "/", sameSite: "Lax" }]);
+  await simularApiAutenticacao(page, { autenticadoInicialmente: true });
+  await simularCardapioAdministrativo(page);
+  await page.route(`${origemApi}/api/unidades/bh/fotos/**`, async (rota) => {
+    await rota.fulfill({ status: 200, contentType: "image/webp", body: await readFile("public/cardapio/bh/coadinho_especial_belo.webp") });
+  });
+  await page.goto("/administracao/bh/cardapio");
+  await page.getByRole("button", { name: "Foto de Espresso" }).click();
+  await page.getByLabel("Escolher foto").setInputFiles("public/cardapio/bh/coadinho_especial_belo.webp");
+  await expect(page.getByRole("img", { name: "Prévia da nova foto de Espresso" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByRole("button", { name: "Salvar foto" }).click();
+  await expect(page.getByText("Foto atualizada.")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Foto de Espresso" }).click();
+  const atual = page.getByRole("img", { name: "Foto atual de Espresso" });
+  await expect(atual).toHaveAttribute("src", /\/api\/unidades\/bh\/fotos\//);
+  await expect.poll(() => atual.evaluate((imagem: HTMLImageElement) => imagem.naturalWidth)).toBeGreaterThan(0);
+  await page.getByRole("button", { name: "Remover foto" }).click();
+  await expect(atual).toBeVisible();
+  await page.getByRole("button", { name: "Confirmar remoção" }).click();
+  await expect(page.getByText("Foto removida.")).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Foto de Espresso" }).click();
+  await expect(page.getByText("Produto sem foto.")).toBeVisible();
 });

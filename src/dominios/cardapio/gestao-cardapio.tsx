@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { apiCardapio } from "@/dominios/cardapio/api-cardapio";
+import { FotoProdutoAdministrativa } from "@/dominios/cardapio/foto-produto-administrativa";
 import {
   filtrarCategoriasCardapio,
   normalizarValorMonetario,
@@ -931,6 +932,16 @@ export function GestaoCardapio() {
                           />
                         </div>
                       </div>
+
+                      <FotoProdutoAdministrativa slugUnidade={unidade.slug} produto={produto}
+                        aoExpirarSessao={redirecionarSessaoExpirada}
+                        aoSalvar={(chave) => {
+                          clienteConsultas.setQueryData<CardapioAdministrativo>(chaveConsulta, (anterior) => anterior ? {
+                            ...anterior, categorias: anterior.categorias.map((categoriaAtual) => ({
+                              ...categoriaAtual, produtos: categoriaAtual.produtos.map((item) => item.id === produto.id ? { ...item, chave_foto: chave } : item),
+                            })),
+                          } : anterior);
+                        }} />
 
                       {produto.grupos_adicionais.map((grupo) => (
                         <section className="grupo-cardapio" key={grupo.id}>

@@ -101,6 +101,13 @@ function renderizarGestao(papel: PapelUnidade = "gerente_unidade") {
 }
 
 describe("gestão administrativa do cardápio", () => {
+  it("oferece edição de foto por produto na gestão de BH", async () => {
+    servidor.use(http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)));
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Foto de Espresso" }));
+    expect(screen.getByLabelText("Escolher foto")).toHaveAttribute("type", "file");
+  });
+
   beforeEach(() => {
     substitutos.substituirRota.mockReset();
     process.env.NEXT_PUBLIC_ORIGEM_API = origemApi;
