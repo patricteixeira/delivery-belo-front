@@ -7,6 +7,9 @@ disponível, próximo marco e capacidade futura.
 
 ## Ordem de leitura
 
+Acompanhamento público de BH: [ACOMPANHAMENTO-PUBLICO.md](ACOMPANHAMENTO-PUBLICO.md),
+com estados reais, leitura por código e atualização automática controlada.
+
 Sugestões no carrinho: [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md), implementadas
 e validadas localmente na branch `new/sugestoes-carrinho` em 09/09/2026.
 

@@ -9,6 +9,11 @@ estão em [`docs/TIPOGRAFIA.md`](docs/TIPOGRAFIA.md).
 
 ## Site público
 
+Em **21 de setembro de 2026**, BH recebe acompanhamento de pedidos existentes em
+`/bh/pedido/{codigo_publico}`, com estados reais, recuperação de falhas e atualização
+automática controlada. Checkout e envio do link permanecem pendentes.
+[Contrato e limites](docs/ACOMPANHAMENTO-PUBLICO.md).
+
 Em **9 de setembro de 2026**, a entrega consolidada na `main` acrescenta até
 três complementos contextuais no carrinho de **BH**, conferindo preço e expediente
 antes de incluir. Há cobertura dos 151 produtos BH e de 11.476 combinações de dois
@@ -32,9 +37,9 @@ Em **16 de agosto de 2026** entrou o primeiro incremento voltado ao cliente fina
 quando navegado a partir do cardápio e como página inteira em acesso direto ou recarga —
 a URL é a mesma nos dois casos.
 
-O site é celular-first, renderizado no servidor para leitura pública anônima, e o
-carrinho é a única ilha cliente. Consome apenas contratos já publicados; **nenhuma rota
-nova foi criada no backend**.
+O incremento inicial foi renderizado no servidor para leitura pública anônima, com
+o carrinho como ilha cliente. O acompanhamento acrescenta uma consulta no navegador
+e uma variante da API que confere a unidade do pedido.
 
 **Para deliberadamente antes do checkout.** O gateway de Pix continua indefinido com a
 cliente, e a D-008 proíbe publicar a rota pública de checkout antes de existir o fluxo

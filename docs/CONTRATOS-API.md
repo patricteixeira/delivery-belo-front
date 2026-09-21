@@ -56,7 +56,10 @@ O contrato administrativo do perfil público é
 `GET/PATCH /api/administracao/unidades/{slug_unidade}/perfil-publico/`, com `endereco` e
 `horarios_funcionamento`, restrito a `admin_geral` e `gerente_unidade`.
 
-Não existe rota pública de checkout, e o site não a presume.
+Atualização de 21/09/2026: o backend possui checkout local com gateway falso; o site
+continua sem finalização até a integração do provedor real. A página de acompanhamento
+de BH consome `GET /api/unidades/bh/pedidos/{codigo_publico}/`, sem cache nem cookies.
+Ver [ACOMPANHAMENTO-PUBLICO.md](ACOMPANHAMENTO-PUBLICO.md).
 
 Referências externas:
 

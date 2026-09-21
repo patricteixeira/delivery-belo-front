@@ -388,3 +388,11 @@ JPEG, PNG e WebP têm limite de 5 MiB e 16 megapixels no servidor, que gera WebP
 até 2048 px e remove metadados. Chaves `envios/bh/{uuid}.webp` são servidas pela API;
 as fotos originais continuam na base estática existente. SP não oferece upload.
 A implantação requer aplicar a migração do backend e persistir a pasta de fotos.
+
+## D-FE-032 — Acompanhamento público independente da cobrança
+
+Na continuidade autorizada em 21/09/2026, BH recebe a página de acompanhamento de
+pedidos já existentes. A leitura usa código opaco e unidade, sem sessão da equipe,
+cache ou persistência no navegador. Mostra os estados reais e valores congelados,
+com pausa em aba oculta/offline e recuperação explícita de falhas. Não ativa SP,
+checkout ou operações de pagamento. [Contrato e limites](ACOMPANHAMENTO-PUBLICO.md).

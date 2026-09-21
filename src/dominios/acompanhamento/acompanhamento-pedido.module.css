@@ -1,0 +1,11 @@
+.acompanhamento { max-width: 42rem; margin-top: 2.5rem; overflow-wrap: anywhere; }
+.acompanhamento p { line-height: 1.6; margin-block: 1rem; }
+.numero { font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 600; }
+.estado { font-size: clamp(1.5rem, 5vw, 2rem); font-weight: 600; border-block: 1px solid var(--linha-forte); padding-block: 1rem; }
+.valores { margin-block: 2rem; }
+.valores > div { display: flex; justify-content: space-between; gap: 1rem; padding-block: 0.5rem; }
+.valores dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.total { border-top: 1px solid var(--linha-forte); font-weight: 700; }
+.aviso { border-left: 3px solid var(--barro-escuro); padding-left: 1rem; }
+.atualizacao { color: var(--cafe-suave); font-size: 0.875rem; }
+.acompanhamento button:disabled { opacity: 0.65; cursor: wait; }
