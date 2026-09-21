@@ -13,6 +13,15 @@ import { servidor } from "@/testes/msw/servidor";
 const ORIGEM = "http://127.0.0.1:8000";
 
 describe("api pública do cardápio", () => {
+  it.each(["bh", "sp"])("solicita opções para conferir apenas o carrinho de BH (%s)", async (slug) => {
+    let opcoes: string | null = null;
+    servidor.use(http.get(`${ORIGEM}/api/unidades/${slug}/cardapio/`, ({ request }) => {
+      opcoes = new URL(request.url).searchParams.get("incluir_opcoes");
+      return HttpResponse.json({ unidade: { nome: slug, slug }, categorias: [] });
+    }));
+    await lerCardapioParaCarrinho(slug);
+    expect(opcoes).toBe(slug === "bh" ? "1" : null);
+  });
   it("lê o catálogo do carrinho sem cache para conferir os valores atuais", async () => {
     let cache: RequestCache | undefined;
     servidor.use(http.get(`${ORIGEM}/api/unidades/bh/cardapio/`, ({ request }) => {

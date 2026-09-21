@@ -42,7 +42,7 @@ describe("sugestões no carrinho", () => {
     expect(await screen.findByText("Adicionado ao pedido: Coca Cola.")).toBeInTheDocument();
     expect(screen.getByTestId("subtotal")).toHaveTextContent("85,00");
     expect(within(sugestoes()).queryByRole("button", { name: "Adicionar Coca Cola" })).toBeNull();
-    expect(screen.getByRole("status")).toHaveFocus();
+    expect(within(sugestoes()).getByRole("status")).toHaveFocus();
   });
   it("não sugere para carrinho vazio ou casa já fechada", () => {
     const primeira = renderizar(true, []);

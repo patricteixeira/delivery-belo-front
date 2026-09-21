@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { CardapioPublico } from "@/dominios/cardapio-publico/tipos";
+import type { CardapioPublico, GrupoAdicionalPublico } from "@/dominios/cardapio-publico/tipos";
 import { conferirLinhas } from "@/dominios/carrinho/revalidacao-carrinho";
 import type { LinhaCarrinho } from "@/dominios/carrinho/tipos";
 
@@ -38,6 +38,42 @@ function linha(sobrescritas: Partial<LinhaCarrinho> = {}): LinhaCarrinho {
 }
 
 describe("revalidação do carrinho", () => {
+  const grupos: GrupoAdicionalPublico[] = [{
+    id: 1, nome: "Dose", minimo_selecoes: 1, maximo_selecoes: 1,
+    adicionais: [{ id: 31, nome: "Extra", acrescimo_preco: "5.00" }],
+  }];
+  function comOpcoes(opcoes = grupos): CardapioPublico {
+    return { ...CARDAPIO, categorias: CARDAPIO.categorias.map(categoria => ({
+      ...categoria, produtos: categoria.produtos.map(produto => ({ ...produto, grupos_adicionais: opcoes })),
+    })) };
+  }
+
+  it("detecta mudança no preço do adicional e informa a montagem inteira", () => {
+    const selecionada = linha({ adicionais_ids: [31], exibicao: {
+      nome: "Espresso", preco: "8.50", adicionais: [{ id: 31, nome: "Extra", acrescimo_preco: "4.00" }],
+    } });
+    const [resultado] = conferirLinhas([selecionada], comOpcoes());
+    expect(resultado?.divergencias).toContain("preco_alterado");
+    expect(resultado?.precoAtual).toBe("13.50");
+    expect(selecionada.exibicao.adicionais[0]?.acrescimo_preco).toBe("4.00");
+  });
+
+  it("detecta adicional removido mesmo quando o produto continua disponível", () => {
+    const [resultado] = conferirLinhas([linha({ adicionais_ids: [99] })], comOpcoes());
+    expect(resultado?.divergencias).toContain("adicional_indisponivel");
+  });
+
+  it("detecta exigência de opção obrigatória criada depois da inclusão", () => {
+    const [resultado] = conferirLinhas([linha()], comOpcoes());
+    expect(resultado?.divergencias).toContain("selecao_invalida");
+  });
+
+  it("detecta seleção acima do máximo atual", () => {
+    const [resultado] = conferirLinhas([linha({ adicionais_ids: [31, 32] })], comOpcoes([
+      { ...grupos[0]!, adicionais: [...grupos[0]!.adicionais, { id: 32, nome: "Leite", acrescimo_preco: "0.00" }] },
+    ]));
+    expect(resultado?.divergencias).toContain("selecao_invalida");
+  });
   it("não aponta divergência quando a linha continua íntegra", () => {
     const [conferida] = conferirLinhas([linha()], CARDAPIO);
 

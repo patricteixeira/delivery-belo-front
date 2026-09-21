@@ -21,6 +21,32 @@ function itemEspresso(sobrescritas: Partial<ItemParaAdicionar> = {}): ItemParaAd
 }
 
 describe("reducer do carrinho", () => {
+  it("substitui uma montagem sem duplicar e conserva as outras linhas", () => {
+    let estado = reducerCarrinho(VAZIO, { tipo: "adicionar", item: itemEspresso({ observacao: "antiga" }) });
+    estado = reducerCarrinho(estado, { tipo: "adicionar", item: itemEspresso({ produto_id: 20 }) });
+    const alterado = reducerCarrinho(estado, { tipo: "substituir", linha_id: "10||antiga",
+      item: itemEspresso({ quantidade: 3, observacao: "nova", adicionais_ids: [31] }),
+    });
+    expect(alterado.linhas).toHaveLength(2);
+    expect(alterado.linhas[0]).toMatchObject({ linha_id: "10|31|nova", quantidade: 3 });
+    expect(alterado.linhas[1]).toEqual(estado.linhas[1]);
+  });
+
+  it("soma quantidades quando a edição coincide com outra montagem", () => {
+    let estado = reducerCarrinho(VAZIO, { tipo: "adicionar", item: itemEspresso({ quantidade: 2 }) });
+    estado = reducerCarrinho(estado, { tipo: "adicionar", item: itemEspresso({ observacao: "outra" }) });
+    const alterado = reducerCarrinho(estado, { tipo: "substituir", linha_id: "10||outra", item: itemEspresso({ quantidade: 3 }) });
+    expect(alterado.linhas).toHaveLength(1);
+    expect(alterado.linhas[0]?.quantidade).toBe(5);
+  });
+
+  it("não recria uma linha removida durante a edição", () => {
+    expect(reducerCarrinho(VAZIO, { tipo: "substituir", linha_id: "10||", item: itemEspresso() })).toEqual(VAZIO);
+  });
+
+  it.each([1.5, NaN, Infinity, 32768])("recusa quantidade inválida %s", quantidade => {
+    expect(reducerCarrinho(VAZIO, { tipo: "adicionar", item: itemEspresso({ quantidade }) })).toEqual(VAZIO);
+  });
   it("adiciona uma linha nova", () => {
     const estado = reducerCarrinho(VAZIO, { tipo: "adicionar", item: itemEspresso() });
 

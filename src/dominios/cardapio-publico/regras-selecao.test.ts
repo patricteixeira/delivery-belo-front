@@ -30,6 +30,11 @@ const EXTRAS: GrupoAdicionalPublico = {
 };
 
 describe("regras de seleção de adicionais", () => {
+  it("exige corrigir seleções antigas acima do máximo atual", () => {
+    expect(pendenciasDaSelecao([PROTEINA], [31, 32])).toEqual([
+      "Escolha uma proteína: selecione no máximo 1 opção.",
+    ]);
+  });
   it("aponta o grupo obrigatório ainda não satisfeito", () => {
     expect(pendenciasDaSelecao([PROTEINA], [])).toEqual([
       "Escolha uma proteína: selecione 1 opção.",

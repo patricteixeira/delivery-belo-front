@@ -23,7 +23,8 @@ export function lerCardapioPublico(slugUnidade: string): Promise<CardapioPublico
 // No carrinho, uma resposta antiga pode invalidar um preço que o cliente acabou
 // de conferir ao incluir uma sugestão. Usa o mesmo contrato, sempre atualizado.
 export function lerCardapioParaCarrinho(slugUnidade: string): Promise<CardapioPublico> {
-  return lerRecursoPublico<CardapioPublico>(`${caminhoUnidade(slugUnidade)}/cardapio/`);
+  const consulta = slugUnidade === "bh" ? "?incluir_opcoes=1" : "";
+  return lerRecursoPublico<CardapioPublico>(`${caminhoUnidade(slugUnidade)}/cardapio/${consulta}`);
 }
 
 export function lerProdutoPublico(

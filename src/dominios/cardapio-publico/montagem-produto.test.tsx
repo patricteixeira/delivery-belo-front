@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import usuario from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MontagemProduto } from "@/dominios/cardapio-publico/montagem-produto";
 import type { ProdutoDetalhePublico } from "@/dominios/cardapio-publico/tipos";
@@ -86,6 +86,36 @@ describe("montagem do produto com a casa fechada", () => {
 describe("montagem do produto", () => {
   beforeEach(() => {
     localStorage.clear();
+  });
+
+  it("edita a montagem inicial sem adicionar outra linha", async () => {
+    const confirmar = vi.fn();
+    render(<ProvedorCarrinho slugUnidade="bh">
+      <MontagemProduto produto={BOWL} abertoAgora
+        itemInicial={{ produto_id: 20, quantidade: 2, adicionais_ids: [32], observacao: "sem sal", exibicao: { nome: "Bowl", preco: "24.00", adicionais: [] } }}
+        aoConfirmar={confirmar} rotuloConfirmacao="Salvar alterações" />
+      <Resumo />
+    </ProvedorCarrinho>);
+    expect(screen.getByRole("checkbox", { name: /Tofu/ })).toBeChecked();
+    expect(screen.getByRole("spinbutton")).toHaveValue(2);
+    expect(screen.getByRole("textbox")).toHaveValue("sem sal");
+    await usuario.click(screen.getByRole("button", { name: /Salvar alterações/ }));
+    expect(confirmar).toHaveBeenCalledWith(expect.objectContaining({ quantidade: 2, adicionais_ids: [32], observacao: "sem sal" }));
+    expect(screen.getByText("itens: 0 subtotal: 0")).toBeVisible();
+  });
+
+  it.each([0, 1.5, 32768])("impede quantidade inválida %s antes da confirmação", (quantidade) => {
+    renderizar(ESPRESSO);
+    fireEvent.change(screen.getByRole("spinbutton"), { target: { value: quantidade } });
+    expect(screen.getByRole("button", { name: /Adicionar/ })).toBeDisabled();
+    expect(screen.getByText(/quantidade inteira/i)).toBeVisible();
+  });
+
+  it("limita a observação ao tamanho aceito no pedido", () => {
+    renderizar(ESPRESSO);
+    expect(screen.getByRole("textbox")).toHaveAttribute("maxlength", "2000");
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "a".repeat(2001) } });
+    expect(screen.getByRole("button", { name: /Adicionar/ })).toBeDisabled();
   });
 
   it("exige opções para base zero e cobra a montagem escolhida", async () => {

@@ -30,6 +30,10 @@ export function pendenciasDaSelecao(
   return grupos.flatMap((grupo) => {
     const escolhidos = selecionadosNoGrupo(grupo, selecionados).length;
 
+    if (escolhidos > grupo.maximo_selecoes) {
+      return [`${grupo.nome}: selecione no máximo ${grupo.maximo_selecoes} ${grupo.maximo_selecoes === 1 ? "opção" : "opções"}.`];
+    }
+
     if (escolhidos >= grupo.minimo_selecoes) {
       return [];
     }

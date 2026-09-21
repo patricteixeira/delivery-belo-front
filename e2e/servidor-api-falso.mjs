@@ -173,6 +173,13 @@ createServer((requisicao, resposta) => {
   }
 
   if (partes[3] === "cardapio") {
+    if (url.searchParams.get("incluir_opcoes") === "1") {
+      return responder(resposta, { ...CARDAPIO, categorias: CARDAPIO.categorias.map((categoria) => ({
+        ...categoria, produtos: categoria.produtos.map((produto) => ({
+          ...produto, grupos_adicionais: PRODUTOS[produto.id]?.grupos_adicionais ?? [],
+        })),
+      })) });
+    }
     return responder(resposta, CARDAPIO);
   }
 

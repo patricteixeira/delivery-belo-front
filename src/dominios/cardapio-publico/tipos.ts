@@ -26,6 +26,7 @@ export interface ProdutoResumoPublico {
   preco_minimo?: string | null;
   venda_avulsa?: boolean;
   informacoes?: Record<string, string>;
+  grupos_adicionais?: GrupoAdicionalPublico[];
 }
 
 export interface CategoriaPublica {

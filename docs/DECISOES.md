@@ -358,3 +358,20 @@ avulsa. O carrinho revalida essa restrição e exclui esses produtos das recomen
 SP conserva seu catálogo e permanece com recomendações desativadas.
 
 Ver [ATUALIZACAO-LIVEMENU-BH.md](ATUALIZACAO-LIVEMENU-BH.md).
+
+## D-FE-030 — Edição e conferência completa do carrinho de BH
+
+Em 21/09/2026, o responsável autorizou avançar no que não depende da proprietária,
+que retorna no dia seguinte. O carrinho de BH permite editar adicionais, quantidade
+e observação na própria linha. Cancelamento e falha preservam a montagem anterior.
+Consultas sem cache ao abrir e salvar verificam produto e funcionamento da casa;
+mudança de preço ou opções durante a edição exige nova confirmação explícita.
+
+Montagens idênticas se reúnem, somando quantidades pelo preço conferido, com aviso
+prévio. Quantidades devem ser inteiras de 1 a 32767; observações têm até 2000
+caracteres. A conferência inicial solicita `incluir_opcoes=1` em BH para considerar
+preços dos adicionais, indisponibilidade e limites atuais de seleção.
+
+SP continua sem edição e sem recomendações. O checkout público continua indisponível;
+nenhum pedido ou pagamento real é criado por esta entrega. A integração do provedor
+real e a homologação operacional continuam pendentes das decisões responsáveis.

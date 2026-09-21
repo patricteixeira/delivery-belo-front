@@ -6,21 +6,35 @@ import { pendenciasDaSelecao } from "@/dominios/cardapio-publico/regras-selecao"
 import { SelecaoAdicionais } from "@/dominios/cardapio-publico/selecao-adicionais";
 import type { ProdutoDetalhePublico } from "@/dominios/cardapio-publico/tipos";
 import { useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
+import { quantidadeValida, QUANTIDADE_MAXIMA } from "@/dominios/carrinho/reducer-carrinho";
+import type { ItemParaAdicionar } from "@/dominios/carrinho/tipos";
 import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
 
 interface PropriedadesMontagemProduto {
   produto: ProdutoDetalhePublico;
   abertoAgora: boolean;
+  itemInicial?: ItemParaAdicionar;
+  aoConfirmar?: (item: ItemParaAdicionar) => void;
+  rotuloConfirmacao?: string;
+  conferindo?: boolean;
 }
 
 export function MontagemProduto({
   produto,
   abertoAgora,
+  itemInicial,
+  aoConfirmar,
+  rotuloConfirmacao = "Adicionar ao pedido",
+  conferindo = false,
 }: PropriedadesMontagemProduto) {
   const { adicionar } = useCarrinho();
-  const [selecionados, definirSelecionados] = useState<number[]>([]);
-  const [quantidade, definirQuantidade] = useState(1);
-  const [observacao, definirObservacao] = useState("");
+  const [selecionados, definirSelecionados] = useState<number[]>(() =>
+    (itemInicial?.adicionais_ids ?? []).filter((id) =>
+      produto.grupos_adicionais.some((grupo) => grupo.adicionais.some((adicional) => adicional.id === id)),
+    ),
+  );
+  const [quantidade, definirQuantidade] = useState(itemInicial?.quantidade ?? 1);
+  const [observacao, definirObservacao] = useState(itemInicial?.observacao ?? "");
   const identificadorQuantidade = useId();
   const identificadorObservacao = useId();
 
@@ -33,6 +47,8 @@ export function MontagemProduto({
   );
 
   const pendencias = pendenciasDaSelecao(produto.grupos_adicionais, selecionados);
+  if (!quantidadeValida(quantidade)) pendencias.push(`Informe uma quantidade inteira entre 1 e ${QUANTIDADE_MAXIMA}.`);
+  if (observacao.length > 2000) pendencias.push("A observação deve ter no máximo 2000 caracteres.");
 
   // Casa fechada bloqueia sozinha: não adianta listar o que falta escolher se nada
   // pode ser adicionado agora.
@@ -46,7 +62,7 @@ export function MontagemProduto({
         (soma, adicional) => soma + paraCentavos(adicional.acrescimo_preco),
         0,
       )) *
-    Math.max(quantidade, 1);
+    (quantidadeValida(quantidade) ? quantidade : 1);
 
   function alternar(adicionalId: number) {
     definirSelecionados((atuais) =>
@@ -57,10 +73,10 @@ export function MontagemProduto({
   }
 
   function confirmar() {
-    if (produto.venda_avulsa === false || impedimentos.length > 0) return;
-    adicionar({
+    if (conferindo || produto.venda_avulsa === false || impedimentos.length > 0) return;
+    (aoConfirmar ?? adicionar)({
       produto_id: produto.id,
-      quantidade: Math.max(quantidade, 1),
+      quantidade,
       adicionais_ids: selecionados,
       observacao,
       exibicao: {
@@ -74,6 +90,7 @@ export function MontagemProduto({
       },
     });
 
+    if (aoConfirmar) return;
     definirSelecionados([]);
     definirQuantidade(1);
     definirObservacao("");
@@ -84,7 +101,7 @@ export function MontagemProduto({
   }
 
   return (
-    <div className="publico-montagem">
+    <fieldset className="publico-montagem" disabled={conferindo}>
       {produto.grupos_adicionais.length > 0 ? (
         <SelecaoAdicionais
           grupos={produto.grupos_adicionais}
@@ -98,6 +115,8 @@ export function MontagemProduto({
         <input
           id={identificadorQuantidade}
           min={1}
+          max={QUANTIDADE_MAXIMA}
+          step={1}
           onChange={(evento) => definirQuantidade(Number(evento.target.value))}
           type="number"
           value={quantidade}
@@ -106,6 +125,7 @@ export function MontagemProduto({
         <label htmlFor={identificadorObservacao}>Observação</label>
         <textarea
           id={identificadorObservacao}
+          maxLength={2000}
           onChange={(evento) => definirObservacao(evento.target.value)}
           placeholder="Sem açúcar, ponto da carne, alergias…"
           value={observacao}
@@ -131,8 +151,8 @@ export function MontagemProduto({
         onClick={confirmar}
         type="button"
       >
-        Adicionar ao pedido · {totalEmCentavos === 0 && pendencias.length > 0 ? "Escolha as opções" : formatarReais(totalEmCentavos)}
+        {conferindo ? "Conferindo…" : rotuloConfirmacao} · {totalEmCentavos === 0 && pendencias.length > 0 ? "Escolha as opções" : formatarReais(totalEmCentavos)}
       </button>
-    </div>
+    </fieldset>
   );
 }

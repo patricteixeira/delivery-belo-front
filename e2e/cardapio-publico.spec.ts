@@ -4,6 +4,32 @@ import { expect, test } from "@playwright/test";
 const ROTAS_PUBLICAS = ["/", "/bh", "/bh/produto/20", "/bh/carrinho"];
 
 test.describe("compra pública até o carrinho", () => {
+  test("edita montagem no carrinho, mantém acessibilidade e persiste após recarregar", async ({ page }) => {
+    await page.goto("/bh/produto/20");
+    await page.getByRole("checkbox", { name: /Frango/ }).check();
+    await page.getByRole("button", { name: /adicionar ao pedido/i }).click();
+    await page.goto("/bh/carrinho");
+    await page.getByRole("button", { name: "Editar Bowl" }).click();
+    await expect(page.getByRole("checkbox", { name: /Frango/ })).toBeChecked();
+    await page.getByRole("checkbox", { name: /Frango/ }).uncheck();
+    await page.getByRole("checkbox", { name: /Tofu/ }).check();
+    await page.getByRole("spinbutton", { name: "Quantidade" }).fill("2");
+    await page.getByRole("textbox", { name: "Observação" }).fill("sem sal");
+    const resultado = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(resultado.violations).toEqual([]);
+    await page.getByRole("button", { name: /Salvar alterações/ }).click();
+    await expect(page.getByText("Item atualizado no carrinho.")).toBeFocused();
+    await expect(page.getByTestId("subtotal")).toContainText("62,00");
+    await page.reload();
+    await expect(page.getByText("sem sal", { exact: true })).toBeVisible();
+    await expect(page.getByTestId("subtotal")).toContainText("62,00");
+    await page.getByRole("button", { name: "Editar Bowl" }).click();
+    await page.getByRole("textbox", { name: "Observação" }).fill("descartar");
+    await page.getByRole("button", { name: "Cancelar edição" }).click();
+    await expect(page.getByRole("button", { name: "Editar Bowl" })).toBeFocused();
+    await expect(page.getByText("sem sal", { exact: true })).toBeVisible();
+  });
   test("percorre entrada, cardápio, produto e carrinho", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Belô Café");

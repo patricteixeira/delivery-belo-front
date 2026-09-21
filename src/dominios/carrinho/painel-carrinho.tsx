@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type {
   CardapioPublico,
@@ -9,7 +9,8 @@ import type {
 } from "@/dominios/cardapio-publico/tipos";
 import { useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { SugestoesCarrinho } from "@/dominios/carrinho/sugestoes-carrinho";
-import { subtotalDaLinhaEmCentavos } from "@/dominios/carrinho/reducer-carrinho";
+import { EdicaoItem } from "@/dominios/carrinho/edicao-item";
+import { QUANTIDADE_MAXIMA, subtotalDaLinhaEmCentavos } from "@/dominios/carrinho/reducer-carrinho";
 import {
   conferirLinhas,
   type Divergencia,
@@ -20,6 +21,7 @@ const AVISOS: Record<Divergencia, string> = {
   produto_indisponivel: "Este item não está mais disponível nesta casa.",
   adicional_indisponivel: "Um adicional deste item não está mais disponível.",
   preco_alterado: "O preço mudou desde que você adicionou este item.",
+  selecao_invalida: "As opções deste item mudaram. Edite para conferir sua escolha.",
 };
 
 interface PropriedadesPainelCarrinho {
@@ -29,6 +31,10 @@ interface PropriedadesPainelCarrinho {
 
 export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarrinho) {
   const { slugUnidade, linhas, alterarQuantidade, remover } = useCarrinho();
+  const [linhaEmEdicao, definirLinhaEmEdicao] = useState<string | null>(null);
+  const [mensagem, definirMensagem] = useState("");
+  const botaoEdicao = useRef<HTMLButtonElement | null>(null);
+  const aviso = useRef<HTMLParagraphElement>(null);
   const [conferencias, definirConferencias] = useState<{
     origem: CardapioPublico;
     produtos: Record<number, ProdutoDetalhePublico>;
@@ -42,6 +48,13 @@ export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarr
     })),
   };
   const conferidas = conferirLinhas(linhas, cardapioConferido);
+
+  function conferirProduto(produto: ProdutoDetalhePublico) {
+    definirConferencias((anteriores) => ({
+      origem: cardapio,
+      produtos: { ...(anteriores.origem === cardapio ? anteriores.produtos : {}), [produto.id]: produto },
+    }));
+  }
 
   if (conferidas.length === 0) {
     return (
@@ -60,6 +73,7 @@ export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarr
 
   return (
     <div className="publico-carrinho">
+      <p role="status" ref={aviso} tabIndex={-1}>{mensagem}</p>
       <ul className="publico-linhas">
         {conferidas.map(({ linha, divergencias, precoAtual }) => (
           <li key={linha.linha_id} className="publico-linha">
@@ -91,6 +105,7 @@ export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarr
             <div className="publico-linha-controles">
               <button
                 aria-label={`Diminuir quantidade de ${linha.exibicao.nome}`}
+                disabled={linhaEmEdicao !== null}
                 onClick={() => alterarQuantidade(linha.linha_id, linha.quantidade - 1)}
                 type="button"
               >
@@ -99,6 +114,7 @@ export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarr
               <span aria-live="polite">{linha.quantidade}</span>
               <button
                 aria-label={`Aumentar quantidade de ${linha.exibicao.nome}`}
+                disabled={linhaEmEdicao !== null || linha.quantidade >= QUANTIDADE_MAXIMA}
                 onClick={() => alterarQuantidade(linha.linha_id, linha.quantidade + 1)}
                 type="button"
               >
@@ -106,31 +122,44 @@ export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarr
               </button>
               <button
                 aria-label={`Remover ${linha.exibicao.nome}`}
+                disabled={linhaEmEdicao !== null}
                 onClick={() => remover(linha.linha_id)}
                 type="button"
               >
                 Remover
               </button>
+              {slugUnidade === "bh" ? <button type="button" aria-label={`Editar ${linha.exibicao.nome}`}
+                disabled={linhaEmEdicao !== null || !abertoAgora}
+                onClick={(evento) => {
+                  botaoEdicao.current = evento.currentTarget;
+                  definirMensagem(""); definirLinhaEmEdicao(linha.linha_id);
+                }}>Editar</button> : null}
             </div>
 
             <p className="publico-linha-valor">
               {formatarReais(subtotalDaLinhaEmCentavos(linha))}
             </p>
+            {linhaEmEdicao === linha.linha_id ? <EdicaoItem linha={linha}
+              aoCancelar={() => {
+                definirLinhaEmEdicao(null);
+                // O botão volta a ficar habilitado após o React aplicar a atualização.
+                requestAnimationFrame(() => botaoEdicao.current?.focus({ preventScroll: true }));
+              }}
+              aoSalvar={(produto) => {
+                conferirProduto(produto);
+                definirLinhaEmEdicao(null);
+                definirMensagem("Item atualizado no carrinho.");
+                aviso.current?.focus({ preventScroll: true });
+              }} /> : null}
           </li>
         ))}
       </ul>
 
-      {abertoAgora && slugUnidade === "bh" ? (
+      {abertoAgora && slugUnidade === "bh" && linhaEmEdicao === null ? (
         <SugestoesCarrinho
           key={slugUnidade}
           cardapio={cardapioConferido}
-          aoConferirProduto={(produto) => definirConferencias((anteriores) => ({
-            origem: cardapio,
-            produtos: {
-              ...(anteriores.origem === cardapio ? anteriores.produtos : {}),
-              [produto.id]: produto,
-            },
-          }))}
+          aoConferirProduto={conferirProduto}
         />
       ) : null}
 

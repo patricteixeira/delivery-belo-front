@@ -328,6 +328,29 @@
   margin: 1.5rem 0;
 }
 
+.publico-montagem {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.publico-edicao-item {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--linha);
+}
+
+.publico-cancelar-edicao {
+  min-height: 2.75rem;
+  margin-top: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--linha-forte);
+  background: transparent;
+  cursor: pointer;
+}
+
 .publico-montagem-campos label {
   font-size: 0.6875rem;
   font-weight: 700;
@@ -457,6 +480,7 @@
 
 .publico-linha-controles {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
 }

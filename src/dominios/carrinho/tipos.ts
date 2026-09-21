@@ -42,6 +42,7 @@ export interface EstadoCarrinho {
 export type AcaoCarrinho =
   | { tipo: "restaurar"; slug_unidade: string; linhas: LinhaCarrinho[] }
   | { tipo: "adicionar"; item: ItemParaAdicionar }
+  | { tipo: "substituir"; linha_id: string; item: ItemParaAdicionar }
   | { tipo: "alterar_quantidade"; linha_id: string; quantidade: number }
   | { tipo: "remover"; linha_id: string }
   | { tipo: "limpar" };

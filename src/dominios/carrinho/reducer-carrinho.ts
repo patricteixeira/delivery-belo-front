@@ -6,6 +6,12 @@ import type {
 } from "@/dominios/carrinho/tipos";
 import { paraCentavos } from "@/dominios/dinheiro/dinheiro";
 
+export const QUANTIDADE_MAXIMA = 32767;
+
+export function quantidadeValida(quantidade: number): boolean {
+  return Number.isInteger(quantidade) && quantidade >= 1 && quantidade <= QUANTIDADE_MAXIMA;
+}
+
 /**
  * Identidade local da linha. Mesmo produto com conjuntos diferentes de adicionais
  * ou observações diferentes são linhas distintas; a ordem em que a pessoa marcou
@@ -50,12 +56,16 @@ export function reducerCarrinho(
       return { linhas: acao.linhas, unidade_restaurada: acao.slug_unidade };
 
     case "adicionar": {
+      if (!quantidadeValida(acao.item.quantidade)) return estado;
       const nova = criarLinha(acao.item);
       const jaExiste = estado.linhas.some((linha) => linha.linha_id === nova.linha_id);
 
       if (!jaExiste) {
         return { ...estado, linhas: [...estado.linhas, nova] };
       }
+
+      if (estado.linhas.some(linha => linha.linha_id === nova.linha_id &&
+        !quantidadeValida(linha.quantidade + nova.quantidade))) return estado;
 
       return {
         ...estado,
@@ -67,6 +77,19 @@ export function reducerCarrinho(
       };
     }
 
+    case "substituir": {
+      const original = estado.linhas.find(linha => linha.linha_id === acao.linha_id);
+      if (!original || original.produto_id !== acao.item.produto_id || !quantidadeValida(acao.item.quantidade)) return estado;
+      const nova = criarLinha(acao.item);
+      const igual = estado.linhas.find(linha => linha.linha_id !== acao.linha_id && linha.linha_id === nova.linha_id);
+      if (igual && !quantidadeValida(igual.quantidade + nova.quantidade)) return estado;
+      return { ...estado, linhas: igual
+        ? estado.linhas.filter(linha => linha.linha_id !== acao.linha_id).map(linha =>
+          linha.linha_id === igual.linha_id ? { ...nova, quantidade: igual.quantidade + nova.quantidade } : linha)
+        : estado.linhas.map(linha => linha.linha_id === acao.linha_id ? nova : linha),
+      };
+    }
+
     case "alterar_quantidade": {
       if (acao.quantidade <= 0) {
         return {
@@ -74,6 +97,8 @@ export function reducerCarrinho(
           linhas: estado.linhas.filter((linha) => linha.linha_id !== acao.linha_id),
         };
       }
+
+      if (!quantidadeValida(acao.quantidade)) return estado;
 
       return {
         ...estado,

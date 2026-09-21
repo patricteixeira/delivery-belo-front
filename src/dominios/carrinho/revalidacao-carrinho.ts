@@ -3,6 +3,7 @@ import type {
   ProdutoResumoPublico,
 } from "@/dominios/cardapio-publico/tipos";
 import type { LinhaCarrinho } from "@/dominios/carrinho/tipos";
+import { deCentavos, paraCentavos } from "@/dominios/dinheiro/dinheiro";
 
 /**
  * Confere o carrinho guardado contra o cardápio corrente da unidade.
@@ -15,6 +16,7 @@ import type { LinhaCarrinho } from "@/dominios/carrinho/tipos";
 export type Divergencia =
   | "produto_indisponivel"
   | "adicional_indisponivel"
+  | "selecao_invalida"
   | "preco_alterado";
 
 export interface LinhaConferida {
@@ -53,6 +55,29 @@ export function conferirLinhas(
     const divergencias: Divergencia[] =
       produto.preco === linha.exibicao.preco ? [] : ["preco_alterado"];
 
-    return { linha, divergencias, precoAtual: produto.preco };
+    let precoAtual = paraCentavos(produto.preco);
+    if (produto.grupos_adicionais) {
+      const adicionais = new Map(produto.grupos_adicionais.flatMap(grupo =>
+        grupo.adicionais.map(adicional => [adicional.id, adicional] as const)));
+      for (const id of linha.adicionais_ids) {
+        const atual = adicionais.get(id);
+        if (!atual) {
+          if (!divergencias.includes("adicional_indisponivel")) divergencias.push("adicional_indisponivel");
+          continue;
+        }
+        precoAtual += paraCentavos(atual.acrescimo_preco);
+        const anterior = linha.exibicao.adicionais.find(adicional => adicional.id === id);
+        if (anterior?.acrescimo_preco !== atual.acrescimo_preco && !divergencias.includes("preco_alterado")) {
+          divergencias.push("preco_alterado");
+        }
+      }
+      const invalida = new Set(linha.adicionais_ids).size !== linha.adicionais_ids.length ||
+        produto.grupos_adicionais.some(grupo => {
+          const quantidade = grupo.adicionais.filter(adicional => linha.adicionais_ids.includes(adicional.id)).length;
+          return quantidade < grupo.minimo_selecoes || quantidade > grupo.maximo_selecoes;
+        });
+      if (invalida) divergencias.push("selecao_invalida");
+    }
+    return { linha, divergencias, precoAtual: deCentavos(precoAtual) };
   });
 }

@@ -25,6 +25,7 @@ interface ValorCarrinho {
   quantidadeTotal: number;
   subtotalEmCentavos: number;
   adicionar(item: ItemParaAdicionar): void;
+  substituir(linhaId: string, item: ItemParaAdicionar): void;
   alterarQuantidade(linhaId: string, quantidade: number): void;
   remover(linhaId: string): void;
   limpar(): void;
@@ -82,6 +83,7 @@ export function ProvedorCarrinho({
         0,
       ),
       adicionar: (item) => despachar({ tipo: "adicionar", item }),
+      substituir: (linha_id, item) => despachar({ tipo: "substituir", linha_id, item }),
       alterarQuantidade: (linha_id, quantidade) =>
         despachar({ tipo: "alterar_quantidade", linha_id, quantidade }),
       remover: (linha_id) => despachar({ tipo: "remover", linha_id }),
