@@ -141,6 +141,8 @@ Nunca registrar:
 - Dependência nova exige necessidade documentável e manutenção ativa.
 - Versões resolvidas entram no lockfile.
 - CI usa instalação reprodutível.
+- CI executa `npm audit --audit-level=low` após a instalação, incluindo dependências
+  de produção e desenvolvimento; qualquer vulnerabilidade conhecida faz a etapa falhar.
 - Auditoria de vulnerabilidades é analisada; não se corrige cegamente com alteração
   destrutiva de versões.
 - Segredos e arquivos `.env` não são versionados.
@@ -179,6 +181,16 @@ não houver infraestrutura.
 
 ## 14. Gate de segurança para produção
 
+Em 21 de setembro de 2026, foram corrigidos os nove registros abertos do Dependabot
+(cinco avisos GHSA distintos), atualizando Next.js e `eslint-config-next` para
+`16.3.5`, Sharp para `0.35.4` tanto na dependência direta quanto no override,
+Vitest/`@vitest/mocker` para `4.1.11` e a transitiva `js-yaml` para `4.3.2`.
+`npm audit` passou de cinco pacotes vulneráveis para zero; a auditoria somente de
+produção também passou sem vulnerabilidades. O lockfile preserva as versões exatas.
+As atualizações locais foram instaladas sem executar scripts de instalação; o CI
+faz a instalação completa com `npm ci` e valida lint, tipos, testes, fotos, build e E2E.
+Auditoria sem alertas não equivale a aceite de segurança do ambiente de produção.
+
 Em 16 de agosto de 2026, Next.js e `eslint-config-next` foram atualizados para `16.3.1`,
 PostCSS para `8.5.26` e as correções transitivas compatíveis de `js-yaml` e `undici`
 foram incorporadas sem `--force`. `npm audit` e `npm audit --omit=dev` passaram com `0`
@@ -190,10 +202,10 @@ e não encontrou segredos nem credenciais temporárias no bundle. O aceite opt-i
 Django real também percorreu login, sessão, CSRF, mutações administrativas e logout sem
 persistir token no navegador.
 
-O Dependabot remoto apresenta `1` alerta alto de desenvolvimento em `brace-expansion`,
-na mesma cadeia transitiva do ESLint; a versão corrigida exige uma troca principal que
-o npm não classifica como compatível. CodeQL não está habilitado neste repositório
-privado: a API do GitHub responde `403`, e a habilitação depende de
+O registro de julho de 2026 apontava `1` alerta alto de desenvolvimento em `brace-expansion`,
+na mesma cadeia transitiva do ESLint; esse alerta não consta da consulta de setembro.
+Na verificação de julho, CodeQL não estava habilitado neste repositório
+privado: a API do GitHub respondeu `403`, e a habilitação depende de
 [GitHub Code Security ou Advanced Security](https://docs.github.com/en/code-security/reference/code-scanning/troubleshoot-analysis-errors/advanced-security-must-be-enabled).
 Esse gate externo permanece aberto, sem simular um workflow que não poderia publicar
 resultados.
