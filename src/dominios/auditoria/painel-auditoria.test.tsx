@@ -36,7 +36,7 @@ it("mostra autoria e conteúdo excluído com filtro e paginação", async () => 
   await userEvent.click(screen.getByRole("button", {name:"Próxima página"}));
   await screen.findByText("Página 2 de 2 · 26 registros");
   await userEvent.type(screen.getByLabelText("Usuário"), "gerencia");
-  await userEvent.selectOptions(screen.getByLabelText("Ação"), "exclusao");
+  await userEvent.selectOptions(screen.getByRole("combobox", {name:"Ação", exact:true}), "exclusao");
   await userEvent.click(screen.getByRole("button", {name:"Filtrar"}));
   await screen.findByText("Página 1 de 2 · 26 registros");
   expect(parametros.at(-1)).toContain("ator=gerencia");

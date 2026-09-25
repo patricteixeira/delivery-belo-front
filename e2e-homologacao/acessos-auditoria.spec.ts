@@ -27,8 +27,9 @@ test("gerência administra cardápio sem financeiro e a dona audita a exclusão"
   expect((await api.post("/api/autenticacao/sair/", {headers: await cabecalhos()})).status()).toBe(204);
   expect((await api.post("/api/autenticacao/entrar/", {headers: await cabecalhos(), data: {identificador: process.env.USUARIO_PAINEL_HOMOLOGACAO, senha: process.env.SENHA_PAINEL_HOMOLOGACAO}})).status()).toBe(200);
   await page.goto("/administracao/bh/auditoria");
+  await expect(page.getByRole("heading", {name:"Auditoria", exact:true})).toBeVisible();
   await page.getByLabel("Usuário", {exact:true}).fill("gerencia");
-  await page.getByLabel("Ação", {exact:true}).selectOption("exclusao");
+  await page.getByRole("combobox", {name:"Ação", exact:true}).selectOption("exclusao");
   await page.getByRole("button", {name:"Filtrar", exact:true}).click();
   const registro = page.getByRole("listitem").filter({has: page.getByRole("heading", {name:`Exclusão · Categorias #${codigo}`, exact:true})});
   await registro.getByText("Ver conteúdo registrado").click();
