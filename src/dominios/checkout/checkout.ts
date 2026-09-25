@@ -3,8 +3,10 @@ import type { InformacoesUnidade } from "@/dominios/cardapio-publico/tipos";
 import { paraCentavos } from "@/dominios/dinheiro/dinheiro";
 import { obterOrigemApi } from "@/infraestrutura/ambiente/origem-api";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
+import { prepararCsrfCliente } from "@/dominios/clientes/api-cliente";
 
 export interface EntradaCheckout {
+  lembrar_cliente?: boolean;
   chave_checkout: string;
   total_conferido: string;
   tipo_entrega: "retirada" | "entrega";
@@ -28,12 +30,14 @@ export function calcularFrete(
   return faixa ? paraCentavos(faixa.valor) : null;
 }
 
-async function enviar(caminho: string, corpo: unknown, buscar: typeof fetch) {
+async function enviar(caminho: string, corpo: unknown, buscar: typeof fetch, comCsrf = false) {
   const controle = new AbortController();
   const limite = setTimeout(() => controle.abort(), 15_000);
   try {
+    const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
+    if (comCsrf) headers["X-CSRFToken"] = await prepararCsrfCliente(buscar);
     const resposta = await buscar(new URL(caminho, obterOrigemApi()), {
-      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      method: "POST", headers,
       body: JSON.stringify(corpo), credentials: "same-origin", cache: "no-store",
       referrerPolicy: "no-referrer", signal: controle.signal,
     });
@@ -52,7 +56,7 @@ async function enviar(caminho: string, corpo: unknown, buscar: typeof fetch) {
 }
 
 export function criarPedidoBh(entrada: EntradaCheckout, buscar: typeof fetch = fetch) {
-  return enviar("/api/pedidos/", { ...entrada, slug_unidade: "bh" }, buscar);
+  return enviar("/api/pedidos/", { ...entrada, slug_unidade: "bh" }, buscar, entrada.lembrar_cliente !== undefined);
 }
 
 export function simularPagamentoBh(codigo: string, buscar: typeof fetch = fetch) {

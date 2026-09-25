@@ -1,14 +1,16 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import usuario from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FinalizarPedido } from "./finalizar-pedido";
 import { criarPedidoBh } from "./checkout";
+import { consultarCliente, esquecerCliente } from "@/dominios/clientes/api-cliente";
 import { ProvedorCarrinho, useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { gravarCarrinhoArmazenado } from "@/dominios/carrinho/armazenamento-carrinho";
 import type { InformacoesUnidade, CardapioPublico } from "@/dominios/cardapio-publico/tipos";
 
 const navegar = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: navegar }) }));
+vi.mock("@/dominios/clientes/api-cliente", () => ({ consultarCliente: vi.fn(), esquecerCliente: vi.fn() }));
 vi.mock("./checkout", async (original) => ({
   ...await original<typeof import("./checkout")>(), criarPedidoBh: vi.fn(),
 }));
@@ -35,9 +37,49 @@ async function preencher() {
   await usuario.type(screen.getByLabelText("Seu nome"), "Pessoa Teste");
   await usuario.type(screen.getByLabelText("Telefone"), "31999990000");
 }
-beforeEach(() => { localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks(); });
+beforeEach(() => {
+  localStorage.clear(); sessionStorage.clear(); vi.clearAllMocks();
+  vi.mocked(consultarCliente).mockResolvedValue(null);
+  vi.mocked(esquecerCliente).mockResolvedValue(undefined);
+});
 
 describe("finalização do pedido", () => {
+  it("preenche os dados lembrados, permite corrigir e não grava dados pessoais no navegador", async () => {
+    vi.mocked(consultarCliente).mockResolvedValue({ nome: "Cliente recorrente", telefone: "+5531999990000", tipo_entrega: "entrega", endereco: {
+      cep: "30130-174", logradouro: "Rua Sergipe", numero: "1329", bairro: "Savassi", cidade: "Belo Horizonte", complemento: "Portaria",
+    } });
+    vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "d".repeat(24) });
+    montar();
+    await waitFor(() => expect(screen.getByLabelText("Seu nome")).toHaveValue("Cliente recorrente"));
+    expect(screen.getByLabelText("Rua ou avenida")).toHaveValue("Rua Sergipe");
+    await usuario.clear(screen.getByLabelText("Número"));
+    await usuario.type(screen.getByLabelText("Número"), "1331");
+    await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
+    await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({ lembrar_cliente: true, endereco: expect.objectContaining({ numero: "1331" }) })));
+    expect(JSON.stringify(localStorage)).not.toMatch(/Sergipe|recorrente|31999990000/);
+    expect(JSON.stringify(sessionStorage)).not.toMatch(/Sergipe|recorrente|31999990000/);
+  });
+
+  it("esquece o dispositivo e limpa os dados preenchidos", async () => {
+    vi.mocked(consultarCliente).mockResolvedValue({ nome: "Cliente recorrente", telefone: "+5531999990000", tipo_entrega: "retirada", endereco: {} });
+    montar();
+    await usuario.click(await screen.findByRole("button", { name: "Esquecer meus dados neste dispositivo" }));
+    await waitFor(() => expect(esquecerCliente).toHaveBeenCalledOnce());
+    expect(screen.getByLabelText("Seu nome")).toHaveValue("");
+    expect(screen.getByLabelText("Telefone")).toHaveValue("");
+    expect(screen.getByLabelText("Lembrar meus dados neste dispositivo")).not.toBeChecked();
+  });
+
+  it("não substitui o que o cliente já digitou quando a consulta demora", async () => {
+    let resolver!: (valor: Awaited<ReturnType<typeof consultarCliente>>) => void;
+    vi.mocked(consultarCliente).mockReturnValue(new Promise((resolve) => { resolver = resolve; }));
+    montar();
+    await usuario.type(screen.getByLabelText("Seu nome"), "Nome digitado");
+    await act(async () => { resolver({ nome: "Nome antigo", telefone: "+5531999990000", tipo_entrega: "entrega", endereco: {} }); });
+    await waitFor(() => expect(consultarCliente).toHaveBeenCalled());
+    expect(screen.getByLabelText("Seu nome")).toHaveValue("Nome digitado");
+  });
+
   it("cria retirada, limpa somente após sucesso e abre o acompanhamento", async () => {
     vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "a".repeat(24) });
     montar();

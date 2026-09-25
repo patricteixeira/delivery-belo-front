@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { consultarCliente, esquecerCliente, type DadosCliente } from "@/dominios/clientes/api-cliente";
 import type { CardapioPublico, InformacoesUnidade } from "@/dominios/cardapio-publico/tipos";
 import { useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { conferirLinhas } from "@/dominios/carrinho/revalidacao-carrinho";
@@ -12,6 +13,15 @@ import { calcularFrete, criarPedidoBh, type EntradaCheckout } from "./checkout";
 import estilos from "./finalizar-pedido.module.css";
 
 const CHAVE_TENTATIVA = "belo:bh:tentativa-checkout";
+const DADOS_VAZIOS: DadosCliente = { nome: "", telefone: "", endereco: {}, tipo_entrega: "retirada" };
+const CAMPOS_ENDERECO = [
+  { campo: "cep", rotulo: "CEP", limite: 9, completar: "postal-code" },
+  { campo: "logradouro", rotulo: "Rua ou avenida", limite: 200, completar: "address-line1" },
+  { campo: "numero", rotulo: "Número", limite: 30 },
+  { campo: "complemento", rotulo: "Complemento", limite: 200, completar: "address-line2" },
+  { campo: "bairro", rotulo: "Bairro", limite: 100 },
+  { campo: "cidade", rotulo: "Cidade", limite: 100, completar: "address-level2" },
+];
 function obterChave() {
   try {
     const anterior = sessionStorage.getItem(CHAVE_TENTATIVA);
@@ -37,12 +47,43 @@ export function FinalizarPedido({ informacoes, cardapio }: {
   const [problema, definirProblema] = useState("");
   const [codigoCriado, definirCodigoCriado] = useState("");
   const [tentativaPendente, definirTentativaPendente] = useState(false);
+  const [cliente, definirCliente] = useState<DadosCliente>(DADOS_VAZIOS);
+  const [lembrar, definirLembrar] = useState(true);
+  const [reconhecido, definirReconhecido] = useState(false);
+  const [esquecendo, definirEsquecendo] = useState(false);
+  const [avisoCliente, definirAvisoCliente] = useState("");
+  const editou = useRef(false);
   const ocupado = useRef(false);
   const tentativa = useRef<EntradaCheckout | null>(null);
   const divergente = conferirLinhas(linhas, cardapio).some((linha) => linha.divergencias.length > 0);
   const frete = calcularFrete(tipo, subtotalEmCentavos, informacoes.frete);
   const aceita = tipo === "retirada" ? informacoes.atendimento.aceita_retirada : informacoes.atendimento.aceita_entrega;
   const bloqueado = !informacoes.aberto_agora || divergente || frete === null || !aceita;
+
+  useEffect(() => {
+    const controle = new AbortController();
+    void consultarCliente(controle.signal).then((dados) => {
+      if (!dados || controle.signal.aborted || editou.current) return;
+      definirCliente(dados); definirReconhecido(true);
+      if ((dados.tipo_entrega === "entrega" && informacoes.atendimento.aceita_entrega)
+        || (dados.tipo_entrega === "retirada" && informacoes.atendimento.aceita_retirada)) definirTipo(dados.tipo_entrega);
+    }).catch(() => {
+      if (!controle.signal.aborted) definirAvisoCliente("Não conseguimos recuperar seus dados agora. Você pode preencher e continuar.");
+    });
+    return () => controle.abort();
+  }, [informacoes.atendimento.aceita_entrega, informacoes.atendimento.aceita_retirada]);
+
+  async function esquecer() {
+    if (ocupado.current) return;
+    ocupado.current = true; definirEsquecendo(true);
+    try {
+      await esquecerCliente();
+      definirCliente(DADOS_VAZIOS); definirReconhecido(false); definirLembrar(false);
+      definirAvisoCliente("Dados esquecidos neste dispositivo.");
+      editou.current = true;
+    } catch { definirAvisoCliente("Não foi possível esquecer os dados. Tente novamente."); }
+    finally { ocupado.current = false; definirEsquecendo(false); }
+  }
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault();
@@ -53,6 +94,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       const dados = new FormData(evento.currentTarget);
       const texto = (campo: string) => String(dados.get(campo) ?? "").trim();
       tentativa.current = {
+        lembrar_cliente: lembrar,
         chave_checkout: obterChave(), total_conferido: deCentavos(subtotalEmCentavos + (frete ?? 0)),
         tipo_entrega: tipo, cliente_nome: texto("cliente_nome"), cliente_telefone: texto("cliente_telefone"),
         observacoes: texto("observacoes"),
@@ -89,11 +131,16 @@ export function FinalizarPedido({ informacoes, cardapio }: {
   if (codigoCriado) return <p role="status">Pedido criado. <Link href={`/bh/pedido/${codigoCriado}`}>Acompanhar e simular pagamento</Link></p>;
   if (!linhas.length) return <p>Seu carrinho está vazio. <Link href="/bh">Voltar ao cardápio</Link></p>;
 
-  return <form className={estilos.formulario} onSubmit={enviar}>
+  return <form className={estilos.formulario} onSubmit={enviar} onChange={() => { editou.current = true; }}>
     <p>Pedido de teste, sem cobrança nem entrega real. Após criar, você poderá simular o pagamento.</p>
     {!informacoes.aberto_agora ? <p role="status">A casa está fechada para novos pedidos.</p> : null}
     {divergente ? <p role="status">O cardápio mudou. Confira os itens no carrinho antes de continuar.</p> : null}
-    <fieldset disabled={enviando || Boolean(problema && tentativaPendente)} className={estilos.campos}>
+    {reconhecido ? <div>
+      <p>Preenchemos seus dados da última compra. Confira ou altere antes de continuar.</p>
+      <button type="button" disabled={enviando || esquecendo || tentativaPendente} onClick={() => void esquecer()}>Esquecer meus dados neste dispositivo</button>
+    </div> : null}
+    {avisoCliente ? <p role="status">{avisoCliente}</p> : null}
+    <fieldset disabled={enviando || esquecendo || Boolean(problema && tentativaPendente)} className={estilos.campos}>
       <legend>Como deseja receber?</legend>
       {informacoes.atendimento.aceita_retirada ? <label className={estilos.opcao}>
         <input type="radio" name="tipo_entrega" checked={tipo === "retirada"} onChange={() => definirTipo("retirada")} />Retirada na loja
@@ -102,16 +149,13 @@ export function FinalizarPedido({ informacoes, cardapio }: {
         <input type="radio" name="tipo_entrega" checked={tipo === "entrega"} onChange={() => definirTipo("entrega")} />Entrega
       </label> : null}
       {!aceita ? <p>Nenhuma modalidade disponível agora.</p> : null}
-      <label>Seu nome<input name="cliente_nome" autoComplete="name" required maxLength={160} /></label>
-      <label>Telefone<input name="cliente_telefone" type="tel" autoComplete="tel" required minLength={10} maxLength={32} /></label>
-      {tipo === "entrega" ? <>
-        <label>CEP<input name="cep" autoComplete="postal-code" required maxLength={9} /></label>
-        <label>Rua ou avenida<input name="logradouro" autoComplete="address-line1" required maxLength={200} /></label>
-        <label>Número<input name="numero" required maxLength={30} /></label>
-        <label>Complemento<input name="complemento" autoComplete="address-line2" maxLength={200} /></label>
-        <label>Bairro<input name="bairro" required maxLength={100} /></label>
-        <label>Cidade<input name="cidade" autoComplete="address-level2" required maxLength={100} /></label>
-      </> : null}
+      <label>Seu nome<input name="cliente_nome" autoComplete="name" required maxLength={160} value={cliente.nome} onChange={(evento) => definirCliente({ ...cliente, nome: evento.target.value })} /></label>
+      <label>Telefone<input name="cliente_telefone" type="tel" autoComplete="tel" required minLength={10} maxLength={32} value={cliente.telefone} onChange={(evento) => definirCliente({ ...cliente, telefone: evento.target.value })} /></label>
+      {tipo === "entrega" ? CAMPOS_ENDERECO.map(({ campo, rotulo, limite, completar }) => <label key={campo}>{rotulo}<input
+        name={campo} autoComplete={completar} required={campo !== "complemento"} maxLength={limite}
+        value={cliente.endereco[campo] ?? ""} onChange={(evento) => definirCliente({ ...cliente, endereco: { ...cliente.endereco, [campo]: evento.target.value } })}
+      /></label>) : null}
+      <label className={estilos.opcao}><input type="checkbox" checked={lembrar} onChange={(evento) => definirLembrar(evento.target.checked)} />Lembrar meus dados neste dispositivo</label>
       <label>Observação para a loja<textarea name="observacoes" maxLength={2000} rows={3} /></label>
     </fieldset>
     <section aria-label="Resumo do pedido" className={estilos.resumo}>
@@ -129,7 +173,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       <p>Prazo previsto: {tipo === "retirada" ? informacoes.atendimento.tempo_estimado_retirada_min : informacoes.atendimento.tempo_estimado_entrega_min} minutos.</p>
     </section>
     {problema ? <p role="alert">{problema}</p> : null}
-    <button className="publico-entrar" type="submit" disabled={enviando || bloqueado}>
+    <button className="publico-entrar" type="submit" disabled={enviando || esquecendo || bloqueado}>
       {enviando ? "Criando pedido…" : problema && tentativaPendente ? "Tentar novamente" : "Criar pedido de teste"}
     </button>
     <Link href="/bh/carrinho">Voltar ao carrinho</Link>
