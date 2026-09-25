@@ -24,7 +24,7 @@ const url =
 const periodo = { inicio: "2026-09-01", fim: "2026-09-02" };
 
 function renderizar(
-  papel: PapelUnidade = "gerente_unidade",
+  papel: PapelUnidade = "admin_geral",
   comparativo = false,
   atalho?: "mes",
 ) {
@@ -48,6 +48,13 @@ function renderizar(
 }
 
 describe("financeiro administrativo", () => {
+  it("bloqueia a gerência de BH antes de consultar o financeiro", () => {
+    const consultar = vi.fn();
+    servidor.use(http.get(url, consultar));
+    renderizar("gerente_unidade");
+    expect(screen.getByRole("alert")).toHaveTextContent("administrador geral");
+    expect(consultar).not.toHaveBeenCalled();
+  });
   beforeEach(() => {
     navegar.mockReset();
     servidor.use(http.get(url, () => HttpResponse.json(financeiroBh)));
@@ -103,7 +110,7 @@ describe("financeiro administrativo", () => {
   });
 
   it("personalizado foca a data e a edição manual retira o atalho ao aplicar", async () => {
-    renderizar("gerente_unidade", false, "mes");
+    renderizar("admin_geral", false, "mes");
     await userEvent.click(
       screen.getByRole("button", { name: "Personalizado" }),
     );
@@ -125,7 +132,7 @@ describe("financeiro administrativo", () => {
   });
 
   it("reaplicar um atalho descarta datas manuais e limpa o erro mesmo sem remontar", async () => {
-    renderizar("gerente_unidade", false, "mes");
+    renderizar("admin_geral", false, "mes");
     fireEvent.change(screen.getByLabelText("De"), {
       target: { value: "2026-09-30" },
     });
@@ -174,7 +181,7 @@ describe("financeiro administrativo", () => {
     ).toHaveTextContent("Bebidas");
     expect(
       screen.queryByRole("link", { name: "Comparar unidades" }),
-    ).not.toBeInTheDocument();
+    ).toBeInTheDocument();
   });
 
   it("guarda o período aplicado na URL e rejeita intervalo invertido", async () => {

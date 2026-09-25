@@ -14,6 +14,7 @@ import { ProvedorUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import {
   nomesPapeis,
   podeAdministrarUnidade,
+  podeAcessarFinanceiro,
 } from "@/dominios/unidades/rotulos-unidade";
 
 interface PropriedadesShellAdministrativo {
@@ -136,16 +137,17 @@ export function ShellAdministrativo({
                 <span aria-hidden="true">04</span>
                 Perfil público
               </Link>
-              <Link href={caminhoFinanceiro} aria-current={caminhoAtual === caminhoFinanceiro ? "page" : undefined}>
+              {podeAcessarFinanceiro(unidade.papel, unidade.slug) ? <Link href={caminhoFinanceiro} aria-current={caminhoAtual === caminhoFinanceiro ? "page" : undefined}>
                 <span aria-hidden="true">05</span>
                 Financeiro
-              </Link>
+              </Link> : null}
             </>
           ) : null}
           <Link href={`/administracao/${unidade.slug}/historico`} aria-current={caminhoAtual === `/administracao/${unidade.slug}/historico` ? "page" : undefined}>
             <span aria-hidden="true">06</span>
             Histórico
           </Link>
+          {unidade.slug === "bh" && unidade.papel === "admin_geral" ? <Link href="/administracao/bh/auditoria" aria-current={caminhoAtual === "/administracao/bh/auditoria" ? "page" : undefined}><span aria-hidden="true">07</span>Auditoria</Link> : null}
         </nav>
         {sessao.unidades.length > 1 ? (
           <Link className="troca-unidade" href="/administracao">

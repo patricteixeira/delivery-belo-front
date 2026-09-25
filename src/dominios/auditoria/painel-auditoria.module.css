@@ -1,0 +1,17 @@
+.painel { display: grid; gap: 1.5rem; min-width: 0; }
+.painel h2 { font-size: clamp(2rem, 5vw, 3.5rem); }
+.filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; }
+.filtros label { display: grid; gap: .4rem; min-width: 0; }
+.filtros input, .filtros select { max-width: 100%; padding: .65rem; border: 1px solid currentColor; background: transparent; color: inherit; }
+.painel button, .painel summary { cursor: pointer; min-height: 44px; padding: .6rem .85rem; }
+.painel button:disabled { opacity: .5; cursor: default; }
+.eventos { list-style: none; padding: 0; display: grid; gap: 1.5rem; }
+.eventos > li { border-top: 1px solid currentColor; padding-top: 1rem; overflow-wrap: anywhere; }
+.eventos header { margin-bottom: .6rem; }
+.comparacao { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; padding: 1rem 0; }
+.comparacao dl { margin: .5rem 0; }
+.comparacao dt { font-weight: 600; text-transform: capitalize; }
+.comparacao dd { margin: .2rem 0 .8rem; }
+.comparacao ul { padding-left: 1.2rem; }
+.paginacao { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+@media (max-width: 760px) { .comparacao { grid-template-columns: 1fr; } .filtros label { flex: 1 1 160px; } }

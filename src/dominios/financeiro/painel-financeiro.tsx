@@ -20,7 +20,7 @@ import {
   type AtalhoFinanceiro,
 } from "@/dominios/financeiro/atalhos-periodo";
 import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
-import { podeAdministrarUnidade } from "@/dominios/unidades/rotulos-unidade";
+import { podeAcessarFinanceiro } from "@/dominios/unidades/rotulos-unidade";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 import estilos from "./painel-financeiro.module.css";
@@ -39,11 +39,11 @@ export function PainelFinanceiro({
   atalho,
 }: Propriedades) {
   const unidade = useUnidadeAtual();
-  if (!podeAdministrarUnidade(unidade.papel)) {
+  if (!podeAcessarFinanceiro(unidade.papel, unidade.slug)) {
     return (
       <section role="alert">
         <h2>Financeiro reservado à gestão</h2>
-        <p>Este relatório exige vínculo de gerente ou administrador.</p>
+        <p>{unidade.slug === "bh" ? "Este relatório exige vínculo de administrador geral." : "Este relatório exige vínculo de gerente ou administrador."}</p>
       </section>
     );
   }

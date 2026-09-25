@@ -95,9 +95,8 @@ describe("shell administrativo por unidade", () => {
       "href",
       "/administracao",
     );
-    expect(screen.getByRole("link", { name: "Financeiro" })).toHaveAttribute(
-      "href", "/administracao/bh/financeiro",
-    );
+    expect(screen.queryByRole("link", { name: "Financeiro" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Auditoria" })).not.toBeInTheDocument();
     expect(screen.getByText("Conteúdo isolado da unidade")).toBeInTheDocument();
     expect(screen.getByRole("main")).toHaveAttribute("id", "conteudo-principal");
   });
@@ -121,6 +120,12 @@ describe("shell administrativo por unidade", () => {
       screen.queryByRole("link", { name: "Perfil público" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Trocar unidade" })).not.toBeInTheDocument();
+  });
+
+  it("oferece financeiro e auditoria somente à administração geral de BH", async () => {
+    renderizarShell({usuario, unidades: [{...unidadeBh, papel: "admin_geral"}]}, "bh");
+    expect(await screen.findByRole("link", {name:"Auditoria"})).toHaveAttribute("href", "/administracao/bh/auditoria");
+    expect(screen.getByRole("link", {name:"Financeiro"})).toBeInTheDocument();
   });
 
   it("marca somente o módulo correspondente à rota atual", async () => {

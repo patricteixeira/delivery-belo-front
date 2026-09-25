@@ -20,6 +20,7 @@ jobs:
       SENHA_ACESSO_HOMOLOGACAO: ${{ secrets.SENHA_ACESSO_HOMOLOGACAO }}
       USUARIO_PAINEL_HOMOLOGACAO: ${{ secrets.USUARIO_PAINEL_HOMOLOGACAO }}
       SENHA_PAINEL_HOMOLOGACAO: ${{ secrets.SENHA_PAINEL_HOMOLOGACAO }}
+      SENHA_GERENCIA_HOMOLOGACAO: ${{ secrets.SENHA_GERENCIA_HOMOLOGACAO }}
     steps:
       - uses: actions/checkout@v6
         with:
