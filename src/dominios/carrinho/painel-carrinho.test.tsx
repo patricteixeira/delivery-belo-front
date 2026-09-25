@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import usuario from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CardapioPublico } from "@/dominios/cardapio-publico/tipos";
 import { gravarCarrinhoArmazenado } from "@/dominios/carrinho/armazenamento-carrinho";
@@ -49,6 +49,13 @@ function renderizar(linhas: LinhaCarrinho[]) {
 }
 
 describe("painel do carrinho", () => {
+  it("abre a finalização de BH na homologação somente com carrinho conferido", () => {
+    vi.stubEnv("NEXT_PUBLIC_AMBIENTE", "homologacao");
+    try {
+      renderizar([ESPRESSO]);
+      expect(screen.getByRole("link", { name: "Finalizar pedido" })).toHaveAttribute("href", "/bh/finalizar");
+    } finally { vi.unstubAllEnvs(); }
+  });
   beforeEach(() => {
     localStorage.clear();
   });

@@ -1,0 +1,34 @@
+name: Homologação online
+on:
+  workflow_dispatch:
+    inputs:
+      origem:
+        description: Origem HTTPS do ambiente de homologação
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: homologacao-online
+  cancel-in-progress: false
+jobs:
+  compra-simulada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      ORIGEM_HOMOLOGACAO: ${{ inputs.origem }}
+      SENHA_ACESSO_HOMOLOGACAO: ${{ secrets.SENHA_ACESSO_HOMOLOGACAO }}
+      USUARIO_PAINEL_HOMOLOGACAO: ${{ secrets.USUARIO_PAINEL_HOMOLOGACAO }}
+      SENHA_PAINEL_HOMOLOGACAO: ${{ secrets.SENHA_PAINEL_HOMOLOGACAO }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Testar compra real na aplicação com dinheiro simulado
+        run: npx playwright test --config playwright.homologacao.config.ts

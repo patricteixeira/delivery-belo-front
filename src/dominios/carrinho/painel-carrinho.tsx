@@ -168,10 +168,14 @@ export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarr
         <strong>{formatarReais(subtotal)}</strong>
       </p>
 
-      <p className="publico-nota">
+      {process.env.NEXT_PUBLIC_AMBIENTE === "homologacao" && slugUnidade === "bh" ? (
+        abertoAgora && linhaEmEdicao === null && conferidas.every((linha) => linha.divergencias.length === 0) ? (
+          <Link className="publico-entrar" href="/bh/finalizar">Finalizar pedido</Link>
+        ) : <p className="publico-nota">Confira os itens e o funcionamento da casa para finalizar.</p>
+      ) : <p className="publico-nota">
         Retirada ou entrega, frete e prazo são definidos na finalização, que ainda não
         está disponível.
-      </p>
+      </p>}
     </div>
   );
 }

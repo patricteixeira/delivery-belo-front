@@ -12,5 +12,18 @@ interno, que só permite leituras públicas. Navegador e API usam a mesma origem
 para sessão e CSRF; o proxy externo exige uma senha adicional de testes.
 
 Infraestrutura e operação: repositório `delivery-belo-docs`, `infra/README.md`.
-O checkout do cliente ainda não foi implementado. Este pacote permite testar os
-módulos existentes, e não declara concluída uma compra pelo navegador.
+O checkout de BH fica em `/bh/finalizar`, disponível nesta homologação. Revalida
+itens, apresenta retirada/entrega, frete e total, envia chave de idempotência e
+limpa o carrinho só depois de receber código válido. Em falha incerta, repete a
+mesma tentativa, com os mesmos dados. Dados pessoais não são persistidos pelo
+checkout no navegador; apenas a chave aleatória permanece na sessão até sucesso.
+
+A página de acompanhamento oferece “Simular pagamento aprovado” para pedido
+pendente. O servidor confere ambiente e estado. Após aprovação, fila e financeiro
+usam os mesmos registros de domínio da operação, isolados no banco de testes.
+SP não recebe checkout. Produção real continua dependendo da integração do gateway.
+
+O workflow manual **Homologação online** usa um navegador no GitHub contra a AWS,
+cria um pedido de teste, confere financeiro antes/depois, repete a confirmação para
+verificar idempotência e conclui o pedido. Senhas são GitHub Actions secrets;
+não há gravação de vídeo, trace ou screenshot com credenciais.

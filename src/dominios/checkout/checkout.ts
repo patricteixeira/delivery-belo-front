@@ -1,0 +1,61 @@
+import { z } from "zod";
+import type { InformacoesUnidade } from "@/dominios/cardapio-publico/tipos";
+import { paraCentavos } from "@/dominios/dinheiro/dinheiro";
+import { obterOrigemApi } from "@/infraestrutura/ambiente/origem-api";
+import { ErroApi } from "@/infraestrutura/api/cliente-api";
+
+export interface EntradaCheckout {
+  chave_checkout: string;
+  total_conferido: string;
+  tipo_entrega: "retirada" | "entrega";
+  cliente_nome: string;
+  cliente_telefone: string;
+  observacoes: string;
+  endereco?: Record<string, string>;
+  itens: { produto_id: number; quantidade: number; adicionais_ids: number[]; observacao: string }[];
+}
+
+const esquemaCriacao = z.object({ codigo_publico: z.string().regex(/^[A-Za-z0-9_-]{24,64}$/) });
+const esquemaErro = z.object({ erro: z.object({ codigo: z.string(), mensagem: z.string() }) });
+
+export function calcularFrete(
+  tipo: "retirada" | "entrega", subtotal: number, frete: InformacoesUnidade["frete"],
+): number | null {
+  if (tipo === "retirada" || frete.modo === "gratis") return 0;
+  if (frete.modo === "fixo") return paraCentavos(frete.valor);
+  const faixa = [...frete.faixas].sort((a, b) => paraCentavos(a.ate_subtotal) - paraCentavos(b.ate_subtotal))
+    .find((item) => subtotal <= paraCentavos(item.ate_subtotal));
+  return faixa ? paraCentavos(faixa.valor) : null;
+}
+
+async function enviar(caminho: string, corpo: unknown, buscar: typeof fetch) {
+  const controle = new AbortController();
+  const limite = setTimeout(() => controle.abort(), 15_000);
+  try {
+    const resposta = await buscar(new URL(caminho, obterOrigemApi()), {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(corpo), credentials: "same-origin", cache: "no-store",
+      referrerPolicy: "no-referrer", signal: controle.signal,
+    });
+    const dados: unknown = await resposta.json().catch(() => null);
+    if (!resposta.ok) {
+      const erro = esquemaErro.safeParse(dados);
+      throw new ErroApi({
+        status: resposta.status, codigo: erro.success ? erro.data.erro.codigo : "FALHA_INESPERADA",
+        mensagem: erro.success ? erro.data.erro.mensagem : "Não foi possível concluir. Tente novamente.",
+      });
+    }
+    return esquemaCriacao.parse(dados);
+  } finally {
+    clearTimeout(limite);
+  }
+}
+
+export function criarPedidoBh(entrada: EntradaCheckout, buscar: typeof fetch = fetch) {
+  return enviar("/api/pedidos/", { ...entrada, slug_unidade: "bh" }, buscar);
+}
+
+export function simularPagamentoBh(codigo: string, buscar: typeof fetch = fetch) {
+  if (!/^[A-Za-z0-9_-]{24,64}$/.test(codigo)) throw new Error("Código de pedido inválido.");
+  return enviar(`/api/unidades/bh/pedidos/${codigo}/simular-pagamento/`, {}, buscar);
+}

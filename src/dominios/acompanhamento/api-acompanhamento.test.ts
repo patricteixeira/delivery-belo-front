@@ -9,6 +9,16 @@ const resposta = {
 };
 
 describe("consulta do pedido de BH", () => {
+  it("mantém a autenticação HTTP da mesma origem na homologação", async () => {
+    vi.stubEnv("NEXT_PUBLIC_AMBIENTE", "homologacao");
+    try {
+      const buscar = vi.fn<typeof fetch>().mockResolvedValue(Response.json(resposta));
+      await consultarPedidoBh(codigo, new AbortController().signal, buscar);
+      expect(buscar.mock.calls[0]![1]?.credentials).toBe("same-origin");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
   it("consulta a unidade sem cookies, cache ou referência da página e respeita cancelamento", async () => {
     const buscar = vi.fn<typeof fetch>().mockResolvedValue(Response.json(resposta));
     const controle = new AbortController();

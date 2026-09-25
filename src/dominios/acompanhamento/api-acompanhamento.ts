@@ -28,7 +28,8 @@ export async function consultarPedidoBh(
   }
   const resposta = await buscar(new URL(`/api/unidades/bh/pedidos/${encodeURIComponent(codigo)}/`, obterOrigemApi()), {
     method: "GET", headers: { Accept: "application/json" },
-    credentials: "omit", cache: "no-store", referrerPolicy: "no-referrer", signal: sinal,
+    credentials: process.env.NEXT_PUBLIC_AMBIENTE === "homologacao" ? "same-origin" : "omit",
+    cache: "no-store", referrerPolicy: "no-referrer", signal: sinal,
   });
   if (!resposta.ok) {
     throw new ErroApi({ status: resposta.status, codigo: "CONSULTA_INDISPONIVEL", mensagem: "Não foi possível consultar o pedido." });

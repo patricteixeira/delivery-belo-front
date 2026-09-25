@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
 import { consultarPedidoBh, type PedidoAcompanhado } from "./api-acompanhamento";
+import { SimulacaoPagamento } from "@/dominios/checkout/simulacao-pagamento";
 import estilos from "./acompanhamento-pedido.module.css";
 
 const estados = {
@@ -114,6 +115,9 @@ function ConsultaPedido({ codigoPublico }: { codigoPublico: string }) {
       <p>{pedido.tipo_entrega === "retirada" ? "Retirada na loja" : "Entrega"}</p>
       {pedido.estado === "pronto" && pedido.tipo_entrega === "entrega" ? <p>Seu pedido foi preparado. Aguarde a entrega.</p> : null}
       {pedido.pagamento ? <p>{pagamentos[pedido.pagamento.estado]}</p> : null}
+      {process.env.NEXT_PUBLIC_AMBIENTE === "homologacao" && pedido.estado === "criado" && pedido.pagamento?.estado === "pendente" ? (
+        <SimulacaoPagamento codigoPublico={codigoPublico} aoConfirmar={() => atualizar.current()} />
+      ) : null}
       {!encerrado && pedido.tempo_estimado_min > 0 ? <p>
         Prazo previsto: {pedido.tempo_estimado_min} minutos. Essa é a estimativa informada na criação do pedido, não o tempo restante.
       </p> : null}
