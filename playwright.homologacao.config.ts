@@ -7,6 +7,7 @@ export default defineConfig({
     baseURL: process.env.ORIGEM_HOMOLOGACAO,
     httpCredentials: {
       username: "testes", password: process.env.SENHA_ACESSO_HOMOLOGACAO ?? "",
+      origin: process.env.ORIGEM_HOMOLOGACAO, send: "always",
     },
     trace: "off", screenshot: "off", video: "off",
   },

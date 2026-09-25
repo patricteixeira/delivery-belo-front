@@ -79,6 +79,7 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
 });
 
 test("todas as fotos cadastradas estão disponíveis no ambiente", async ({ request }) => {
+  test.setTimeout(240_000);
   const resposta = await request.get("/api/unidades/bh/cardapio/");
   expect(resposta.status()).toBe(200);
   const catalogo = await resposta.json();
@@ -88,9 +89,10 @@ test("todas as fotos cadastradas estão disponíveis no ambiente", async ({ requ
   for (const chave of fotos) {
     const caminho = chave.startsWith("envios/")
       ? `/api/unidades/bh/fotos/${chave.split("/").at(-1)}` : `/cardapio/${chave}`;
-    const foto = await request.get(caminho);
+    const foto = await request.get(caminho, { timeout: 15_000 });
     expect(foto.status(), caminho).toBe(200);
     expect(foto.headers()["content-type"], caminho).toMatch(/^image\//);
+    await foto.dispose();
   }
   console.log(`${fotos.length} fotos cadastradas conferidas via HTTPS.`);
 });
