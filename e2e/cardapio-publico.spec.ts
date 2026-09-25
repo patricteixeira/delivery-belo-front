@@ -57,9 +57,17 @@ test.describe("compra pública até o carrinho", () => {
     await expect(adicionar).toBeEnabled();
     await adicionar.click();
 
-    await page.goto("/bh/carrinho");
+    const dialogo = page.getByRole("dialog", { name: "Detalhe do produto" });
+    await dialogo.getByRole("link", { name: /Ver o pedido/ }).click();
+    await expect(page).toHaveURL(/\/bh\/carrinho$/);
+    await expect(dialogo).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Bowl" })).toBeVisible();
     await expect(page.getByTestId("subtotal")).toContainText("32,00");
+    await page.goBack();
+    await expect(dialogo).toBeVisible();
+    await dialogo.getByRole("link", { name: "Voltar ao cardápio", exact: true }).click();
+    await expect(page).toHaveURL(/\/bh$/);
+    await expect(dialogo).toHaveCount(0);
   });
 
   test("preserva o carrinho depois de recarregar", async ({ page }) => {
