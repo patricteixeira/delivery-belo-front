@@ -1,5 +1,7 @@
 import localFont from "next/font/local";
 
+import { AvisoHomologacao } from "@/infraestrutura/ambiente/aviso-homologacao";
+
 import "./globals.css";
 
 // Entrega Synapsis de 06/09/2026: cada peso usa sua própria face estática.
@@ -35,6 +37,7 @@ export default function LayoutRaiz({ children }: PropriedadesLayoutRaiz) {
         <a className="atalho-conteudo" href="#conteudo-principal">
           Pular para o conteúdo
         </a>
+        <AvisoHomologacao ambiente={process.env.NEXT_PUBLIC_AMBIENTE} />
         {children}
       </body>
     </html>

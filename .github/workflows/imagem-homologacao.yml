@@ -1,0 +1,44 @@
+name: Imagem de homologação
+on:
+  workflow_dispatch:
+    inputs:
+      origem_publica:
+        description: Origem HTTPS do ambiente de testes, sem caminho
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  empacotar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validar origem e construir
+        env:
+          ORIGEM_PUBLICA: ${{ inputs.origem_publica }}
+        run: |
+          node -e 'const u=new URL(process.env.ORIGEM_PUBLICA); if(u.protocol!=="https:" || u.username || u.password || u.pathname!=="/" || u.search || u.hash) process.exit(1)'
+          docker build --build-arg NEXT_PUBLIC_ORIGEM_API="$ORIGEM_PUBLICA" -t belo-web:${{ github.sha }} .
+      - name: Verificar servidor compilado e aviso
+        run: |
+          docker run -d --name belo-web -p 3000:3000 belo-web:${{ github.sha }}
+          for tentativa in $(seq 1 30); do
+            if curl -fsS http://localhost:3000/administracao/entrar > /tmp/pagina.html; then break; fi
+            sleep 2
+          done
+          grep -q 'Ambiente de testes' /tmp/pagina.html
+          test "$(docker exec belo-web id -u)" != 0
+          docker stop belo-web
+      - name: Exportar imagem
+        run: |
+          docker save belo-web:${{ github.sha }} | gzip > belo-web.tar.gz
+          sha256sum belo-web.tar.gz > belo-web.tar.gz.sha256
+      - uses: actions/upload-artifact@v7
+        with:
+          name: belo-web-${{ github.sha }}
+          path: belo-web.tar.gz*
+          retention-days: 7
+          compression-level: 0
