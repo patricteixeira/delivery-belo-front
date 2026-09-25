@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 
@@ -65,6 +66,15 @@ async function renderizarProduto(produtoId = "20") {
 }
 
 describe("página de produto", () => {
+  it("oferece acesso ao pedido depois de adicionar pela página individual", async () => {
+    prepararProduto();
+    await renderizarProduto();
+    const usuario = userEvent.setup();
+    await usuario.click(screen.getByRole("checkbox", { name: /Frango/ }));
+    await usuario.click(screen.getByRole("button", { name: /Adicionar ao pedido/ }));
+    expect(screen.getByRole("link", { name: /Ver o pedido · 1 item/ })).toHaveAttribute("href", "/bh/carrinho");
+  });
+
   it("apresenta nome, descrição, preço e grupos", async () => {
     prepararProduto();
     await renderizarProduto();

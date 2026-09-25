@@ -7,6 +7,7 @@ import {
 } from "@/dominios/cardapio-publico/api-cardapio-publico";
 import { FotoProduto } from "@/dominios/cardapio-publico/foto-produto";
 import { MontagemProduto } from "@/dominios/cardapio-publico/montagem-produto";
+import { AtalhoCarrinho } from "@/dominios/carrinho/atalho-carrinho";
 import type {
   InformacoesUnidade,
   ProdutoDetalhePublico,
@@ -79,6 +80,7 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
           />}
         </div>
       </article>
+      <AtalhoCarrinho />
     </main>
   );
 }

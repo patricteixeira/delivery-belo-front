@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { paraCentavos } from "../src/dominios/dinheiro/dinheiro";
 
 interface Produto {
-  id: number; preco: string; venda_avulsa?: boolean;
+  id: number; nome: string; chave_foto: string; preco: string; venda_avulsa?: boolean;
   grupos_adicionais?: { minimo_selecoes: number }[];
 }
 
@@ -28,6 +28,11 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
   expect(produto).toBeTruthy();
 
   await page.goto(`/bh/produto/${produto!.id}`);
+  if (produto!.chave_foto) {
+    const foto = page.getByRole("img", { name: produto!.nome, exact: true });
+    await expect(foto).toBeVisible();
+    await expect.poll(() => foto.evaluate((imagem: HTMLImageElement) => imagem.naturalWidth)).toBeGreaterThan(0);
+  }
   await page.getByRole("button", { name: /Adicionar ao pedido/ }).click();
   await page.getByRole("link", { name: /Ver o pedido/ }).click();
   await page.getByRole("link", { name: "Finalizar pedido", exact: true }).click();
@@ -71,4 +76,21 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
   await page.goto("/administracao/bh/financeiro");
   await expect(page.getByText("Ambiente de testes: os valores são simulados.")).toBeVisible();
   console.log("Compra simulada confirmada, contabilizada uma vez e concluída na fila.");
+});
+
+test("todas as fotos cadastradas estão disponíveis no ambiente", async ({ request }) => {
+  const resposta = await request.get("/api/unidades/bh/cardapio/");
+  expect(resposta.status()).toBe(200);
+  const catalogo = await resposta.json();
+  const produtos: Produto[] = catalogo.categorias.flatMap((categoria: { produtos: Produto[] }) => categoria.produtos);
+  const fotos = [...new Set(produtos.map((produto) => produto.chave_foto).filter(Boolean))];
+  expect(fotos.length).toBeGreaterThan(0);
+  for (const chave of fotos) {
+    const caminho = chave.startsWith("envios/")
+      ? `/api/unidades/bh/fotos/${chave.split("/").at(-1)}` : `/cardapio/${chave}`;
+    const foto = await request.get(caminho);
+    expect(foto.status(), caminho).toBe(200);
+    expect(foto.headers()["content-type"], caminho).toMatch(/^image\//);
+  }
+  console.log(`${fotos.length} fotos cadastradas conferidas via HTTPS.`);
 });
