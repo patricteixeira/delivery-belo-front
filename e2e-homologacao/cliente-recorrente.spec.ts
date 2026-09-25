@@ -76,7 +76,7 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
     await novaPagina.reload();
     await expect(novaPagina.getByLabel("Telefone", { exact: true })).toHaveValue("");
     await novaPagina.goto(link);
-    await expect(novaPagina.getByRole("alert")).toContainText("expirou ou já foi usado");
+    await expect(novaPagina.getByRole("alert").filter({ hasText: "expirou ou já foi usado" })).toBeVisible();
   } finally { await outro.close(); }
   console.log("Cliente lembrado na segunda compra, endereço editável, link de uso único e esquecimento conferidos.");
 });
