@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { consultarCliente, esquecerCliente, type DadosCliente } from "@/dominios/clientes/api-cliente";
+import { formatarTelefone } from "@/dominios/clientes/telefone";
 import type { CardapioPublico, InformacoesUnidade } from "@/dominios/cardapio-publico/tipos";
 import { useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { conferirLinhas } from "@/dominios/carrinho/revalidacao-carrinho";
@@ -64,7 +65,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
     const controle = new AbortController();
     void consultarCliente(controle.signal).then((dados) => {
       if (!dados || controle.signal.aborted || editou.current) return;
-      definirCliente(dados); definirReconhecido(true);
+      definirCliente({ ...dados, telefone: formatarTelefone(dados.telefone) }); definirReconhecido(true);
       if ((dados.tipo_entrega === "entrega" && informacoes.atendimento.aceita_entrega)
         || (dados.tipo_entrega === "retirada" && informacoes.atendimento.aceita_retirada)) definirTipo(dados.tipo_entrega);
     }).catch(() => {
@@ -96,7 +97,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       tentativa.current = {
         lembrar_cliente: lembrar,
         chave_checkout: obterChave(), total_conferido: deCentavos(subtotalEmCentavos + (frete ?? 0)),
-        tipo_entrega: tipo, cliente_nome: texto("cliente_nome"), cliente_telefone: texto("cliente_telefone"),
+        tipo_entrega: tipo, cliente_nome: texto("cliente_nome"), cliente_telefone: formatarTelefone(texto("cliente_telefone")),
         observacoes: texto("observacoes"),
         ...(tipo === "entrega" ? { endereco: Object.fromEntries(
           ["cep", "logradouro", "numero", "bairro", "cidade", "complemento"].map((campo) => [campo, texto(campo)]),
@@ -150,7 +151,9 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       </label> : null}
       {!aceita ? <p>Nenhuma modalidade disponível agora.</p> : null}
       <label>Seu nome<input name="cliente_nome" autoComplete="name" required maxLength={160} value={cliente.nome} onChange={(evento) => definirCliente({ ...cliente, nome: evento.target.value })} /></label>
-      <label>Telefone<input name="cliente_telefone" type="tel" autoComplete="tel" required minLength={10} maxLength={32} value={cliente.telefone} onChange={(evento) => definirCliente({ ...cliente, telefone: evento.target.value })} /></label>
+      <label>Telefone<input name="cliente_telefone" type="tel" autoComplete="tel" required minLength={10} maxLength={32} value={cliente.telefone}
+        onChange={(evento) => definirCliente({ ...cliente, telefone: evento.target.value })}
+        onBlur={(evento) => definirCliente({ ...cliente, telefone: formatarTelefone(evento.target.value) })} /></label>
       {tipo === "entrega" ? CAMPOS_ENDERECO.map(({ campo, rotulo, limite, completar }) => <label key={campo}>{rotulo}<input
         name={campo} autoComplete={completar} required={campo !== "complemento"} maxLength={limite}
         value={cliente.endereco[campo] ?? ""} onChange={(evento) => definirCliente({ ...cliente, endereco: { ...cliente.endereco, [campo]: evento.target.value } })}

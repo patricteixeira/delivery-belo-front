@@ -27,7 +27,7 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   await page.getByRole("link", { name: /Ver o pedido/ }).click();
   await page.getByRole("link", { name: "Finalizar pedido", exact: true }).click();
   await expect(page.getByLabel("Seu nome")).toHaveValue("Cliente de teste recorrente");
-  await expect(page.getByLabel("Telefone", { exact: true })).toHaveValue("+5531988880000");
+  await expect(page.getByLabel("Telefone", { exact: true })).toHaveValue("+55 31 988880000");
   await expect(page.getByLabel("Rua ou avenida")).toHaveValue("Rua de Teste");
   await expect(page.getByLabel("Número", { exact: true })).toHaveValue("100");
   await page.getByLabel("Número", { exact: true }).fill("102");

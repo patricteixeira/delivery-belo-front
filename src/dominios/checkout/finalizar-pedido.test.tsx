@@ -44,6 +44,27 @@ beforeEach(() => {
 });
 
 describe("finalização do pedido", () => {
+  it.each([
+    ["31993086505", "+55 31 993086505"],
+    ["(31) 99308-6505", "+55 31 993086505"],
+    ["+5531993086505", "+55 31 993086505"],
+    ["5531993086505", "+55 31 993086505"],
+    ["+55 31 993086505", "+55 31 993086505"],
+    ["55993086505", "+55 55 993086505"],
+    ["3132221234", "+55 31 32221234"],
+    ["31993", "31993"],
+    ["+1 202 555 0123", "+1 202 555 0123"],
+  ])("formata o telefone %s ao sair do campo sem alterar seus dígitos", async (entrada, esperado) => {
+    montar();
+    const telefone = screen.getByLabelText("Telefone");
+    await usuario.type(telefone, entrada);
+    await usuario.tab();
+    expect(telefone).toHaveValue(esperado);
+    await usuario.clear(telefone);
+    await usuario.tab();
+    expect(telefone).toHaveValue("");
+  });
+
   it("preenche os dados lembrados, permite corrigir e não grava dados pessoais no navegador", async () => {
     vi.mocked(consultarCliente).mockResolvedValue({ nome: "Cliente recorrente", telefone: "+5531999990000", tipo_entrega: "entrega", endereco: {
       cep: "30130-174", logradouro: "Rua Sergipe", numero: "1329", bairro: "Savassi", cidade: "Belo Horizonte", complemento: "Portaria",
@@ -51,6 +72,7 @@ describe("finalização do pedido", () => {
     vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "d".repeat(24) });
     montar();
     await waitFor(() => expect(screen.getByLabelText("Seu nome")).toHaveValue("Cliente recorrente"));
+    expect(screen.getByLabelText("Telefone")).toHaveValue("+55 31 999990000");
     expect(screen.getByLabelText("Rua ou avenida")).toHaveValue("Rua Sergipe");
     await usuario.clear(screen.getByLabelText("Número"));
     await usuario.type(screen.getByLabelText("Número"), "1331");
@@ -87,7 +109,7 @@ describe("finalização do pedido", () => {
     await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
     await waitFor(() => expect(navegar).toHaveBeenCalledWith("/bh/pedido/" + "a".repeat(24)));
     expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({
-      cliente_nome: "Pessoa Teste", cliente_telefone: "31999990000",
+      cliente_nome: "Pessoa Teste", cliente_telefone: "+55 31 999990000",
       tipo_entrega: "retirada", total_conferido: "20.00",
       itens: [{ produto_id: 1, quantidade: 2, adicionais_ids: [], observacao: "Sem açúcar" }],
     }));

@@ -15,6 +15,13 @@ for (const largura of [390, 1440]) {
     await expect(page.getByRole("heading", { name: "Mix Belô", exact: true })).toBeVisible();
     await page.getByRole("link", { name: "Finalizar pedido", exact: true }).click();
     await expect(page).toHaveURL(/\/bh\/finalizar$/);
+    const telefone = page.getByRole("textbox", { name: "Telefone", exact: true });
+    await telefone.fill("31993086505");
+    await telefone.press("Tab");
+    await expect(telefone).toHaveValue("+55 31 993086505");
+    await telefone.fill("+55 (31) 99308-6505");
+    await telefone.press("Tab");
+    await expect(telefone).toHaveValue("+55 31 993086505");
 
     // O histórico restaura o produto; o link de retorno também deve fechar a sobreposição.
     await page.goBack();
