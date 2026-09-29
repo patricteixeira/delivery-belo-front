@@ -1,0 +1,55 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { beforeEach, expect, it, vi } from "vitest";
+
+import { QuadroPedidos } from "@/dominios/pedidos/quadro-pedidos";
+import { ProvedorUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
+import type { PapelUnidade } from "@/dominios/autenticacao/tipos";
+import { criarClienteConsultas } from "@/infraestrutura/consultas/cliente-consultas";
+import { servidor } from "@/testes/msw/servidor";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+const origem = "http://127.0.0.1:8000";
+const rota = `${origem}/api/administracao/unidades/bh/configuracao-producao/`;
+
+beforeEach(() => {
+  process.env.NEXT_PUBLIC_ORIGEM_API = origem;
+  document.cookie = "csrftoken=token-publico-exclusivo-do-teste";
+  servidor.use(
+    http.get(`${origem}/api/administracao/unidades/bh/pedidos/`, () => HttpResponse.json({ unidade: { id: 1, nome: "Belô Café BH", slug: "bh" }, pedidos: [] })),
+    http.get(rota, () => HttpResponse.json({ aceite_automatico: true, impressao_automatica: true })),
+  );
+});
+
+function abrir(papel: PapelUnidade = "gerente_unidade") {
+  render(<QueryClientProvider client={criarClienteConsultas()}><ProvedorUnidadeAtual unidade={{ id: 1, nome: "Belô Café BH", slug: "bh", papel }}><QuadroPedidos /></ProvedorUnidadeAtual></QueryClientProvider>);
+}
+
+it("começa com aceite e impressão automáticos e oferece a estação da cozinha", async () => {
+  abrir();
+  expect(await screen.findByRole("checkbox", { name: "Exigir aceite manual" })).not.toBeChecked();
+  expect(screen.getByRole("checkbox", { name: "Imprimir automaticamente na cozinha" })).toBeChecked();
+  expect(screen.getByRole("link", { name: "Abrir estação da cozinha" })).toHaveAttribute("href", "/administracao/bh/cozinha");
+});
+
+it("permite à gestão salvar aceite manual mantendo impressão automática", async () => {
+  const salvar = vi.fn(async ({ request }: { request: Request }) => {
+    const dados = await request.json();
+    expect(dados).toEqual({ aceite_automatico: false, impressao_automatica: true });
+    return HttpResponse.json(dados);
+  });
+  servidor.use(http.patch(rota, salvar));
+  abrir();
+  await userEvent.click(await screen.findByRole("checkbox", { name: "Exigir aceite manual" }));
+  await userEvent.click(screen.getByRole("button", { name: "Salvar operação da cozinha" }));
+  expect(await screen.findByText("Operação da cozinha atualizada.")).toBeInTheDocument();
+  expect(salvar).toHaveBeenCalledTimes(1);
+});
+
+it("informa o modo ao atendente sem oferecer alteração da configuração", async () => {
+  abrir("atendente");
+  expect(await screen.findByText("Pedidos pagos entram diretamente em preparo.")).toBeInTheDocument();
+  expect(screen.queryByRole("checkbox", { name: "Exigir aceite manual" })).not.toBeInTheDocument();
+});

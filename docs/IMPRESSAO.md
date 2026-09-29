@@ -8,18 +8,24 @@ técnica desta entrega. A etiqueta do equipamento e a interface instalada ainda 
 ser conferidas na loja. Há variantes USB/serial e Ethernet; não se presume que toda
 TM-T20X tenha simultaneamente as duas conexões.
 
-A proposta exige impressão automática na cozinha após aceite. No fluxo atual, esse
-aceite corresponde a `confirmado -> em_preparo`, pelo botão **Iniciar preparo**.
-Confirmar pagamento continua sendo responsabilidade do backend.
+Desde 28/09/2026, pagamento aprovado inicia o preparo automaticamente por padrão.
+O servidor registra a confirmação, o aceite automático e a primeira comanda na mesma
+transação. Em **Pedidos → Operação da cozinha**, a gestão pode marcar **Exigir aceite
+manual**; nesse modo, o pedido pago aguarda **Iniciar preparo**. A escolha é persistida
+por unidade e vale para as próximas confirmações. Confirmar pagamento continua sendo
+responsabilidade do backend; pedido não pago não entra em produção.
 
 ## Operação entregue
 
-1. No computador conectado à Epson, abra a fila da unidade correta.
-2. Ative **Imprimir ao iniciar preparo nesta estação**. A opção começa desligada e
-   vale enquanto este painel estiver aberto; reative depois de recarregar, sair ou
-   trocar a unidade. Isso evita disparos em computadores sem impressora configurada.
-3. **Iniciar preparo** aguarda o servidor e solicita uma comanda usando a resposta
-   confirmada. Se o servidor rejeitar a transição, nada é impresso.
+1. Configure uma vez o driver e o perfil Chrome dedicado descritos abaixo.
+2. No computador da Epson, abra **Abrir estação da cozinha**, em
+   `/administracao/bh/cozinha`, e mantenha essa página aberta. A impressão automática
+   já está habilitada por padrão; não é necessário clicar em cada pedido nem reativar
+   um checkbox após recarregar.
+3. A estação consulta as comandas a cada cinco segundos, inclusive em segundo plano.
+   O backend concede a reserva a uma estação por unidade. Outra estação fica em espera
+   até a reserva de dois minutos expirar. Os painéis comuns não disputam a impressora.
+   Aceite manual feito em outro computador também encaminha a comanda à cozinha.
 4. **Imprimir** em um cartão confirmado, em preparo ou pronto permite outra via,
    independentemente da opção automática. Pedidos criados não geram comandas de cozinha.
 
@@ -28,13 +34,18 @@ telefone, endereço quando aplicável, quantidades, adicionais, observações e 
 gravados no pedido. Usa Synapsis local, preto sobre branco e área de conteúdo de 72 mm
 em papel de 80 mm. Não é documento fiscal. Não recalcula nem altera o pedido.
 
-Atualizar a fila, retomar foco ou avançar para pronto/concluído não gera outra via.
-Cada aceite imprime na estação que executou a ação; esta entrega não encaminha aceites
-de outro computador para uma estação central de cozinha. Aceites simultâneos locais
-são serializados em memória. Uma interrupção ou fechamento do navegador exige conferir
-o papel e reimprimir o pedido. O [Histórico](HISTORICO-PEDIDOS.md) permite segunda
-via em qualquer estado, com identificação explícita e sem iniciar preparo.
-Fila durável com confirmação física não faz parte desta implementação.
+Atualizar a fila, recarregar, retomar foco, repetir o webhook ou avançar de etapa não
+gera outra via automática. Existe uma comanda durável por pedido. Antes de chamar a
+impressão, o navegador consome a reserva no servidor; somente uma chamada pode receber
+autorização. Reservas abandonadas antes disso voltam a ser disponíveis após dois minutos.
+Pedidos já prontos, concluídos ou cancelados não disparam preparo por uma comanda atrasada.
+
+A autorização fica registrada como **impressão solicitada**, não como confirmação
+física. Uma interrupção entre consumir a reserva e chamar o navegador pode exigir
+conferir o papel e reimprimir. Esse caso não provoca retry automático que possa duplicar
+uma comanda. O [Histórico](HISTORICO-PEDIDOS.md) permite segunda via em qualquer estado,
+com identificação explícita e sem iniciar preparo. Novas configurações não reprocessam
+pedidos antigos já confirmados ou em preparo.
 
 ## Instalação no computador da loja
 
@@ -53,12 +64,13 @@ Fila durável com confirmação física não faz parte desta implementação.
 Exemplo de destino de atalho no Windows, substituindo a URL pela da unidade publicada:
 
 ```text
-"C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="C:\BeloCafe\perfil-impressao-bh" --kiosk-printing --app="https://SEU-DOMINIO/administracao/bh/pedidos"
+"C:\Program Files\Google\Chrome\Application\chrome.exe" --user-data-dir="C:\BeloCafe\perfil-impressao-bh" --kiosk-printing --app="https://belo-bh.18-230-162-201.sslip.io/administracao/bh/cozinha"
 ```
 
 Prepare e teste primeiro o perfil dedicado sem `--kiosk-printing`, selecionando a Epson
 e suas preferências. Feche esse perfil e reabra pelo atalho com o switch. Para SP, use
-o caminho `/administracao/sp/pedidos`, perfil próprio e a impressora da loja de SP.
+o caminho `/administracao/sp/cozinha`, perfil próprio e a impressora da loja de SP;
+a implantação atual continua concentrada em BH.
 O instalador deve ajustar os caminhos ao computador; este exemplo não é executado pelo
 projeto. Não foram alterados impressora padrão, driver, atalhos ou políticas do Windows
 durante o desenvolvimento.
@@ -71,17 +83,21 @@ se o operador cancelar. O painel não registra “impresso com sucesso”.
 ## Falhas e recuperação
 
 - Falha ao abrir a impressão mantém o pedido aceito e mostra orientação para tentar pelo
-  botão **Imprimir**. Não existe retry automático que possa duplicar uma comanda.
+  botão **Imprimir**, depois de conferir a fila da Epson. Não existe retry automático
+  após a autorização de envio que possa duplicar uma comanda.
 - Sem papel, impressora desligada ou fila do Windows travada: confira a fila do sistema
   antes de reimprimir para evitar duas vias quando o equipamento voltar.
 - Se o browser perder o evento de encerramento, confira primeiro a fila da Epson e
-  recarregue o painel para liberar a solicitação local. Reative a opção automática.
+  recarregue o painel para liberar a solicitação local. O padrão automático permanece.
 - Sem conexão, o painel pausa o botão manual junto das ações operacionais. Dados
   pessoais não são gravados em localStorage, sessionStorage ou arquivos persistentes.
+  Apenas um UUID da estação, sem dados de pedidos/clientes, fica em sessionStorage.
 - Troca de unidade ou saída desmonta a comanda. Cada solicitação leva o snapshot da
   unidade autenticada que a originou; não existe mistura de pedidos entre casas.
-- Falha na consulta da fila descarta solicitações locais ainda pendentes. Recuperar o
-  acesso não reenvia a última comanda; confira o papel antes de uma tentativa manual.
+- Falha na consulta da fila pausa a recepção e descarta solicitações locais. O servidor
+  preserva comandas ainda não autorizadas. Renovar o login retorna à estação da cozinha.
+- A gestão pode desligar **Imprimir automaticamente na cozinha**. O preparo continua;
+  aceites realizados com essa opção desligada não são impressos retroativamente.
 
 ## Validação e limites
 

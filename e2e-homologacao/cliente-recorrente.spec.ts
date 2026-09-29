@@ -35,7 +35,7 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   await expect(page).toHaveURL(/\/bh\/pedido\/[A-Za-z0-9_-]{24,64}$/);
   const segundoCodigo = new URL(page.url()).pathname.split("/").at(-1)!;
   await page.getByRole("button", { name: "Simular pagamento aprovado" }).click();
-  await expect(page.getByText("Pedido confirmado", { exact: true })).toBeVisible();
+  await expect(page.getByText("Em preparo", { exact: true })).toBeVisible();
   expect((await (await api.get("/api/unidades/bh/cliente/")).json()).cliente.endereco.numero).toBe("102");
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toMatch(/Rua de Teste|31988880000|Cliente de teste/);
 
@@ -47,7 +47,7 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   const segundo = await (await api.get(`/api/unidades/bh/pedidos/${segundoCodigo}/`)).json();
   const pedidos = [primeiroPedido, segundo].map((pedido) => fila.find((item: { numero: string }) => item.numero === pedido.numero));
   expect(pedidos[0].endereco.numero).toBe("100");
-  for (const pedido of pedidos) for (const estado of ["em_preparo", "pronto", "concluido"]) {
+  for (const pedido of pedidos) for (const estado of ["pronto", "concluido"]) {
     expect((await api.patch(`/api/administracao/unidades/bh/pedidos/${pedido.id}/estado/`, {
       headers: { "X-CSRFToken": await csrf(), Origin: origem }, data: { estado },
     })).status()).toBe(200);
