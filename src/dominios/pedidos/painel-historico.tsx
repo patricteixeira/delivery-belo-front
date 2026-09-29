@@ -549,7 +549,11 @@ function DetalheHistorico({
                       {dataHora(evento.criado_em)}
                     </time>
                     <p>
-                      {evento.tipo === "impressao_solicitada" ? "Impressão da comanda solicitada" : <>
+                      {evento.tipo === "impressao_solicitada" ? "Impressão da comanda solicitada"
+                        : evento.tipo === "impressao_disparada" ? "Impressão da comanda disparada"
+                        : evento.tipo === "preparo_iniciado" ? "Preparo iniciado"
+                        : evento.tipo === "aceite_automatico" ? "Pedido aceito automaticamente"
+                        : evento.tipo === "aceite_manual" ? "Pedido aceito pela equipe" : <>
                         {evento.tipo === "aceite_automatico"
                           ? "Aceite automático → "
                           : evento.de_estado ? `${estadosHistorico[evento.de_estado]} → ` : ""}

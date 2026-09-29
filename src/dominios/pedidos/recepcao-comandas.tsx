@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
-import { autorizarEnvioComanda, reservarComanda } from "./api-producao";
+import { autorizarEnvioComanda, registrarDisparoComanda, reservarComanda } from "./api-producao";
 import { useConfiguracaoProducao } from "./configuracao-producao";
 import type { useImpressaoPedidos } from "./usar-impressao-pedidos";
 
@@ -14,6 +15,7 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
   impressao: ReturnType<typeof useImpressaoPedidos>;
 }) {
   const configuracao = useConfiguracaoProducao(slug);
+  const consultas = useQueryClient();
   const [erro, definirErro] = useState<string>();
   const ocupada = useRef(false);
   const processadas = useRef(new Set<string>());
@@ -25,7 +27,23 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
     if (!ativa) return;
     let ativaLocalmente = true;
     let temporizador: ReturnType<typeof setTimeout>;
-    // Só o identificador da estação fica no navegador; comandas e clientes ficam em memória.
+    // Recuperação contém apenas recibos do disparo, sem dados do pedido ou cliente.
+    const chavePendentes = `belo-disparos-pendentes-${slug}`;
+    type DisparoPendente = { id: number; reserva: string; estacao: string };
+    let pendentes: DisparoPendente[] = [];
+    try {
+      const salvos: unknown = JSON.parse(sessionStorage.getItem(chavePendentes) ?? "[]");
+      if (Array.isArray(salvos)) pendentes = salvos.filter((item) => item && Number.isInteger(item.id) && typeof item.reserva === "string" && typeof item.estacao === "string");
+    } catch { /* Mantém a recuperação em memória quando o armazenamento está bloqueado. */ }
+    function salvarPendentes() {
+      try { sessionStorage.setItem(chavePendentes, JSON.stringify(pendentes)); } catch { /* Sem dados pessoais no armazenamento. */ }
+    }
+    async function registrar(pendente: DisparoPendente) {
+      await registrarDisparoComanda(slug, pendente.estacao, pendente);
+      pendentes = pendentes.filter((item) => item.reserva !== pendente.reserva);
+      salvarPendentes();
+      void consultas.invalidateQueries({ queryKey: ["pedidos", slug] });
+    }
     const chave = `belo-estacao-cozinha-${slug}`;
     let estacao: string;
     try {
@@ -37,6 +55,9 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
 
     async function receber() {
       try {
+        if (navigator.onLine) {
+          for (const pendente of [...pendentes]) await registrar(pendente);
+        }
         if (!ocupada.current && navigator.onLine) {
           const comanda = await reservarComanda(slug, estacao);
           if (!ativaLocalmente) return;
@@ -44,7 +65,17 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
           if (comanda && !ocupada.current && !processadas.current.has(comanda.reserva)) {
             processadas.current.add(comanda.reserva);
             ocupada.current = true;
-            solicitar(comanda.pedido, false, () => autorizarEnvioComanda(slug, estacao, comanda));
+            solicitar(comanda.pedido, false,
+              () => autorizarEnvioComanda(slug, estacao, comanda),
+              async () => {
+                const pendente = { id: comanda.id, reserva: comanda.reserva, estacao };
+                pendentes.push(pendente);
+                salvarPendentes();
+                try { await registrar(pendente); }
+                catch {
+                  definirErro("Impressão disparada. Aguardando conexão para liberar o preparo, sem imprimir outra via.");
+                }
+              });
           }
         }
       } catch (falha) {
@@ -58,7 +89,7 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
     }
     void receber();
     return () => { ativaLocalmente = false; clearTimeout(temporizador); };
-  }, [ativa, slug, solicitar]);
+  }, [ativa, slug, solicitar, consultas]);
 
   return <section className="controle-impressao" aria-label="Estação da cozinha">
     <h3>Estação da cozinha</h3>

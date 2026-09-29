@@ -29,7 +29,9 @@ export function ConfiguracaoProducaoCozinha() {
     <h3>Operação da cozinha</h3>
     {consulta.isError ? <p role="alert">Não foi possível consultar a operação da cozinha.</p> : null}
     {dados ? <>
-      <p>{dados.aceite_automatico ? "Pedidos pagos entram diretamente em preparo." : "Pedidos pagos aguardam o aceite da equipe."}</p>
+      <p>{dados.aceite_automatico
+        ? dados.impressao_automatica ? "Pagamento aprovado → aceite automático → impressão automática → preparo." : "Pedidos pagos entram em preparo com a impressão automática desativada."
+        : "Pedidos pagos aguardam o aceite da equipe."}</p>
       {gestor ? <form onSubmit={(evento) => { evento.preventDefault(); mutacao.mutate(dados); }}>
         <label><input type="checkbox" checked={!dados.aceite_automatico} disabled={mutacao.isPending || consulta.isError} onChange={(evento) => definirRascunho({ ...dados, aceite_automatico: !evento.target.checked })} />Exigir aceite manual</label>
         <label><input type="checkbox" checked={dados.impressao_automatica} disabled={mutacao.isPending || consulta.isError} onChange={(evento) => definirRascunho({ ...dados, impressao_automatica: evento.target.checked })} />Imprimir automaticamente na cozinha</label>

@@ -25,7 +25,7 @@ vi.mock("next/navigation", () => ({
 
 const origemApi = "http://127.0.0.1:8000";
 
-beforeEach(() => servidor.use(http.get(`${origemApi}/api/administracao/unidades/:slug/configuracao-producao/`, () => HttpResponse.json({ aceite_automatico: true, impressao_automatica: true }))));
+beforeEach(() => servidor.use(http.get(`${origemApi}/api/administracao/unidades/:slug/configuracao-producao/`, () => HttpResponse.json({ aceite_automatico: false, impressao_automatica: false }))));
 
 function criarPedido(
   estado: EstadoPedido = "confirmado",

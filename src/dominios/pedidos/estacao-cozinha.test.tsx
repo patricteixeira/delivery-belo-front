@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, it, vi, type Mock } from "vitest";
 
@@ -14,7 +15,7 @@ const substitutos = vi.hoisted(() => ({ substituirRota: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: substitutos.substituirRota }) }));
 const origem = "http://127.0.0.1:8000/api/administracao/unidades/bh";
 const pedido: PedidoAdministrativo = {
-  id: 42, numero: "BH-042", estado: "em_preparo", tipo_entrega: "retirada",
+  id: 42, numero: "BH-042", estado: "confirmado", tipo_entrega: "retirada",
   cliente: { nome: "Maria", telefone: "31999990000" }, endereco: null,
   observacoes: "Sem açúcar", valores: { subtotal: "10.00", desconto: "0.00", taxa_entrega: "0.00", total: "10.00" }, tempo_estimado_min: 20,
   itens: [{ id: 1, nome: "Café", preco_unitario: "10.00", quantidade: 1, observacao: "", adicionais: [] }],
@@ -24,6 +25,7 @@ const reserva = { id: 1, reserva: "reserva-42", pedido };
 let imprimir: ReturnType<typeof vi.spyOn>;
 let reservar: Mock<() => Response | Promise<Response>>;
 let enviar: Mock<() => Response | Promise<Response>>;
+let registrarDisparo: Mock<() => Response | Promise<Response>>;
 
 beforeEach(() => {
   substitutos.substituirRota.mockReset();
@@ -33,11 +35,13 @@ beforeEach(() => {
   imprimir = vi.spyOn(window, "print").mockImplementation(() => {});
   reservar = vi.fn(() => HttpResponse.json(reserva));
   enviar = vi.fn(() => HttpResponse.json({ solicitada: true }));
+  registrarDisparo = vi.fn(() => HttpResponse.json({ registrada: true }));
   servidor.use(
     http.get(`${origem}/pedidos/`, () => HttpResponse.json({ unidade: { id: 1, nome: "Belô Café BH", slug: "bh" }, pedidos: [pedido] })),
     http.get(`${origem}/configuracao-producao/`, () => HttpResponse.json({ aceite_automatico: true, impressao_automatica: true })),
     http.post(`${origem}/impressao/reservar/`, reservar),
     http.post(`${origem}/impressao/1/enviar/`, enviar),
+    http.post(`${origem}/impressao/1/registrar-disparo/`, registrarDisparo),
   );
 });
 afterEach(() => imprimir.mockRestore());
@@ -47,13 +51,53 @@ function abrir(cozinha = true) {
   return render(<QueryClientProvider client={criarClienteConsultas()}><ProvedorUnidadeAtual unidade={{ id: 1, nome: "Belô Café BH", slug: "bh", papel: "atendente" }}><Quadro estacaoCozinha={cozinha} /></ProvedorUnidadeAtual></QueryClientProvider>);
 }
 
-it("recebe e imprime o pedido em preparo sem clique do cozinheiro", async () => {
+it("imprime o pedido aceito e só então libera preparo sem clique do cozinheiro", async () => {
   abrir();
   await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
   expect(enviar).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(registrarDisparo).toHaveBeenCalledTimes(1));
+  expect(imprimir.mock.invocationCallOrder[0]).toBeLessThan(registrarDisparo.mock.invocationCallOrder[0]);
   expect(screen.getByRole("article", { name: "Comanda BH-042" })).toHaveTextContent("Sem açúcar");
   act(() => window.dispatchEvent(new Event("afterprint")));
   expect(screen.queryByText(/impresso com sucesso/i)).not.toBeInTheDocument();
+});
+
+it("não libera preparo quando o disparo da impressão falha", async () => {
+  imprimir.mockImplementation(() => { throw new Error("Impressora indisponível"); });
+  abrir();
+  await screen.findByText(/Não foi possível abrir a impressão/);
+  expect(registrarDisparo).not.toHaveBeenCalled();
+});
+
+it("pedido aceito aguarda impressão sem oferecer início manual do preparo", async () => {
+  servidor.use(http.get(`${origem}/pedidos/`, () => HttpResponse.json({ unidade: { id: 1, nome: "Belô Café BH", slug: "bh" }, pedidos: [{ ...pedido, aceito_em: "2026-09-29T12:00:00-03:00" }] })));
+  abrir(false);
+  expect(await screen.findByText("Aceito · aguardando impressão da comanda")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Iniciar preparo|Aceitar pedido|Imprimir pedido/ })).not.toBeInTheDocument();
+});
+
+it("aceite manual confirma o pedido e aguarda a impressão automática", async () => {
+  let aceito = false;
+  const aceitar = vi.fn(() => { aceito = true; return HttpResponse.json({ ...pedido, aceito_em: "2026-09-29T12:00:00-03:00" }); });
+  servidor.use(
+    http.get(`${origem}/configuracao-producao/`, () => HttpResponse.json({ aceite_automatico: false, impressao_automatica: true })),
+    http.get(`${origem}/pedidos/`, () => HttpResponse.json({ unidade: { id: 1, nome: "Belô Café BH", slug: "bh" }, pedidos: [{ ...pedido, aceito_em: aceito ? "2026-09-29T12:00:00-03:00" : null }] })),
+    http.post(`${origem}/pedidos/42/aceitar/`, aceitar),
+  );
+  abrir(false);
+  await userEvent.click(await screen.findByRole("button", { name: "Aceitar pedido BH-042" }));
+  expect(aceitar).toHaveBeenCalledTimes(1);
+  expect(await screen.findByText("Aceito · aguardando impressão da comanda")).toBeInTheDocument();
+  expect(imprimir).not.toHaveBeenCalled();
+});
+
+it("recupera registro pendente depois de recarregar sem imprimir outra via", async () => {
+  sessionStorage.setItem("belo-disparos-pendentes-bh", JSON.stringify([{ id: 1, reserva: "reserva-42", estacao: "estacao-42" }]));
+  reservar.mockImplementation(() => new HttpResponse(null, { status: 204 }));
+  abrir();
+  await waitFor(() => expect(registrarDisparo).toHaveBeenCalledTimes(1));
+  expect(imprimir).not.toHaveBeenCalled();
+  await waitFor(() => expect(sessionStorage.getItem("belo-disparos-pendentes-bh")).toBe("[]"));
 });
 
 it("aguarda autorização do servidor antes de abrir a impressão", async () => {
@@ -69,7 +113,7 @@ it("aguarda autorização do servidor antes de abrir a impressão", async () => 
 
 it("os demais painéis acompanham o preparo sem disputar a impressora", async () => {
   abrir(false);
-  await screen.findByText("Pedidos pagos entram diretamente em preparo.");
+  await screen.findByText("Pagamento aprovado → aceite automático → impressão automática → preparo.");
   expect(reservar).not.toHaveBeenCalled();
   expect(imprimir).not.toHaveBeenCalled();
 });
