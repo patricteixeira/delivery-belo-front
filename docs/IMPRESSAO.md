@@ -8,12 +8,15 @@ técnica desta entrega. A etiqueta do equipamento e a interface instalada ainda 
 ser conferidas na loja. Há variantes USB/serial e Ethernet; não se presume que toda
 TM-T20X tenha simultaneamente as duas conexões.
 
-Desde 28/09/2026, pagamento aprovado inicia o preparo automaticamente por padrão.
-O servidor registra a confirmação, o aceite automático e a primeira comanda na mesma
-transação. Em **Pedidos → Operação da cozinha**, a gestão pode marcar **Exigir aceite
-manual**; nesse modo, o pedido pago aguarda **Iniciar preparo**. A escolha é persistida
-por unidade e vale para as próximas confirmações. Confirmar pagamento continua sendo
-responsabilidade do backend; pedido não pago não entra em produção.
+O padrão solicitado em 28/09 e corrigido em 29/09/2026 é:
+**pagamento aprovado → aceite automático → impressão automática → preparo**.
+O aceite gera a comanda e mantém o pedido confirmado, com indicação de que aguarda
+impressão. Depois do disparo pela estação, o servidor libera `em_preparo`.
+Sem estação ou sem disparo, ele aguarda a comanda. Não exige ação dos cozinheiros por pedido.
+
+Em **Pedidos → Operação da cozinha**, a gestão pode marcar **Exigir aceite manual**.
+Nesse modo, **Aceitar pedido** encaminha a comanda e aguarda impressão da mesma forma.
+Configurações são persistidas por unidade. Pedido não pago não entra em produção.
 
 ## Operação entregue
 
@@ -26,8 +29,11 @@ responsabilidade do backend; pedido não pago não entra em produção.
    O backend concede a reserva a uma estação por unidade. Outra estação fica em espera
    até a reserva de dois minutos expirar. Os painéis comuns não disputam a impressora.
    Aceite manual feito em outro computador também encaminha a comanda à cozinha.
-4. **Imprimir** em um cartão confirmado, em preparo ou pronto permite outra via,
-   independentemente da opção automática. Pedidos criados não geram comandas de cozinha.
+4. O servidor autoriza o envio, a estação dispara a impressão e registra o disparo;
+   só então o pedido vai para preparo. Registro repetido não imprime novamente.
+5. **Imprimir** em preparo ou pronto permite outra via. Com impressão automática
+   desligada, também fica disponível antes do preparo. Um cartão aceito aguardando
+   a primeira comanda não oferece salto manual para preparo nem impressão fora da fila.
 
 A comanda inclui unidade, número, data/hora de Brasília, entrega ou retirada, cliente,
 telefone, endereço quando aplicável, quantidades, adicionais, observações e valores
@@ -41,8 +47,11 @@ autorização. Reservas abandonadas antes disso voltam a ser disponíveis após 
 Pedidos já prontos, concluídos ou cancelados não disparam preparo por uma comanda atrasada.
 
 A autorização fica registrada como **impressão solicitada**, não como confirmação
-física. Uma interrupção entre consumir a reserva e chamar o navegador pode exigir
-conferir o papel e reimprimir. Esse caso não provoca retry automático que possa duplicar
+física. Após `window.print()` retornar, fica registrado como **impressão disparada**.
+Uma interrupção antes desse disparo mantém o pedido aceito aguardando a comanda.
+A gestão confere papel/spooler e usa **Recuperar impressão**, confirmando o reenvio
+após a reserva de dois minutos vencer. Isso recoloca a comanda na estação sem iniciar
+preparo. Uma falha de rede depois do disparo recupera somente seu registro. Esse caso não provoca retry automático que possa duplicar
 uma comanda. O [Histórico](HISTORICO-PEDIDOS.md) permite segunda via em qualquer estado,
 com identificação explícita e sem iniciar preparo. Novas configurações não reprocessam
 pedidos antigos já confirmados ou em preparo.
@@ -83,7 +92,7 @@ se o operador cancelar. O painel não registra “impresso com sucesso”.
 ## Falhas e recuperação
 
 - Falha ao abrir a impressão mantém o pedido aceito e mostra orientação para tentar pelo
-  botão **Imprimir**, depois de conferir a fila da Epson. Não existe retry automático
+  botão **Recuperar impressão** da gestão, depois de conferir a fila da Epson. Não existe retry automático
   após a autorização de envio que possa duplicar uma comanda.
 - Sem papel, impressora desligada ou fila do Windows travada: confira a fila do sistema
   antes de reimprimir para evitar duas vias quando o equipamento voltar.
@@ -91,13 +100,15 @@ se o operador cancelar. O painel não registra “impresso com sucesso”.
   recarregue o painel para liberar a solicitação local. O padrão automático permanece.
 - Sem conexão, o painel pausa o botão manual junto das ações operacionais. Dados
   pessoais não são gravados em localStorage, sessionStorage ou arquivos persistentes.
-  Apenas um UUID da estação, sem dados de pedidos/clientes, fica em sessionStorage.
+  Apenas UUID da estação e identificadores dos registros de disparo pendentes ficam
+  em sessionStorage, sem dados pessoais. Recarregar recupera registros, sem outra via.
 - Troca de unidade ou saída desmonta a comanda. Cada solicitação leva o snapshot da
   unidade autenticada que a originou; não existe mistura de pedidos entre casas.
 - Falha na consulta da fila pausa a recepção e descarta solicitações locais. O servidor
   preserva comandas ainda não autorizadas. Renovar o login retorna à estação da cozinha.
-- A gestão pode desligar **Imprimir automaticamente na cozinha**. O preparo continua;
-  aceites realizados com essa opção desligada não são impressos retroativamente.
+- A gestão pode desligar **Imprimir automaticamente na cozinha**. Próximos aceites
+  iniciam preparo sem impressão. Pedidos já aceitos aguardando comanda continuam
+  aguardando; reative a estação para concluir essa etapa. Nada é impresso retroativamente.
 
 ## Validação e limites
 
