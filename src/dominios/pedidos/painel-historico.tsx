@@ -549,12 +549,14 @@ function DetalheHistorico({
                       {dataHora(evento.criado_em)}
                     </time>
                     <p>
-                      {evento.de_estado
-                        ? `${estadosHistorico[evento.de_estado]} → `
-                        : ""}
-                      {evento.para_estado
-                        ? estadosHistorico[evento.para_estado]
-                        : "Registro do pedido"}
+                      {evento.tipo === "impressao_solicitada" ? "Impressão da comanda solicitada" : <>
+                        {evento.tipo === "aceite_automatico"
+                          ? "Aceite automático → "
+                          : evento.de_estado ? `${estadosHistorico[evento.de_estado]} → ` : ""}
+                        {evento.para_estado
+                          ? estadosHistorico[evento.para_estado]
+                          : "Registro do pedido"}
+                      </>}
                     </p>
                     {evento.motivo ? <p>{evento.motivo}</p> : null}
                   </li>
