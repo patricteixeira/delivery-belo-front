@@ -174,3 +174,25 @@ it("remove registro recusado de pedido cancelado sem bloquear novas comandas", a
   await waitFor(() => expect(sessionStorage.getItem("belo-disparos-pendentes-bh")).toBe("[]"));
   expect(imprimir).not.toHaveBeenCalled();
 });
+
+it("recupera registro mesmo se a conexão reiniciar durante a autorização", async () => {
+  let liberar!: () => void;
+  const espera = new Promise<void>((resolver) => { liberar = resolver; });
+  enviar.mockImplementation(async () => { await espera; return HttpResponse.json({ solicitada: true }); });
+  registrarDisparo.mockImplementationOnce(() => new HttpResponse(null, { status: 500 }));
+  abrir();
+  await waitFor(() => expect(enviar).toHaveBeenCalledTimes(1));
+  act(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: false });
+    window.dispatchEvent(new Event("offline"));
+  });
+  act(() => {
+    Object.defineProperty(navigator, "onLine", { configurable: true, value: true });
+    window.dispatchEvent(new Event("online"));
+  });
+  liberar();
+  await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
+  act(() => window.dispatchEvent(new Event("afterprint")));
+  await waitFor(() => expect(registrarDisparo).toHaveBeenCalledTimes(2), { timeout: 7_000 });
+  expect(imprimir).toHaveBeenCalledTimes(1);
+}, 10_000);

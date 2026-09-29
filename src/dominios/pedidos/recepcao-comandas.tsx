@@ -8,6 +8,7 @@ import { useConfiguracaoProducao } from "./configuracao-producao";
 import type { useImpressaoPedidos } from "./usar-impressao-pedidos";
 
 export const INTERVALO_IMPRESSAO_MS = 5_000;
+type DisparoPendente = { id: number; reserva: string; estacao: string };
 
 export function RecepcaoComandas({ slug, habilitada, impressao }: {
   slug: string;
@@ -19,6 +20,7 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
   const [erro, definirErro] = useState<string>();
   const ocupada = useRef(false);
   const processadas = useRef(new Set<string>());
+  const recuperacaoAtual = useRef<{ slug: string; registros: DisparoPendente[] } | null>(null);
   const { solicitar, emAndamento } = impressao;
   const ativa = habilitada && !configuracao.isError && configuracao.data?.impressao_automatica === true;
   useEffect(() => { ocupada.current = emAndamento; }, [emAndamento]);
@@ -29,14 +31,18 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
     let temporizador: ReturnType<typeof setTimeout>;
     // Recuperação contém apenas recibos do disparo, sem dados do pedido ou cliente.
     const chavePendentes = `belo-disparos-pendentes-${slug}`;
-    type DisparoPendente = { id: number; reserva: string; estacao: string };
-    let pendentes: DisparoPendente[] = [];
-    try {
-      const salvos: unknown = JSON.parse(sessionStorage.getItem(chavePendentes) ?? "[]");
-      if (Array.isArray(salvos)) pendentes = salvos.filter((item) => item && Number.isInteger(item.id) && typeof item.reserva === "string" && typeof item.estacao === "string");
-    } catch { /* Mantém a recuperação em memória quando o armazenamento está bloqueado. */ }
+    // O mesmo recibo sobrevive ao reinício da recepção por conexão ou configuração.
+    if (recuperacaoAtual.current?.slug !== slug) {
+      let registros: DisparoPendente[] = [];
+      try {
+        const salvos: unknown = JSON.parse(sessionStorage.getItem(chavePendentes) ?? "[]");
+        if (Array.isArray(salvos)) registros = salvos.filter((item) => item && Number.isInteger(item.id) && typeof item.reserva === "string" && typeof item.estacao === "string");
+      } catch { /* Mantém a recuperação em memória quando o armazenamento está bloqueado. */ }
+      recuperacaoAtual.current = { slug, registros };
+    }
+    const recuperacao = recuperacaoAtual.current;
     function salvarPendentes() {
-      try { sessionStorage.setItem(chavePendentes, JSON.stringify(pendentes)); } catch { /* Sem dados pessoais no armazenamento. */ }
+      try { sessionStorage.setItem(chavePendentes, JSON.stringify(recuperacao.registros)); } catch { /* Sem dados pessoais no armazenamento. */ }
     }
     async function registrar(pendente: DisparoPendente) {
       try { await registrarDisparoComanda(slug, pendente.estacao, pendente); }
@@ -45,7 +51,7 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
         // Pedido cancelado ou comanda rearmada: o recibo antigo não deve travar a fila.
         definirErro("Este registro de impressão não está mais disponível. Confira o pedido na fila.");
       }
-      pendentes = pendentes.filter((item) => item.reserva !== pendente.reserva);
+      recuperacao.registros = recuperacao.registros.filter((item) => item.reserva !== pendente.reserva);
       salvarPendentes();
       void consultas.invalidateQueries({ queryKey: ["pedidos", slug] });
     }
@@ -61,7 +67,7 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
     async function receber() {
       try {
         if (navigator.onLine) {
-          for (const pendente of [...pendentes]) await registrar(pendente);
+          for (const pendente of [...recuperacao.registros]) await registrar(pendente);
         }
         if (!ocupada.current && navigator.onLine) {
           const comanda = await reservarComanda(slug, estacao);
@@ -74,7 +80,7 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
               () => autorizarEnvioComanda(slug, estacao, comanda),
               async () => {
                 const pendente = { id: comanda.id, reserva: comanda.reserva, estacao };
-                pendentes.push(pendente);
+                recuperacao.registros.push(pendente);
                 salvarPendentes();
                 try { await registrar(pendente); }
                 catch {
