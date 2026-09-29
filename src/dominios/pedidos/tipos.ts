@@ -36,6 +36,7 @@ export interface PedidoAdministrativo {
   id: number;
   numero: string;
   estado: EstadoPedido;
+  aceito_em?: string | null;
   tipo_entrega: "entrega" | "retirada";
   cliente: {
     nome: string;

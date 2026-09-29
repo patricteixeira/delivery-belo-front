@@ -232,7 +232,7 @@ async function simularFilaOperacional(page: Page) {
 
       if (requisicao.method() === "GET" && caminho.endsWith("/configuracao-producao/")) {
         return route.fulfill({ status: 200, headers: cabecalhosCors,
-          json: { aceite_automatico: false, impressao_automatica: true } });
+          json: { aceite_automatico: false, impressao_automatica: false } });
       }
 
       if (requisicao.method() === "OPTIONS") {

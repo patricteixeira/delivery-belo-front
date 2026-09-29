@@ -396,3 +396,18 @@ pedidos já existentes. A leitura usa código opaco e unidade, sem sessão da eq
 cache ou persistência no navegador. Mostra os estados reais e valores congelados,
 com pausa em aba oculta/offline e recuperação explícita de falhas. Não ativa SP,
 checkout ou operações de pagamento. [Contrato e limites](ACOMPANHAMENTO-PUBLICO.md).
+
+## D-FE-033 — Impressão automática antes do preparo
+
+Em 29/09/2026, o responsável confirmou a sequência: pagamento aprovado, aceite
+automático, impressão automática e preparo. Esta decisão substitui a ordem anterior
+que colocava o pedido em preparo antes da comanda, inclusive a independência do
+preparo em relação à impressão descrita nas decisões anteriores.
+
+O cartão aceito fica aguardando impressão; a estação autoriza e dispara o comando
+sem clique por pedido, usando o perfil silencioso da Epson. O registro posterior
+libera o preparo no servidor. Falha do comando não libera preparo. Falha de rede
+recupera somente o registro, sem reimprimir. A gestão pode recuperar envio interrompido
+após conferir papel/spooler e vencer a reserva. Aceite manual continua configurável,
+mas preserva a mesma ordem. Desligar impressão antes do aceite é uma exceção explícita.
+Evento do navegador não constitui confirmação física da Epson.

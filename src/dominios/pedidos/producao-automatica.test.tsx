@@ -50,6 +50,6 @@ it("permite à gestão salvar aceite manual mantendo impressão automática", as
 
 it("informa o modo ao atendente sem oferecer alteração da configuração", async () => {
   abrir("atendente");
-  expect(await screen.findByText("Pedidos pagos entram diretamente em preparo.")).toBeInTheDocument();
+  expect(await screen.findByText("Pagamento aprovado → aceite automático → impressão automática → preparo.")).toBeInTheDocument();
   expect(screen.queryByRole("checkbox", { name: "Exigir aceite manual" })).not.toBeInTheDocument();
 });

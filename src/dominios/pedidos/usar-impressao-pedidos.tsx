@@ -11,6 +11,7 @@ interface SolicitacaoImpressao {
   pedido: PedidoAdministrativo;
   segundaVia: boolean;
   antesDeImprimir?: () => Promise<void>;
+  aposImprimir?: () => Promise<void>;
 }
 
 function ImpressaoPedido({ solicitacao, nomeUnidade, finalizar }: {
@@ -21,7 +22,12 @@ function ImpressaoPedido({ solicitacao, nomeUnidade, finalizar }: {
   useEffect(() => {
     let ativo = true;
     let quadro: number | undefined;
-    const encerrar = () => finalizar(solicitacao.sequencia);
+    let terminouDialogo = false;
+    let terminouDisparo = !solicitacao.aposImprimir;
+    const encerrar = () => {
+      terminouDialogo = true;
+      if (terminouDisparo) finalizar(solicitacao.sequencia);
+    };
     window.addEventListener("afterprint", encerrar);
 
     // A impressão começa somente após o DOM e a fonte local estarem disponíveis.
@@ -34,6 +40,10 @@ function ImpressaoPedido({ solicitacao, nomeUnidade, finalizar }: {
           await solicitacao.antesDeImprimir?.();
           if (!ativo) return;
           window.print();
+          // Registra o disparo depois de print retornar; não comprova papel impresso.
+          await solicitacao.aposImprimir?.();
+          terminouDisparo = true;
+          if (ativo && terminouDialogo) finalizar(solicitacao.sequencia);
         } catch {
           if (!ativo) return;
           finalizar(solicitacao.sequencia, `Não foi possível abrir a impressão de ${solicitacao.pedido.numero}. O pedido foi preservado. Confira a impressora antes de reimprimir.`);
@@ -62,9 +72,9 @@ export function useImpressaoPedidos(nomeUnidade: string) {
   const [fila, definirFila] = useState<SolicitacaoImpressao[]>([]);
   const [erro, definirErro] = useState<string>();
   const sequencia = useRef(0);
-  const solicitar = useCallback((pedido: PedidoAdministrativo, segundaVia = false, antesDeImprimir?: () => Promise<void>) => {
+  const solicitar = useCallback((pedido: PedidoAdministrativo, segundaVia = false, antesDeImprimir?: () => Promise<void>, aposImprimir?: () => Promise<void>) => {
     if (!segundaVia && !["confirmado", "em_preparo", "pronto"].includes(pedido.estado)) return;
-    const solicitacao = { sequencia: ++sequencia.current, pedido, segundaVia, antesDeImprimir };
+    const solicitacao = { sequencia: ++sequencia.current, pedido, segundaVia, antesDeImprimir, aposImprimir };
     definirErro(undefined);
     definirFila((atual) => [...atual, solicitacao]);
   }, []);

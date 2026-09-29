@@ -137,7 +137,8 @@ Checkout público, pagamento, histórico paginado, promoções, relatórios e
 upload de fotos permanecem fora do primeiro produto. Não existe Pix, pagamento na
 retirada nem confirmação manual de pagamento.
 
-A fila oferece preparo automático por padrão, aceite manual configurável e comanda
+A fila segue pagamento aprovado → aceite automático → impressão automática → preparo,
+com aceite manual configurável e comanda
 automática na estação `/administracao/bh/cozinha`, além de reimpressão dos pedidos em
 operação. Epson é a marca confirmada; TM-T20X é a referência
 do requisito. Saída sem diálogo e corte dependem da configuração da estação e do driver.

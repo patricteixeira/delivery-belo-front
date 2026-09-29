@@ -20,6 +20,8 @@ interface PropriedadesCartaoPedido {
   alterarEstado: (alteracao: AlteracaoEstadoPedido) => void;
   imprimir: () => void;
   imprimindo: boolean;
+  impressaoAutomatica: boolean;
+  reenviarComanda: () => void;
 }
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
@@ -55,8 +57,9 @@ function descreverEndereco(pedido: PedidoAdministrativo) {
   return [primeiraLinha, segundaLinha, endereco.cep].filter(Boolean).join(" — ");
 }
 
-function nomeAcessivelAcao(pedido: PedidoAdministrativo) {
+function nomeAcessivelAcao(pedido: PedidoAdministrativo, impressaoAutomatica: boolean) {
   if (pedido.estado === "confirmado") {
+    if (impressaoAutomatica) return `Aceitar pedido ${pedido.numero}`;
     return `Iniciar preparo do pedido ${pedido.numero}`;
   }
 
@@ -75,12 +78,16 @@ export function CartaoPedido({
   alterarEstado,
   imprimir,
   imprimindo,
+  impressaoAutomatica,
+  reenviarComanda,
 }: PropriedadesCartaoPedido) {
   const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [erroMotivo, setErroMotivo] = useState("");
-  const proximaAcao = obterProximaAcao(pedido.estado);
+  const [confirmandoReenvio, definirConfirmandoReenvio] = useState(false);
+  const aguardandoImpressao = pedido.estado === "confirmado" && Boolean(pedido.aceito_em);
+  const proximaAcao = aguardandoImpressao ? null : obterProximaAcao(pedido.estado);
   const permiteCancelar =
     pedido.estado === "criado" && podeCancelarPedidoCriado(papel);
   const quantidadeItens = pedido.itens.reduce(
@@ -180,7 +187,18 @@ export function CartaoPedido({
         <p className="nota-pagamento">A confirmação depende do pagamento online.</p>
       ) : null}
 
-      {["confirmado", "em_preparo", "pronto"].includes(pedido.estado) ? (
+      {aguardandoImpressao ? <p className="nota-pagamento">Aceito · aguardando impressão da comanda</p> : null}
+      {aguardandoImpressao && papel !== "atendente" ? (
+        confirmandoReenvio ? <div className="confirmacao-pedido" role="group" aria-label={`Recuperação da comanda ${pedido.numero}`}>
+          <p>Confira o papel e a fila da Epson antes de reenviar. Uma impressão já enviada pode sair quando a impressora voltar.</p>
+          <button type="button" className="acao-secundaria-pedido" disabled={!online || emMutacao}
+            onClick={() => { reenviarComanda(); definirConfirmandoReenvio(false); }}>Conferi a impressora; reenviar comanda</button>
+          <button type="button" className="acao-secundaria-pedido" onClick={() => definirConfirmandoReenvio(false)}>Manter aguardando</button>
+        </div> : <button type="button" className="acao-secundaria-pedido" disabled={!online || emMutacao}
+          aria-label={`Recuperar impressão do pedido ${pedido.numero}`} onClick={() => definirConfirmandoReenvio(true)}>Recuperar impressão</button>
+      ) : null}
+
+      {["confirmado", "em_preparo", "pronto"].includes(pedido.estado) && !(pedido.estado === "confirmado" && (impressaoAutomatica || aguardandoImpressao)) ? (
         <button className="acao-secundaria-pedido" type="button"
           aria-label={`Imprimir pedido ${pedido.numero}`}
           disabled={!online || emMutacao || imprimindo} onClick={imprimir}>
@@ -192,7 +210,7 @@ export function CartaoPedido({
         <button
           className="acao-pedido"
           type="button"
-          aria-label={nomeAcessivelAcao(pedido)}
+          aria-label={nomeAcessivelAcao(pedido, impressaoAutomatica)}
           disabled={!online || emMutacao}
           onClick={() => {
             if (proximaAcao.exigeConfirmacao) {
@@ -202,7 +220,7 @@ export function CartaoPedido({
             alterarEstado({ estado: proximaAcao.destino });
           }}
         >
-          {emMutacao ? "Atualizando…" : proximaAcao.rotulo}
+          {emMutacao ? "Atualizando…" : pedido.estado === "confirmado" && impressaoAutomatica ? "Aceitar pedido" : proximaAcao.rotulo}
         </button>
       ) : null}
 
