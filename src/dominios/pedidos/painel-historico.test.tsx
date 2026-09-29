@@ -176,6 +176,7 @@ describe("histórico administrativo", () => {
     ["aceite_automatico", "confirmado", "Pedido aceito automaticamente"],
     ["impressao_solicitada", "confirmado", "Impressão da comanda solicitada"],
     ["impressao_disparada", "confirmado", "Impressão da comanda disparada"],
+    ["impressao_reagendada", "confirmado", "Reenvio da comanda autorizado pela gestão"],
     ["preparo_iniciado", "confirmado", "Preparo iniciado"],
     ["aceite_manual", "confirmado", "Pedido aceito pela equipe"],
   ])("identifica o registro %s sem confundir impressão com mudança de estado", async (tipo, deEstado, descricao) => {

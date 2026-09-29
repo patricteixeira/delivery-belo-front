@@ -551,6 +551,7 @@ function DetalheHistorico({
                     <p>
                       {evento.tipo === "impressao_solicitada" ? "Impressão da comanda solicitada"
                         : evento.tipo === "impressao_disparada" ? "Impressão da comanda disparada"
+                        : evento.tipo === "impressao_reagendada" ? "Reenvio da comanda autorizado pela gestão"
                         : evento.tipo === "preparo_iniciado" ? "Preparo iniciado"
                         : evento.tipo === "aceite_automatico" ? "Pedido aceito automaticamente"
                         : evento.tipo === "aceite_manual" ? "Pedido aceito pela equipe" : <>

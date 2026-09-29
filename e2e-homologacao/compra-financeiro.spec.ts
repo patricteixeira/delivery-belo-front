@@ -48,7 +48,7 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
   const pendente = await api.get(urlFinanceiro);
   expect((await pendente.json()).resumo).toEqual(resumoAnterior);
   await acompanhamento.getByRole("button", { name: "Simular pagamento aprovado" }).click();
-  await expect(acompanhamento.getByText("Confirmado", { exact: true })).toBeVisible();
+  await expect(acompanhamento.getByText("Pedido confirmado", { exact: true })).toBeVisible();
   // Disparo simulado pelo navegador; não comprova papel na Epson física.
   const cozinha = await context.newPage();
   await cozinha.addInitScript(() => {
