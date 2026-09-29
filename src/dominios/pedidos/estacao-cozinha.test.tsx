@@ -46,9 +46,9 @@ beforeEach(() => {
 });
 afterEach(() => imprimir.mockRestore());
 
-function abrir(cozinha = true) {
+function abrir(cozinha = true, papel: "atendente" | "gerente_unidade" = "atendente") {
   const Quadro = QuadroPedidos as ComponentType<{ estacaoCozinha?: boolean }>;
-  return render(<QueryClientProvider client={criarClienteConsultas()}><ProvedorUnidadeAtual unidade={{ id: 1, nome: "Belô Café BH", slug: "bh", papel: "atendente" }}><Quadro estacaoCozinha={cozinha} /></ProvedorUnidadeAtual></QueryClientProvider>);
+  return render(<QueryClientProvider client={criarClienteConsultas()}><ProvedorUnidadeAtual unidade={{ id: 1, nome: "Belô Café BH", slug: "bh", papel }}><Quadro estacaoCozinha={cozinha} /></ProvedorUnidadeAtual></QueryClientProvider>);
 }
 
 it("imprime o pedido aceito e só então libera preparo sem clique do cozinheiro", async () => {
@@ -56,7 +56,7 @@ it("imprime o pedido aceito e só então libera preparo sem clique do cozinheiro
   await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
   expect(enviar).toHaveBeenCalledTimes(1);
   await waitFor(() => expect(registrarDisparo).toHaveBeenCalledTimes(1));
-  expect(imprimir.mock.invocationCallOrder[0]).toBeLessThan(registrarDisparo.mock.invocationCallOrder[0]);
+  expect(imprimir.mock.invocationCallOrder[0]!).toBeLessThan(registrarDisparo.mock.invocationCallOrder[0]!);
   expect(screen.getByRole("article", { name: "Comanda BH-042" })).toHaveTextContent("Sem açúcar");
   act(() => window.dispatchEvent(new Event("afterprint")));
   expect(screen.queryByText(/impresso com sucesso/i)).not.toBeInTheDocument();
@@ -148,5 +148,29 @@ it("retoma a estação da cozinha após renovar a sessão", async () => {
   servidor.use(http.get(`${origem}/pedidos/`, () => HttpResponse.json({ erro: { codigo: "NAO_AUTENTICADO", mensagem: "Sessão expirada" } }, { status: 401 })));
   abrir();
   await waitFor(() => expect(substitutos.substituirRota).toHaveBeenCalledWith("/administracao/entrar?retorno=%2Fadministracao%2Fbh%2Fcozinha"));
+  expect(imprimir).not.toHaveBeenCalled();
+});
+
+it("gestão confirma conferência da impressora antes de reenviar comanda pendente", async () => {
+  const reenviar = vi.fn(() => HttpResponse.json({ ...pedido, aceito_em: "2026-09-29T12:00:00-03:00" }));
+  servidor.use(
+    http.get(`${origem}/pedidos/`, () => HttpResponse.json({ unidade: { id: 1, nome: "Belô Café BH", slug: "bh" }, pedidos: [{ ...pedido, aceito_em: "2026-09-29T12:00:00-03:00" }] })),
+    http.post(`${origem}/pedidos/42/reenviar-comanda/`, reenviar),
+  );
+  abrir(false, "gerente_unidade");
+  await userEvent.click(await screen.findByRole("button", { name: "Recuperar impressão do pedido BH-042" }));
+  expect(reenviar).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Conferi a impressora; reenviar comanda" }));
+  await waitFor(() => expect(reenviar).toHaveBeenCalledTimes(1));
+  expect(imprimir).not.toHaveBeenCalled();
+});
+
+it("remove registro recusado de pedido cancelado sem bloquear novas comandas", async () => {
+  sessionStorage.setItem("belo-disparos-pendentes-bh", JSON.stringify([{ id: 1, reserva: "reserva-42", estacao: "estacao-42" }]));
+  registrarDisparo.mockImplementation(() => HttpResponse.json({ erro: { codigo: "IMPRESSAO_INDISPONIVEL", mensagem: "O pedido não aguarda esta impressão." } }, { status: 409 }));
+  reservar.mockImplementation(() => new HttpResponse(null, { status: 204 }));
+  abrir();
+  await waitFor(() => expect(registrarDisparo).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(sessionStorage.getItem("belo-disparos-pendentes-bh")).toBe("[]"));
   expect(imprimir).not.toHaveBeenCalled();
 });

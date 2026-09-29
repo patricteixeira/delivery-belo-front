@@ -39,7 +39,12 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
       try { sessionStorage.setItem(chavePendentes, JSON.stringify(pendentes)); } catch { /* Sem dados pessoais no armazenamento. */ }
     }
     async function registrar(pendente: DisparoPendente) {
-      await registrarDisparoComanda(slug, pendente.estacao, pendente);
+      try { await registrarDisparoComanda(slug, pendente.estacao, pendente); }
+      catch (falha) {
+        if (!(falha instanceof ErroApi && falha.status === 409)) throw falha;
+        // Pedido cancelado ou comanda rearmada: o recibo antigo não deve travar a fila.
+        definirErro("Este registro de impressão não está mais disponível. Confira o pedido na fila.");
+      }
       pendentes = pendentes.filter((item) => item.reserva !== pendente.reserva);
       salvarPendentes();
       void consultas.invalidateQueries({ queryKey: ["pedidos", slug] });

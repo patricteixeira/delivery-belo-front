@@ -32,6 +32,10 @@ export function aceitarPedido(slug: string, pedidoId: number) {
   return clienteApi.solicitar<PedidoAdministrativo>(`${caminho(slug)}/pedidos/${pedidoId}/aceitar/`, { metodo: "POST", corpo: {} });
 }
 
+export function reenviarComanda(slug: string, pedidoId: number) {
+  return clienteApi.solicitar<PedidoAdministrativo>(`${caminho(slug)}/pedidos/${pedidoId}/reenviar-comanda/`, { metodo: "POST", corpo: {} });
+}
+
 export async function autorizarEnvioComanda(slug: string, estacao: string, comanda: ReservaComanda) {
   await clienteApi.solicitar(`${caminho(slug)}/impressao/${comanda.id}/enviar/`, { metodo: "POST", corpo: { estacao, reserva: comanda.reserva } });
 }

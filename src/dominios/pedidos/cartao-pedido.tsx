@@ -21,6 +21,7 @@ interface PropriedadesCartaoPedido {
   imprimir: () => void;
   imprimindo: boolean;
   impressaoAutomatica: boolean;
+  reenviarComanda: () => void;
 }
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
@@ -78,11 +79,13 @@ export function CartaoPedido({
   imprimir,
   imprimindo,
   impressaoAutomatica,
+  reenviarComanda,
 }: PropriedadesCartaoPedido) {
   const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
   const [cancelando, setCancelando] = useState(false);
   const [motivo, setMotivo] = useState("");
   const [erroMotivo, setErroMotivo] = useState("");
+  const [confirmandoReenvio, definirConfirmandoReenvio] = useState(false);
   const aguardandoImpressao = pedido.estado === "confirmado" && Boolean(pedido.aceito_em);
   const proximaAcao = aguardandoImpressao ? null : obterProximaAcao(pedido.estado);
   const permiteCancelar =
@@ -185,6 +188,15 @@ export function CartaoPedido({
       ) : null}
 
       {aguardandoImpressao ? <p className="nota-pagamento">Aceito · aguardando impressão da comanda</p> : null}
+      {aguardandoImpressao && papel !== "atendente" ? (
+        confirmandoReenvio ? <div className="confirmacao-pedido" role="group" aria-label={`Recuperação da comanda ${pedido.numero}`}>
+          <p>Confira o papel e a fila da Epson antes de reenviar. Uma impressão já enviada pode sair quando a impressora voltar.</p>
+          <button type="button" className="acao-secundaria-pedido" disabled={!online || emMutacao}
+            onClick={() => { reenviarComanda(); definirConfirmandoReenvio(false); }}>Conferi a impressora; reenviar comanda</button>
+          <button type="button" className="acao-secundaria-pedido" onClick={() => definirConfirmandoReenvio(false)}>Manter aguardando</button>
+        </div> : <button type="button" className="acao-secundaria-pedido" disabled={!online || emMutacao}
+          aria-label={`Recuperar impressão do pedido ${pedido.numero}`} onClick={() => definirConfirmandoReenvio(true)}>Recuperar impressão</button>
+      ) : null}
 
       {["confirmado", "em_preparo", "pronto"].includes(pedido.estado) && !(pedido.estado === "confirmado" && (impressaoAutomatica || aguardandoImpressao)) ? (
         <button className="acao-secundaria-pedido" type="button"

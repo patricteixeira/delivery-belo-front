@@ -12,7 +12,7 @@ import {
 import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
 import { useImpressaoPedidos } from "@/dominios/pedidos/usar-impressao-pedidos";
 import { ConfiguracaoProducaoCozinha, useConfiguracaoProducao } from "@/dominios/pedidos/configuracao-producao";
-import { aceitarPedido } from "@/dominios/pedidos/api-producao";
+import { aceitarPedido, reenviarComanda } from "@/dominios/pedidos/api-producao";
 import { RecepcaoComandas } from "@/dominios/pedidos/recepcao-comandas";
 import {
   agruparFilaOperacional,
@@ -70,6 +70,7 @@ function nomeEstado(estado: PedidoAdministrativo["estado"]) {
 interface VariaveisAlteracao {
   pedido: PedidoAdministrativo;
   alteracao: AlteracaoEstadoPedido;
+  recuperarImpressao?: boolean;
 }
 
 interface PropriedadesRaia {
@@ -138,8 +139,9 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
   }, [consulta.isError, cancelarPendentes]);
 
   const mutacao = useMutation({
-    mutationFn: ({ pedido, alteracao }: VariaveisAlteracao) =>
-      pedido.estado === "confirmado" && alteracao.estado === "em_preparo" && impressaoAutomatica
+    mutationFn: ({ pedido, alteracao, recuperarImpressao }: VariaveisAlteracao) =>
+      recuperarImpressao ? reenviarComanda(unidade.slug, pedido.id)
+      : pedido.estado === "confirmado" && alteracao.estado === "em_preparo" && impressaoAutomatica
         ? aceitarPedido(unidade.slug, pedido.id)
         : alterarEstadoPedido(unidade.slug, pedido.id, alteracao),
     onSuccess: (pedidoAtualizado, variaveis) => {
@@ -184,6 +186,10 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
       });
     },
     onError: (erro) => {
+      if (erro instanceof ErroApi && erro.codigo === "IMPRESSAO_INDISPONIVEL") {
+        setMensagem({ tipo: "erro", texto: erro.mensagem });
+        return;
+      }
       if (erro instanceof ErroApi && erro.codigo === "NAO_AUTENTICADO") {
         clienteConsultas.clear();
         roteador.replace(
@@ -251,6 +257,7 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
         imprimir={() => impressao.solicitar(pedido)}
         imprimindo={impressao.emAndamento}
         impressaoAutomatica={impressaoAutomatica}
+        reenviarComanda={() => mutacao.mutate({ pedido, alteracao: { estado: pedido.estado }, recuperarImpressao: true })}
       />
     );
   }
