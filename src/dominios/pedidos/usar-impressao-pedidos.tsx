@@ -10,6 +10,7 @@ interface SolicitacaoImpressao {
   sequencia: number;
   pedido: PedidoAdministrativo;
   segundaVia: boolean;
+  antesDeImprimir?: () => Promise<void>;
 }
 
 function ImpressaoPedido({ solicitacao, nomeUnidade, finalizar }: {
@@ -27,12 +28,15 @@ function ImpressaoPedido({ solicitacao, nomeUnidade, finalizar }: {
     // O cancelamento também protege a montagem dupla do Strict Mode e a saída da sessão.
     void Promise.resolve(document.fonts?.ready).then(() => {
       if (!ativo) return;
-      quadro = window.requestAnimationFrame(() => {
+      quadro = window.requestAnimationFrame(async () => {
         if (!ativo) return;
         try {
+          await solicitacao.antesDeImprimir?.();
+          if (!ativo) return;
           window.print();
         } catch {
-          finalizar(solicitacao.sequencia, `Não foi possível abrir a impressão de ${solicitacao.pedido.numero}. O pedido foi preservado. Use Imprimir para tentar novamente.`);
+          if (!ativo) return;
+          finalizar(solicitacao.sequencia, `Não foi possível abrir a impressão de ${solicitacao.pedido.numero}. O pedido foi preservado. Confira a impressora antes de reimprimir.`);
         }
       });
     });
@@ -55,13 +59,12 @@ function ImpressaoPedido({ solicitacao, nomeUnidade, finalizar }: {
 }
 
 export function useImpressaoPedidos(nomeUnidade: string) {
-  const [automatica, definirAutomatica] = useState(false);
   const [fila, definirFila] = useState<SolicitacaoImpressao[]>([]);
   const [erro, definirErro] = useState<string>();
   const sequencia = useRef(0);
-  const solicitar = useCallback((pedido: PedidoAdministrativo, segundaVia = false) => {
+  const solicitar = useCallback((pedido: PedidoAdministrativo, segundaVia = false, antesDeImprimir?: () => Promise<void>) => {
     if (!segundaVia && !["confirmado", "em_preparo", "pronto"].includes(pedido.estado)) return;
-    const solicitacao = { sequencia: ++sequencia.current, pedido, segundaVia };
+    const solicitacao = { sequencia: ++sequencia.current, pedido, segundaVia, antesDeImprimir };
     definirErro(undefined);
     definirFila((atual) => [...atual, solicitacao]);
   }, []);
@@ -73,19 +76,11 @@ export function useImpressaoPedidos(nomeUnidade: string) {
   const atual = fila[0];
 
   return {
-    automatica,
-    definirAutomatica,
     solicitar,
     cancelarPendentes,
     emAndamento: Boolean(atual),
     erro,
     controles: <section className="controle-impressao" aria-label="Impressão da cozinha">
-      <label>
-        <input type="checkbox" checked={automatica} onChange={(evento) => definirAutomatica(evento.target.checked)} />
-        Imprimir ao iniciar preparo nesta estação
-      </label>
-      <p>Ative no computador configurado com a Epson de 80 mm. Reative ao abrir o painel novamente.</p>
-      <p>A saída sem diálogo depende da configuração do navegador. Confira a comanda na impressora.</p>
       {erro ? <p role="alert">{erro}</p> : null}
     </section>,
     comanda: atual ? <ImpressaoPedido key={atual.sequencia} solicitacao={atual} nomeUnidade={nomeUnidade} finalizar={finalizar} /> : null,

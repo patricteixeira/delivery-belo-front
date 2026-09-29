@@ -48,7 +48,7 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
   const pendente = await api.get(urlFinanceiro);
   expect((await pendente.json()).resumo).toEqual(resumoAnterior);
   await acompanhamento.getByRole("button", { name: "Simular pagamento aprovado" }).click();
-  await expect(acompanhamento.getByText("Pedido confirmado", { exact: true })).toBeVisible();
+  await expect(acompanhamento.getByText("Em preparo", { exact: true })).toBeVisible();
   const pedido = await (await api.get(`/api/unidades/bh/pedidos/${codigo}/`)).json();
   expect(pedido.pagamento.estado).toBe("aprovado");
 
@@ -64,8 +64,8 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
 
   const fila = await (await api.get("/api/administracao/unidades/bh/pedidos/")).json();
   const operacional = fila.pedidos.find((item: { numero: string }) => item.numero === pedido.numero);
-  expect(operacional.estado).toBe("confirmado");
-  for (const estado of ["em_preparo", "pronto", "concluido"]) {
+  expect(operacional.estado).toBe("em_preparo");
+  for (const estado of ["pronto", "concluido"]) {
     const alteracao = await api.patch(`/api/administracao/unidades/bh/pedidos/${operacional.id}/estado/`, {
       headers: { "X-CSRFToken": csrf, Origin: process.env.ORIGEM_HOMOLOGACAO! }, data: { estado },
     });

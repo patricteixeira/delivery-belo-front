@@ -25,6 +25,8 @@ vi.mock("next/navigation", () => ({
 
 const origemApi = "http://127.0.0.1:8000";
 
+beforeEach(() => servidor.use(http.get(`${origemApi}/api/administracao/unidades/:slug/configuracao-producao/`, () => HttpResponse.json({ aceite_automatico: true, impressao_automatica: true }))));
+
 function criarPedido(
   estado: EstadoPedido = "confirmado",
 ): PedidoAdministrativo {
@@ -434,7 +436,7 @@ describe("impressão térmica na operação", () => {
     expect(screen.queryByRole("article", { name: "Comanda BH-042" })).not.toBeInTheDocument();
   });
 
-  it("só imprime automaticamente depois do aceite confirmado pelo servidor", async () => {
+  it("aceite manual em outro painel encaminha a comanda à estação da cozinha", async () => {
     let liberar!: () => void;
     const espera = new Promise<void>((resolver) => { liberar = resolver; });
     alterar.mockImplementation(async () => {
@@ -443,35 +445,19 @@ describe("impressão térmica na operação", () => {
       return HttpResponse.json(pedido);
     });
     renderizarQuadro();
-    await userEvent.click(screen.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" }));
     await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
     expect(imprimir).not.toHaveBeenCalled();
     liberar();
-    await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole("article", { name: "Comanda BH-042" })).toHaveTextContent("Snapshot da resposta confirmada");
-    act(() => window.dispatchEvent(new Event("afterprint")));
+    await screen.findByText("BH-042 avançou para Em preparo.");
     await userEvent.click(screen.getByRole("button", { name: "Atualizar agora" }));
-    expect(imprimir).toHaveBeenCalledTimes(1);
+    expect(imprimir).not.toHaveBeenCalled();
   });
 
   it("não imprime quando o servidor rejeita o aceite", async () => {
     alterar.mockImplementation(async () => HttpResponse.json({ erro: { codigo: "TRANSICAO_INVALIDA", mensagem: "Pedido mudou" } }, { status: 409 }));
     renderizarQuadro();
-    await userEvent.click(screen.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" }));
     await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
     await screen.findByText("O pedido mudou em outro atendimento. A fila foi atualizada.");
-    expect(imprimir).not.toHaveBeenCalled();
-  });
-
-  it("não dispara automaticamente quando a estação não foi ativada", async () => {
-    alterar.mockImplementation(async () => {
-      pedido = { ...pedido, estado: "em_preparo" };
-      return HttpResponse.json(pedido);
-    });
-    renderizarQuadro();
-    expect(screen.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" })).not.toBeChecked();
-    await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
-    await screen.findByText("BH-042 avançou para Em preparo.");
     expect(imprimir).not.toHaveBeenCalled();
   });
 
@@ -488,18 +474,17 @@ describe("impressão térmica na operação", () => {
     expect(alterar).not.toHaveBeenCalled();
   });
 
-  it("preserva o pedido aceito quando o navegador falha ao imprimir", async () => {
+  it("preserva o pedido quando o navegador falha na impressão manual", async () => {
     imprimir.mockImplementation(() => { throw new Error("Impressão indisponível"); });
     alterar.mockImplementation(async () => {
       pedido = { ...pedido, estado: "em_preparo" };
       return HttpResponse.json(pedido);
     });
     renderizarQuadro();
-    await userEvent.click(screen.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" }));
-    await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Imprimir pedido BH-042" }));
     expect(await screen.findByText(/Não foi possível abrir a impressão de BH-042/)).toBeInTheDocument();
-    expect(within(screen.getByLabelText("Pedidos em preparo")).getByText("BH-042")).toBeInTheDocument();
-    expect(alterar).toHaveBeenCalledTimes(1);
+    expect(within(screen.getByLabelText("Pedidos confirmados")).getByText("BH-042")).toBeInTheDocument();
+    expect(alterar).not.toHaveBeenCalled();
   });
 
   it("não oferece impressão de comanda para pedido ainda criado", async () => {

@@ -172,6 +172,20 @@ describe("histórico administrativo", () => {
     ).not.toBeInTheDocument();
   });
 
+  it.each([
+    ["aceite_automatico", "confirmado", "Aceite automático → Em preparo"],
+    ["impressao_solicitada", "em_preparo", "Impressão da comanda solicitada"],
+  ])("identifica o registro %s sem confundir impressão com mudança de estado", async (tipo, deEstado, descricao) => {
+    servidor.use(http.get(`${url}:id/`, () => HttpResponse.json({
+      ...pedidoHistorico,
+      eventos: [{ ...pedidoHistorico.eventos[0], tipo, de_estado: deEstado, para_estado: "em_preparo", motivo: "" }],
+    })));
+    renderizar(42);
+    expect(await screen.findByText(descricao)).toBeInTheDocument();
+    expect(screen.queryByText("Em preparo → Em preparo")).not.toBeInTheDocument();
+    expect(screen.queryByText(/impresso com sucesso/i)).not.toBeInTheDocument();
+  });
+
   it("revalida o detalhe antes de imprimir cópia identificada sem alterar o pedido", async () => {
     let leituras = 0;
     servidor.use(

@@ -11,6 +11,8 @@ import {
 } from "@/dominios/pedidos/api-pedidos";
 import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
 import { useImpressaoPedidos } from "@/dominios/pedidos/usar-impressao-pedidos";
+import { ConfiguracaoProducaoCozinha } from "@/dominios/pedidos/configuracao-producao";
+import { RecepcaoComandas } from "@/dominios/pedidos/recepcao-comandas";
 import {
   agruparFilaOperacional,
   substituirPedidoPreservandoFila,
@@ -67,7 +69,6 @@ function nomeEstado(estado: PedidoAdministrativo["estado"]) {
 interface VariaveisAlteracao {
   pedido: PedidoAdministrativo;
   alteracao: AlteracaoEstadoPedido;
-  imprimirAoAceitar: boolean;
 }
 
 interface PropriedadesRaia {
@@ -102,8 +103,9 @@ function RaiaPedidos({
   );
 }
 
-export function QuadroPedidos() {
+export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boolean } = {}) {
   const unidade = useUnidadeAtual();
+  const caminhoPainel = `/administracao/${unidade.slug}/${estacaoCozinha ? "cozinha" : "pedidos"}`;
   const impressao = useImpressaoPedidos(unidade.nome);
   const roteador = useRouter();
   const clienteConsultas = useQueryClient();
@@ -136,9 +138,6 @@ export function QuadroPedidos() {
     mutationFn: ({ pedido, alteracao }: VariaveisAlteracao) =>
       alterarEstadoPedido(unidade.slug, pedido.id, alteracao),
     onSuccess: (pedidoAtualizado, variaveis) => {
-      if (variaveis.imprimirAoAceitar && pedidoAtualizado.estado === "em_preparo") {
-        impressao.solicitar(pedidoAtualizado);
-      }
       clienteConsultas.setQueryData<RespostaFilaPedidos>(
         chaveConsulta,
         (respostaAtual) => {
@@ -181,7 +180,7 @@ export function QuadroPedidos() {
       if (erro instanceof ErroApi && erro.codigo === "NAO_AUTENTICADO") {
         clienteConsultas.clear();
         roteador.replace(
-          `/administracao/entrar?retorno=${encodeURIComponent(`/administracao/${unidade.slug}/pedidos`)}`,
+          `/administracao/entrar?retorno=${encodeURIComponent(caminhoPainel)}`,
         );
         return;
       }
@@ -209,10 +208,10 @@ export function QuadroPedidos() {
     if (sessaoExpirada) {
       clienteConsultas.clear();
       roteador.replace(
-        `/administracao/entrar?retorno=${encodeURIComponent(`/administracao/${unidade.slug}/pedidos`)}`,
+        `/administracao/entrar?retorno=${encodeURIComponent(caminhoPainel)}`,
       );
     }
-  }, [clienteConsultas, roteador, sessaoExpirada, unidade.slug]);
+  }, [clienteConsultas, roteador, sessaoExpirada, caminhoPainel]);
 
   const pedidos = useMemo(() => consulta.data?.pedidos ?? [], [consulta.data]);
   const raias = useMemo(() => agruparFilaOperacional(pedidos), [pedidos]);
@@ -230,9 +229,7 @@ export function QuadroPedidos() {
     alteracao: AlteracaoEstadoPedido,
   ) {
     setMensagem(undefined);
-    mutacao.mutate({ pedido, alteracao, imprimirAoAceitar:
-      impressao.automatica && pedido.estado === "confirmado" && alteracao.estado === "em_preparo",
-    });
+    mutacao.mutate({ pedido, alteracao });
   }
 
   function renderizarPedido(pedido: PedidoAdministrativo) {
@@ -276,6 +273,8 @@ export function QuadroPedidos() {
         </div>
       </header>
 
+      <ConfiguracaoProducaoCozinha />
+      {estacaoCozinha ? <RecepcaoComandas slug={unidade.slug} habilitada={online && consulta.isSuccess && !consulta.isError} impressao={impressao} /> : null}
       {impressao.controles}
       {!consulta.isError ? impressao.comanda : null}
 

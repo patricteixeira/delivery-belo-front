@@ -4,10 +4,10 @@ import type { PedidoAdministrativo } from "@/dominios/pedidos/tipos";
 
 const origemApi = "http://127.0.0.1:8000";
 
-async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false) {
+async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false, cozinha = false) {
   const nomeUnidade = slug === "bh" ? "Belô Café BH" : "Belô Café SP";
   const pedido: PedidoAdministrativo = {
-    id: 42, numero: `${slug.toUpperCase()}-042`, estado: "confirmado",
+    id: 42, numero: `${slug.toUpperCase()}-042`, estado: cozinha ? "em_preparo" : "confirmado",
     tipo_entrega: "entrega", cliente: { nome: "Cliente de teste", telefone: "+5531999999999" },
     endereco: { logradouro: "Rua de Teste", numero: "100", complemento: "Portaria B", bairro: "Centro", cidade: slug === "bh" ? "Belo Horizonte" : "São Paulo", cep: "30110-000" },
     observacoes: "Entregar na recepção. Não tocar a campainha.",
@@ -24,6 +24,7 @@ async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false) {
     }));
   }
   let alteracoes = 0;
+  let comandaEnviada = false;
   await page.addInitScript(() => {
     window.print = () => {
       document.documentElement.dataset.impressoesTeste = String(Number(document.documentElement.dataset.impressoesTeste ?? "0") + 1);
@@ -33,9 +34,12 @@ async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false) {
   await page.route(`${origemApi}/api/**`, async (rota) => {
     const requisicao = rota.request();
     const caminho = new URL(requisicao.url()).pathname;
-    const headers = { "Access-Control-Allow-Origin": `http://127.0.0.1:${process.env.PORTA_E2E ?? "3100"}`, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Content-Type, X-CSRFToken", "Access-Control-Allow-Methods": "GET, PATCH, OPTIONS", "Cache-Control": "no-store" };
+    const headers = { "Access-Control-Allow-Origin": `http://127.0.0.1:${process.env.PORTA_E2E ?? "3100"}`, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Content-Type, X-CSRFToken", "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS", "Cache-Control": "no-store" };
     if (requisicao.method() === "OPTIONS") return rota.fulfill({ status: 204, headers });
     if (caminho === "/api/autenticacao/sessao/") return rota.fulfill({ headers, json: { usuario: { id: 7, nome_usuario: "teste", nome_completo: "Operação Teste", email: "teste@example.com" }, unidades: [{ id: slug === "bh" ? 1 : 2, slug, nome: nomeUnidade, papel: "atendente" }] } });
+    if (caminho === `/api/administracao/unidades/${slug}/configuracao-producao/`) return rota.fulfill({ headers, json: { aceite_automatico: cozinha, impressao_automatica: true } });
+    if (caminho === `/api/administracao/unidades/${slug}/impressao/reservar/`) return comandaEnviada ? rota.fulfill({ status: 204, headers }) : rota.fulfill({ headers, json: { id: 1, reserva: "reserva-de-teste", pedido } });
+    if (caminho === `/api/administracao/unidades/${slug}/impressao/1/enviar/`) { comandaEnviada = true; return rota.fulfill({ headers, json: { solicitada: true } }); }
     if (caminho === `/api/administracao/unidades/${slug}/pedidos/`) return rota.fulfill({ headers, json: { unidade: { id: slug === "bh" ? 1 : 2, nome: nomeUnidade, slug }, pedidos: [pedido] } });
     if (caminho === `/api/administracao/unidades/${slug}/pedidos/42/estado/` && requisicao.method() === "PATCH") {
       expect(requisicao.headers()["x-csrftoken"]).toBe("csrf-teste");
@@ -45,8 +49,8 @@ async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false) {
     }
     return rota.fulfill({ status: 404, headers, json: { erro: { codigo: "NAO_ENCONTRADO", mensagem: "Não encontrado" } } });
   });
-  await page.goto(`/administracao/${slug}/pedidos`);
-  await expect(page.getByText(pedido.numero, { exact: true })).toBeVisible();
+  await page.goto(`/administracao/${slug}/${cozinha ? "cozinha" : "pedidos"}`);
+  await expect(page.locator(".modulo-fila").getByText(pedido.numero, { exact: true })).toBeVisible();
   return { numero: pedido.numero, nomeUnidade, obterAlteracoes: () => alteracoes };
 }
 
@@ -81,15 +85,13 @@ for (const slug of ["bh", "sp"] as const) {
   });
 }
 
-test("aceite imprime uma vez e atualização da fila ou próxima etapa não repetem", async ({ page }) => {
-  await prepararImpressao(page, "bh");
-  await page.getByRole("checkbox", { name: "Imprimir ao iniciar preparo nesta estação" }).check();
-  await page.getByRole("button", { name: "Iniciar preparo do pedido BH-042" }).click();
+test("cozinha imprime sem clique e atualização da fila ou próxima etapa não repetem", async ({ page }) => {
+  await prepararImpressao(page, "bh", false, true);
   await expect(page.locator("html")).toHaveAttribute("data-impressoes-teste", "1");
   await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
   await page.getByRole("button", { name: "Atualizar agora" }).click();
   await page.getByRole("button", { name: "Marcar como pronto o pedido BH-042" }).click();
-  await expect(page.getByRole("status")).toContainText("Prontos");
+  await expect(page.getByText("BH-042 avançou para Prontos.")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-impressoes-teste", "1");
 });
 
