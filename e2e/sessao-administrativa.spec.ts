@@ -230,6 +230,11 @@ async function simularFilaOperacional(page: Page) {
       const requisicao = route.request();
       const caminho = new URL(requisicao.url()).pathname;
 
+      if (requisicao.method() === "GET" && caminho.endsWith("/configuracao-producao/")) {
+        return route.fulfill({ status: 200, headers: cabecalhosCors,
+          json: { aceite_automatico: false, impressao_automatica: true } });
+      }
+
       if (requisicao.method() === "OPTIONS") {
         await responderPreflight(route);
         return;
