@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { paraCentavos } from "../src/dominios/dinheiro/dinheiro";
+import { abrirEstacaoHomologacao } from "./estacao-cozinha";
 
 interface Produto {
   id: number; nome: string; chave_foto: string; preco: string; venda_avulsa?: boolean;
@@ -49,14 +50,10 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
   expect((await pendente.json()).resumo).toEqual(resumoAnterior);
   await acompanhamento.getByRole("button", { name: "Simular pagamento aprovado" }).click();
   await expect(acompanhamento.getByText("Pedido confirmado", { exact: true })).toBeVisible();
-  // Disparo simulado pelo navegador; não comprova papel na Epson física.
-  const cozinha = await context.newPage();
-  await cozinha.addInitScript(() => {
-    window.print = () => window.dispatchEvent(new Event("afterprint"));
-  });
-  await cozinha.goto("/administracao/bh/cozinha");
-  await expect.poll(async () => (await (await api.get(`/api/unidades/bh/pedidos/${codigo}/`)).json()).estado, { timeout: 120_000 }).toBe("em_preparo");
-  await cozinha.close();
+  const cozinha = await abrirEstacaoHomologacao(context);
+  try {
+    await expect.poll(async () => (await (await api.get(`/api/unidades/bh/pedidos/${codigo}/`)).json()).estado, { timeout: 120_000 }).toBe("em_preparo");
+  } finally { await cozinha.close(); }
   await acompanhamento.getByRole("button", { name: "Atualizar pedido" }).click();
   await expect(acompanhamento.getByText("Em preparo", { exact: true })).toBeVisible();
   const pedido = await (await api.get(`/api/unidades/bh/pedidos/${codigo}/`)).json();
