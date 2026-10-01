@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { abrirEstacaoHomologacao } from "./estacao-cozinha";
 
 test("segunda compra lembra endereço e link pessoal funciona em outro aparelho", async ({ page, context, browser }) => {
   test.setTimeout(180_000);
@@ -35,7 +36,7 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   await expect(page).toHaveURL(/\/bh\/pedido\/[A-Za-z0-9_-]{24,64}$/);
   const segundoCodigo = new URL(page.url()).pathname.split("/").at(-1)!;
   await page.getByRole("button", { name: "Simular pagamento aprovado" }).click();
-  await expect(page.getByText("Em preparo", { exact: true })).toBeVisible();
+  await expect(page.getByText("Pedido confirmado", { exact: true })).toBeVisible();
   expect((await (await api.get("/api/unidades/bh/cliente/")).json()).cliente.endereco.numero).toBe("102");
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toMatch(/Rua de Teste|31988880000|Cliente de teste/);
 
@@ -43,6 +44,14 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
     identificador: process.env.USUARIO_PAINEL_HOMOLOGACAO, senha: process.env.SENHA_PAINEL_HOMOLOGACAO,
   } });
   expect(login.status()).toBe(200);
+  const cozinha = await abrirEstacaoHomologacao(context);
+  try {
+    for (const codigo of [primeiroPedido.codigo_publico, segundoCodigo]) {
+      await expect.poll(async () => (await (await api.get(`/api/unidades/bh/pedidos/${codigo}/`)).json()).estado, { timeout: 120_000 }).toBe("em_preparo");
+    }
+  } finally { await cozinha.close(); }
+  await page.getByRole("button", { name: "Atualizar pedido" }).click();
+  await expect(page.getByText("Em preparo", { exact: true })).toBeVisible();
   const fila = (await (await api.get("/api/administracao/unidades/bh/pedidos/")).json()).pedidos;
   const segundo = await (await api.get(`/api/unidades/bh/pedidos/${segundoCodigo}/`)).json();
   const pedidos = [primeiroPedido, segundo].map((pedido) => fila.find((item: { numero: string }) => item.numero === pedido.numero));
