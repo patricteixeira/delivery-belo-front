@@ -625,7 +625,9 @@ test("exige escolha entre unidades e adapta a navegação ao papel", async ({
     page.getByRole("heading", { level: 1, name: "Belô Café Savassi" }),
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Entrega" })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: "Cardápio" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Cardápio", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Cardápio disponível", exact: true }))
+    .toHaveAttribute("href", "/administracao/savassi/disponibilidade-cardapio");
 
   const resultadoAcessibilidade = await new AxeBuilder({ page }).analyze();
   const possuiRolagemHorizontal = await page.evaluate(
