@@ -24,6 +24,7 @@ export interface AdicionalPedido {
 }
 
 export interface ItemPedido {
+  ajuste?: { tipo: "troca" | "devolucao"; nome_original: string; motivo: string; devolucao_estado: "pendente" | "concluida" | null; valor_devolucao: string; dados_simulados: boolean };
   id: number;
   nome: string;
   preco_unitario: string;
@@ -33,6 +34,9 @@ export interface ItemPedido {
 }
 
 export interface PedidoAdministrativo {
+  revisao_comanda?: number;
+  impressao_pendente?: boolean;
+  devolucoes?: { id: number; valor: string; estado: "pendente" | "concluida"; dados_simulados: boolean }[];
   id: number;
   numero: string;
   estado: EstadoPedido;

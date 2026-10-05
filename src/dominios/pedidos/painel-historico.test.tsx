@@ -49,6 +49,21 @@ function renderizar(pedidoId?: number, pagina = 1) {
 }
 
 describe("histórico administrativo", () => {
+  it("preserva a troca original e distingue Pix pendente da confirmação", async () => {
+    servidor.use(http.get(`${url}:id/`, () => HttpResponse.json({
+      ...pedidoHistorico,
+      itens: [{ ...pedidoHistorico.itens[0], nome: "Café substituto", ajuste: {
+        tipo: "troca", nome_original: "Café original", motivo: "Acordo por telefone",
+        devolucao_estado: null, valor_devolucao: "0.00", dados_simulados: true,
+      } }],
+      devolucoes: [{ id: 12, valor: "8.50", estado: "pendente", dados_simulados: true }],
+      eventos: [{ ...pedidoHistorico.eventos[0], tipo: "item_trocado" }],
+    })));
+    renderizar(42);
+    expect(await screen.findByText("Substitui Café original")).toBeInTheDocument();
+    expect(screen.getByText(/Devolução Pix.*aguardando o provedor/)).toHaveTextContent("8,50");
+    expect(screen.getByText("Item trocado com autorização do cliente")).toBeInTheDocument();
+  });
   beforeEach(() => {
     navegar.mockReset();
     vi.spyOn(window, "print")

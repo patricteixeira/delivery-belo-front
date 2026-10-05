@@ -411,3 +411,7 @@ recupera somente o registro, sem reimprimir. A gestão pode recuperar envio inte
 após conferir papel/spooler e vencer a reserva. Aceite manual continua configurável,
 mas preserva a mesma ordem. Desligar impressão antes do aceite é uma exceção explícita.
 Evento do navegador não constitui confirmação física da Epson.
+
+## D-FE-034 — Disponibilidade, pronto pela gestão e resolução de item pago
+
+Em 05/10/2026, cozinha recebe bloqueio/liberação; pronto fica na gerência. O painel oferece troca acordada pelo mesmo total ou Pix pelo provedor com confirmação assíncrona. Comanda corrigida automática indica substituições/retiradas; fonte base 10 pt e total da linha antes do nome. [Operação e limites](OPERACAO-COZINHA.md).

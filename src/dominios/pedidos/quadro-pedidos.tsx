@@ -10,6 +10,7 @@ import {
   consultarFilaPedidos,
 } from "@/dominios/pedidos/api-pedidos";
 import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
+import { AjustesPedidoPago } from "@/dominios/pedidos/ajustes-pedido-pago";
 import { useImpressaoPedidos } from "@/dominios/pedidos/usar-impressao-pedidos";
 import { ConfiguracaoProducaoCozinha, useConfiguracaoProducao } from "@/dominios/pedidos/configuracao-producao";
 import { aceitarPedido, reenviarComanda } from "@/dominios/pedidos/api-producao";
@@ -258,6 +259,10 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
         imprimindo={impressao.emAndamento}
         impressaoAutomatica={impressaoAutomatica}
         reenviarComanda={() => mutacao.mutate({ pedido, alteracao: { estado: pedido.estado }, recuperarImpressao: true })}
+        ajustes={unidade.papel !== "atendente" && ["confirmado", "em_preparo", "pronto"].includes(pedido.estado) ? <AjustesPedidoPago pedido={pedido} slug={unidade.slug} online={online && !consulta.isError && emMutacao === undefined} aoAtualizar={atualizado => {
+          clienteConsultas.setQueryData<RespostaFilaPedidos>(chaveConsulta, anterior => anterior ? { ...anterior, pedidos: substituirPedidoPreservandoFila(anterior.pedidos, atualizado) } : anterior);
+          void clienteConsultas.invalidateQueries({ queryKey: ["pedidos", unidade.slug] });
+        }} /> : undefined}
       />
     );
   }

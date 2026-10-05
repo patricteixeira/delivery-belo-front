@@ -32,7 +32,7 @@ jobs:
         run: npm ci
 
       - name: Auditar dependências de produção e desenvolvimento
-        run: npm audit --audit-level=low
+        run: npm run auditar:dependencias
 
       - name: Instalar o Chromium
         run: npx playwright install --with-deps chromium

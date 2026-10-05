@@ -73,7 +73,7 @@ export function useImpressaoPedidos(nomeUnidade: string) {
   const [erro, definirErro] = useState<string>();
   const sequencia = useRef(0);
   const solicitar = useCallback((pedido: PedidoAdministrativo, segundaVia = false, antesDeImprimir?: () => Promise<void>, aposImprimir?: () => Promise<void>) => {
-    if (!segundaVia && !["confirmado", "em_preparo", "pronto"].includes(pedido.estado)) return;
+    if (!segundaVia && !["confirmado", "em_preparo", "pronto"].includes(pedido.estado) && !(pedido.estado === "cancelado" && (pedido.revisao_comanda ?? 1) > 1)) return;
     const solicitacao = { sequencia: ++sequencia.current, pedido, segundaVia, antesDeImprimir, aposImprimir };
     definirErro(undefined);
     definirFila((atual) => [...atual, solicitacao]);

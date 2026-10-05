@@ -62,6 +62,14 @@ it("imprime o pedido aceito e só então libera preparo sem clique do cozinheiro
   expect(screen.queryByText(/impresso com sucesso/i)).not.toBeInTheDocument();
 });
 
+it("imprime a correção de cancelamento sem pedir interação da cozinha", async () => {
+  reservar.mockImplementation(() => HttpResponse.json({ ...reserva, pedido: { ...pedido, estado: "cancelado", revisao_comanda: 2 } }));
+  abrir();
+  await waitFor(() => expect(imprimir).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(registrarDisparo).toHaveBeenCalledTimes(1));
+  expect(screen.getByRole("article", { name: "Comanda BH-042" })).toHaveTextContent("CANCELADO · NÃO PREPARAR");
+});
+
 it("não libera preparo quando o disparo da impressão falha", async () => {
   imprimir.mockImplementation(() => { throw new Error("Impressora indisponível"); });
   abrir();

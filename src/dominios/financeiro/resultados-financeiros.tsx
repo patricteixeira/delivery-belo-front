@@ -61,6 +61,10 @@ export function ResumoDoFinanceiro({ resumo }: { resumo: ResumoFinanceiro }) {
           <dt>Entrega (+)</dt>
           <dd>{formatarMoeda(resumo.taxas_entrega)}</dd>
         </div>
+        <div>
+          <dt>Devoluções parciais (−)</dt>
+          <dd>{formatarMoeda(resumo.devolucoes_parciais)}</dd>
+        </div>
       </dl>
     </section>
   );
@@ -231,7 +235,7 @@ export function DetalhesFinanceiros({
       <p className={estilos.notaItens}>
         Quantidades de itens em vendas confirmadas. Valores incluem adicionais,
         antes de descontos e frete. Nomes e categorias são os registrados no
-        pedido.
+        pedido original, antes de trocas e devoluções parciais.
       </p>
       <div className={estilos.grupos}>
         <TabelaItens

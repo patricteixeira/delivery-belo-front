@@ -7,6 +7,14 @@ const dataHora = new Intl.DateTimeFormat("pt-BR", {
   timeZone: "America/Sao_Paulo",
 });
 
+function totalItem(item: PedidoAdministrativo["itens"][number]) {
+  const centavos = (valor: string) => Math.round(Number(valor) * 100);
+  const unitario = centavos(item.preco_unitario) + item.adicionais.reduce(
+    (total, adicional) => total + centavos(adicional.acrescimo_preco), 0,
+  );
+  return moeda.format(unitario * item.quantidade / 100);
+}
+
 export function ComandaTermica({ pedido, nomeUnidade, segundaVia = false }: {
   pedido: PedidoAdministrativo;
   nomeUnidade: string;
@@ -18,6 +26,8 @@ export function ComandaTermica({ pedido, nomeUnidade, segundaVia = false }: {
       <header>
         <p>{nomeUnidade}</p>
         <h1>{pedido.numero}</h1>
+        {(pedido.revisao_comanda ?? 1) > 1 ? <p><strong>ATUALIZAÇÃO DO PEDIDO · REVISÃO {pedido.revisao_comanda}</strong></p> : null}
+        {pedido.estado === "cancelado" && !segundaVia ? <p><strong>CANCELADO · NÃO PREPARAR</strong></p> : null}
         {segundaVia ? <>
           <p><strong>SEGUNDA VIA · HISTÓRICO</strong></p>
           <p>Estado: {({ criado: "Criado", confirmado: "Confirmado", em_preparo: "Em preparo", pronto: "Pronto", concluido: "Concluído", cancelado: "Cancelado" })[pedido.estado]}</p>
@@ -42,9 +52,10 @@ export function ComandaTermica({ pedido, nomeUnidade, segundaVia = false }: {
       </section>
       <section>
         <h2>Itens</h2>
-        {pedido.itens.map((item) => (
+        {pedido.estado !== "cancelado" || segundaVia ? pedido.itens.filter(item => item.ajuste?.tipo !== "devolucao").map((item) => (
           <div className="item-comanda" key={item.id}>
-            <h3>{item.quantidade} × {item.nome}</h3>
+            <h3><span className="valor-item-comanda">{totalItem(item)}</span>{" "}{item.quantidade} × {item.nome}</h3>
+            {item.ajuste?.tipo === "troca" ? <p><strong>SUBSTITUI {item.ajuste.nome_original}</strong> · {item.ajuste.motivo}</p> : null}
             <p>{moeda.format(Number(item.preco_unitario))} por unidade</p>
             {item.adicionais.length ? <ul>
               {item.adicionais.map((adicional) => (
@@ -53,7 +64,8 @@ export function ComandaTermica({ pedido, nomeUnidade, segundaVia = false }: {
             </ul> : null}
             {item.observacao ? <p className="observacao-comanda"><strong>Observação: </strong>{item.observacao}</p> : null}
           </div>
-        ))}
+        )) : null}
+        {pedido.itens.filter(item => item.ajuste?.tipo === "devolucao").map(item => <p className="observacao-comanda" key={item.id}><strong>NÃO PREPARAR: {item.quantidade} × {item.nome}</strong> · Devolução Pix solicitada.</p>)}
       </section>
       {pedido.observacoes ? <section>
         <h2>Observações do pedido</h2>

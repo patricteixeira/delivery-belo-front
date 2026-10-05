@@ -132,3 +132,5 @@ Aceite em cada loja, ainda pendente:
 - [Epson TM-T20X Ethernet — especificações de papel](https://epson.com.br/Para-empresas/Impressoras/Impressoras-de-Pontos-de-Venda/Impressora-de-Recibos-Epson-TM-T20X-%28Ethernet%29/p/C31CH26032).
 - [Chromium — definição de kiosk-printing](https://chromium.googlesource.com/experimental/chromium/src/+/refs/tags/72.0.3626.20/chrome/common/chrome_switches.cc).
 - [Chromium — impressão silenciosa seguindo kiosk-printing](https://chromium.googlesource.com/chromium/src.git/+/efe01e507637e822f481f1ce155d79d5333183ce).
+
+[Atualização 05/10/2026: fonte 10 pt, total da linha antes do nome e comanda corrigida automática](OPERACAO-COZINHA.md).

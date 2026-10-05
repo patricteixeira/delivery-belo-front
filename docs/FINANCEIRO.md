@@ -100,3 +100,5 @@ teste. A captura fica em `test-results/financeiro-real/financeiro.png`.
 
 O painel consulta estornos existentes; esta entrega não cria uma ação de reembolso
 no navegador nem integra checkout, cobrança ou provedor real.
+
+[Atualização 05/10/2026: devoluções parciais na composição do faturamento](OPERACAO-COZINHA.md).
