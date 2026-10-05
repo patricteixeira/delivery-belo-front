@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { abrirEstacaoHomologacao } from "./estacao-cozinha";
+import { entrarNoPainel } from "./autenticacao";
 
 interface ProdutoSimples {
   id: number;
@@ -19,11 +20,7 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
     "X-CSRFToken": (await context.cookies()).find(cookie => cookie.name === "csrftoken")!.value,
     Origin: origem,
   });
-  const entrar = async (identificador: string, senha: string) => {
-    expect((await api.post("/api/autenticacao/entrar/", {
-      headers: await cabecalhos(), data: { identificador, senha },
-    })).status()).toBe(200);
-  };
+  const entrar = (identificador: string, senha: string) => entrarNoPainel(context, identificador, senha);
   await entrar("cozinha", process.env.SENHA_COZINHA_HOMOLOGACAO!);
   const publico = await (await api.get("/api/unidades/bh/cardapio/?incluir_opcoes=1")).json();
   expect(publico.categorias.map((categoria: { nome: string }) => categoria.nome))
@@ -52,9 +49,10 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
       headers: await cabecalhos(), data: { disponivel: true },
     })).status()).toBe(200);
   }
+  const nomeClienteTeste = `Teste de troca e Pix ${randomUUID().slice(0, 8)}`;
   const compra = await api.post("/api/pedidos/", {
     headers: await cabecalhos(), data: {
-      slug_unidade: "bh", tipo_entrega: "retirada", cliente_nome: "Teste de troca e Pix simulado",
+      slug_unidade: "bh", tipo_entrega: "retirada", cliente_nome: nomeClienteTeste,
       cliente_telefone: "31999990000", chave_checkout: randomUUID(),
       itens: [1, 2].map(() => ({ produto_id: original.id, quantidade: 1 })),
     },
@@ -63,7 +61,8 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
   const criado = await compra.json();
   expect((await api.post(`/api/unidades/bh/pedidos/${criado.codigo_publico}/simular-pagamento/`)).status()).toBe(200);
   const fila = (await (await api.get("/api/administracao/unidades/bh/pedidos/")).json()).pedidos;
-  const pedidoId = fila.find((pedido: { numero: string }) => pedido.numero === criado.numero).id;
+  const pedidoId = fila.find((pedido: { numero: string; cliente: { nome: string } }) =>
+    pedido.numero === criado.numero && pedido.cliente.nome === nomeClienteTeste).id;
   const estacao = await abrirEstacaoHomologacao(context);
   const consultar = async () => (await (await api.get(`/api/administracao/unidades/bh/pedidos/historico/${pedidoId}/`)).json());
   try {
@@ -74,7 +73,7 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
     await api.post("/api/autenticacao/sair/", { headers: await cabecalhos() });
     await entrar("gerencia", process.env.SENHA_GERENCIA_HOMOLOGACAO!);
     await page.goto("/administracao/bh/pedidos");
-    const cartao = page.locator(".cartao-pedido").filter({ hasText: criado.numero });
+    const cartao = page.locator(".cartao-pedido").filter({ has: page.locator(`#cliente-${pedidoId}`) });
     await cartao.getByRole("button", { name: "Trocar item ou devolver Pix" }).click();
     await cartao.getByLabel("Produto substituto").selectOption(String(substituto.id));
     await cartao.getByLabel("Motivo e acordo com o cliente").fill("Troca combinada no cenário de teste");

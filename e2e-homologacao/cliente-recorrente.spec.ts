@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { abrirEstacaoHomologacao } from "./estacao-cozinha";
+import { entrarNoPainel } from "./autenticacao";
 
 test("segunda compra lembra endereço e link pessoal funciona em outro aparelho", async ({ page, context, browser }) => {
   test.setTimeout(180_000);
@@ -12,9 +13,10 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   const produto = catalogo.categorias.flatMap((categoria: { produtos: unknown[] }) => categoria.produtos)
     .find((item: { venda_avulsa?: boolean; preco: string; grupos_adicionais?: { minimo_selecoes: number }[] }) => item.venda_avulsa !== false
       && Number(item.preco) > 0 && (item.grupos_adicionais ?? []).every((grupo) => grupo.minimo_selecoes === 0));
+  const nomeClienteTeste = `Cliente de teste recorrente ${randomUUID().slice(0, 8)}`;
   const endereco = { cep: "30130-174", logradouro: "Rua de Teste", numero: "100", bairro: "Savassi", cidade: "Belo Horizonte", complemento: "Portaria de teste" };
   const primeira = await api.post("/api/pedidos/", { headers: { "X-CSRFToken": await csrf(), Origin: origem }, data: {
-    slug_unidade: "bh", tipo_entrega: "entrega", cliente_nome: "Cliente de teste recorrente", cliente_telefone: "31988880000",
+    slug_unidade: "bh", tipo_entrega: "entrega", cliente_nome: nomeClienteTeste, cliente_telefone: "31988880000",
     endereco, lembrar_cliente: true, chave_checkout: randomUUID(), itens: [{ produto_id: produto.id, quantidade: 1 }],
   } });
   expect(primeira.status()).toBe(201);
@@ -27,7 +29,7 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   await page.getByRole("button", { name: /Adicionar ao pedido/ }).click();
   await page.getByRole("link", { name: /Ver o pedido/ }).click();
   await page.getByRole("link", { name: "Finalizar pedido", exact: true }).click();
-  await expect(page.getByLabel("Seu nome")).toHaveValue("Cliente de teste recorrente");
+  await expect(page.getByLabel("Seu nome")).toHaveValue(nomeClienteTeste);
   await expect(page.getByLabel("Telefone", { exact: true })).toHaveValue("+55 31 988880000");
   await expect(page.getByLabel("Rua ou avenida")).toHaveValue("Rua de Teste");
   await expect(page.getByLabel("Número", { exact: true })).toHaveValue("100");
@@ -40,10 +42,7 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   expect((await (await api.get("/api/unidades/bh/cliente/")).json()).cliente.endereco.numero).toBe("102");
   expect(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }))).not.toMatch(/Rua de Teste|31988880000|Cliente de teste/);
 
-  const login = await api.post("/api/autenticacao/entrar/", { headers: { "X-CSRFToken": await csrf(), Origin: origem }, data: {
-    identificador: process.env.USUARIO_PAINEL_HOMOLOGACAO, senha: process.env.SENHA_PAINEL_HOMOLOGACAO,
-  } });
-  expect(login.status()).toBe(200);
+  await entrarNoPainel(context, process.env.USUARIO_PAINEL_HOMOLOGACAO!, process.env.SENHA_PAINEL_HOMOLOGACAO!);
   const cozinha = await abrirEstacaoHomologacao(context);
   try {
     for (const codigo of [primeiroPedido.codigo_publico, segundoCodigo]) {
@@ -54,7 +53,8 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   await expect(page.getByText("Em preparo", { exact: true })).toBeVisible();
   const fila = (await (await api.get("/api/administracao/unidades/bh/pedidos/")).json()).pedidos;
   const segundo = await (await api.get(`/api/unidades/bh/pedidos/${segundoCodigo}/`)).json();
-  const pedidos = [primeiroPedido, segundo].map((pedido) => fila.find((item: { numero: string }) => item.numero === pedido.numero));
+  const pedidos = [primeiroPedido, segundo].map((pedido) => fila.find((item: { numero: string; cliente: { nome: string } }) =>
+    item.numero === pedido.numero && item.cliente.nome === nomeClienteTeste));
   expect(pedidos[0].endereco.numero).toBe("100");
   for (const pedido of pedidos) for (const estado of ["pronto", "concluido"]) {
     expect((await api.patch(`/api/administracao/unidades/bh/pedidos/${pedido.id}/estado/`, {
