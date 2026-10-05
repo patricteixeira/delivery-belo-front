@@ -39,3 +39,9 @@ it("a composição informa o item original substituído", () => {
     imprimir={vi.fn()} imprimindo={false} impressaoAutomatica reenviarComanda={vi.fn()} />);
   expect(screen.getByText("Substitui Espresso")).toBeInTheDocument();
 });
+
+it("a segunda via de pedido cancelado preserva os itens históricos", () => {
+  render(<ComandaTermica pedido={{ ...pedido, estado: "cancelado" }} nomeUnidade="Belô Café BH" segundaVia />);
+  expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("2 × Café");
+  expect(screen.getByText("NÃO INICIAR PREPARO")).toBeInTheDocument();
+});

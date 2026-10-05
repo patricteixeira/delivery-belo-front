@@ -52,7 +52,7 @@ export function ComandaTermica({ pedido, nomeUnidade, segundaVia = false }: {
       </section>
       <section>
         <h2>Itens</h2>
-        {pedido.estado !== "cancelado" ? pedido.itens.filter(item => item.ajuste?.tipo !== "devolucao").map((item) => (
+        {pedido.estado !== "cancelado" || segundaVia ? pedido.itens.filter(item => item.ajuste?.tipo !== "devolucao").map((item) => (
           <div className="item-comanda" key={item.id}>
             <h3><span className="valor-item-comanda">{totalItem(item)}</span>{" "}{item.quantidade} × {item.nome}</h3>
             {item.ajuste?.tipo === "troca" ? <p><strong>SUBSTITUI {item.ajuste.nome_original}</strong> · {item.ajuste.motivo}</p> : null}

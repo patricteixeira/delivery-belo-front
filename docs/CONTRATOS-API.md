@@ -376,3 +376,5 @@ As duas rotas exigem vínculo operacional ativo e não permitem escrita.
 A segunda via usa o detalhe recém-consultado, identifica estado e histórico e não
 dispara preparo. Cache somente em memória, descarte ao desmontar e tratamento de
 sessão seguem [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
+
+[Atualização vigente 05/10/2026: disponibilidade, ajustes, revisão e devoluções](OPERACAO-COZINHA.md). As seções históricas de contratos ausentes são superadas pelo checkout de homologação, envio de fotos e ajustes documentados nas decisões posteriores.
