@@ -36,7 +36,7 @@ async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false, c
     const caminho = new URL(requisicao.url()).pathname;
     const headers = { "Access-Control-Allow-Origin": `http://127.0.0.1:${process.env.PORTA_E2E ?? "3100"}`, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "Content-Type, X-CSRFToken", "Access-Control-Allow-Methods": "GET, POST, PATCH, OPTIONS", "Cache-Control": "no-store" };
     if (requisicao.method() === "OPTIONS") return rota.fulfill({ status: 204, headers });
-    if (caminho === "/api/autenticacao/sessao/") return rota.fulfill({ headers, json: { usuario: { id: 7, nome_usuario: "teste", nome_completo: "Operação Teste", email: "teste@example.com" }, unidades: [{ id: slug === "bh" ? 1 : 2, slug, nome: nomeUnidade, papel: "atendente" }] } });
+    if (caminho === "/api/autenticacao/sessao/") return rota.fulfill({ headers, json: { usuario: { id: 7, nome_usuario: "teste", nome_completo: "Operação Teste", email: "teste@example.com" }, unidades: [{ id: slug === "bh" ? 1 : 2, slug, nome: nomeUnidade, papel: cozinha ? "gerente_unidade" : "atendente" }] } });
     if (caminho === `/api/administracao/unidades/${slug}/configuracao-producao/`) return rota.fulfill({ headers, json: { aceite_automatico: cozinha, impressao_automatica: cozinha } });
     if (caminho === `/api/administracao/unidades/${slug}/impressao/reservar/`) return comandaEnviada ? rota.fulfill({ status: 204, headers }) : rota.fulfill({ headers, json: { id: 1, reserva: "reserva-de-teste", pedido } });
     if (caminho === `/api/administracao/unidades/${slug}/impressao/1/enviar/`) { comandaEnviada = true; return rota.fulfill({ headers, json: { solicitada: true } }); }
@@ -75,6 +75,9 @@ for (const slug of ["bh", "sp"] as const) {
     await expect(comanda).toContainText("Sem cebola");
     await expect(comanda).toContainText("Queijo extra");
     await expect(comanda).toContainText("Portaria B");
+    await expect(comanda.locator(".item-comanda h3")).toHaveText(/^R\$\s*30,00\s+2 × Pão de queijo recheado$/);
+    const tamanhoFonte = await comanda.evaluate(elemento => Number.parseFloat(getComputedStyle(elemento).fontSize));
+    expect(tamanhoFonte).toBeCloseTo(10 * 96 / 72, 1);
     await expect(page.getByRole("heading", { name: "Fila de pedidos" })).toBeHidden();
     expect((await comanda.boundingBox())!.width).toBeCloseTo(72 * 96 / 25.4, 0);
     expect(cenario.obterAlteracoes()).toBe(0);

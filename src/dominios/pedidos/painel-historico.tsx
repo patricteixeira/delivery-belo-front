@@ -514,6 +514,10 @@ function DetalheHistorico({
                     </strong>
                     <span>{moeda(item.preco_unitario)} por unidade</span>
                   </div>
+                  {item.ajuste ? <>
+                    <p>{item.ajuste.tipo === "troca" ? `Substitui ${item.ajuste.nome_original}` : "Retirado do preparo · devolução Pix solicitada"}</p>
+                    <p>{item.ajuste.motivo}</p>
+                  </> : null}
                   {item.adicionais.length ? (
                     <ul>
                       {item.adicionais.map((adicional) => (
@@ -531,6 +535,10 @@ function DetalheHistorico({
               ))}
             </ul>
           </section>
+          {pedido.devolucoes?.length ? <section className={estilos.secao} aria-label="Devoluções Pix">
+            <h4>Devoluções Pix</h4>
+            {pedido.devolucoes.map(devolucao => <p key={devolucao.id}>Devolução Pix de {moeda(devolucao.valor)}: {devolucao.estado === "concluida" ? "confirmada pelo provedor" : "aguardando o provedor"}{devolucao.dados_simulados ? " · simulação, sem transferência real" : ""}.</p>)}
+          </section> : null}
           {pedido.observacoes ? (
             <section className={estilos.secao}>
               <h4>Observações do pedido</h4>
@@ -554,7 +562,12 @@ function DetalheHistorico({
                         : evento.tipo === "impressao_reagendada" ? "Reenvio da comanda autorizado pela gestão"
                         : evento.tipo === "preparo_iniciado" ? "Preparo iniciado"
                         : evento.tipo === "aceite_automatico" ? "Pedido aceito automaticamente"
-                        : evento.tipo === "aceite_manual" ? "Pedido aceito pela equipe" : <>
+                        : evento.tipo === "aceite_manual" ? "Pedido aceito pela equipe"
+                        : evento.tipo === "item_trocado" ? "Item trocado com autorização do cliente"
+                        : evento.tipo === "devolucao_pix_solicitada" ? "Devolução Pix solicitada"
+                        : evento.tipo === "devolucao_pix_realizada" ? "Devolução Pix confirmada pelo provedor"
+                        : evento.tipo === "preparo_reaberto_por_troca" ? "Preparo reaberto após a troca"
+                        : evento.tipo === "pedido_cancelado_por_indisponibilidade" ? "Pedido cancelado por falta de itens" : <>
                         {evento.tipo === "aceite_automatico"
                           ? "Aceite automático → "
                           : evento.de_estado ? `${estadosHistorico[evento.de_estado]} → ` : ""}

@@ -14,6 +14,7 @@ const resumo = z.object({
   descontos: dinheiro,
   taxas_entrega: dinheiro,
   valor_estornado: dinheiro,
+  devolucoes_parciais: dinheiro.default("0.00"),
   pedidos_estornados: quantidade,
 });
 const grupo = z.object({ nome: z.string(), quantidade, valor_itens: dinheiro });

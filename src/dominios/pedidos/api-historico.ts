@@ -85,6 +85,14 @@ const detalhePedido = z.object({
       preco_unitario: dinheiro,
       quantidade: identificador,
       observacao: z.string(),
+      ajuste: z.object({
+        tipo: z.enum(["troca", "devolucao"]),
+        nome_original: z.string(),
+        motivo: z.string(),
+        devolucao_estado: z.enum(["pendente", "concluida"]).nullable(),
+        valor_devolucao: dinheiro,
+        dados_simulados: z.boolean(),
+      }).optional(),
       adicionais: z.array(
         z.object({
           id: identificador,
@@ -96,6 +104,12 @@ const detalhePedido = z.object({
   ),
   criado_em: dataHora,
   atualizado_em: dataHora,
+  revisao_comanda: identificador.optional(),
+  impressao_pendente: z.boolean().optional(),
+  devolucoes: z.array(z.object({
+    id: identificador, valor: dinheiro,
+    estado: z.enum(["pendente", "concluida"]), dados_simulados: z.boolean(),
+  })).optional(),
   eventos: z.array(
     z.object({
       id: identificador,

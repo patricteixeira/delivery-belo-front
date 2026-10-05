@@ -22,6 +22,7 @@ interface PropriedadesCartaoPedido {
   imprimindo: boolean;
   impressaoAutomatica: boolean;
   reenviarComanda: () => void;
+  ajustes?: React.ReactNode;
 }
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
@@ -80,6 +81,7 @@ export function CartaoPedido({
   imprimindo,
   impressaoAutomatica,
   reenviarComanda,
+  ajustes,
 }: PropriedadesCartaoPedido) {
   const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
   const [cancelando, setCancelando] = useState(false);
@@ -87,11 +89,13 @@ export function CartaoPedido({
   const [erroMotivo, setErroMotivo] = useState("");
   const [confirmandoReenvio, definirConfirmandoReenvio] = useState(false);
   const aguardandoImpressao = pedido.estado === "confirmado" && Boolean(pedido.aceito_em);
-  const proximaAcao = aguardandoImpressao ? null : obterProximaAcao(pedido.estado);
+  const correcaoPendente = Boolean(pedido.impressao_pendente && (pedido.revisao_comanda ?? 1) > 1);
+  const prontoRestrito = pedido.estado === "em_preparo" && papel === "atendente";
+  const proximaAcao = aguardandoImpressao || correcaoPendente || prontoRestrito ? null : obterProximaAcao(pedido.estado);
   const permiteCancelar =
     pedido.estado === "criado" && podeCancelarPedidoCriado(papel);
   const quantidadeItens = pedido.itens.reduce(
-    (quantidade, item) => quantidade + item.quantidade,
+    (quantidade, item) => quantidade + (item.ajuste?.tipo === "devolucao" ? 0 : item.quantidade),
     0,
   );
 
@@ -127,7 +131,7 @@ export function CartaoPedido({
           {pedido.tipo_entrega === "entrega" ? "Entrega" : "Retirada"}
         </p>
         <ul>
-          {pedido.itens.map((item) => (
+          {pedido.itens.filter(item => item.ajuste?.tipo !== "devolucao").map((item) => (
             <li key={item.id}>
               {item.quantidade} × {item.nome}
             </li>
@@ -153,6 +157,10 @@ export function CartaoPedido({
                   <strong>{item.quantidade} × {item.nome}</strong>
                   <span>{formatarMoeda(item.preco_unitario)} cada</span>
                 </p>
+                {item.ajuste ? <>
+                  <p>{item.ajuste.tipo === "troca" ? `Substitui ${item.ajuste.nome_original}` : "Retirado do preparo · devolução Pix solicitada"}</p>
+                  <p>{item.ajuste.motivo}</p>
+                </> : null}
                 {item.observacao ? <p>{item.observacao}</p> : null}
                 {item.adicionais.length ? (
                   <ul>
@@ -188,7 +196,9 @@ export function CartaoPedido({
       ) : null}
 
       {aguardandoImpressao ? <p className="nota-pagamento">Aceito · aguardando impressão da comanda</p> : null}
-      {aguardandoImpressao && papel !== "atendente" ? (
+      {correcaoPendente && !aguardandoImpressao ? <p className="nota-pagamento">Aguardando impressão da comanda corrigida.</p> : null}
+      {prontoRestrito ? <p className="nota-pagamento">A gerência confirma quando estiver pronto.</p> : null}
+      {(aguardandoImpressao || correcaoPendente) && papel !== "atendente" ? (
         confirmandoReenvio ? <div className="confirmacao-pedido" role="group" aria-label={`Recuperação da comanda ${pedido.numero}`}>
           <p>Confira o papel e a fila da Epson antes de reenviar. Uma impressão já enviada pode sair quando a impressora voltar.</p>
           <button type="button" className="acao-secundaria-pedido" disabled={!online || emMutacao}
@@ -197,6 +207,8 @@ export function CartaoPedido({
         </div> : <button type="button" className="acao-secundaria-pedido" disabled={!online || emMutacao}
           aria-label={`Recuperar impressão do pedido ${pedido.numero}`} onClick={() => definirConfirmandoReenvio(true)}>Recuperar impressão</button>
       ) : null}
+
+      {ajustes}
 
       {["confirmado", "em_preparo", "pronto"].includes(pedido.estado) && !(pedido.estado === "confirmado" && (impressaoAutomatica || aguardandoImpressao)) ? (
         <button className="acao-secundaria-pedido" type="button"

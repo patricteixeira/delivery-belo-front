@@ -3324,6 +3324,55 @@ h3 {
 .controle-impressao p { margin: 0.25rem 0; font-size: 0.85rem; }
 .superficie-comanda { display: none; }
 
+.acesso-cardapio-cozinha {
+  margin-block: 1rem;
+  border: 1px solid var(--linha-forte);
+  background: var(--papel-claro);
+}
+.acesso-cardapio-cozinha > summary {
+  min-height: 3rem;
+  padding: 0.9rem 1rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+.disponibilidade-cozinha { padding: clamp(1rem, 3vw, 2rem); }
+.disponibilidade-cozinha h2 { font-size: 1.5rem; }
+.disponibilidade-cozinha > p { margin-block: 0.6rem 1rem; }
+.disponibilidade-cozinha > section { margin-top: 1.5rem; }
+.disponibilidade-cozinha h3 { margin-bottom: 0.5rem; }
+.disponibilidade-cozinha ul { padding: 0; list-style: none; }
+.disponibilidade-cozinha li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.7rem;
+  border-bottom: 1px solid var(--linha);
+}
+.disponibilidade-cozinha li div { display: grid; gap: 0.3rem; min-width: 0; }
+.disponibilidade-cozinha li span { font-size: 0.85rem; color: var(--cafe-suave); }
+.disponibilidade-cozinha input,
+.ajustes-pedido-pago select,
+.ajustes-pedido-pago textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.65rem;
+  border: 1px solid var(--linha-forte);
+  background: var(--papel-claro);
+  color: var(--cafe);
+  font: inherit;
+}
+.disponibilidade-cozinha button { min-height: 2.75rem; padding: 0.5rem 1rem; border: 1px solid var(--linha-forte); cursor: pointer; flex-shrink: 0; }
+.disponibilidade-cozinha button:disabled { opacity: 0.55; cursor: wait; }
+.ajustes-pedido-pago { font-size: 0.9rem; }
+.ajustes-pedido-pago form { display: grid; gap: 0.7rem; padding: 1rem; border: 1px solid var(--linha-forte); background: var(--papel); }
+.ajustes-pedido-pago fieldset { display: grid; gap: 0.4rem; padding: 0.7rem; border: 1px solid var(--linha); min-width: 0; }
+.ajustes-pedido-pago label:has(input) { display: flex; gap: 0.5rem; align-items: center; min-height: 2.75rem; }
+.ajustes-pedido-pago textarea { min-height: 5rem; resize: vertical; }
+.ajustes-pedido-pago a { text-decoration: underline; }
+.ajustes-pedido-pago [role="alert"] { color: var(--barro-escuro); }
+.ajustes-pedido-pago > p { padding: 0.6rem 0; }
+
 @media print {
   html:has(.superficie-comanda), body:has(> .superficie-comanda) {
     background: white !important;
@@ -3342,16 +3391,17 @@ h3 {
     padding-block: 3mm;
     color: black;
     font-family: var(--fonte-operacional);
-    font-size: 11pt;
+    font-size: 10pt;
     font-weight: 500;
     line-height: 1.3;
     letter-spacing: normal;
     overflow-wrap: anywhere;
   }
   .comanda-termica header { text-align: center; }
-  .comanda-termica h1 { margin: 2mm 0; font-size: 22pt; font-weight: 700; }
-  .comanda-termica h2 { margin: 0 0 2mm; font-size: 12pt; font-weight: 700; }
-  .comanda-termica h3 { margin: 0; font-size: 12pt; font-weight: 700; }
+  .comanda-termica h1 { margin: 2mm 0; font-size: 20pt; font-weight: 700; }
+  .comanda-termica h2 { margin: 0 0 2mm; font-size: 11pt; font-weight: 700; }
+  .comanda-termica h3 { margin: 0; font-size: 11pt; font-weight: 700; }
+  .comanda-termica .valor-item-comanda { white-space: nowrap; font-variant-numeric: tabular-nums; }
   .comanda-termica p { margin: 0.8mm 0; }
   .comanda-termica section, .comanda-termica dl { border-top: 0.3mm solid black; margin-top: 3mm; padding-top: 3mm; }
   .comanda-termica address { font-style: normal; }
@@ -3360,6 +3410,6 @@ h3 {
   .comanda-termica .observacao-comanda { white-space: pre-wrap; font-weight: 700; }
   .comanda-termica dl > div { display: flex; justify-content: space-between; gap: 3mm; }
   .comanda-termica dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .comanda-termica .total-comanda { margin-top: 2mm; font-size: 14pt; font-weight: 700; }
+  .comanda-termica .total-comanda { margin-top: 2mm; font-size: 13pt; font-weight: 700; }
   .comanda-termica footer { margin-top: 4mm; text-align: center; font-size: 9pt; }
 }

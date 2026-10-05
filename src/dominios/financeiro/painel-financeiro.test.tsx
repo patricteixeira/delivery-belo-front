@@ -48,6 +48,15 @@ function renderizar(
 }
 
 describe("financeiro administrativo", () => {
+  it("apresenta a devolução parcial como desconto do faturamento confirmado", async () => {
+    servidor.use(http.get(url, () => HttpResponse.json({
+      ...financeiroBh,
+      resumo: { ...financeiroBh.resumo, devolucoes_parciais: "8.50", faturamento_confirmado: "64.50" },
+    })));
+    renderizar();
+    expect(await screen.findByText("Devoluções parciais (−)")).toBeInTheDocument();
+    expect(screen.getByText("Devoluções parciais (−)").parentElement).toHaveTextContent("8,50");
+  });
   it("bloqueia a gerência de BH antes de consultar o financeiro", () => {
     const consultar = vi.fn();
     servidor.use(http.get(url, consultar));

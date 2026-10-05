@@ -143,6 +143,7 @@ export function ShellAdministrativo({
               </Link> : null}
             </>
           ) : null}
+          {!permiteAdministracao ? <Link href={`/administracao/${unidade.slug}/disponibilidade-cardapio`} aria-current={caminhoAtual.endsWith("/disponibilidade-cardapio") ? "page" : undefined}><span aria-hidden="true">03</span>Cardápio disponível</Link> : null}
           <Link href={`/administracao/${unidade.slug}/historico`} aria-current={caminhoAtual === `/administracao/${unidade.slug}/historico` ? "page" : undefined}>
             <span aria-hidden="true">06</span>
             Histórico
