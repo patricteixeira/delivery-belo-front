@@ -62,11 +62,13 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
   expect(compra.status()).toBe(201);
   const criado = await compra.json();
   expect((await api.post(`/api/unidades/bh/pedidos/${criado.codigo_publico}/simular-pagamento/`)).status()).toBe(200);
+  const fila = (await (await api.get("/api/administracao/unidades/bh/pedidos/")).json()).pedidos;
+  const pedidoId = fila.find((pedido: { numero: string }) => pedido.numero === criado.numero).id;
   const estacao = await abrirEstacaoHomologacao(context);
-  const consultar = async () => (await (await api.get(`/api/administracao/unidades/bh/pedidos/historico/${criado.id}/`)).json());
+  const consultar = async () => (await (await api.get(`/api/administracao/unidades/bh/pedidos/historico/${pedidoId}/`)).json());
   try {
     await expect.poll(async () => (await consultar()).estado, { timeout: 120_000 }).toBe("em_preparo");
-    expect((await api.patch(`/api/administracao/unidades/bh/pedidos/${criado.id}/estado/`, {
+    expect((await api.patch(`/api/administracao/unidades/bh/pedidos/${pedidoId}/estado/`, {
       headers: await cabecalhos(), data: { estado: "pronto" },
     })).status()).toBe(403);
     await api.post("/api/autenticacao/sair/", { headers: await cabecalhos() });
@@ -107,7 +109,7 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
       .toBe(Math.round(Number(final.valores.total) * 100));
     expect(final.eventos.filter((evento: { tipo: string }) => evento.tipo === "preparo_iniciado")).toHaveLength(1);
     const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
-    await page.goto(`/administracao/bh/historico?inicio=${dia}&fim=${dia}&pedido=${criado.id}`);
+    await page.goto(`/administracao/bh/historico?inicio=${dia}&fim=${dia}&pedido=${pedidoId}`);
     await expect(page.getByRole("region", { name: "Devoluções Pix" })).toContainText("confirmada pelo provedor");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   } finally { await estacao.close(); }
