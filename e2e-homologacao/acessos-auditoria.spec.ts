@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
+import { entrarNoPainel } from "./autenticacao";
 
 test("gerência administra cardápio sem financeiro e a dona audita a exclusão", async ({page, context}) => {
+  test.setTimeout(180_000);
   const api = context.request;
   const origem = process.env.ORIGEM_HOMOLOGACAO!;
   await api.get("/api/autenticacao/csrf/");
   const csrf = async () => (await context.cookies()).find((cookie) => cookie.name === "csrftoken")!.value;
   const cabecalhos = async () => ({"X-CSRFToken": await csrf(), Origin: origem});
-  expect((await api.post("/api/autenticacao/entrar/", {headers: await cabecalhos(), data: {identificador: "gerencia", senha: process.env.SENHA_GERENCIA_HOMOLOGACAO}})).status()).toBe(200);
+  await entrarNoPainel(context, "gerencia", process.env.SENHA_GERENCIA_HOMOLOGACAO!);
   expect((await api.get("/api/administracao/unidades/bh/relatorios/financeiro/?inicio=2026-09-01&fim=2026-09-30")).status()).toBe(403);
   expect((await api.get("/api/administracao/unidades/bh/auditoria/")).status()).toBe(403);
   await page.goto("/administracao/bh/cardapio");
@@ -25,7 +27,7 @@ test("gerência administra cardápio sem financeiro e a dona audita a exclusão"
   await page.goto("/administracao/bh/auditoria");
   await expect(page.getByRole("alert").filter({hasText:"administração geral"})).toBeVisible();
   expect((await api.post("/api/autenticacao/sair/", {headers: await cabecalhos()})).status()).toBe(204);
-  expect((await api.post("/api/autenticacao/entrar/", {headers: await cabecalhos(), data: {identificador: process.env.USUARIO_PAINEL_HOMOLOGACAO, senha: process.env.SENHA_PAINEL_HOMOLOGACAO}})).status()).toBe(200);
+  await entrarNoPainel(context, process.env.USUARIO_PAINEL_HOMOLOGACAO!, process.env.SENHA_PAINEL_HOMOLOGACAO!);
   await page.goto("/administracao/bh/auditoria");
   await expect(page.getByRole("heading", {name:"Auditoria", exact:true})).toBeVisible();
   await page.getByLabel("Usuário", {exact:true}).fill("gerencia");

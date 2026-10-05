@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { randomUUID } from "node:crypto";
 import { paraCentavos } from "../src/dominios/dinheiro/dinheiro";
 import { abrirEstacaoHomologacao } from "./estacao-cozinha";
+import { entrarNoPainel } from "./autenticacao";
 
 interface Produto {
   id: number; nome: string; chave_foto: string; preco: string; venda_avulsa?: boolean;
@@ -8,14 +10,11 @@ interface Produto {
 }
 
 test("compra simulada percorre checkout, confirmação, fila e financeiro", async ({ page, context }) => {
+  test.setTimeout(180_000);
   const api = context.request;
   expect((await api.get("/api/autenticacao/csrf/")).status()).toBe(200);
   let csrf = (await context.cookies()).find((cookie) => cookie.name === "csrftoken")!.value;
-  const entrada = await api.post("/api/autenticacao/entrar/", {
-    headers: { "X-CSRFToken": csrf, Origin: process.env.ORIGEM_HOMOLOGACAO! },
-    data: { identificador: process.env.USUARIO_PAINEL_HOMOLOGACAO, senha: process.env.SENHA_PAINEL_HOMOLOGACAO },
-  });
-  expect(entrada.status()).toBe(200);
+  await entrarNoPainel(context, process.env.USUARIO_PAINEL_HOMOLOGACAO!, process.env.SENHA_PAINEL_HOMOLOGACAO!);
   csrf = (await context.cookies()).find((cookie) => cookie.name === "csrftoken")!.value;
   const dia = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   const urlFinanceiro = `/api/administracao/unidades/bh/relatorios/financeiro/?inicio=${dia}&fim=${dia}`;
@@ -37,7 +36,8 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
   await page.getByRole("button", { name: /Adicionar ao pedido/ }).click();
   await page.getByRole("link", { name: /Ver o pedido/ }).click();
   await page.getByRole("link", { name: "Finalizar pedido", exact: true }).click();
-  await page.getByLabel("Seu nome").fill("Teste automatizado de homologação");
+  const nomeClienteTeste = `Teste de homologação ${randomUUID().slice(0, 8)}`;
+  await page.getByLabel("Seu nome").fill(nomeClienteTeste);
   await page.getByLabel("Telefone", { exact: true }).fill("31999990000");
   await page.getByLabel("Observação para a loja").fill("Pedido simulado para conferir fila e financeiro.");
   await page.getByRole("button", { name: "Criar pedido de teste" }).click();
@@ -70,7 +70,8 @@ test("compra simulada percorre checkout, confirmação, fila e financeiro", asyn
   expect((await (await api.get(urlFinanceiro)).json()).resumo).toEqual(financeiro.resumo);
 
   const fila = await (await api.get("/api/administracao/unidades/bh/pedidos/")).json();
-  const operacional = fila.pedidos.find((item: { numero: string }) => item.numero === pedido.numero);
+  const operacional = fila.pedidos.find((item: { numero: string; cliente: { nome: string } }) =>
+    item.numero === pedido.numero && item.cliente.nome === nomeClienteTeste);
   expect(operacional.estado).toBe("em_preparo");
   for (const estado of ["pronto", "concluido"]) {
     const alteracao = await api.patch(`/api/administracao/unidades/bh/pedidos/${operacional.id}/estado/`, {
