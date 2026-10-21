@@ -8,6 +8,7 @@ import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import {
   alterarEstadoPedido,
   consultarFilaPedidos,
+  desfazerTransicao,
 } from "@/dominios/pedidos/api-pedidos";
 import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
 import { AjustesPedidoPago } from "@/dominios/pedidos/ajustes-pedido-pago";
@@ -230,6 +231,33 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
     }
   }, [clienteConsultas, roteador, sessaoExpirada, caminhoPainel]);
 
+  const mutacaoDesfazer = useMutation({
+    mutationFn: ({ pedido, eventoId }: { pedido: PedidoAdministrativo; eventoId: number }) =>
+      desfazerTransicao(unidade.slug, pedido.id, eventoId),
+    onSuccess: (pedidoAtualizado, variaveis) => {
+      clienteConsultas.setQueryData<RespostaFilaPedidos>(chaveConsulta, (anterior) =>
+        anterior
+          ? { ...anterior, pedidos: substituirPedidoPreservandoFila(anterior.pedidos, pedidoAtualizado) }
+          : anterior,
+      );
+      setMensagem({
+        tipo: "sucesso",
+        texto: `${variaveis.pedido.numero} voltou para a etapa anterior. Nenhum aviso foi enviado.`,
+      });
+      void clienteConsultas.invalidateQueries({ queryKey: ["pedidos", unidade.slug] });
+    },
+    onError: (erro) => {
+      setMensagem({
+        tipo: "erro",
+        texto:
+          erro instanceof ErroApi && erro.codigo === "TRANSICAO_INVALIDA"
+            ? "O prazo para desfazer terminou. A fila foi atualizada."
+            : "Não foi possível desfazer. O cartão foi preservado.",
+      });
+      void consulta.refetch();
+    },
+  });
+
   const pedidos = useMemo(() => consulta.data?.pedidos ?? [], [consulta.data]);
   const raias = useMemo(() => agruparFilaOperacional(pedidos), [pedidos]);
   const emMutacao = mutacao.isPending ? mutacao.variables.pedido.id : undefined;
@@ -249,6 +277,15 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
     mutacao.mutate({ pedido, alteracao });
   }
 
+  function desfazerPedido(pedido: PedidoAdministrativo) {
+    if (!pedido.transicao_desfazivel) return;
+    setMensagem(undefined);
+    mutacaoDesfazer.mutate({
+      pedido,
+      eventoId: pedido.transicao_desfazivel.evento_id,
+    });
+  }
+
   function renderizarPedido(pedido: PedidoAdministrativo) {
     return (
       <CartaoPedido
@@ -262,6 +299,7 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
         imprimindo={impressao.emAndamento}
         impressaoAutomatica={impressaoAutomatica}
         reenviarComanda={() => mutacao.mutate({ pedido, alteracao: { estado: pedido.estado }, recuperarImpressao: true })}
+        desfazer={() => desfazerPedido(pedido)}
         ajustes={unidade.papel !== "atendente" && ["confirmado", "em_preparo", "pronto"].includes(pedido.estado) ? <AjustesPedidoPago pedido={pedido} slug={unidade.slug} online={online && !consulta.isError && emMutacao === undefined} aoAtualizar={atualizado => {
           clienteConsultas.setQueryData<RespostaFilaPedidos>(chaveConsulta, anterior => anterior ? { ...anterior, pedidos: substituirPedidoPreservandoFila(anterior.pedidos, atualizado) } : anterior);
           void clienteConsultas.invalidateQueries({ queryKey: ["pedidos", unidade.slug] });

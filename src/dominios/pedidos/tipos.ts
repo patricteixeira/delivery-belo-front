@@ -47,6 +47,8 @@ export interface PedidoAdministrativo {
   numero: string;
   estado: EstadoPedido;
   aceito_em?: string | null;
+  // Pronto (retirada) ou saída que ainda pode ser desfeita antes do aviso.
+  transicao_desfazivel?: { evento_id: number; expira_em: string } | null;
   tipo_entrega: "entrega" | "retirada";
   cliente: {
     nome: string;

@@ -11,6 +11,7 @@ import type {
   PedidoAdministrativo,
 } from "@/dominios/pedidos/tipos";
 import type { PapelUnidade } from "@/dominios/autenticacao/tipos";
+import { DesfazerTransicao } from "@/dominios/pedidos/desfazer-transicao";
 
 interface PropriedadesCartaoPedido {
   pedido: PedidoAdministrativo;
@@ -23,6 +24,7 @@ interface PropriedadesCartaoPedido {
   impressaoAutomatica: boolean;
   reenviarComanda: () => void;
   ajustes?: React.ReactNode;
+  desfazer?: () => void;
 }
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
@@ -90,6 +92,7 @@ export function CartaoPedido({
   impressaoAutomatica,
   reenviarComanda,
   ajustes,
+  desfazer,
 }: PropriedadesCartaoPedido) {
   const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
   const [cancelando, setCancelando] = useState(false);
@@ -215,6 +218,16 @@ export function CartaoPedido({
       ) : null}
 
       {ajustes}
+
+      {pedido.transicao_desfazivel && desfazer ? (
+        <DesfazerTransicao
+          key={pedido.transicao_desfazivel.evento_id}
+          numero={pedido.numero}
+          expiraEm={pedido.transicao_desfazivel.expira_em}
+          aoDesfazer={desfazer}
+          desabilitado={!online || emMutacao}
+        />
+      ) : null}
 
       {["confirmado", "em_preparo", "pronto"].includes(pedido.estado) && !(pedido.estado === "confirmado" && (impressaoAutomatica || aguardandoImpressao)) ? (
         <button className="acao-secundaria-pedido" type="button"

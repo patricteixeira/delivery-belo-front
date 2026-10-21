@@ -16,6 +16,11 @@ export interface ApiPedidos {
     pedidoId: number,
     alteracao: AlteracaoEstadoPedido,
   ): Promise<PedidoAdministrativo>;
+  desfazerTransicao(
+    slugUnidade: string,
+    pedidoId: number,
+    eventoId: number,
+  ): Promise<PedidoAdministrativo>;
 }
 
 export function criarApiPedidos(cliente: ClienteApi): ApiPedidos {
@@ -35,6 +40,15 @@ export function criarApiPedidos(cliente: ClienteApi): ApiPedidos {
         },
       );
     },
+    desfazerTransicao(slugUnidade, pedidoId, eventoId) {
+      return cliente.solicitar<PedidoAdministrativo>(
+        `/api/administracao/unidades/${encodeURIComponent(slugUnidade)}/pedidos/${pedidoId}/desfazer-transicao/`,
+        {
+          metodo: "POST",
+          corpo: { evento_id: eventoId },
+        },
+      );
+    },
   };
 }
 
@@ -42,3 +56,4 @@ const apiPedidos = criarApiPedidos(clienteApi);
 
 export const consultarFilaPedidos = apiPedidos.consultarFila;
 export const alterarEstadoPedido = apiPedidos.alterarEstado;
+export const desfazerTransicao = apiPedidos.desfazerTransicao;

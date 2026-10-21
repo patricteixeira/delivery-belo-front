@@ -326,6 +326,85 @@ describe("quadro operacional de pedidos", () => {
     ).toBeInTheDocument();
   });
 
+  it("desfazer devolve o pedido ao estado anterior na fila", async () => {
+    let pedidos: PedidoAdministrativo[] = [
+      {
+        ...criarPedido("saiu_para_entrega"),
+        transicao_desfazivel: {
+          evento_id: 7,
+          expira_em: new Date(Date.now() + 3_600_000).toISOString(),
+        },
+      },
+    ];
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/pedidos/`, () =>
+        HttpResponse.json(respostaFila(pedidos)),
+      ),
+      http.post(
+        `${origemApi}/api/administracao/unidades/bh/pedidos/42/desfazer-transicao/`,
+        async ({ request }) => {
+          expect(await request.json()).toEqual({ evento_id: 7 });
+          pedidos = [criarPedido("pronto")];
+          return HttpResponse.json(criarPedido("pronto"));
+        },
+      ),
+    );
+    renderizarQuadro("atendente");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Desfazer BH-042" }),
+    );
+
+    expect(
+      await screen.findByText("BH-042 voltou para a etapa anterior. Nenhum aviso foi enviado."),
+    ).toBeInTheDocument();
+    const prontos = screen.getByRole("region", { name: "Pedidos prontos" });
+    expect(await within(prontos).findByText("BH-042")).toBeInTheDocument();
+  });
+
+  it("prazo vencido no servidor explica e recarrega a fila", async () => {
+    let consultas = 0;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/pedidos/`, () => {
+        consultas += 1;
+        return HttpResponse.json(
+          respostaFila([
+            {
+              ...criarPedido("saiu_para_entrega"),
+              transicao_desfazivel: {
+                evento_id: 7,
+                expira_em: new Date(Date.now() + 3_600_000).toISOString(),
+              },
+            },
+          ]),
+        );
+      }),
+      http.post(
+        `${origemApi}/api/administracao/unidades/bh/pedidos/42/desfazer-transicao/`,
+        () =>
+          HttpResponse.json(
+            {
+              erro: {
+                codigo: "TRANSICAO_INVALIDA",
+                mensagem: "O prazo para desfazer terminou ou o pedido já mudou.",
+              },
+            },
+            { status: 409 },
+          ),
+      ),
+    );
+    renderizarQuadro("atendente");
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Desfazer BH-042" }),
+    );
+
+    expect(
+      await screen.findByText("O prazo para desfazer terminou. A fila foi atualizada."),
+    ).toBeInTheDocument();
+    await waitFor(() => expect(consultas).toBeGreaterThan(1));
+  });
+
   it("permite ao atendente consultar criados sem oferecer cancelamento", async () => {
     servidor.use(
       http.get(
