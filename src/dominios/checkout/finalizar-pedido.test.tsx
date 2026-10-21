@@ -82,6 +82,13 @@ describe("finalização do pedido", () => {
     expect(JSON.stringify(sessionStorage)).not.toMatch(/Sergipe|recorrente|31999990000/);
   });
 
+  it("aceita o cadastro vindo do bot, só com o telefone do WhatsApp", async () => {
+    vi.mocked(consultarCliente).mockResolvedValue({ nome: "", telefone: "+5531999990000", tipo_entrega: "entrega", endereco: {} });
+    montar();
+    await waitFor(() => expect(screen.getByLabelText("Telefone")).toHaveValue("+55 31 999990000"));
+    expect(screen.getByLabelText("Seu nome")).toHaveValue("");
+  });
+
   it("esquece o dispositivo e limpa os dados preenchidos", async () => {
     vi.mocked(consultarCliente).mockResolvedValue({ nome: "Cliente recorrente", telefone: "+5531999990000", tipo_entrega: "retirada", endereco: {} });
     montar();
