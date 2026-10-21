@@ -415,3 +415,13 @@ Evento do navegador não constitui confirmação física da Epson.
 ## D-FE-034 — Disponibilidade, pronto pela gestão e resolução de item pago
 
 Em 05/10/2026, cozinha recebe bloqueio/liberação; pronto fica na gerência. O painel oferece troca acordada pelo mesmo total ou Pix pelo provedor com confirmação assíncrona. Comanda corrigida automática indica substituições/retiradas; fonte base 10 pt e total da linha antes do nome. [Operação e limites](OPERACAO-COZINHA.md).
+
+## D-FE-035 — Bot de WhatsApp, saída para entrega e desfazer
+
+Em 21/10/2026, acompanhando D-036 e D-037 do workspace: pedido de entrega pronto
+oferece "Saiu para entrega" e, depois, "Entregue", numa raia própria; a cozinha
+(atendente) marca pronto. Pronto de retirada e saída mostram "Desfazer" com a
+contagem do prazo calculado no servidor, porque avisam o cliente pelo WhatsApp. O
+acompanhamento oferece "Receber no WhatsApp" enquanto o pedido não está ligado a um
+número; só aceita como destino `wa.me` ou o simulador. O simulador do WhatsApp
+existe no painel de BH só em homologação e desenvolvimento, para a gestão.

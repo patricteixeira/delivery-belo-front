@@ -128,6 +128,24 @@ describe("shell administrativo por unidade", () => {
     expect(screen.getByRole("link", {name:"Financeiro"})).toBeInTheDocument();
   });
 
+  it("mostra o simulador do WhatsApp só para a gestão de BH em homologação", async () => {
+    vi.stubEnv("NEXT_PUBLIC_AMBIENTE", "homologacao");
+    try {
+      renderizarShell({ usuario, unidades: [unidadeBh] }, "bh");
+      expect(
+        await screen.findByRole("link", { name: "Simulador do WhatsApp" }),
+      ).toHaveAttribute("href", "/administracao/bh/simulador-whatsapp");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("não mostra o simulador fora da homologação nem ao atendente", async () => {
+    renderizarShell({ usuario, unidades: [unidadeBh] }, "bh");
+    expect(await screen.findByRole("link", { name: "Pedidos" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Simulador do WhatsApp" })).not.toBeInTheDocument();
+  });
+
   it("marca somente o módulo correspondente à rota atual", async () => {
     substitutos.caminhoAtual = "/administracao/bh/configuracao-entrega";
     renderizarShell({ usuario, unidades: [unidadeBh] }, "bh");
