@@ -5,7 +5,7 @@ import { obterOrigemApi } from "@/infraestrutura/ambiente/origem-api";
 const dinheiro = z.string().regex(/^\d{1,6}\.\d{2}$/);
 const esquemaPedido = z.object({
   numero: z.string().min(1).max(32),
-  estado: z.enum(["criado", "confirmado", "em_preparo", "pronto", "concluido", "cancelado"]),
+  estado: z.enum(["criado", "confirmado", "em_preparo", "pronto", "saiu_para_entrega", "concluido", "cancelado"]),
   tipo_entrega: z.enum(["retirada", "entrega"]),
   subtotal: dinheiro,
   taxa_entrega: dinheiro,

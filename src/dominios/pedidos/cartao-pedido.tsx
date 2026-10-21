@@ -68,6 +68,14 @@ function nomeAcessivelAcao(pedido: PedidoAdministrativo, impressaoAutomatica: bo
     return `Marcar como pronto o pedido ${pedido.numero}`;
   }
 
+  if (pedido.estado === "pronto" && pedido.tipo_entrega === "entrega") {
+    return `Marcar saída para entrega do pedido ${pedido.numero}`;
+  }
+
+  if (pedido.estado === "saiu_para_entrega") {
+    return `Marcar como entregue o pedido ${pedido.numero}`;
+  }
+
   return `Concluir pedido ${pedido.numero}`;
 }
 
@@ -90,8 +98,7 @@ export function CartaoPedido({
   const [confirmandoReenvio, definirConfirmandoReenvio] = useState(false);
   const aguardandoImpressao = pedido.estado === "confirmado" && Boolean(pedido.aceito_em);
   const correcaoPendente = Boolean(pedido.impressao_pendente && (pedido.revisao_comanda ?? 1) > 1);
-  const prontoRestrito = pedido.estado === "em_preparo" && papel === "atendente";
-  const proximaAcao = aguardandoImpressao || correcaoPendente || prontoRestrito ? null : obterProximaAcao(pedido.estado);
+  const proximaAcao = aguardandoImpressao || correcaoPendente ? null : obterProximaAcao(pedido.estado, pedido.tipo_entrega);
   const permiteCancelar =
     pedido.estado === "criado" && podeCancelarPedidoCriado(papel);
   const quantidadeItens = pedido.itens.reduce(
@@ -197,7 +204,6 @@ export function CartaoPedido({
 
       {aguardandoImpressao ? <p className="nota-pagamento">Aceito · aguardando impressão da comanda</p> : null}
       {correcaoPendente && !aguardandoImpressao ? <p className="nota-pagamento">Aguardando impressão da comanda corrigida.</p> : null}
-      {prontoRestrito ? <p className="nota-pagamento">A gerência confirma quando estiver pronto.</p> : null}
       {(aguardandoImpressao || correcaoPendente) && papel !== "atendente" ? (
         confirmandoReenvio ? <div className="confirmacao-pedido" role="group" aria-label={`Recuperação da comanda ${pedido.numero}`}>
           <p>Confira o papel e a fila da Epson antes de reenviar. Uma impressão já enviada pode sair quando a impressora voltar.</p>

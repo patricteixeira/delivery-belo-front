@@ -62,6 +62,7 @@ function nomeEstado(estado: PedidoAdministrativo["estado"]) {
     confirmado: "Confirmados",
     em_preparo: "Em preparo",
     pronto: "Prontos",
+    saiu_para_entrega: "Saíram para entrega",
     concluido: "Concluído",
     cancelado: "Cancelado",
   };
@@ -155,7 +156,7 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
 
           const permaneceNaVisao = estadoFiltrado === "criado"
             ? pedidoAtualizado.estado === "criado"
-            : ["confirmado", "em_preparo", "pronto"].includes(
+            : ["confirmado", "em_preparo", "pronto", "saiu_para_entrega"].includes(
                 pedidoAtualizado.estado,
               );
           return {
@@ -178,6 +179,8 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
             ? `${variaveis.pedido.numero} foi aceito e aguarda impressão da comanda.`
             : pedidoAtualizado.estado === "cancelado"
             ? `${variaveis.pedido.numero} foi cancelado.`
+            : pedidoAtualizado.estado === "saiu_para_entrega"
+            ? `${variaveis.pedido.numero} saiu para entrega.`
             : pedidoAtualizado.estado === "concluido"
               ? `${variaveis.pedido.numero} foi concluído e saiu da fila.`
               : `${variaveis.pedido.numero} avançou para ${nomeEstado(pedidoAtualizado.estado)}.`,
@@ -395,6 +398,13 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
               titulo="Prontos"
               nomeAcessivel="Pedidos prontos"
               pedidos={raias.pronto}
+              carregando={consulta.isPending}
+              renderizarPedido={renderizarPedido}
+            />
+            <RaiaPedidos
+              titulo="Saíram para entrega"
+              nomeAcessivel="Pedidos que saíram para entrega"
+              pedidos={raias.saiu_para_entrega}
               carregando={consulta.isPending}
               renderizarPedido={renderizarPedido}
             />

@@ -186,7 +186,8 @@ describe("quadro operacional de pedidos", () => {
   });
 
   it("pede confirmação antes de concluir e só então retira o pedido da fila", async () => {
-    let pedidos = [criarPedido("pronto")];
+    // Retirada: a entrega passa por "saiu para entrega" antes de concluir.
+    let pedidos = [{ ...criarPedido("pronto"), tipo_entrega: "retirada" as const }];
     servidor.use(
       http.get(
         `${origemApi}/api/administracao/unidades/bh/pedidos/`,
@@ -263,6 +264,66 @@ describe("quadro operacional de pedidos", () => {
     );
 
     expect(await screen.findByText("Nenhum pedido criado no momento")).toBeInTheDocument();
+  });
+
+  it("atendente marca pedido como pronto", async () => {
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/pedidos/`, () =>
+        HttpResponse.json(respostaFila([criarPedido("em_preparo")])),
+      ),
+    );
+    renderizarQuadro("atendente");
+
+    expect(
+      await screen.findByRole("button", {
+        name: "Marcar como pronto o pedido BH-042",
+      }),
+    ).toBeEnabled();
+  });
+
+  it("mostra a raia de pedidos que saíram para entrega", async () => {
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/pedidos/`, () =>
+        HttpResponse.json(respostaFila([criarPedido("saiu_para_entrega")])),
+      ),
+    );
+    renderizarQuadro("atendente");
+
+    const raia = await screen.findByRole("region", {
+      name: "Pedidos que saíram para entrega",
+    });
+    expect(within(raia).getByText("Saíram para entrega")).toBeInTheDocument();
+    expect(
+      await within(raia).findByRole("button", {
+        name: "Marcar como entregue o pedido BH-042",
+      }),
+    ).toHaveTextContent("Entregue");
+  });
+
+  it("pedido de entrega pronto sai para entrega em vez de concluir", async () => {
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/pedidos/`, () =>
+        HttpResponse.json(respostaFila([criarPedido("pronto")])),
+      ),
+      http.patch(
+        `${origemApi}/api/administracao/unidades/bh/pedidos/42/estado/`,
+        async ({ request }) => {
+          expect(await request.json()).toEqual({ estado: "saiu_para_entrega" });
+          return HttpResponse.json(criarPedido("saiu_para_entrega"));
+        },
+      ),
+    );
+    renderizarQuadro("atendente");
+
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Marcar saída para entrega do pedido BH-042",
+      }),
+    );
+
+    expect(
+      await screen.findByText("BH-042 saiu para entrega."),
+    ).toBeInTheDocument();
   });
 
   it("permite ao atendente consultar criados sem oferecer cancelamento", async () => {

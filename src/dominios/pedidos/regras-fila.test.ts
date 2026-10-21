@@ -46,17 +46,20 @@ describe("regras observáveis da fila", () => {
       confirmado: [pedidos[0], pedidos[2]],
       em_preparo: [pedidos[1]],
       pronto: [pedidos[3]],
+      saiu_para_entrega: [],
     });
   });
 
   it.each([
-    ["confirmado", "Iniciar preparo", "em_preparo", false],
-    ["em_preparo", "Marcar como pronto", "pronto", false],
-    ["pronto", "Concluir pedido", "concluido", true],
+    ["confirmado", "retirada", "Iniciar preparo", "em_preparo", false],
+    ["em_preparo", "retirada", "Marcar como pronto", "pronto", false],
+    ["pronto", "retirada", "Concluir pedido", "concluido", true],
+    ["pronto", "entrega", "Saiu para entrega", "saiu_para_entrega", false],
+    ["saiu_para_entrega", "entrega", "Entregue", "concluido", true],
   ] as const)(
-    "traduz %s em uma única próxima ação humana",
-    (estado, rotulo, destino, exigeConfirmacao) => {
-      expect(obterProximaAcao(estado)).toEqual({
+    "traduz %s (%s) em uma única próxima ação humana",
+    (estado, tipoEntrega, rotulo, destino, exigeConfirmacao) => {
+      expect(obterProximaAcao(estado, tipoEntrega)).toEqual({
         rotulo,
         destino,
         exigeConfirmacao,
@@ -65,9 +68,9 @@ describe("regras observáveis da fila", () => {
   );
 
   it("não inventa ação operacional para pedido criado, concluído ou cancelado", () => {
-    expect(obterProximaAcao("criado")).toBeNull();
-    expect(obterProximaAcao("concluido")).toBeNull();
-    expect(obterProximaAcao("cancelado")).toBeNull();
+    expect(obterProximaAcao("criado", "entrega")).toBeNull();
+    expect(obterProximaAcao("concluido", "entrega")).toBeNull();
+    expect(obterProximaAcao("cancelado", "retirada")).toBeNull();
   });
 
   it("restringe cancelamento de criado a gerente e administração", () => {

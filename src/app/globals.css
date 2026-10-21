@@ -1189,6 +1189,10 @@ h3 {
   background: var(--musgo);
 }
 
+.cartao-pedido--saiu_para_entrega::before {
+  background: var(--cafe);
+}
+
 .cartao-pedido--criado::before {
   background: var(--cafe-suave);
 }

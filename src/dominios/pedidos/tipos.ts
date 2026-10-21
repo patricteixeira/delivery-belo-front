@@ -3,10 +3,16 @@ export type EstadoPedido =
   | "confirmado"
   | "em_preparo"
   | "pronto"
+  | "saiu_para_entrega"
   | "concluido"
   | "cancelado";
 
-export type EstadoFila = "criado" | "confirmado" | "em_preparo" | "pronto";
+export type EstadoFila =
+  | "criado"
+  | "confirmado"
+  | "em_preparo"
+  | "pronto"
+  | "saiu_para_entrega";
 
 export interface EnderecoPedido {
   cep?: string;

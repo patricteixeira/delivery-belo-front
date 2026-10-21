@@ -9,7 +9,8 @@ import estilos from "./acompanhamento-pedido.module.css";
 
 const estados = {
   criado: "Aguardando pagamento", confirmado: "Pedido confirmado", em_preparo: "Em preparo",
-  pronto: "Pedido pronto", concluido: "Pedido concluído", cancelado: "Pedido cancelado",
+  pronto: "Pedido pronto", saiu_para_entrega: "Saiu para entrega",
+  concluido: "Pedido concluído", cancelado: "Pedido cancelado",
 };
 const pagamentos = {
   pendente: "Pagamento pendente", aprovado: "Pagamento confirmado", expirado: "Pagamento expirado",

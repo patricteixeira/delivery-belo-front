@@ -69,6 +69,7 @@ describe("acompanhamento do pedido", () => {
     ["criado", "Aguardando pagamento"], ["confirmado", "Pedido confirmado"],
     ["em_preparo", "Em preparo"], ["pronto", "Pronto para retirada"],
     ["concluido", "Pedido concluído"], ["cancelado", "Pedido cancelado"],
+    ["saiu_para_entrega", "Saiu para entrega"],
   ] as const)("traduz o estado %s", async (estado, texto) => {
     consultar.mockResolvedValue({ ...pedido, estado });
     await montar();
