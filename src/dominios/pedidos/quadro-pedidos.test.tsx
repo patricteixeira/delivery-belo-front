@@ -333,6 +333,7 @@ describe("quadro operacional de pedidos", () => {
         transicao_desfazivel: {
           evento_id: 7,
           expira_em: new Date(Date.now() + 3_600_000).toISOString(),
+          avisa_cliente: true,
         },
       },
     ];
@@ -374,6 +375,7 @@ describe("quadro operacional de pedidos", () => {
               transicao_desfazivel: {
                 evento_id: 7,
                 expira_em: new Date(Date.now() + 3_600_000).toISOString(),
+                avisa_cliente: true,
               },
             },
           ]),

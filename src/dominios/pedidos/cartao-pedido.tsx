@@ -226,6 +226,7 @@ export function CartaoPedido({
           expiraEm={pedido.transicao_desfazivel.expira_em}
           aoDesfazer={desfazer}
           desabilitado={!online || emMutacao}
+          avisaCliente={pedido.transicao_desfazivel.avisa_cliente}
         />
       ) : null}
 

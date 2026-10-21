@@ -21,6 +21,7 @@ describe("desfazer pronto ou saída", () => {
         expiraEm={expiraEm}
         aoDesfazer={vi.fn()}
         desabilitado={false}
+        avisaCliente
       />,
     );
 
@@ -43,6 +44,7 @@ describe("desfazer pronto ou saída", () => {
         expiraEm={expiraEm}
         aoDesfazer={vi.fn()}
         desabilitado={false}
+        avisaCliente
       />,
     );
 
@@ -60,10 +62,26 @@ describe("desfazer pronto ou saída", () => {
         expiraEm={new Date(agora - 1_000).toISOString()}
         aoDesfazer={vi.fn()}
         desabilitado={false}
+        avisaCliente
       />,
     );
 
     expect(screen.queryByRole("button", { name: "Desfazer BH-042" })).not.toBeInTheDocument();
+  });
+
+  it("sem WhatsApp ligado não promete aviso ao cliente", () => {
+    render(
+      <DesfazerTransicao
+        numero="BH-042"
+        expiraEm={expiraEm}
+        aoDesfazer={vi.fn()}
+        desabilitado={false}
+        avisaCliente={false}
+      />,
+    );
+
+    expect(screen.getByRole("status")).toHaveTextContent("Desfazer disponível por 10 s");
+    expect(screen.queryByText(/Aviso ao cliente/)).not.toBeInTheDocument();
   });
 
   it("chama o desfazer ao tocar", () => {
@@ -74,6 +92,7 @@ describe("desfazer pronto ou saída", () => {
         expiraEm={expiraEm}
         aoDesfazer={aoDesfazer}
         desabilitado={false}
+        avisaCliente
       />,
     );
 

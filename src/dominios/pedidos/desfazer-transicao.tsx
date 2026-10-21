@@ -7,6 +7,8 @@ interface PropriedadesDesfazer {
   expiraEm: string;
   aoDesfazer: () => void;
   desabilitado: boolean;
+  // Sem WhatsApp ligado ou fora da janela de 24 h, nenhum aviso sairá.
+  avisaCliente: boolean;
 }
 
 function segundosRestantes(expiraEm: string) {
@@ -20,6 +22,7 @@ export function DesfazerTransicao({
   expiraEm,
   aoDesfazer,
   desabilitado,
+  avisaCliente,
 }: PropriedadesDesfazer) {
   const [restantes, definirRestantes] = useState(() => segundosRestantes(expiraEm));
 
@@ -35,7 +38,11 @@ export function DesfazerTransicao({
 
   return (
     <div className="desfazer-transicao">
-      <p role="status">Aviso ao cliente em {restantes} s</p>
+      <p role="status">
+        {avisaCliente
+          ? `Aviso ao cliente em ${restantes} s`
+          : `Desfazer disponível por ${restantes} s`}
+      </p>
       <button
         type="button"
         className="acao-secundaria-pedido"
