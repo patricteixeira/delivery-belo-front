@@ -8,7 +8,9 @@
   "packageManager": "npm@11.11.0",
   "overrides": {
     "postcss": "8.5.26",
-    "sharp": "0.35.4"
+    "sharp": "0.35.5",
+    "source-map-js": "1.2.2",
+    "vite": "8.1.6"
   },
   "scripts": {
     "auditar:dependencias": "node --test scripts/auditar-dependencias.test.mjs && npm audit --omit=dev --audit-level=low && node scripts/auditar-dependencias.mjs",
@@ -31,7 +33,7 @@
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-hook-form": "7.82.0",
-    "sharp": "0.35.4",
+    "sharp": "0.35.5",
     "zod": "4.4.3"
   },
   "devDependencies": {
@@ -53,6 +55,6 @@
     "postcss": "8.5.26",
     "tailwindcss": "4.3.3",
     "typescript": "6.0.3",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }
