@@ -34,8 +34,8 @@ test("acompanha estados de BH, preserva privacidade e continua após recarregar"
   const resposta = await page.goto(caminho);
   expect(resposta?.headers()["referrer-policy"]).toBe("no-referrer");
   expect(resposta?.headers()["x-robots-tag"]).toContain("noindex");
-  // Next dev exige revalidação, mas só a build dinâmica usa no-store no HTML.
-  expect(resposta?.headers()["cache-control"]).toContain(process.env.E2E_PRODUCAO === "1" ? "no-store" : "no-cache");
+  // O HTML do pedido contém dados privados e não deve ser armazenado.
+  expect(resposta?.headers()["cache-control"]).toContain("no-store");
   await expect(page.getByRole("heading", { name: "Pedido BH-001" })).toBeVisible();
   await expect(page.getByRole("status")).toHaveText("Pedido confirmado");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
