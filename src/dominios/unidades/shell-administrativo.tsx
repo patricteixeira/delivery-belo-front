@@ -80,6 +80,10 @@ export function ShellAdministrativo({
   }
 
   const permiteAdministracao = podeAdministrarUnidade(unidade.papel);
+  // O bot conversa pelo simulador até o número ser vinculado à Meta.
+  const simuladorDisponivel = ["homologacao", "desenvolvimento"].includes(
+    process.env.NEXT_PUBLIC_AMBIENTE ?? "",
+  );
   const caminhoPedidos = `/administracao/${unidade.slug}/pedidos`;
   const caminhoEntrega = `/administracao/${unidade.slug}/configuracao-entrega`;
   const caminhoCardapio = `/administracao/${unidade.slug}/cardapio`;
@@ -149,6 +153,7 @@ export function ShellAdministrativo({
             Histórico
           </Link>
           {unidade.slug === "bh" && unidade.papel === "admin_geral" ? <Link href="/administracao/bh/auditoria" aria-current={caminhoAtual === "/administracao/bh/auditoria" ? "page" : undefined}><span aria-hidden="true">07</span>Auditoria</Link> : null}
+          {unidade.slug === "bh" && permiteAdministracao && simuladorDisponivel ? <Link href="/administracao/bh/simulador-whatsapp" aria-current={caminhoAtual === "/administracao/bh/simulador-whatsapp" ? "page" : undefined}><span aria-hidden="true">08</span>Simulador do WhatsApp</Link> : null}
         </nav>
         {sessao.unidades.length > 1 ? (
           <Link className="troca-unidade" href="/administracao">

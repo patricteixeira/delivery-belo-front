@@ -1189,6 +1189,10 @@ h3 {
   background: var(--musgo);
 }
 
+.cartao-pedido--saiu_para_entrega::before {
+  background: var(--cafe);
+}
+
 .cartao-pedido--criado::before {
   background: var(--cafe-suave);
 }
@@ -3412,4 +3416,18 @@ h3 {
   .comanda-termica dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .comanda-termica .total-comanda { margin-top: 2mm; font-size: 13pt; font-weight: 700; }
   .comanda-termica footer { margin-top: 4mm; text-align: center; font-size: 9pt; }
+}
+
+.desfazer-transicao {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding-block: 0.25rem;
+}
+
+.desfazer-transicao p {
+  margin: 0;
+  color: var(--cafe-suave);
+  font-variant-numeric: tabular-nums;
 }

@@ -8,6 +8,7 @@ import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import {
   alterarEstadoPedido,
   consultarFilaPedidos,
+  desfazerTransicao,
 } from "@/dominios/pedidos/api-pedidos";
 import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
 import { AjustesPedidoPago } from "@/dominios/pedidos/ajustes-pedido-pago";
@@ -62,6 +63,7 @@ function nomeEstado(estado: PedidoAdministrativo["estado"]) {
     confirmado: "Confirmados",
     em_preparo: "Em preparo",
     pronto: "Prontos",
+    saiu_para_entrega: "Saíram para entrega",
     concluido: "Concluído",
     cancelado: "Cancelado",
   };
@@ -155,7 +157,7 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
 
           const permaneceNaVisao = estadoFiltrado === "criado"
             ? pedidoAtualizado.estado === "criado"
-            : ["confirmado", "em_preparo", "pronto"].includes(
+            : ["confirmado", "em_preparo", "pronto", "saiu_para_entrega"].includes(
                 pedidoAtualizado.estado,
               );
           return {
@@ -178,6 +180,8 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
             ? `${variaveis.pedido.numero} foi aceito e aguarda impressão da comanda.`
             : pedidoAtualizado.estado === "cancelado"
             ? `${variaveis.pedido.numero} foi cancelado.`
+            : pedidoAtualizado.estado === "saiu_para_entrega"
+            ? `${variaveis.pedido.numero} saiu para entrega.`
             : pedidoAtualizado.estado === "concluido"
               ? `${variaveis.pedido.numero} foi concluído e saiu da fila.`
               : `${variaveis.pedido.numero} avançou para ${nomeEstado(pedidoAtualizado.estado)}.`,
@@ -227,6 +231,33 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
     }
   }, [clienteConsultas, roteador, sessaoExpirada, caminhoPainel]);
 
+  const mutacaoDesfazer = useMutation({
+    mutationFn: ({ pedido, eventoId }: { pedido: PedidoAdministrativo; eventoId: number }) =>
+      desfazerTransicao(unidade.slug, pedido.id, eventoId),
+    onSuccess: (pedidoAtualizado, variaveis) => {
+      clienteConsultas.setQueryData<RespostaFilaPedidos>(chaveConsulta, (anterior) =>
+        anterior
+          ? { ...anterior, pedidos: substituirPedidoPreservandoFila(anterior.pedidos, pedidoAtualizado) }
+          : anterior,
+      );
+      setMensagem({
+        tipo: "sucesso",
+        texto: `${variaveis.pedido.numero} voltou para a etapa anterior. Nenhum aviso foi enviado.`,
+      });
+      void clienteConsultas.invalidateQueries({ queryKey: ["pedidos", unidade.slug] });
+    },
+    onError: (erro) => {
+      setMensagem({
+        tipo: "erro",
+        texto:
+          erro instanceof ErroApi && erro.codigo === "TRANSICAO_INVALIDA"
+            ? "O prazo para desfazer terminou. A fila foi atualizada."
+            : "Não foi possível desfazer. O cartão foi preservado.",
+      });
+      void consulta.refetch();
+    },
+  });
+
   const pedidos = useMemo(() => consulta.data?.pedidos ?? [], [consulta.data]);
   const raias = useMemo(() => agruparFilaOperacional(pedidos), [pedidos]);
   const emMutacao = mutacao.isPending ? mutacao.variables.pedido.id : undefined;
@@ -246,6 +277,15 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
     mutacao.mutate({ pedido, alteracao });
   }
 
+  function desfazerPedido(pedido: PedidoAdministrativo) {
+    if (!pedido.transicao_desfazivel) return;
+    setMensagem(undefined);
+    mutacaoDesfazer.mutate({
+      pedido,
+      eventoId: pedido.transicao_desfazivel.evento_id,
+    });
+  }
+
   function renderizarPedido(pedido: PedidoAdministrativo) {
     return (
       <CartaoPedido
@@ -259,6 +299,7 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
         imprimindo={impressao.emAndamento}
         impressaoAutomatica={impressaoAutomatica}
         reenviarComanda={() => mutacao.mutate({ pedido, alteracao: { estado: pedido.estado }, recuperarImpressao: true })}
+        desfazer={() => desfazerPedido(pedido)}
         ajustes={unidade.papel !== "atendente" && ["confirmado", "em_preparo", "pronto"].includes(pedido.estado) ? <AjustesPedidoPago pedido={pedido} slug={unidade.slug} online={online && !consulta.isError && emMutacao === undefined} aoAtualizar={atualizado => {
           clienteConsultas.setQueryData<RespostaFilaPedidos>(chaveConsulta, anterior => anterior ? { ...anterior, pedidos: substituirPedidoPreservandoFila(anterior.pedidos, atualizado) } : anterior);
           void clienteConsultas.invalidateQueries({ queryKey: ["pedidos", unidade.slug] });
@@ -395,6 +436,13 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
               titulo="Prontos"
               nomeAcessivel="Pedidos prontos"
               pedidos={raias.pronto}
+              carregando={consulta.isPending}
+              renderizarPedido={renderizarPedido}
+            />
+            <RaiaPedidos
+              titulo="Saíram para entrega"
+              nomeAcessivel="Pedidos que saíram para entrega"
+              pedidos={raias.saiu_para_entrega}
               carregando={consulta.isPending}
               renderizarPedido={renderizarPedido}
             />

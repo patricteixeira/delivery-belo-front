@@ -8,6 +8,7 @@ export const estadosHistorico: Record<EstadoPedido, string> = {
   confirmado: "Confirmado",
   em_preparo: "Em preparo",
   pronto: "Pronto",
+  saiu_para_entrega: "Saiu para entrega",
   concluido: "Concluído",
   cancelado: "Cancelado",
 };
@@ -16,6 +17,7 @@ const estado = z.enum([
   "confirmado",
   "em_preparo",
   "pronto",
+  "saiu_para_entrega",
   "concluido",
   "cancelado",
 ]);

@@ -4,13 +4,13 @@ import { ErroApi } from "@/infraestrutura/api/cliente-api";
 import { consultarPedidoBh } from "./api-acompanhamento";
 import { AcompanhamentoPedido } from "./acompanhamento-pedido";
 
-vi.mock("./api-acompanhamento", () => ({ consultarPedidoBh: vi.fn() }));
+vi.mock("./api-acompanhamento", () => ({ consultarPedidoBh: vi.fn(), solicitarVinculoWhatsapp: vi.fn() }));
 const consultar = vi.mocked(consultarPedidoBh);
 const codigo = "a".repeat(24);
 const pedido = {
   numero: "BH-001", estado: "confirmado" as const, tipo_entrega: "retirada" as const,
   subtotal: "20.00", taxa_entrega: "0.00", total: "20.00", tempo_estimado_min: 30,
-  pagamento: { estado: "aprovado" as const },
+  pagamento: { estado: "aprovado" as const }, whatsapp_vinculado: false,
 };
 async function montar() {
   const resultado = render(<AcompanhamentoPedido codigoPublico={codigo} />);
@@ -26,6 +26,23 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("acompanhamento do pedido", () => {
+  it("oferece receber no WhatsApp enquanto o pedido não está ligado", async () => {
+    await montar();
+    expect(screen.getByRole("button", { name: "Receber no WhatsApp" })).toBeVisible();
+  });
+
+  it("não mostra o botão quando o pedido já está ligado", async () => {
+    consultar.mockResolvedValue({ ...pedido, whatsapp_vinculado: true });
+    await montar();
+    expect(screen.queryByRole("button", { name: "Receber no WhatsApp" })).not.toBeInTheDocument();
+  });
+
+  it.each(["concluido", "cancelado"] as const)("não mostra o botão em pedido %s", async (estado) => {
+    consultar.mockResolvedValue({ ...pedido, estado });
+    await montar();
+    expect(screen.queryByRole("button", { name: "Receber no WhatsApp" })).not.toBeInTheDocument();
+  });
+
   it("permite repetir uma atualização manual interrompida em pedido concluído", async () => {
     consultar.mockResolvedValue({ ...pedido, estado: "concluido" });
     await montar();
@@ -69,6 +86,7 @@ describe("acompanhamento do pedido", () => {
     ["criado", "Aguardando pagamento"], ["confirmado", "Pedido confirmado"],
     ["em_preparo", "Em preparo"], ["pronto", "Pronto para retirada"],
     ["concluido", "Pedido concluído"], ["cancelado", "Pedido cancelado"],
+    ["saiu_para_entrega", "Saiu para entrega"],
   ] as const)("traduz o estado %s", async (estado, texto) => {
     consultar.mockResolvedValue({ ...pedido, estado });
     await montar();

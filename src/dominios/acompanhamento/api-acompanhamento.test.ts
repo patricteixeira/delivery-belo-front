@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { consultarPedidoBh } from "./api-acompanhamento";
+import { consultarPedidoBh, solicitarVinculoWhatsapp } from "./api-acompanhamento";
 
 const codigo = "a".repeat(24);
 const resposta = {
@@ -44,5 +44,49 @@ describe("consulta do pedido de BH", () => {
   it.each([{ estado: "desconhecido" }, { total: "NaN" }, { pagamento: { estado: "inventado" } }])("não apresenta uma resposta incompatível como válida (%j)", async (alteracao) => {
     const buscar = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ ...resposta, ...alteracao }));
     await expect(consultarPedidoBh(codigo, new AbortController().signal, buscar)).rejects.toThrow();
+  });
+});
+
+describe("vínculo do pedido com o WhatsApp", () => {
+  const destino = "https://wa.me/5531990971329?text=Quero%20acompanhar%20o%20pedido%20BH-001%20%C2%B7%20c%C3%B3digo%20ABCD2345";
+
+  it("pede o código com CSRF e cookies da mesma origem", async () => {
+    document.cookie = "csrftoken=token-atual; path=/";
+    const buscar = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ url: destino }, { status: 201 }));
+
+    const resultado = await solicitarVinculoWhatsapp(codigo, buscar);
+
+    const [url, opcoes] = buscar.mock.calls[0]!;
+    expect(String(url)).toBe(`http://127.0.0.1:8000/api/unidades/bh/pedidos/${codigo}/whatsapp/`);
+    expect(opcoes).toMatchObject({ method: "POST", credentials: "same-origin", cache: "no-store" });
+    expect(new Headers(opcoes?.headers).get("X-CSRFToken")).toBe("token-atual");
+    expect(resultado).toEqual({ url: destino });
+  });
+
+  it("aceita o simulador da homologação como destino", async () => {
+    document.cookie = "csrftoken=token-atual; path=/";
+    const simulador = "/administracao/bh/simulador-whatsapp#codigo=ABCD2345&pedido=BH-001";
+    const buscar = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ url: simulador }, { status: 201 }));
+
+    await expect(solicitarVinculoWhatsapp(codigo, buscar)).resolves.toEqual({ url: simulador });
+  });
+
+  it("recusa destino inesperado vindo da API", async () => {
+    document.cookie = "csrftoken=token-atual; path=/";
+    const buscar = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ url: "https://exemplo.com/wa.me" }, { status: 201 }));
+
+    await expect(solicitarVinculoWhatsapp(codigo, buscar)).rejects.toThrow();
+  });
+
+  it("repassa a explicação do servidor quando recusa", async () => {
+    document.cookie = "csrftoken=token-atual; path=/";
+    const buscar = vi.fn<typeof fetch>().mockResolvedValue(Response.json(
+      { erro: { codigo: "SEM_PERMISSAO", mensagem: "Peça o código no aparelho em que o pedido foi feito." } },
+      { status: 403 },
+    ));
+
+    await expect(solicitarVinculoWhatsapp(codigo, buscar)).rejects.toMatchObject({
+      status: 403, codigo: "SEM_PERMISSAO", mensagem: "Peça o código no aparelho em que o pedido foi feito.",
+    });
   });
 });

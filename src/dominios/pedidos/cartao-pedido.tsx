@@ -11,6 +11,7 @@ import type {
   PedidoAdministrativo,
 } from "@/dominios/pedidos/tipos";
 import type { PapelUnidade } from "@/dominios/autenticacao/tipos";
+import { DesfazerTransicao } from "@/dominios/pedidos/desfazer-transicao";
 
 interface PropriedadesCartaoPedido {
   pedido: PedidoAdministrativo;
@@ -23,6 +24,7 @@ interface PropriedadesCartaoPedido {
   impressaoAutomatica: boolean;
   reenviarComanda: () => void;
   ajustes?: React.ReactNode;
+  desfazer?: () => void;
 }
 
 const formatadorMoeda = new Intl.NumberFormat("pt-BR", {
@@ -68,6 +70,14 @@ function nomeAcessivelAcao(pedido: PedidoAdministrativo, impressaoAutomatica: bo
     return `Marcar como pronto o pedido ${pedido.numero}`;
   }
 
+  if (pedido.estado === "pronto" && pedido.tipo_entrega === "entrega") {
+    return `Marcar saída para entrega do pedido ${pedido.numero}`;
+  }
+
+  if (pedido.estado === "saiu_para_entrega") {
+    return `Marcar como entregue o pedido ${pedido.numero}`;
+  }
+
   return `Concluir pedido ${pedido.numero}`;
 }
 
@@ -82,6 +92,7 @@ export function CartaoPedido({
   impressaoAutomatica,
   reenviarComanda,
   ajustes,
+  desfazer,
 }: PropriedadesCartaoPedido) {
   const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
   const [cancelando, setCancelando] = useState(false);
@@ -90,8 +101,7 @@ export function CartaoPedido({
   const [confirmandoReenvio, definirConfirmandoReenvio] = useState(false);
   const aguardandoImpressao = pedido.estado === "confirmado" && Boolean(pedido.aceito_em);
   const correcaoPendente = Boolean(pedido.impressao_pendente && (pedido.revisao_comanda ?? 1) > 1);
-  const prontoRestrito = pedido.estado === "em_preparo" && papel === "atendente";
-  const proximaAcao = aguardandoImpressao || correcaoPendente || prontoRestrito ? null : obterProximaAcao(pedido.estado);
+  const proximaAcao = aguardandoImpressao || correcaoPendente ? null : obterProximaAcao(pedido.estado, pedido.tipo_entrega);
   const permiteCancelar =
     pedido.estado === "criado" && podeCancelarPedidoCriado(papel);
   const quantidadeItens = pedido.itens.reduce(
@@ -197,7 +207,6 @@ export function CartaoPedido({
 
       {aguardandoImpressao ? <p className="nota-pagamento">Aceito · aguardando impressão da comanda</p> : null}
       {correcaoPendente && !aguardandoImpressao ? <p className="nota-pagamento">Aguardando impressão da comanda corrigida.</p> : null}
-      {prontoRestrito ? <p className="nota-pagamento">A gerência confirma quando estiver pronto.</p> : null}
       {(aguardandoImpressao || correcaoPendente) && papel !== "atendente" ? (
         confirmandoReenvio ? <div className="confirmacao-pedido" role="group" aria-label={`Recuperação da comanda ${pedido.numero}`}>
           <p>Confira o papel e a fila da Epson antes de reenviar. Uma impressão já enviada pode sair quando a impressora voltar.</p>
@@ -209,6 +218,17 @@ export function CartaoPedido({
       ) : null}
 
       {ajustes}
+
+      {pedido.transicao_desfazivel && desfazer ? (
+        <DesfazerTransicao
+          key={pedido.transicao_desfazivel.evento_id}
+          numero={pedido.numero}
+          expiraEm={pedido.transicao_desfazivel.expira_em}
+          aoDesfazer={desfazer}
+          desabilitado={!online || emMutacao}
+          avisaCliente={pedido.transicao_desfazivel.avisa_cliente}
+        />
+      ) : null}
 
       {["confirmado", "em_preparo", "pronto"].includes(pedido.estado) && !(pedido.estado === "confirmado" && (impressaoAutomatica || aguardandoImpressao)) ? (
         <button className="acao-secundaria-pedido" type="button"

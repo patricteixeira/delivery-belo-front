@@ -13,11 +13,11 @@ const pedido: PedidoAdministrativo = {
   criado_em: "2026-10-05T12:00:00-03:00", atualizado_em: "2026-10-05T12:00:00-03:00",
 };
 
-it("a cozinha acompanha o preparo sem disparar pronto", () => {
+it("a cozinha também marca pronto", () => {
   render(<CartaoPedido pedido={pedido} papel="atendente" online emMutacao={false}
     alterarEstado={vi.fn()} imprimir={vi.fn()} imprimindo={false} impressaoAutomatica reenviarComanda={vi.fn()} />);
-  expect(screen.queryByRole("button", { name: /Marcar como pronto/ })).not.toBeInTheDocument();
-  expect(screen.getByText(/A gerência confirma quando estiver pronto/)).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Marcar como pronto o pedido BH-042" })).toBeInTheDocument();
+  expect(screen.queryByText(/A gerência confirma quando estiver pronto/)).not.toBeInTheDocument();
 });
 
 it("a gerência dispara pronto", () => {

@@ -378,3 +378,15 @@ dispara preparo. Cache somente em memória, descarte ao desmontar e tratamento d
 sessão seguem [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
 
 [Atualização vigente 05/10/2026: disponibilidade, ajustes, revisão e devoluções](OPERACAO-COZINHA.md). As seções históricas de contratos ausentes são superadas pelo checkout de homologação, envio de fotos e ajustes documentados nas decisões posteriores.
+
+## 11. Bot de WhatsApp (BH)
+
+| Método e rota | Consumidor | Observações |
+|---|---|---|
+| `POST /api/administracao/unidades/{slug}/pedidos/{id}/desfazer-transicao/` | fila | corpo `{ "evento_id": number }`; 409 `TRANSICAO_INVALIDA` quando o prazo acabou |
+| `POST /api/unidades/bh/pedidos/{codigo_publico}/whatsapp/` | acompanhamento | CSRF + cookies da mesma origem; 201 `{ "url": string }`; 403 `SEM_PERMISSAO` fora do aparelho da compra; 409 se já ligado |
+| `GET\|POST /api/administracao/unidades/bh/whatsapp-simulado/mensagens/` | simulador | gestão de BH; `?numero=`; POST `{ numero, texto }`; resposta `{ mensagens: [{ direcao, texto, momento, estado }] }` |
+
+Campos novos: `PedidoAdministrativo.transicao_desfazivel` (`{ evento_id, expira_em }`
+ou `null`), estado `saiu_para_entrega` e, no acompanhamento público,
+`whatsapp_vinculado: boolean`.

@@ -1,17 +1,19 @@
 import { z } from "zod";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 import { obterOrigemApi } from "@/infraestrutura/ambiente/origem-api";
+import { prepararCsrfCliente } from "@/dominios/clientes/api-cliente";
 
 const dinheiro = z.string().regex(/^\d{1,6}\.\d{2}$/);
 const esquemaPedido = z.object({
   numero: z.string().min(1).max(32),
-  estado: z.enum(["criado", "confirmado", "em_preparo", "pronto", "concluido", "cancelado"]),
+  estado: z.enum(["criado", "confirmado", "em_preparo", "pronto", "saiu_para_entrega", "concluido", "cancelado"]),
   tipo_entrega: z.enum(["retirada", "entrega"]),
   subtotal: dinheiro,
   taxa_entrega: dinheiro,
   total: dinheiro,
   tempo_estimado_min: z.number().int().min(0).max(32767),
   pagamento: z.object({ estado: z.enum(["pendente", "aprovado", "expirado", "recusado", "estornado"]) }).nullable(),
+  whatsapp_vinculado: z.boolean().default(false),
 });
 
 export type PedidoAcompanhado = z.infer<typeof esquemaPedido>;
@@ -36,4 +38,36 @@ export async function consultarPedidoBh(
   }
   // A projeção descarta código público, Pix e qualquer campo pessoal adicional.
   return esquemaPedido.parse(await resposta.json());
+}
+
+// Só dois destinos são aceitos: a conversa com o número da casa ou, na homologação,
+// o simulador. Qualquer outra URL vinda da API é recusada antes de navegar.
+const destinoVinculo = z.string().regex(
+  /^(https:\/\/wa\.me\/\d{10,15}\?text=[^\s]+|\/administracao\/bh\/simulador-whatsapp#codigo=[A-Z0-9]{8}&pedido=[A-Z]{2}-\d{3,})$/,
+);
+const esquemaVinculo = z.object({ url: destinoVinculo });
+const esquemaErro = z.object({ erro: z.object({ codigo: z.string(), mensagem: z.string() }) });
+
+export async function solicitarVinculoWhatsapp(
+  codigo: string, buscar: typeof fetch = fetch,
+): Promise<{ url: string }> {
+  if (!codigoDePedidoValido(codigo)) {
+    throw new ErroApi({ status: 404, codigo: "NAO_ENCONTRADO", mensagem: "Pedido não encontrado." });
+  }
+  const resposta = await buscar(new URL(`/api/unidades/bh/pedidos/${encodeURIComponent(codigo)}/whatsapp/`, obterOrigemApi()), {
+    method: "POST",
+    headers: { Accept: "application/json", "X-CSRFToken": await prepararCsrfCliente(buscar) },
+    credentials: "same-origin", cache: "no-store", referrerPolicy: "no-referrer",
+    signal: AbortSignal.timeout(10_000),
+  });
+  const dados: unknown = await resposta.json().catch(() => null);
+  if (!resposta.ok) {
+    const erro = esquemaErro.safeParse(dados);
+    throw new ErroApi({
+      status: resposta.status,
+      codigo: erro.success ? erro.data.erro.codigo : "FALHA_INESPERADA",
+      mensagem: erro.success ? erro.data.erro.mensagem : "Não foi possível abrir o WhatsApp agora. Tente novamente.",
+    });
+  }
+  return esquemaVinculo.parse(dados);
 }

@@ -5,11 +5,13 @@ import { ErroApi } from "@/infraestrutura/api/cliente-api";
 import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
 import { consultarPedidoBh, type PedidoAcompanhado } from "./api-acompanhamento";
 import { SimulacaoPagamento } from "@/dominios/checkout/simulacao-pagamento";
+import { ReceberNoWhatsapp } from "./receber-no-whatsapp";
 import estilos from "./acompanhamento-pedido.module.css";
 
 const estados = {
   criado: "Aguardando pagamento", confirmado: "Pedido confirmado", em_preparo: "Em preparo",
-  pronto: "Pedido pronto", concluido: "Pedido concluído", cancelado: "Pedido cancelado",
+  pronto: "Pedido pronto", saiu_para_entrega: "Saiu para entrega",
+  concluido: "Pedido concluído", cancelado: "Pedido cancelado",
 };
 const pagamentos = {
   pendente: "Pagamento pendente", aprovado: "Pagamento confirmado", expirado: "Pagamento expirado",
@@ -115,6 +117,7 @@ function ConsultaPedido({ codigoPublico }: { codigoPublico: string }) {
       <p>{pedido.tipo_entrega === "retirada" ? "Retirada na loja" : "Entrega"}</p>
       {pedido.estado === "pronto" && pedido.tipo_entrega === "entrega" ? <p>Seu pedido foi preparado. Aguarde a entrega.</p> : null}
       {pedido.pagamento ? <p>{pagamentos[pedido.pagamento.estado]}</p> : null}
+      {!encerrado && !pedido.whatsapp_vinculado ? <ReceberNoWhatsapp codigoPublico={codigoPublico} /> : null}
       {process.env.NEXT_PUBLIC_AMBIENTE === "homologacao" && pedido.estado === "criado" && pedido.pagamento?.estado === "pendente" ? (
         <SimulacaoPagamento codigoPublico={codigoPublico} aoConfirmar={() => atualizar.current()} />
       ) : null}

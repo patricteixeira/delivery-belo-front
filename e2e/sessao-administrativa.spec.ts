@@ -45,6 +45,7 @@ type EstadoOperacionalE2e =
   | "confirmado"
   | "em_preparo"
   | "pronto"
+  | "saiu_para_entrega"
   | "concluido";
 
 interface CenarioAutenticacao {
@@ -268,7 +269,8 @@ async function simularFilaOperacional(page: Page) {
         const transicoes: Record<EstadoOperacionalE2e, EstadoOperacionalE2e> = {
           confirmado: "em_preparo",
           em_preparo: "pronto",
-          pronto: "concluido",
+          pronto: "saiu_para_entrega",
+          saiu_para_entrega: "concluido",
           concluido: "concluido",
         };
         const proximoEstado = transicoes[estado];
@@ -734,7 +736,18 @@ test("leva um pedido por todo o fluxo humano e mantém o quadro acessível", asy
     page.getByLabel("Pedidos prontos").getByText("BH-042", { exact: true }),
   ).toBeVisible();
 
-  await page.getByRole("button", { name: "Concluir pedido BH-042" }).click();
+  await page
+    .getByRole("button", { name: "Marcar saída para entrega do pedido BH-042" })
+    .click();
+  await expect(
+    page
+      .getByLabel("Pedidos que saíram para entrega")
+      .getByText("BH-042", { exact: true }),
+  ).toBeVisible();
+
+  await page
+    .getByRole("button", { name: "Marcar como entregue o pedido BH-042" })
+    .click();
   await expect(page.getByText("Retirar BH-042 da fila operacional?")).toBeVisible();
   await page.getByRole("button", { name: "Confirmar conclusão" }).click();
 

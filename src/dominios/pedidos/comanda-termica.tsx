@@ -30,7 +30,7 @@ export function ComandaTermica({ pedido, nomeUnidade, segundaVia = false }: {
         {pedido.estado === "cancelado" && !segundaVia ? <p><strong>CANCELADO · NÃO PREPARAR</strong></p> : null}
         {segundaVia ? <>
           <p><strong>SEGUNDA VIA · HISTÓRICO</strong></p>
-          <p>Estado: {({ criado: "Criado", confirmado: "Confirmado", em_preparo: "Em preparo", pronto: "Pronto", concluido: "Concluído", cancelado: "Cancelado" })[pedido.estado]}</p>
+          <p>Estado: {({ criado: "Criado", confirmado: "Confirmado", em_preparo: "Em preparo", pronto: "Pronto", saiu_para_entrega: "Saiu para entrega", concluido: "Concluído", cancelado: "Cancelado" })[pedido.estado]}</p>
           <p><strong>NÃO INICIAR PREPARO</strong></p>
         </> : null}
         <p>{pedido.tipo_entrega === "entrega" ? "ENTREGA" : "RETIRADA"}</p>

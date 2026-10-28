@@ -1,0 +1,52 @@
+.simulador {
+  display: grid;
+  gap: 1rem;
+  max-width: 44rem;
+}
+
+.campo {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.conversa {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+  border: 1px solid var(--linha);
+  background: var(--papel-claro);
+  min-height: 12rem;
+}
+
+.cliente,
+.bot {
+  max-width: 85%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--linha);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.cliente {
+  align-self: flex-end;
+  background: var(--papel-escuro);
+}
+
+.bot {
+  align-self: flex-start;
+  background: var(--papel-claro);
+}
+
+.bot small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--barro-escuro);
+}
+
+.envio {
+  display: grid;
+  gap: 0.5rem;
+}
