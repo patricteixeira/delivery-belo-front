@@ -372,9 +372,10 @@ prévio. Quantidades devem ser inteiras de 1 a 32767; observações têm até 20
 caracteres. A conferência inicial solicita `incluir_opcoes=1` em BH para considerar
 preços dos adicionais, indisponibilidade e limites atuais de seleção.
 
-SP continua sem edição e sem recomendações. O checkout público continua indisponível;
-nenhum pedido ou pagamento real é criado por esta entrega. A integração do provedor
-real e a homologação operacional continuam pendentes das decisões responsáveis.
+SP continua sem edição e sem recomendações. Naquela entrega, checkout era
+indisponível; depois foi acrescentado em BH para homologação com Pix falso.
+Nenhum pagamento real é criado. Integração do provedor real e aceite comercial
+permanecem pendentes. [Homologação atual](HOMOLOGACAO.md).
 
 ## D-FE-031 — Envio de fotos pelo painel de BH
 
@@ -425,3 +426,9 @@ contagem do prazo calculado no servidor, porque avisam o cliente pelo WhatsApp. 
 acompanhamento oferece "Receber no WhatsApp" enquanto o pedido não está ligado a um
 número; só aceita como destino `wa.me` ou o simulador. O simulador do WhatsApp
 existe no painel de BH só em homologação e desenvolvimento, para a gestão.
+
+**Atualização de 02/11/2026:** o backend da homologação usa Meta; uma saudação real
+foi aceita e a logo foi aplicada ao perfil do número. O menu do simulador depende
+do ambiente web, mas seu endpoint exige canal falso e retorna 404 com Meta.
+Vínculo de compra, avisos reais de pedidos e coexistência ainda exigem aceite.
+[Interface, operação e limites](WHATSAPP.md).

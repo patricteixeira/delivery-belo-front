@@ -1,5 +1,10 @@
 # Especificação de UX do painel
 
+**Complemento de 02/11/2026:** [WHATSAPP.md](WHATSAPP.md) descreve vínculo do pedido,
+saída para entrega, desfazer e simulador. Meta ativo no backend com uma saudação
+real aceita; avisos reais de pedidos e coexistência ainda precisam de teste.
+Os recortes do primeiro marco abaixo não excluem esses incrementos posteriores.
+
 **Estado:** comportamento decidido para o primeiro marco; direção editorial e tátil da
 entrada foi provada no M2, o shell por unidade no M3, a fila operacional no M4, a
 configuração de entrega no M5 e o cardápio administrativo no M6.

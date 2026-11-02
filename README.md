@@ -7,11 +7,18 @@ A tipografia do site e do painel usa a entrega Synapsis de **6 de setembro de 20
 com os sete pesos estáticos originais. Origem, versões, pesos e regeneração dos WOFF2
 estão em [`docs/TIPOGRAFIA.md`](docs/TIPOGRAFIA.md).
 
+**Estado em 02/11/2026:** BH tem checkout integrado na homologação AWS com Pix falso,
+acompanhamento e botão "Receber no WhatsApp". O backend está no canal Meta e uma
+saudação real foi confirmada no aparelho. A logo original foi aplicada ao perfil
+do número; não depende de alteração no site. Avisos reais de pedidos e coexistência
+ainda exigem aceite. [WhatsApp: interface e limites](docs/WHATSAPP.md).
+
 ## Site público
 
 Em **21 de setembro de 2026**, BH recebe acompanhamento de pedidos existentes em
 `/bh/pedido/{codigo_publico}`, com estados reais, recuperação de falhas e atualização
-automática controlada. Checkout e envio do link permanecem pendentes.
+automática controlada. O checkout foi acrescentado depois, na homologação de 25/09;
+os avisos com link estão implementados, ainda sem aceite de entrega real por pedido.
 [Contrato e limites](docs/ACOMPANHAMENTO-PUBLICO.md).
 
 Em **9 de setembro de 2026**, a entrega consolidada na `main` acrescenta até
@@ -41,10 +48,10 @@ O incremento inicial foi renderizado no servidor para leitura pública anônima,
 o carrinho como ilha cliente. O acompanhamento acrescenta uma consulta no navegador
 e uma variante da API que confere a unidade do pedido.
 
-**Para deliberadamente antes do checkout.** O gateway de Pix continua indefinido com a
-cliente, e a D-008 proíbe publicar a rota pública de checkout antes de existir o fluxo
-online que conclua a compra. O carrinho não oferece caminho de finalização, e um teste
-trava essa ausência.
+**Checkout atual:** `/bh/finalizar` conclui uma compra de homologação com Pix falso
+(D-031), encaminhando ao acompanhamento. A restrição original da D-008 valia para
+o incremento inicial; pagamento comercial permanece bloqueado até o provedor real.
+[Operação da homologação](docs/HOMOLOGACAO.md).
 
 As fotos do cardápio publicado das casas vivem em `public/cardapio/<unidade>/`, servidas
 como estático, e `NEXT_PUBLIC_BASE_FOTOS=/cardapio` liga o seam. `Produto.chave_foto`

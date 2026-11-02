@@ -1,5 +1,17 @@
 # Estratégia de TDD e testes
 
+## Evidência de WhatsApp em 02/11/2026
+
+Uma saudação real foi aceita na homologação, com registro no servidor e confirmação
+no aparelho. A foto do perfil foi aplicada e conferida separadamente pela API da
+Meta. Testes de componentes e mocks não substituem esse aceite. Vínculo de compra,
+avisos reais dos pedidos e coexistência ainda exigem rodada própria.
+[Contrato e cenários existentes](WHATSAPP.md).
+
+A atualização documental não altera código nem constitui uma nova execução da
+suíte local. CI, implantação, entrega no aparelho e impressão física são evidências
+distintas; registrar o resultado efetivamente observado em cada uma.
+
 Todo código de aplicação começa por um teste comportamental que falha pelo motivo
 esperado. A suíte é desenho executável do produto, não uma etapa de cobertura posterior.
 

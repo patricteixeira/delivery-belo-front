@@ -1,11 +1,14 @@
 # Índice da documentação do frontend
 
-Esta pasta é a fonte de planejamento e especificação do painel frontend. Fundação,
-sessão, contexto de unidade, fila operacional, configuração de entrega e cardápio estão
-executáveis até o M6; os documentos separam comportamento implementado, contrato
-disponível, próximo marco e capacidade futura.
+Esta pasta reúne contratos e operação do painel e do site público. Além dos marcos
+iniciais M0–M6, BH tem checkout de homologação com Pix falso, acompanhamento, fotos,
+histórico, financeiro, impressão e integração de WhatsApp. Documentos datados
+preservam a evidência de cada entrega; contratos atuais prevalecem sobre planos antigos.
 
 ## Ordem de leitura
+
+WhatsApp em 02/11/2026: [WHATSAPP.md](WHATSAPP.md), com saudação real aceita,
+foto do número aplicada, botão de vínculo, limites do simulador e testes pendentes.
 
 Acompanhamento público de BH: [ACOMPANHAMENTO-PUBLICO.md](ACOMPANHAMENTO-PUBLICO.md),
 com estados reais, leitura por código e atualização automática controlada.
@@ -34,7 +37,9 @@ PR #11, commit `881e9fca3c4e57fde8c6ab6c076b783efac4e98b`.
 
 ## Convenções de status
 
-- **Implementado:** existe no branch principal do backend e tem testes publicados.
+- **Implementado:** existe no branch principal da aplicação e tem testes publicados.
+- **Aceito na operação:** há evidência do cenário no ambiente real; não é sinônimo
+  de teste automatizado, publicação de imagem ou aceite de outros fluxos.
 - **Pronto para integração:** contrato e código existem em uma PR estável, mas a
   incorporação no branch principal ainda precisa ser confirmada.
 - **Decidido:** comportamento congelado para orientar TDD, ainda sem código frontend.

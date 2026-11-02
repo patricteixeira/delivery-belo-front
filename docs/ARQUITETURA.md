@@ -1,11 +1,15 @@
 # Arquitetura do frontend
 
-**Estado:** fundação M1, autenticação M2, shell/contexto de unidade M3, fila operacional
+**Base histórica:** fundação M1, autenticação M2, shell/contexto de unidade M3, fila operacional
 M4, configuração de entrega M5 e cardápio administrativo M6 executáveis em 31 de julho
 de 2026.
 
-Este documento descreve a primeira arquitetura executável do painel administrativo. Ele
-não apresenta checkout, pagamento ou site público como partes já existentes.
+Este documento descreve a primeira arquitetura executável do painel administrativo.
+Incrementos posteriores incluem site, checkout/Pix falso na homologação, fotos,
+acompanhamento, histórico e financeiro. Em 02/11/2026, WhatsApp Meta está ativo no
+backend com uma saudação real aceita e logo do número aplicada.
+[Interface e limites](WHATSAPP.md), [homologação](HOMOLOGACAO.md) e contratos
+específicos prevalecem sobre os recortes do marco inicial abaixo.
 
 ## 1. Contexto
 
