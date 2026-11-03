@@ -1,6 +1,6 @@
 # WhatsApp de BH — interface e operação
 
-Atualizado em **02/11/2026**. Decisão D-FE-035, acompanhando D-036/D-037 do workspace.
+Atualizado em **03/11/2026**. Decisão D-FE-035, acompanhando D-036/D-037 do workspace.
 
 ## Estado confirmado
 
@@ -50,14 +50,16 @@ Usar uma instalação com canal falso para o roteiro do simulador.
 
 - Tokens, App Secret, assinatura do callback e chamadas Graph pertencem ao backend/
   operação. Nunca usar `NEXT_PUBLIC_*` para credenciais da Meta.
-- A saudação depende de conversa nova, com seis horas sem atividade; repetir `oi`
-  na mesma conversa não garante outra saudação. Não há comando especial para iniciar.
+- Cada mensagem distinta do cliente recebe o cardápio com acolhimento, sem espera
+  de seis horas nem termos obrigatórios. Frases informais como `oi boa noite fazer
+  pedido`, `fazer pedido`, abreviações, emoji e áudio também têm retorno. Códigos de
+  vínculo têm resposta própria; ecos e reentregas do mesmo evento não duplicam envio.
 - O link pessoal emitido pelo bot usa o fluxo de cliente recorrente; dados pessoais
   permanecem fora de localStorage/sessionStorage.
 - Testes existentes: `receber-no-whatsapp.test.tsx`, `api-acompanhamento.test.ts`,
   `simulador-whatsapp.test.tsx` e testes da fila. Respostas simuladas nesses testes
   não certificam entrega no aparelho.
-- A revisão documental de 02/11 não modifica componentes nem substitui o aceite
+- A revisão documental não modifica componentes nem substitui o aceite
   humano dos fluxos pendentes ou a validação física da Epson.
 
 Fontes: [contratos consumidos](CONTRATOS-API.md),
