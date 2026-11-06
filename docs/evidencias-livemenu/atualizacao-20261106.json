@@ -1,0 +1,2966 @@
+{
+  "unidade": "bh",
+  "consultado_em": "2026-11-06",
+  "sha256_fonte": "94f3990a991207d16de98fdaaed6991da3e2d687601c2421e74402c921dd03dd",
+  "sha256_catalogo": "a9c4a0dd3618f13d7dd247329333524d277ab2594f914bb6897cbf87e4df2288",
+  "total_produtos": 127,
+  "total_fotos": 116,
+  "total_categorias": 24,
+  "sp_preservado": true,
+  "renomeados": [
+    {
+      "anterior": "MIX DE QUINOA TROPICAL",
+      "atual": "BRUSCHETTA CAPRESE",
+      "id": "69d4f9e360c4c60b933bf052"
+    },
+    {
+      "anterior": "CREME DE CEBOLA AVELUDADO",
+      "atual": "CESTINHA DE SALPICAO.",
+      "id": "69d4fa1960c4c60b933bf2d4"
+    },
+    {
+      "anterior": "ANCHO COM ALIGOT DE BATATA",
+      "atual": "ANCHO COM MOLHO ROTI.",
+      "id": "69d4fa4460c4c60b933bf5b6"
+    },
+    {
+      "anterior": "TILÁPIA",
+      "atual": "TILAPIA GRELHADA.",
+      "id": "69d4fac0c3d35199e961240d"
+    },
+    {
+      "anterior": "FRICASSÊ DE FRANGO",
+      "atual": "SOBRECOXA ABERTA GRELHADA.",
+      "id": "69d4fae4c3d35199e96125f9"
+    },
+    {
+      "anterior": "MACARRÃO NA CHAPA (opção Vegetariana)",
+      "atual": "LOMBO SUINO NA CHAPA.",
+      "id": "69d4fb1060c4c60b933c07b5"
+    },
+    {
+      "anterior": "CREME AERADO BRANCO COM DOCE DE PÊSSEGO",
+      "atual": "BANANA E CHOCOLATE.",
+      "id": "69d4fb3cc3d35199e9612a71"
+    },
+    {
+      "anterior": "BOLO FLORESTA NEGRA",
+      "atual": "MOUSSE TRUFADO.",
+      "id": "69d4fb5cc3d35199e9612cad"
+    },
+    {
+      "anterior": "Ciabatta carne de panela",
+      "atual": "Ciabatta Carne de Panela",
+      "id": "62d85c5e291ff90020012e83"
+    },
+    {
+      "anterior": "Bowl Jaonês",
+      "atual": "Bowl Japonês",
+      "id": "6a84542105aa5736d99eb7f2"
+    },
+    {
+      "anterior": "Salmão com Risoto De Limão",
+      "atual": "Risoto De Limão (Escolha sua Proteína)",
+      "id": "65ccbcf4b4cea6006abdaddd"
+    },
+    {
+      "anterior": "Lemonades",
+      "atual": "Lemonades (perâ, jabuticaba e kiwi)",
+      "id": "62efd8b00f1c320012a0670a"
+    },
+    {
+      "anterior": "Maré Rubra",
+      "atual": "VERÃO VERMELHO.",
+      "id": "68e66dc275a10b7f7ef11de4"
+    },
+    {
+      "anterior": "Bela Donna",
+      "atual": "NEGRONI COM NOTAS DE CAFÉ.",
+      "id": "66c0a2fe7ef1ce76c385578e"
+    }
+  ],
+  "exclusoes_preservadas": [
+    {
+      "id": "684b30edc105cbaa948ec1bc",
+      "nome_atual": "Brusquetas Cremosas"
+    },
+    {
+      "id": "65ccb152b4cea6006abda740",
+      "nome_atual": "Salada Belô Fresh"
+    },
+    {
+      "id": "62d94e8cf7f44a0021f7de03",
+      "nome_atual": "Arroz de Galinha Preguento"
+    },
+    {
+      "id": "65b26e75e1076800719000db",
+      "nome_atual": "Belozinho Kids"
+    },
+    {
+      "id": "62d9450623a8cc002bcb108c",
+      "nome_atual": "Creme Brulée De Doce De Leite"
+    },
+    {
+      "id": "69c19b3f77ea32d0ffd75f2a",
+      "nome_atual": "Pavê de Amendoim com capuccino."
+    },
+    {
+      "id": "6a84698a05aa5736d99f9db8",
+      "nome_atual": "Belônoffee"
+    },
+    {
+      "id": "62d945a292c322001285c490",
+      "nome_atual": "Affogato Mineiro"
+    },
+    {
+      "id": "62d842aef7f44a0021f7a6c6",
+      "nome_atual": "Espresso"
+    },
+    {
+      "id": "62d841a492c3220012859bd5",
+      "nome_atual": "Espresso Duplo"
+    },
+    {
+      "id": "62d842c79d38730020390d56",
+      "nome_atual": "Espresso Carioca"
+    },
+    {
+      "id": "62d842f0e9e2930011d67331",
+      "nome_atual": "Prensa Francesa"
+    },
+    {
+      "id": "62d842989d38730020390d4b",
+      "nome_atual": "Latte"
+    },
+    {
+      "id": "62d84238f7f44a0021f7a6be",
+      "nome_atual": "Cappuccino 70%"
+    },
+    {
+      "id": "62d8435b23a8cc002bcaec71",
+      "nome_atual": "Mochaccino"
+    },
+    {
+      "id": "62d843c12f2a99001193af02",
+      "nome_atual": "Caramel Latte"
+    },
+    {
+      "id": "62d843dd23a8cc002bcaec7f",
+      "nome_atual": "Nutellinha"
+    },
+    {
+      "id": "69c19d1877ea32d0ffd7a0cf",
+      "nome_atual": "Shake Proteico"
+    },
+    {
+      "id": "62d844a6275a630011b24224",
+      "nome_atual": "Milk shake Belô"
+    },
+    {
+      "id": "62d844d892c3220012859c38",
+      "nome_atual": "Frappé de Nutella"
+    },
+    {
+      "id": "62d8450e275a630011b24238",
+      "nome_atual": "Frappé Doce de Leite"
+    },
+    {
+      "id": "62d84588e9e2930011d6737a",
+      "nome_atual": "Iced Coffee"
+    },
+    {
+      "id": "661d313ff20e57006b0e4968",
+      "nome_atual": "Iced Coffee Caramel Salgado"
+    },
+    {
+      "id": "62d95d879d387300203970e6",
+      "nome_atual": "Long Neck"
+    }
+  ],
+  "fotos": [
+    {
+      "id_livemenu": "69d4f9e360c4c60b933bf052",
+      "produto": "BRUSCHETTA CAPRESE",
+      "categoria": "Entrada",
+      "chave_foto": "bh/bruschetta-caprese-5b0bd05657c6-20261106.webp",
+      "sha256": "5b0bd05657c69725ac38c4134727d9b0e26616fb4ad0fdbe9beb2c21d28d63c0",
+      "bytes": 176764,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/2bae9ee0-d93e-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/a30f7323fbecfc89275150a0e25f2f058bc0fcc8b4dd6d4391173a54d51584b4",
+        "bytes": 72752,
+        "sha256": "5e0a8049a2acd8f73320d3a75927c70b24498f9a3776d5404d86de96751719de",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/2bae9ee0-d93e-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69d4fa1960c4c60b933bf2d4",
+      "produto": "CESTINHA DE SALPICAO.",
+      "categoria": "Entrada",
+      "chave_foto": "bh/cestinha-de-salpicao-82808d4818c0-20261106.webp",
+      "sha256": "82808d4818c0c52fe41db8cae46eaa408453af56a36c7636b91262ee969d57f1",
+      "bytes": 112784,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/01bbf150-d93e-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/ca71c0f8f8a0a4510db2edc7b9b38e384e500a3ae20667c97a3c06b7f7321ccb",
+        "bytes": 45546,
+        "sha256": "4f11c7df7ec769cf9108e409c8259ce23e7ca14d1e4453e790b0d9a7ecf83114",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/01bbf150-d93e-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69d4fa4460c4c60b933bf5b6",
+      "produto": "ANCHO COM MOLHO ROTI.",
+      "categoria": "PRATOS",
+      "chave_foto": "bh/ancho-com-molho-roti-65bb051ab068-20261106.webp",
+      "sha256": "65bb051ab068269f70e20038af52b2ff449d5ea27e94778f094fee8eea2a0732",
+      "bytes": 109430,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/aa04a6a0-d93d-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/466bec14fb2dc7ced425461eabe5538a567ef6302ed003b41015bccf0ca77f78",
+        "bytes": 47370,
+        "sha256": "e5ed5b752bd721af938769b57a7256d5eaaeb8e0c154f16de2513353b7458375",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/aa04a6a0-d93d-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69d4fac0c3d35199e961240d",
+      "produto": "TILAPIA GRELHADA.",
+      "categoria": "PRATOS",
+      "chave_foto": "bh/tilapia-grelhada-7c3bf51618c4-20261106.webp",
+      "sha256": "7c3bf51618c4aab98aeccec255951aade3fc1254829bf889679d2fc7fcce6186",
+      "bytes": 134058,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/a4aa73f0-d93e-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/6203cca59a9612ae75ef35c973b1c92b2aba2e95017a05d0c22cca4c5a980901",
+        "bytes": 56892,
+        "sha256": "520758c0ed2d2c9c010470cc29de19b9a244aa82c88d2764679c7d092ff5a492",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/a4aa73f0-d93e-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69d4fae4c3d35199e96125f9",
+      "produto": "SOBRECOXA ABERTA GRELHADA.",
+      "categoria": "PRATOS",
+      "chave_foto": "bh/sobrecoxa-aberta-grelhada-21d0c8ac2b08-20261106.webp",
+      "sha256": "21d0c8ac2b087ef96ce1396285bc4076982eb7560adda0bd50fa892bd55fb14e",
+      "bytes": 179948,
+      "dimensoes": [
+        799,
+        799
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/015c28a0-d93f-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/bacefbd987ae5b47c387d5bfb27d86294a14328f79fd0b71625f017303fb3a1b",
+        "bytes": 77960,
+        "sha256": "04a49f4d690ee60dfad6d9a8d6193cdb1d81b46dd2afb4a39c7fb31d786ee1ae",
+        "dimensoes": [
+          799,
+          799
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/015c28a0-d93f-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69d4fb1060c4c60b933c07b5",
+      "produto": "LOMBO SUINO NA CHAPA.",
+      "categoria": "PRATOS",
+      "chave_foto": "bh/lombo-suino-na-chapa-5721f1d628c8-20261106.webp",
+      "sha256": "5721f1d628c8cd8882468cc9bee012f7c645ca47b23d7420a7244f08d7b50616",
+      "bytes": 159946,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/2f8c58d0-d93f-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/c5ebd1da0e8ec1b1f4367c1aa2f9b0d4c3215d54a5c160b6ce01d6b054957599",
+        "bytes": 65267,
+        "sha256": "536b45299e157aa00a26cd9674e447cfa0e9ad086ed3f065baf4437247be704c",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/2f8c58d0-d93f-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6ace5698ec16cd54592a3bde",
+      "produto": "LINGUINE AO MOLHO PESTO.",
+      "categoria": "PRATOS",
+      "chave_foto": "bh/linguine-ao-molho-pesto-b640016be693-20261106.webp",
+      "sha256": "b640016be6937e51904a0aa00fe8fd3dd0f2a343733c3440eb7041c94e617f5b",
+      "bytes": 156650,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/82caf730-d940-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/2daf6728c5a479acd9767dd501ff9da0b809f68bb29654a29df91a721c0578a6",
+        "bytes": 64712,
+        "sha256": "4bd420c6ddcdd031f64680f1b3fd0c4f2edea211b8c733b47f4261805bb78803",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/82caf730-d940-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69d4fb3cc3d35199e9612a71",
+      "produto": "BANANA E CHOCOLATE.",
+      "categoria": "SOBREMESA",
+      "chave_foto": "bh/banana-e-chocolate-b584512042c8-20261106.webp",
+      "sha256": "b584512042c8084101cb91a295e2bb9d1a1bc3a7e994a1da2b7d828a28841a21",
+      "bytes": 79356,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/cf209770-d940-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/e309b0ac39dda682a68564584dc2f66632ea24f0694748cf2701f6137440df61",
+        "bytes": 35469,
+        "sha256": "195728984269867826cfcf2b6311623b289e1532074c600bdfac2e22a1fc7b44",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/cf209770-d940-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69d4fb5cc3d35199e9612cad",
+      "produto": "MOUSSE TRUFADO.",
+      "categoria": "SOBREMESA",
+      "chave_foto": "bh/mousse-trufado-7a7eba4a8deb-20261106.webp",
+      "sha256": "7a7eba4a8deb65f18e652335147898d015c7bb5ffa34ef0f6c6db7d530473283",
+      "bytes": 79440,
+      "dimensoes": [
+        558,
+        557
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/de0af370-d940-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/676a6ae16b4658e2baaf80910a614acdf128a93d18f65129478fe36a0f220562",
+        "bytes": 33537,
+        "sha256": "0200b3cb227a3cde61f2304578a1eaf694b3c65eb08aaa4cb0fc873dd245076d",
+        "dimensoes": [
+          558,
+          557
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/de0af370-d940-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d867032f2a99001193ee2f",
+      "produto": "Iogurte da Casa",
+      "categoria": "Entradinhas do Brunch",
+      "chave_foto": "bh/iogurte-da-casa-e2faf5a11232-20261106.webp",
+      "sha256": "e2faf5a112329fad10a93fccf025882c67f4a1ff6697541635f3c472c8f6c6c4",
+      "bytes": 209952,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/dfa84ec0-d94b-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/e4da220752f28b7ceb4bb8a397db9fb738148f540a3c47a181caeada4da7c0c8",
+        "bytes": 85788,
+        "sha256": "67182ab7b83d12873fe062aa6670a201107de9d597dabdea4f3ca5bc9c662992",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/dfa84ec0-d94b-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d8673c291ff9002001377f",
+      "produto": "Saladex",
+      "categoria": "Entradinhas do Brunch",
+      "chave_foto": "bh/saladex-085dcd3c9fdc-20261106.webp",
+      "sha256": "085dcd3c9fdc335d2c8b6410d6805c4627cebbe40f5929a9165c9a08aff00a42",
+      "bytes": 161054,
+      "dimensoes": [
+        739,
+        739
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/714364a0-d94c-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/d874f6c2bcc30acdf7f894a95bd4e5c193b39ff59cffcac807192b2fe61b7543",
+        "bytes": 72465,
+        "sha256": "cc1b4482b84e5c05bae7e2c9164c939b573fa10511288d2b664f46d31ca392f7",
+        "dimensoes": [
+          739,
+          739
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/714364a0-d94c-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62ec03700f1c3200129ef8e0",
+      "produto": "Açai Belô",
+      "categoria": "Entradinhas do Brunch",
+      "chave_foto": "bh/acai-belo-78a0a1172388-20261106.webp",
+      "sha256": "78a0a117238851872c065431c190653438a28184fd2d3f364d981f6689f97b3b",
+      "bytes": 330338,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/da2e8df0-141b-11ed-861d-39b1d64cee8e.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/6feb59a4384fe61ef2ba011322d4ec575b344433d0fb4253454025acc44bac08",
+        "bytes": 139329,
+        "sha256": "75920beafdd35581345fa128720e88e325dbd928cc1283987915123e6c4f72a3",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/da2e8df0-141b-11ed-861d-39b1d64cee8e.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69f26ddc55153376bd450921",
+      "produto": "Ovos mexidos cremosos",
+      "categoria": "Entradinhas do Brunch",
+      "chave_foto": "bh/ovos-mexidos-cremosos-ba9ae8fe5454-20261106.webp",
+      "sha256": "ba9ae8fe5454b1a6cd70e8ba84e7d3dc9f8d4c609ac03ae7b10c9e2cb01875e2",
+      "bytes": 104514,
+      "dimensoes": [
+        739,
+        739
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/4e479a10-4bc2-11f1-b7a5-17742548c52b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/e7ab710bf25ffc04f3848f0cda414e3f03af60ca902cd02497d53ca5e91137e9",
+        "bytes": 50391,
+        "sha256": "bcaca129e6331e09569964137e1764cf8abb8b8905a7867cd79540ffe0b1e856",
+        "dimensoes": [
+          739,
+          739
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/4e479a10-4bc2-11f1-b7a5-17742548c52b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d86850505d230020baad79",
+      "produto": "Uai Sô!",
+      "categoria": "BRUNCH",
+      "chave_foto": "bh/uai-so-477847e3fb02-20261106.webp",
+      "sha256": "477847e3fb0227032605149e212ac584b788f5fdda09cf914ff5320553533bac",
+      "bytes": 275538,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/ffe6f470-15a0-11ed-97d0-a5401c69edd2.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/f9b7dbda1fc091f0eede514fb4493981d70dc592218a3caff7a69d3cbf2d43f7",
+        "bytes": 99640,
+        "sha256": "d5766c1bc5b7ceb2c774b3835815da337cc1fe869026efbd10eea5f37f3e213a",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/ffe6f470-15a0-11ed-97d0-a5401c69edd2.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d867bde9e2930011d67a25",
+      "produto": "Americane-se",
+      "categoria": "BRUNCH",
+      "chave_foto": "bh/americane-se-ebecdf95e20b-20261106.webp",
+      "sha256": "ebecdf95e20b07e0537bd0e991376d791e6588d305a022fa92536d12d89441c6",
+      "bytes": 319312,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/c7b1be70-6484-11ef-8b79-1d6149ef83bb.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/c45d3d68a351f7dea37f8bcc7705caaf676613b7121ba9525a2794fc9e0a3aa7",
+        "bytes": 123293,
+        "sha256": "c5b2277980ec958b865c011b48dab32613203be581f79a55aa8a7a23ddf3d3fe",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/c7b1be70-6484-11ef-8b79-1d6149ef83bb.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a844257aca8aba5697e6758",
+      "produto": "Brunch Da Chef",
+      "categoria": "BRUNCH",
+      "chave_foto": "bh/brunch-da-chef-700cd502f8c5-20261106.webp",
+      "sha256": "700cd502f8c57fa36f96f0daeeab586ab56192b716593dce1ed648e0e34201eb",
+      "bytes": 330616,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/96e67fd0-a657-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/950dd3fe8535cde056139aabc81ab507c24f0360bc3de174119b7df40fda2f38",
+        "bytes": 113960,
+        "sha256": "64bbd9f86d053b52c14f22fbddacb9144862c191f02b60bd4d1c2959926d82f6",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/96e67fd0-a657-11f1-981c-95f3cd5558ed.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d868fc291ff900200137aa",
+      "produto": "Mix Belô",
+      "categoria": "BRUNCH",
+      "chave_foto": "bh/mix-belo-f8f41d556d47-20261106.webp",
+      "sha256": "f8f41d556d47a10e569748f1600a3524958b5f51b4710a88bb3017e0d5edce9a",
+      "bytes": 285108,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/e9c66a20-6631-11ef-a44d-f10c103cb578.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/c9cdc71ef86c0989f66568d88a180276c75655358a61021037fdfa5f62e67c6b",
+        "bytes": 103506,
+        "sha256": "4ba74ae07337c5bf3ac0d51618b342b1a075c6a9f49b30262bd7019d35eefff0",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/e9c66a20-6631-11ef-a44d-f10c103cb578.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d868af291ff900200137a4",
+      "produto": "Hora do Café",
+      "categoria": "BRUNCH",
+      "chave_foto": "bh/hora-do-cafe-8d7a9546e041-20261106.webp",
+      "sha256": "8d7a9546e0411469019385cebffedbae327c885a5e64e9328869dac0001fc06c",
+      "bytes": 316574,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/cbbcb2f0-bb4e-11f0-97f7-f57014bdf9c9.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/6fb96cf967c38f8fd264fd1b52dce7b40f07165172d0ebd8e26fc81afc0ffcfe",
+        "bytes": 118418,
+        "sha256": "b841aba0ad11a0652471486c27eccb9b0b1be2a18d6e60e8ff91c2196a9c70ae",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/cbbcb2f0-bb4e-11f0-97f7-f57014bdf9c9.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6926eefc918f647a75acf271",
+      "produto": "Ciabatta Churrasco",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/ciabatta-churrasco-675aac5b0f40-20261106.webp",
+      "sha256": "675aac5b0f407a35ea69062518eecba8da5f03cd78afb9442f03a77f798788b9",
+      "bytes": 136016,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/f1ad3430-26f1-11f1-a3ca-6d4947b76565.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/d96f92448a715884436f998af9d3b1941cfe6dee24aa858dd34499f097ded513",
+        "bytes": 59342,
+        "sha256": "dcc723e8bcbc8fd748fa7bd0efc72bfb7e227afff8ebe78b799a00ec591038dd",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/f1ad3430-26f1-11f1-a3ca-6d4947b76565.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85c5e291ff90020012e83",
+      "produto": "Ciabatta Carne de Panela",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/ciabatta-carne-de-panela-21b24cf62260-20261106.webp",
+      "sha256": "21b24cf6226014f6d464acd10814dee51a777ff218b3501b9ff7e917d2d4deb7",
+      "bytes": 226322,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/303aa4d0-da94-11f0-bc0e-5d8154f978db.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/78419c32ccfb1189b2d7011a6fce92bb9872a0788f3996f95496a3e6f3ae51d9",
+        "bytes": 95874,
+        "sha256": "24226eceb75165f0bc59541ad8adf984618c1395700818e59399b3ac39028764",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/303aa4d0-da94-11f0-bc0e-5d8154f978db.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85d15291ff90020012e98",
+      "produto": "Ciabatta frango cremoso",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/ciabatta-frango-cremoso-03c4295398ac-20261106.webp",
+      "sha256": "03c4295398ac7f91c3857eceb66592c8063f6d5a96618178f3a3ace353a7b503",
+      "bytes": 238194,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/4c2e8ee0-da94-11f0-bc0e-5d8154f978db.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/b284402dfb7c34db4a2e592b9183dab1a0390f4eeb048eea4454b8c10cf31b87",
+        "bytes": 98030,
+        "sha256": "0511eaacaddfc37c81f472bdd104dc6095829892de1b969e0eaeab14d9d84fd2",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/4c2e8ee0-da94-11f0-bc0e-5d8154f978db.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85d6192c322001285a07c",
+      "produto": "Ciabatta Caprese",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/ciabatta-caprese-23e07aa2172a-20261106.webp",
+      "sha256": "23e07aa2172acedd0389c06652b86d4e2284e2e875f5066d078bdbaf1f51d113",
+      "bytes": 227216,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/a0627f30-da94-11f0-bc0e-5d8154f978db.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/3d44850eb2a2cdb81d18cb709ff2e2b20c57f374c4b5d8dece3eea3f5ce9dee7",
+        "bytes": 94973,
+        "sha256": "2b0d22a8bcdabc8bb9286c786c8bd270edee7575fc7e04fc5da3ef1d9aec9a5b",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/a0627f30-da94-11f0-bc0e-5d8154f978db.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85d3af7f44a0021f7a9b4",
+      "produto": "Ciabatta Vegana",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/ciabatta-vegana-17ed704baea1-20261106.webp",
+      "sha256": "17ed704baea1441924073401df6f837c5a9127b1f2785b4087a8feee6767840b",
+      "bytes": 214558,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/8a65fcc0-da94-11f0-ab14-d9d86abb4670.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/b652d5a70c116b143fb39bb3011e4f3abe6a1a3628d04375da9e2d7fcc55f841",
+        "bytes": 88319,
+        "sha256": "3f096144d2fb3e2fe3c8ffade26cbd99a88e328346976b44c2f1ada1b534b10b",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/8a65fcc0-da94-11f0-ab14-d9d86abb4670.jpg"
+      }
+    },
+    {
+      "id_livemenu": "690d0935b4628ad177ba4305",
+      "produto": "Misto Belô",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/misto-belo-700f9c2f08ed-20261106.webp",
+      "sha256": "700f9c2f08ed2bb5c75a8a108e2b01001b69ec27ef980e5330d6c363d6cbd931",
+      "bytes": 357700,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/cacd1b70-bb51-11f0-bd31-659d953495db.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/b46ea005f6f50915a1ec5775e63e92da3878686e18d1d1339c7cf9a9e5203e89",
+        "bytes": 132081,
+        "sha256": "29082b26bf03f38461997eb90c7504345db94be8bd574b77d4dc8bdc1b676b99",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/cacd1b70-bb51-11f0-bd31-659d953495db.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85de192c322001285a087",
+      "produto": "Tostado Belô",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/tostado-belo-cc5f6f8352b2-20261106.webp",
+      "sha256": "cc5f6f8352b2b5f9eb3d25788d17d71f88070b2084dced85d6c5803fa5e5543b",
+      "bytes": 394490,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/819246a0-e87c-11ee-9778-8785bd64804b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/c1e44541f597987fded2ec7bcd171204c84b03084fae6fb45a9db537c86a0982",
+        "bytes": 130511,
+        "sha256": "5e40410d952f1a65f5179b552c0951fea246d1d34346c591cda3afff00497079",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/819246a0-e87c-11ee-9778-8785bd64804b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85dfbf7f44a0021f7a9c9",
+      "produto": "Tostado Mineiro",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/tostado-mineiro-91c52bdfb302-20261106.webp",
+      "sha256": "91c52bdfb302f7cc847cd2d5b0bd45e48a7b07ae6ec487f35d64c48a8e782413",
+      "bytes": 212900,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/9fc8da70-da98-11f0-bc0e-5d8154f978db.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/f39893d9927d098b28f15645185b2db8f54c05e58910f8af0d91c3f31b442e0b",
+        "bytes": 91148,
+        "sha256": "c03c8c4116d253398b09d2e10c9664ae539a8c3185d36d97a765ecdbc7c63625",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/9fc8da70-da98-11f0-bc0e-5d8154f978db.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85e4b275a630011b2452e",
+      "produto": "Croque Monsieur ou Madame(acrescimo ovo)",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/croque-monsieur-ou-madameacrescimo-ovo-0322d3fe8958-20261106.webp",
+      "sha256": "0322d3fe8958730b80703437a3c3c2e8d1131c0d1c96512b8136fd48fcbae636",
+      "bytes": 295482,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/4164c340-6b90-11ef-839b-fd991acd3f2e.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/4f8840f69068d759fa0050fcf93a686babb88eb2dd66aebe34ec78c1bdd90d1b",
+        "bytes": 107984,
+        "sha256": "263e5fe12120b6e22523fd4888a58d2e0875fb48a422c4b909b6c7cc0a8fc584",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/4164c340-6b90-11ef-839b-fd991acd3f2e.jpg"
+      }
+    },
+    {
+      "id_livemenu": "65ccbe15b4cea6006abdae98",
+      "produto": "Prensadinho de Banana",
+      "categoria": "Sanduiches",
+      "chave_foto": "bh/prensadinho-de-banana-d454d3796942-20261106.webp",
+      "sha256": "d454d37969428a591e2a55e242a44f99c4bdbc6590ea05214ae729233ec0c3a6",
+      "bytes": 374050,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/95b9daa0-e87f-11ee-9332-f9abd22b4d51.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/965dfbf7311f7b48d6abb230270572bad9e36602045445076d0afb4ccbf4d7d4",
+        "bytes": 107914,
+        "sha256": "97e93df7cb6ba0641e9a74c45d0e2db694e7f8267ea4300d3990c1a21a8a9ec9",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/95b9daa0-e87f-11ee-9332-f9abd22b4d51.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6ae4d873464576b04b556865",
+      "produto": "TOSTADA PROBIOTICA",
+      "categoria": "Toast",
+      "chave_foto": "bh/tostada-probiotica-753fd5be78d7-20261106.webp",
+      "sha256": "753fd5be78d7c1d18397522b4faf436bf1f94bf46f318750f1a95b78c8c07481",
+      "bytes": 200192,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/2d17cf00-d942-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/bc1cbe4d70217bc3338b228159ab122973f42345b16c0ab7fbdbe9825ccc8bef",
+        "bytes": 84676,
+        "sha256": "d42a7e04341afc5510f8a5567621fc17f96f386583fa136dbaa4b28ef3f7c9d6",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/2d17cf00-d942-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69e13e31f4731091156a9f9a",
+      "produto": "TOAST PARMA",
+      "categoria": "Toast",
+      "chave_foto": "bh/toast-parma-f54a6d1a3909-20261106.webp",
+      "sha256": "f54a6d1a39097f51b0e87c599f7b6cfeb310915afd40a61725d458289654a2e3",
+      "bytes": 284646,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/fd8ed030-39cd-11f1-9023-23eae20107e2.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/66f6b5fb073bd8e8677e2b98e2934b4b4472a7d7728290e1f8bda538b5b5ef2b",
+        "bytes": 113599,
+        "sha256": "67b0438e82a69b07e9d689efc259aee241ae72bbe98e12078a62621cb10d5876",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/fd8ed030-39cd-11f1-9023-23eae20107e2.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85fb9e9e2930011d67624",
+      "produto": "Salmão Toast",
+      "categoria": "Toast",
+      "chave_foto": "bh/salmao-toast-f533f2a48777-20261106.webp",
+      "sha256": "f533f2a48777a0b27bf121b4b752d0db35578eaf691200562f575b2b7e4ec2ae",
+      "bytes": 288920,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/8f3be3d0-bb50-11f0-be0a-a32972a41a5f.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/6f1ff1c17026b444c6e5c419406c4d69497a461a14c652f8d20673bd1c87dad2",
+        "bytes": 106143,
+        "sha256": "0261de0bfb3648ef80f993a0c86337d810d87cb6287dc10baf8a7f4ea37e8f20",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/8f3be3d0-bb50-11f0-be0a-a32972a41a5f.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85f07e9e2930011d67607",
+      "produto": "Avocado Toast",
+      "categoria": "Toast",
+      "chave_foto": "bh/avocado-toast-5a9a9a7e3d76-20261106.webp",
+      "sha256": "5a9a9a7e3d76d921499908dbec385689e619299f86da976ecb5dc74ae90cdc1a",
+      "bytes": 260766,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/d7b18ac0-bb50-11f0-bd31-659d953495db.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/f9e83acbf5aba7553cfbf8afb4bf6250b2a9db6529bc1ba9047f60613fe7f0e3",
+        "bytes": 100375,
+        "sha256": "4431cba887e5c0de2e72f3a1490bfdcd7b8e6f65feb4aa374580b74c46df2ca5",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/d7b18ac0-bb50-11f0-bd31-659d953495db.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85f219d38730020392cc5",
+      "produto": "Ovito Toast",
+      "categoria": "Toast",
+      "chave_foto": "bh/ovito-toast-53c4806ce0c0-20261106.webp",
+      "sha256": "53c4806ce0c052b80b7745abaed5d0264f2cd884b8f473b2c5e4a0c0da55811d",
+      "bytes": 302988,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/646e1880-bb50-11f0-be0a-a32972a41a5f.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/d315fa54968134122202da83cbce5da2f1d2317b105228cb064bdcb34a50b9b7",
+        "bytes": 116852,
+        "sha256": "6d8b02525d8ffdf05badce2d89fb63ab258abc4221a1a1a524902559332e4caa",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/646e1880-bb50-11f0-be0a-a32972a41a5f.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85f7a291ff90020013383",
+      "produto": "Mamma Mia Toast",
+      "categoria": "Toast",
+      "chave_foto": "bh/mamma-mia-toast-23a5590595a7-20261106.webp",
+      "sha256": "23a5590595a7110591340f4df3cf37d96ea1f7d394e5a7591ee1d58831f12876",
+      "bytes": 311504,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/b1e52e50-bb50-11f0-be0a-a32972a41a5f.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/76db90ed58e31887708115b25e6ab0d0fb4a5ec051408ca05a31f8eb0cc20ecb",
+        "bytes": 118442,
+        "sha256": "6efbf9c5bb3bfff1dcc87418b2de2bb66beb349ff7198c8b478cd1ace53cf6d0",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/b1e52e50-bb50-11f0-be0a-a32972a41a5f.jpg"
+      }
+    },
+    {
+      "id_livemenu": "690d01e02dfd12bed1c93f67",
+      "produto": "Toast Rabanada de Frutas",
+      "categoria": "Toast",
+      "chave_foto": "bh/toast-rabanada-de-frutas-c257195aedf2-20261106.webp",
+      "sha256": "c257195aedf2985701ac4f9a21090bae3a7ef4ac27cb0f421195391279abf619",
+      "bytes": 165378,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/e11e0d30-440e-11f1-830a-8f94a01008ec.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/d964af601546ed1e11e7852e3cf72084be0c088a5aab7d52f26a20f4114a49b4",
+        "bytes": 70564,
+        "sha256": "2f5922f3a64371d756af237cd8284fe7327fc453b44a3a8fa4c37587a5b6222a",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/e11e0d30-440e-11f1-830a-8f94a01008ec.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d859829d38730020392c48",
+      "produto": "Croissant Belô",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/croissant-belo-1fa5ea157e0d-20261106.webp",
+      "sha256": "1fa5ea157e0dea29d6a33ae71a91d35104412914c4dcd150bd420bef2e80c43d",
+      "bytes": 264542,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/8cf824a0-f4f9-11ed-8579-2973e6aa6aee.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/3ee98a1b520fe6e18f3fe76b43054c6b66588aa5093f8f960f1c16a6e768b343",
+        "bytes": 95920,
+        "sha256": "e9d516e92f4252733a6bd0d112e2452712d59b7f4793a5e0a565e2778d2db11d",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/8cf824a0-f4f9-11ed-8579-2973e6aa6aee.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d8585423a8cc002bcaeec2",
+      "produto": "Croissant de Frango",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/croissant-de-frango-0c2ec88cd32a-20261106.webp",
+      "sha256": "0c2ec88cd32a2169dbf200ecb57a8fb6a2d68b9b87f2d2ff4ea3ace05d971f0d",
+      "bytes": 302042,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/4ebaf530-e87f-11ee-9332-f9abd22b4d51.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/d77d85f956988067627f771dc924870f9d65eedf285090eb409f72bcb772da69",
+        "bytes": 112095,
+        "sha256": "b6925bcff5ccb4b7ec38ac03dd77165b0523a6800fde0749437df9e2048c5c0e",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/4ebaf530-e87f-11ee-9332-f9abd22b4d51.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d859442f2a99001193ece9",
+      "produto": "Croissant Caprese",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/croissant-caprese-7d50639c21c4-20261106.webp",
+      "sha256": "7d50639c21c4e9947aef784409ddea8a83c7c244cebe34f77f5229cb3c46eff1",
+      "bytes": 256580,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/d1b60d90-bbd6-11f0-94be-9bdb183c6c0c.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/a05dbfa1a7bea98550e08c91428a1a7a20fa831e65ba745bac6225c80ce5695e",
+        "bytes": 102413,
+        "sha256": "5c79f115be3cfa08c6c691aff7b0d1ff8d28039b4076f420c61e42e0fd578cee",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/d1b60d90-bbd6-11f0-94be-9bdb183c6c0c.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a84483faca8aba5697e88a4",
+      "produto": "Croissant Com Queijo Tostado e Mel",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/croissant-com-queijo-tostado-e-mel-1692b898d76c-20261106.webp",
+      "sha256": "1692b898d76cf9479a2e6ddf3c7fb810562a6956325313948dcfe4f74f9e7068",
+      "bytes": 268074,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/44247990-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/1d9f5987b609f450ebc759bd3c1cfbed9b0f1aaa99c13fc41630fa9abdb8d28f",
+        "bytes": 96830,
+        "sha256": "d7250fcef260126055e6f9b152fc1506e0364a7285d8aab3f7f5f45f2a96c110",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/44247990-a658-11f1-981c-95f3cd5558ed.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a84480305aa5736d99e4bf6",
+      "produto": "Croissant Misto",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/croissant-misto-df1557982f10-20261106.webp",
+      "sha256": "df1557982f10a94273892512d26a302b1c9879cc356798c415587954a2ba120a",
+      "bytes": 195056,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/34230840-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/c107c5084be47996c1ab8ca2d2764172f7fa69332ee85c2126a0bd1314d84962",
+        "bytes": 58457,
+        "sha256": "0b81779d9b2324d62d82c58bab9be22749bfa337965fffba66af78fe4e6fb421",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/34230840-a658-11f1-981c-95f3cd5558ed.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d858e09d38730020392c3c",
+      "produto": "Croissant Tradicional",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/croissant-tradicional-15408ff5e74f-20261106.webp",
+      "sha256": "15408ff5e74fedf24335457785aa82f7298b01c27cd1d623f67ebc6562694959",
+      "bytes": 362660,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/6dcbc0c0-6318-11f0-9f0e-fff75ed07fd1.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/cd80eca44cce6b27342a2c0ad707e9003e2a2119581ce3a463143369cb6fedcd",
+        "bytes": 127081,
+        "sha256": "4c8fe6cb6350169f09649873dc7ef6ac0bc0c39094c0bc504b7725f478c4cf03",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/6dcbc0c0-6318-11f0-9f0e-fff75ed07fd1.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d857afe9e2930011d67542",
+      "produto": "Pão de Queijo carne de panela e queijo canastra.",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/pao-de-queijo-carne-de-panela-e-queijo-canastra-41b2de0dc420-20261106.webp",
+      "sha256": "41b2de0dc420d210945d5ef3caa3311f3415e617a0bc8b1fe39e2ee3ab95ed7d",
+      "bytes": 222326,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/624f2a30-e87f-11ee-9778-8785bd64804b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/853a3421bc559fcadc60d76e2897a27b281452e9edb23296a29f46b0cd91ff95",
+        "bytes": 77267,
+        "sha256": "df8357678b77fbd725125f3934b2cfad7d584c9b3fd4259395fb686f42209a24",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/624f2a30-e87f-11ee-9778-8785bd64804b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d857cb2f2a99001193ec5c",
+      "produto": "Pão de Queijo de Frango com Requeijão de Raspas",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/pao-de-queijo-de-frango-com-requeijao-de-raspas-fe4e1c7267ee-20261106.webp",
+      "sha256": "fe4e1c7267ee96dcda0b3e09b0708d861d3efaf9e534336af902024ec0146940",
+      "bytes": 214814,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/fdd61ac0-e87c-11ee-9778-8785bd64804b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/b6f39bfa7738713a04cbabc63c0c14958acb37bb926b34774185933353be224e",
+        "bytes": 77724,
+        "sha256": "4a942c9c6359f15a9cf36c7c6cf5002474ffebf4cfcf9774b3cad217699c9167",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/fdd61ac0-e87c-11ee-9778-8785bd64804b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d8590c275a630011b24490",
+      "produto": "Pão de Queijo Caprese",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/pao-de-queijo-caprese-3330b644efd6-20261106.webp",
+      "sha256": "3330b644efd61382803a4ab5690fab25dfebd7ce9ef8bde804e302b7d8193836",
+      "bytes": 234274,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/eebcbf80-e87c-11ee-9332-f9abd22b4d51.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/6335b8b0fc4056e161fcc829f5c4f5b49899bbf9e3c473f7d6c960e73896e193",
+        "bytes": 74841,
+        "sha256": "9c78372f504b79139d313ca6790b9a238ee653dcf324f40360ad8fd7a6fbb9ed",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/eebcbf80-e87c-11ee-9332-f9abd22b4d51.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d85718e9e2930011d67524",
+      "produto": "Pão de Queijo",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/pao-de-queijo-b686d471187f-20261106.webp",
+      "sha256": "b686d471187f62e38601c164bc95573d95a883a52a1030ed6f74b5682db5d203",
+      "bytes": 313052,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/2cb6c450-e87f-11ee-9778-8785bd64804b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/a22fa777da7b5402527e8e7f10a346f84318b2e97e170c8c0a1478cf17a139c6",
+        "bytes": 80186,
+        "sha256": "0255219b086ad08b04d3abd3fe2def1b100308ebcc64f0d91a35042d83a9b56b",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/2cb6c450-e87f-11ee-9778-8785bd64804b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "66bfcd747ef1ce76c37279a3",
+      "produto": "OMELETE",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/omelete-41f302b59991-20261106.webp",
+      "sha256": "41f302b59991568e32ab774a7fd7922b14aefee9d238e9921f31435e93258f6f",
+      "bytes": 27786,
+      "dimensoes": [
+        271,
+        270
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/68684ac0-4bc2-11f1-ab0f-b93e8aab8fa1.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/66141828229fc41ac07a482d58136b6de8746cf5526202365d627c1406975c15",
+        "bytes": 12562,
+        "sha256": "540f21b85acf5d1a7617f7f6879c046ab811ab8e15901ed4d405a033cb9f5494",
+        "dimensoes": [
+          271,
+          270
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/68684ac0-4bc2-11f1-ab0f-b93e8aab8fa1.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d856e89d38730020392c08",
+      "produto": "Pão na Chapa",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/pao-na-chapa-eff8d9f70a4b-20261106.webp",
+      "sha256": "eff8d9f70a4b26b778f0cb6400d685fb3e0482fefbe6aa144ae43485aba0c0b2",
+      "bytes": 39058,
+      "dimensoes": [
+        270,
+        270
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/cffb6b20-09d8-11ed-b15e-bf74cecf2e2e.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/fd3accd319aad13831aff2f2932bd16917137e97b3a447bf59bbc75675f83605",
+        "bytes": 15558,
+        "sha256": "3b9eda03aeb6c33f95ddf41cdcb94b792fc8e1c78947f1b7ffa3a2d8bec0164f",
+        "dimensoes": [
+          270,
+          270
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/cffb6b20-09d8-11ed-b15e-bf74cecf2e2e.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d859c4275a630011b244a1",
+      "produto": "Broinha de fubá com queijo",
+      "categoria": "LANCHES",
+      "chave_foto": "bh/broinha-de-fuba-com-queijo-ff2f4c5971e0-20261106.webp",
+      "sha256": "ff2f4c5971e0a75807be3568c3397c56c8f21f4e76f4bf71acaefb4880d81515",
+      "bytes": 263028,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/6e145e60-15a1-11ed-9fbb-97364fbcb703.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/dd3288ab70ea22f087d10fbeadff4effdc0ad092af3fc75b4c96b170fc70402d",
+        "bytes": 98456,
+        "sha256": "63fb99392aabde287b1753bc888a0a35e7506e74009224396571323035928391",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/6e145e60-15a1-11ed-9fbb-97364fbcb703.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a3d83dc871ae0e43f826bac",
+      "produto": "Steak Tarttare com Pão Tostado",
+      "categoria": "Entradinhas",
+      "chave_foto": "bh/steak-tarttare-com-pao-tostado-643c04809e9d-20261106.webp",
+      "sha256": "643c04809e9ddb66a7c44a6309da4ee6441de8ee9eec0cbdd5da94ab8466e8f8",
+      "bytes": 324492,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/24d4e160-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/fb7e56aa3996a111a1667f076dc5137ee8ed4a683859a37a7b69c9e8bec3e208",
+        "bytes": 111395,
+        "sha256": "3ddb4bd213765f57f902cf4c12b8008bd909b6a4d6bb97b6fc12cdc46fc88abe",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/24d4e160-a658-11f1-981c-95f3cd5558ed.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6409e221c4259f0052028765",
+      "produto": "Croqueta de Fraldinha com Queijo",
+      "categoria": "Entradinhas",
+      "chave_foto": "bh/croqueta-de-fraldinha-com-queijo-931696984c9a-20261106.webp",
+      "sha256": "931696984c9a59acf310071b6fce2b0ffce3d1eaf5795c5492409dc7cde12081",
+      "bytes": 281210,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/1a9d10f0-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/eec8016d22d5fec8ab3bc262698fde9bcae2c5e53798ffdee60e16cfe760c9a0",
+        "bytes": 85794,
+        "sha256": "85f4207fa9587722af89309a0787835fc2a52a63e06d5dc0b7a0a568ae8fa393",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/1a9d10f0-a658-11f1-981c-95f3cd5558ed.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6408ee0eea7b940052af646f",
+      "produto": "Burrata da Casa",
+      "categoria": "Entradinhas",
+      "chave_foto": "bh/burrata-da-casa-0d7d40f81d03-20261106.webp",
+      "sha256": "0d7d40f81d0389804dbeb2e4df763ef0b9a17aaefc29bc1672f8a1d02c977aef",
+      "bytes": 337464,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/42c10250-a863-11f1-9bbf-55e1446656fd.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/65383c08bba7480e4d999c6bb2db207583a8c2acb05b3f1394e56cee6fe8913b",
+        "bytes": 138171,
+        "sha256": "b987694059009e81e46a0cef030733cf6e532a77c2dc1442fd33a1c241f44d39",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/42c10250-a863-11f1-9bbf-55e1446656fd.jpg"
+      }
+    },
+    {
+      "id_livemenu": "67ee845104169407e51c547a",
+      "produto": "Dadinho de Tapioca",
+      "categoria": "Entradinhas",
+      "chave_foto": "bh/dadinho-de-tapioca-04b9a3d467c1-20261106.webp",
+      "sha256": "04b9a3d467c131f7054253f02da4afed0df80c7f4e6cb4226d4de853d3b3280e",
+      "bytes": 256338,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/eb370c80-203e-11f0-b3a2-d96cd851d23c.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/1523b8680ff4b96f484ab3abf5b7714163c4c73aa45d93ed2034161c89028017",
+        "bytes": 89343,
+        "sha256": "1f0222f6ac1f6ee24ac7e5652b2ff5aa80d5b34df37526f350a9e04f75de9ee0",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/eb370c80-203e-11f0-b3a2-d96cd851d23c.jpg"
+      }
+    },
+    {
+      "id_livemenu": "65ccb0a7b4cea6006abda719",
+      "produto": "Salada Caesar",
+      "categoria": "Bolws e Saladas",
+      "chave_foto": "bh/salada-caesar-4969cc1d7e29-20261106.webp",
+      "sha256": "4969cc1d7e29b2d42e7b23e358b1bc1d16dc38c3c8c305e4da8f2bd94e3deb80",
+      "bytes": 297446,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/b8625a00-bb4b-11f0-8321-81257e082d73.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/3507f0cc5917585031f5c25a710810b7c252fec1d6374f38522ed5ee9019b8b2",
+        "bytes": 111690,
+        "sha256": "0e825c9b10c8dda4a71bea6538e5200c3a9d144ef6f8b584c7fc5b85f772bbb4",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/b8625a00-bb4b-11f0-8321-81257e082d73.jpg"
+      }
+    },
+    {
+      "id_livemenu": "67ee84ca04169407e51c5b2a",
+      "produto": "Bowl 1",
+      "categoria": "Bolws e Saladas",
+      "chave_foto": "bh/bowl-1-22b5ce45ad73-20261106.webp",
+      "sha256": "22b5ce45ad733d5f4ba5f4ed4bfa0ac402437b59c7e46e6a580ba3a8b4572d9c",
+      "bytes": 315730,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/31c37ff0-4bac-11f1-8ace-756dd7fd102f.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/7ec824c78e48a7520febcd27b3405db0f90d697a792da360b1f6764e8b331c93",
+        "bytes": 155744,
+        "sha256": "4abfd2cc8e90bdb9245396b3883476556359398c862cc5dfaa36e70acff4761f",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/31c37ff0-4bac-11f1-8ace-756dd7fd102f.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69417efda66f0fd4ca7e9f8b",
+      "produto": "Bowl 2",
+      "categoria": "Bolws e Saladas",
+      "chave_foto": "bh/bowl-2-80f8143706b4-20261106.webp",
+      "sha256": "80f8143706b41c936b6b42edcf429a1aa38b7dbb9162fe954df1855b1c79f31b",
+      "bytes": 297348,
+      "dimensoes": [
+        739,
+        739
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/2c2d7ac0-4bc3-11f1-ab0f-b93e8aab8fa1.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/6996b2c74f51e7eb8eb426248839b4534f0de9303cdcd67117fb10e7a1999ecb",
+        "bytes": 128480,
+        "sha256": "23fb534425dc91345ffdf7f7cf8f778d95048d165253f610f2de1653f9a84c59",
+        "dimensoes": [
+          739,
+          739
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/2c2d7ac0-4bc3-11f1-ab0f-b93e8aab8fa1.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a84542105aa5736d99eb7f2",
+      "produto": "Bowl Japonês",
+      "categoria": "Bolws e Saladas",
+      "chave_foto": "bh/bowl-japones-89e0acffde59-20261106.webp",
+      "sha256": "89e0acffde59a0033733785b60a67dd569a700c23424a6f1b6d17987097916b8",
+      "bytes": 375840,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/0b9e1b80-a658-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/7541ad39067f358efee780611cedd5a9b525c6d12d5e39d1b22e4109e4dd2565",
+        "bytes": 129189,
+        "sha256": "b39f888562da93c95f4396c7573f71a2c3e57b3376e94570a059d00392d12ab7",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/0b9e1b80-a658-11f1-981c-95f3cd5558ed.jpg"
+      }
+    },
+    {
+      "id_livemenu": "65ccb250b4cea6006abda7a9",
+      "produto": "Chaufa Veggie",
+      "categoria": "Bolws e Saladas",
+      "chave_foto": "bh/chaufa-veggie-32bfb09aea0a-20261106.webp",
+      "sha256": "32bfb09aea0ad7c7a86bfb45070f4c6c9e6276442e0038d01b0e41b2a858472e",
+      "bytes": 252524,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/4a4f3370-e87b-11ee-9332-f9abd22b4d51.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/503912b082a353fa6afd6fa0be9bcb1c79a85208286cb55803309b957735e312",
+        "bytes": 92517,
+        "sha256": "25da366b1e044fd7f79b243f2de7484c2b6c611cba34524c15587b8379c92bec",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/4a4f3370-e87b-11ee-9332-f9abd22b4d51.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d94e05291ff900200160d2",
+      "produto": "Filé Belô",
+      "categoria": "Principais",
+      "chave_foto": "bh/file-belo-8385f3d61dcc-20261106.webp",
+      "sha256": "8385f3d61dccfbbc4717e4361280587ea7ccdf34bc9af37e5f49589b8ef5bbca",
+      "bytes": 153874,
+      "dimensoes": [
+        739,
+        739
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/f3504190-4bab-11f1-8ace-756dd7fd102f.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/6ece0c5bd7fa9f5b54caebcff2f81cc600e1ba32af8721ab629b01342bac9528",
+        "bytes": 69225,
+        "sha256": "105a2779ed9f021f2c711455869c3a59ea99202203c07c50bba8b026c156d964",
+        "dimensoes": [
+          739,
+          739
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/f3504190-4bab-11f1-8ace-756dd7fd102f.jpg"
+      }
+    },
+    {
+      "id_livemenu": "68b5ca80f9b6270378af1c47",
+      "produto": "Filé ou Ancho Macarrão Cacio e Pepe",
+      "categoria": "Principais",
+      "chave_foto": "bh/file-ou-ancho-macarrao-cacio-e-pepe-34db924fd0d9-20261106.webp",
+      "sha256": "34db924fd0d970e9d80328745f123fa3d135575b24b33f8cd0c70507dbb9e90c",
+      "bytes": 360756,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/3bbdf2c0-3c15-11f1-9a2a-371f6398974e.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/5c5dc3588addb62da03e11f2ce166b754838a78e9f65c3d9543a384e065ff267",
+        "bytes": 152987,
+        "sha256": "5eb157284f70bece4357797d9da89b8cfca196f97f4761c9b84a3d7b43bbc4ee",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/3bbdf2c0-3c15-11f1-9a2a-371f6398974e.jpg"
+      }
+    },
+    {
+      "id_livemenu": "65ccbcf4b4cea6006abdaddd",
+      "produto": "Risoto De Limão (Escolha sua Proteína)",
+      "categoria": "Principais",
+      "chave_foto": "bh/risoto-de-limao-escolha-sua-proteina-61b8fce70486-20261106.webp",
+      "sha256": "61b8fce7048690f80e300b470460af5b1592ad70213e1ca1a53f758699205341",
+      "bytes": 306498,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/0ae77e50-bb4b-11f0-8321-81257e082d73.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/de8aca1c18de16f851d0f59b8bd222c612ac8204600247d706246fe7ffb980c6",
+        "bytes": 108254,
+        "sha256": "ee8d1a2701d38cf3b1529e51db5905b074e8c3c2125b9ecb6c01f32763596cd6",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/0ae77e50-bb4b-11f0-8321-81257e082d73.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69f2734055153376bd45c854",
+      "produto": "Belo Fit",
+      "categoria": "Principais",
+      "chave_foto": "bh/belo-fit-4c1465611200-20261106.webp",
+      "sha256": "4c146561120036a488eaba6dbcb4e2d568c7138de5997e8213e9ecdedbcca667",
+      "bytes": 252024,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/271ba7a0-a659-11f1-981c-95f3cd5558ed.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/18c0e3d02449000ded7332bc5226961131d281ba61f42b5dcfa3c2311b4586f9",
+        "bytes": 98301,
+        "sha256": "e8f32859ae632771454b7cad526f89473fcd070dee679a74272adea956dcec03",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/271ba7a0-a659-11f1-981c-95f3cd5558ed.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6ae4dd1c464576b04b5604d7",
+      "produto": "Chaufa Veggie",
+      "categoria": "Principais",
+      "chave_foto": "bh/chaufa-veggie-32bfb09aea0a-20261106.webp",
+      "sha256": "32bfb09aea0ad7c7a86bfb45070f4c6c9e6276442e0038d01b0e41b2a858472e",
+      "bytes": 252524,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/4a4f3370-e87b-11ee-9332-f9abd22b4d51.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/503912b082a353fa6afd6fa0be9bcb1c79a85208286cb55803309b957735e312",
+        "bytes": 92517,
+        "sha256": "25da366b1e044fd7f79b243f2de7484c2b6c611cba34524c15587b8379c92bec",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/4a4f3370-e87b-11ee-9332-f9abd22b4d51.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d86ac2291ff90020013863",
+      "produto": "Bolo da Ju",
+      "categoria": "Sobremesas",
+      "chave_foto": "bh/bolo-da-ju-edcad06fd132-20261106.webp",
+      "sha256": "edcad06fd1327ad5752b07465e7cfefe1507d2e54088f7ae90e9bc87c98e0e9f",
+      "bytes": 119000,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/3bba3ed0-d93d-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/1f1e7b43376bbe3196244203edc4fc3bd6d369509527856c8843a8bac2c84f98",
+        "bytes": 46857,
+        "sha256": "517a3fc433e1f2443639403e889377d3ec8b4327d1a1feefdfba717ef34b91fc",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/3bba3ed0-d93d-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6914ce1e308a9fdeff12c1a6",
+      "produto": "Brownie",
+      "categoria": "Sobremesas",
+      "chave_foto": "bh/brownie-eb2fda348730-20261106.webp",
+      "sha256": "eb2fda348730c09e4bdbda316963ab79e159fc42876db61fddde53f0696abeeb",
+      "bytes": 222674,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/0fce93c0-bff3-11f0-bec1-2d42427b00dd.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/6379a098917f5aa8814a1f37442ccce5685717aabf675da8091f3c0dc9d726ca",
+        "bytes": 97056,
+        "sha256": "1962670be682a86c8988b6a663742ababdb6748f7f8c91dd150ff2a695992430",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/0fce93c0-bff3-11f0-bec1-2d42427b00dd.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d86b47291ff90020013cd7",
+      "produto": "Brigadeiros da casa",
+      "categoria": "Sobremesas",
+      "chave_foto": "bh/brigadeiros-da-casa-7dbeda9b712d-20261106.webp",
+      "sha256": "7dbeda9b712d6a66e3556536a17aac8cc0a8d28a3ce00e863b4fcc315ebf1936",
+      "bytes": 301282,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/36f0ad10-e87e-11ee-9332-f9abd22b4d51.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/3d9ac5deaf1a92ae61e89eb1f6e837994105a1e9abf6ff035855bd6511a7fd8f",
+        "bytes": 80828,
+        "sha256": "0f22eca5bfb315cdc33ca7406b273b74b696a693efec406bc4ae27443b8098a4",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/36f0ad10-e87e-11ee-9332-f9abd22b4d51.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69f2753655153376bd46107f",
+      "produto": "Croissant de Morango com Nutella",
+      "categoria": "Sobremesas",
+      "chave_foto": "bh/croissant-de-morango-com-nutella-49ce564c9a53-20261106.webp",
+      "sha256": "49ce564c9a532c89bd73182b441c8fcda4f355717225476e857aeb2e009a7807",
+      "bytes": 154364,
+      "dimensoes": [
+        567,
+        567
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/afc17340-4bc4-11f1-b7a5-17742548c52b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/768cda6801695cbb2da0dd23cd5e395cbeae94f719723c941fc8cede666c17e8",
+        "bytes": 67411,
+        "sha256": "c969ce60944e85744a41c168cbf9bf30383ad3fe312ab3c384419bcbb0cf05ad",
+        "dimensoes": [
+          567,
+          567
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/afc17340-4bc4-11f1-b7a5-17742548c52b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d869989d38730020392db8",
+      "produto": "Tortas e Doces Belô",
+      "categoria": "Sobremesas",
+      "chave_foto": "bh/tortas-e-doces-belo-d895d29cf97f-20261106.webp",
+      "sha256": "d895d29cf97f5cbc168142e8510a63bfcfdc1a1521ca2fb936077f935853a784",
+      "bytes": 338062,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/5d5251f0-bb4c-11f0-8321-81257e082d73.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/100d84705724e9a56778a1dcbf7f703c85c826df8fd23a43459eb0e6d1305613",
+        "bytes": 123779,
+        "sha256": "0f47a550a03e316314b984ad1dd077225c441d3c7b7a00286a5299812dfea938",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/5d5251f0-bb4c-11f0-8321-81257e082d73.jpg"
+      }
+    },
+    {
+      "id_livemenu": "67fe466b7049ad27a75463dd",
+      "produto": "Docim com Queijo",
+      "categoria": "Sobremesas",
+      "chave_foto": "bh/docim-com-queijo-cdf9c877dae6-20261106.webp",
+      "sha256": "cdf9c877dae63afc5004b9e7fa73062c1073f2dcfcf08ec61fa57a5b3b71aef8",
+      "bytes": 295150,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/fb763210-bbd9-11f0-94be-9bdb183c6c0c.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/dbf469b7aeb6fabcec410e2bc49e9af7162ad3c3ab9c7aef4e7f35d142a5115b",
+        "bytes": 120302,
+        "sha256": "e90feffeb9bb20e7d707801849697f812729897750b6e238adcd497848f7a899",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/fb763210-bbd9-11f0-94be-9bdb183c6c0c.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d8433523a8cc002bcaec6b",
+      "produto": "Americano",
+      "categoria": "Cafés",
+      "chave_foto": "bh/americano-c1ee587dbdc7-20261106.webp",
+      "sha256": "c1ee587dbdc7624e9d6ed07b5e257b8279ad9adaa69dee9be5c17992559fae59",
+      "bytes": 194048,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/a2670aa0-6630-11ef-a44d-f10c103cb578.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/b4b453e37edaa99294649ca63b02f6bbef91ca3dea50c5baddd09eeee827a2e6",
+        "bytes": 52352,
+        "sha256": "7cc5bd0a00faedfa42f0a60313937c930ae8924ef36d95ec025ab2d3dff1bcea",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/a2670aa0-6630-11ef-a44d-f10c103cb578.jpg"
+      }
+    },
+    {
+      "id_livemenu": "662ff3496db28d0071d2cb76",
+      "produto": "Café Descafeinado",
+      "categoria": "Cafés",
+      "chave_foto": "bh/cafe-descafeinado-61ba565df18c-20261106.webp",
+      "sha256": "61ba565df18ca5ad0c371b18361d3a053f5b385c2d01e1da8da63684d8cbbfa7",
+      "bytes": 194784,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/5ad01170-6610-11ef-945a-9faaba19bce9.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/61cacc11e04b8443b7fbe8041ec6c9ed5de036fb3b3a9f8d94e649460cf16f8b",
+        "bytes": 51324,
+        "sha256": "3dcdbc757ab5bd0a6fcd1fb791a6f63f0b13c6a419c616dddde15ca7a95e783d",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/5ad01170-6610-11ef-945a-9faaba19bce9.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d841ec92c3220012859bde",
+      "produto": "Coadinho Especial Belô",
+      "categoria": "Cafés",
+      "chave_foto": "bh/coadinho-especial-belo-06be49844184-20261106.webp",
+      "sha256": "06be498441847226da77e25c6fedc0ee87a119f8495e48823a571271c801362a",
+      "bytes": 194688,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/3e1be4a0-6610-11ef-945a-9faaba19bce9.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/cbc03d24c8c6d79c4878efcde3da6d56b87697bcf0416e92c26dc72bdfbaac86",
+        "bytes": 51390,
+        "sha256": "a2c3c06cddbe55fb3d072c9fe03eae7b822461cc49ed8efdd0071f691c90e01f",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/3e1be4a0-6610-11ef-945a-9faaba19bce9.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69c19c2d77ea32d0ffd78032",
+      "produto": "Matcha Latte",
+      "categoria": "Cafés",
+      "chave_foto": "bh/matcha-latte-3d00d361f710-20261106.webp",
+      "sha256": "3d00d361f710f06276a25f38b4caa6d9646bb1a69e2a3dd597ea62b70996a38a",
+      "bytes": 52978,
+      "dimensoes": [
+        456,
+        456
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/56e62ee0-4bac-11f1-b7a5-17742548c52b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/9d64d0f0d59960427f5657ea83dcd900459eadbfea16764cc6fbc05c3670734a",
+        "bytes": 23532,
+        "sha256": "1f4b31952b9fb276df717bdd7dc765f26b06e19e49962a23be7d73603aaddbb4",
+        "dimensoes": [
+          456,
+          456
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/56e62ee0-4bac-11f1-b7a5-17742548c52b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d842182f2a99001193aed8",
+      "produto": "Cappuccino Cremoso",
+      "categoria": "Cafés",
+      "chave_foto": "bh/cappuccino-cremoso-875e0c29d191-20261106.webp",
+      "sha256": "875e0c29d1913e48c9100d9250911a270c0698b3f6de64e1fee45c57f3aec21f",
+      "bytes": 192530,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/ba745230-6610-11ef-945a-9faaba19bce9.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/26b1e26fabba1762401c6e37b2317c3d2f68d16b3a63274264197b63685b266b",
+        "bytes": 56303,
+        "sha256": "f378331f8ef85a828768d256167b50b4a403c55ba1f44e14e939f783dafcad5a",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/ba745230-6610-11ef-945a-9faaba19bce9.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d84311275a630011b2420b",
+      "produto": "Macchiato",
+      "categoria": "Cafés",
+      "chave_foto": "bh/macchiato-29e28879bbd2-20261106.webp",
+      "sha256": "29e28879bbd2ecb196942176573eb4fafbdd019dbd0e76b7f87426e84d8bb1b3",
+      "bytes": 195192,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/bf6ea410-662f-11ef-945a-9faaba19bce9.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/700d647efa1f73d2c552b99fb957f777c2a68cec2d873ea367b6b1e0d9cc0d49",
+        "bytes": 54268,
+        "sha256": "ec6e862ac2909ef3a640fd8a87770b7073f6b9100fb8776f21065718a8241815",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/bf6ea410-662f-11ef-945a-9faaba19bce9.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d8439bf7f44a0021f7a6d4",
+      "produto": "Chocolate Quente",
+      "categoria": "Cafés",
+      "chave_foto": "bh/chocolate-quente-fa88f3016295-20261106.webp",
+      "sha256": "fa88f30162950088470717dbc691507bd642f308314cee4200dff3bcbb057db6",
+      "bytes": 257906,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/9ff966f0-15a6-11ed-85c2-b5df4d0e33c7.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/d9c1b72a73f0c118e036ed89af1c40ced096dbb086cbb88bcbc0f28e496d8342",
+        "bytes": 95664,
+        "sha256": "e41beed7eb37f39f7206c78a43b34384dd492e1d68305f3fbf9524800236c953",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/9ff966f0-15a6-11ed-85c2-b5df4d0e33c7.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69c19cdf77ea32d0ffd799a4",
+      "produto": "Iced Matcha",
+      "categoria": "Gelados",
+      "chave_foto": "bh/iced-matcha-df417bca5ec1-20261106.webp",
+      "sha256": "df417bca5ec1d6e66a315ed0e2ef1b54033b1e2ae9ea6e6a29698e5da410b082",
+      "bytes": 114036,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/6ac50170-4bac-11f1-8ace-756dd7fd102f.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/12e1e4fd157d3f548109fb5cda26e35ea621398166dad6196f3f453ff0d3c0e5",
+        "bytes": 50202,
+        "sha256": "8e8a385b2f354c4eca29d8c877228f03f6af55fb5ea6510f4aad23edb12662a6",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/6ac50170-4bac-11f1-8ace-756dd7fd102f.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d84535e9e2930011d67371",
+      "produto": "Cappuccino Gelado com Creme",
+      "categoria": "Gelados",
+      "chave_foto": "bh/cappuccino-gelado-com-creme-c999c128da90-20261106.webp",
+      "sha256": "c999c128da900066ef801ef4a688f104b8dc78b90b2217e2b93392172b0f9431",
+      "bytes": 121454,
+      "dimensoes": [
+        739,
+        739
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/6ab21e40-4bc3-11f1-b7a5-17742548c52b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/de397e95de71e5ac25efbf72bdefb85131e3af57758c8e1009403f3edbbb159e",
+        "bytes": 53989,
+        "sha256": "c7a72208f6bce7e21bc538cab092e88932c8d0a0b4fbaeb0d8e74bac74d17aee",
+        "dimensoes": [
+          739,
+          739
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/6ab21e40-4bc3-11f1-b7a5-17742548c52b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "669eb9f38c0b7b968e58800c",
+      "produto": "Belozin",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/belozin-0dc81d81514a-20261106.webp",
+      "sha256": "0dc81d81514a337f5c5188cd339568b9e3af2bc089c039e5d688b43cd85f53b3",
+      "bytes": 197606,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/dee15f30-6630-11ef-a44d-f10c103cb578.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/c2411e0b0734f6a8c5d40a31a9d8ec5d96c17db2e47bf521ba28d0ba18afd382",
+        "bytes": 60046,
+        "sha256": "d8b5b9649333b733c25056faa80150f712a3d86072ec0d284a3fe226b5e8d6cf",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/dee15f30-6630-11ef-a44d-f10c103cb578.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6ae4de90464576b04b562988",
+      "produto": "GREEN AURA",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/green-aura-0dc81d81514a-20261106.webp",
+      "sha256": "0dc81d81514a337f5c5188cd339568b9e3af2bc089c039e5d688b43cd85f53b3",
+      "bytes": 197606,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/dee15f30-6630-11ef-a44d-f10c103cb578.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/c2411e0b0734f6a8c5d40a31a9d8ec5d96c17db2e47bf521ba28d0ba18afd382",
+        "bytes": 60046,
+        "sha256": "d8b5b9649333b733c25056faa80150f712a3d86072ec0d284a3fe226b5e8d6cf",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/dee15f30-6630-11ef-a44d-f10c103cb578.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62efd8b00f1c320012a0670a",
+      "produto": "Lemonades (perâ, jabuticaba e kiwi)",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/lemonades-pera-jabuticaba-e-kiwi-ea8dd5641445-20261106.webp",
+      "sha256": "ea8dd5641445c0469c4ebcac4658d72b604ffa7ba0a324c8bfffc2b3990b7c7c",
+      "bytes": 210554,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/52a88650-203f-11f0-8d4d-55014dfb3d08.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/bb252f43ee8b11832db4d64131f915623d79471ee922787787a9887a2b369f37",
+        "bytes": 68293,
+        "sha256": "1b28da62692b3cd2d70e14bc847930258503d137309fff8c4059bf1e4ed220dd",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/52a88650-203f-11f0-8d4d-55014dfb3d08.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62efd85d2a004e0012561304",
+      "produto": "Soda Italiana",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/soda-italiana-3bd52ad1ddfc-20261106.webp",
+      "sha256": "3bd52ad1ddfc3274dad7f10c03806c00534efa891b77ccc6e9681ed720014a2b",
+      "bytes": 111962,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/863aa600-d72f-11ef-84cc-bbb8edadee32.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/8fdb1b5b1858dc9d34d57a0eb16ec30f604efc9ef5ec0df96a5aa7f405066767",
+        "bytes": 48605,
+        "sha256": "55535155aa8f3d4fe281371cc5f6bdbe94a0b356f81e458d3252b2895e7ec7ef",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/863aa600-d72f-11ef-84cc-bbb8edadee32.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d8465be9e2930011d6738f",
+      "produto": "Suco Verde",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/suco-verde-bd1cdcc2a9a6-20261106.webp",
+      "sha256": "bd1cdcc2a9a6c0dcc054122f12d95e9732b7742b2fa468099150aebbdba0f4e0",
+      "bytes": 221574,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/518005f0-6631-11ef-a44d-f10c103cb578.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/143b656bdc5923df1bf43d86969750629a2af2c8139386de4f60c20ea275d9eb",
+        "bytes": 62467,
+        "sha256": "fb4686cbb103fcb7581eceb472fa26f7f32d6e1f2433625b9885c44c3205aabe",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/518005f0-6631-11ef-a44d-f10c103cb578.jpg"
+      }
+    },
+    {
+      "id_livemenu": "677c343bb2cabdd0a3c651dd",
+      "produto": "Suco de Laranja, manga, maracujá",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/suco-de-laranja-manga-maracuja-c33629deb413-20261106.webp",
+      "sha256": "c33629deb41309fe1ab2511ee06b7e0c256c6c2d3d15c7ec1064b428beaecf7f",
+      "bytes": 135702,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/a588d2c0-cc67-11ef-b41a-7da330f1893d.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/ed08ffa7c916ea659f070871912b9dbdadfacff134cfc7c633e521336fb4751c",
+        "bytes": 53013,
+        "sha256": "b20d5a7f58ff3c8af0e7563101611e1376988d049c4de65c5496f4f3d86cc64e",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/a588d2c0-cc67-11ef-b41a-7da330f1893d.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d8467b9d38730020390dc3",
+      "produto": "Suco laranja com frutas vermelhas",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/suco-laranja-com-frutas-vermelhas-92de83bfae40-20261106.webp",
+      "sha256": "92de83bfae4042a4b892021beb492edbb236b669ff494270f5444a7fe1606e77",
+      "bytes": 196072,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/60136850-6631-11ef-a44d-f10c103cb578.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/fcce875344c3135e0ee5c8a9bb62c7fb57001df767219d68d2d064e32376b5a3",
+        "bytes": 54295,
+        "sha256": "896d9ababd34dcec2445c66620da39da439841f7d915145dff322ba9d7c9b33d",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/60136850-6631-11ef-a44d-f10c103cb578.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d846389d38730020390dbb",
+      "produto": "Suco de laranja",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/suco-de-laranja-390303972958-20261106.webp",
+      "sha256": "3903039729581e5098b60a389651855b8974d82eabdd2dab905c7b0e649064e8",
+      "bytes": 234462,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/9efc25c0-15a7-11ed-b9de-47d598b51f07.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/4fec48fe0c1a6721e3b568f58a269f6e1a99b5698fc42f370cc844bdf1af754b",
+        "bytes": 86405,
+        "sha256": "3f240e539bdcf4dcf7498aa35668e60585644eb0b3f93b63d56c2f54f6cea3da",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/9efc25c0-15a7-11ed-b9de-47d598b51f07.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d8491a505d230020baa26d",
+      "produto": "Limonada Suíça",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/limonada-suica-e03f8af2aeb6-20261106.webp",
+      "sha256": "e03f8af2aeb6de2dae1bd163ece5f9ff3d3885cbf65c55adbb08de67c072b948",
+      "bytes": 144528,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/1227ca40-15a8-11ed-861d-39b1d64cee8e.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/e3fe4d92c62003da4c8b46331a709c553294b8577a374420741d3bdcf6d6809e",
+        "bytes": 53950,
+        "sha256": "3dbf5921fcbddf9391fb17fbcd1cab7a7540b57479fa8fee2a384a42cb06ec90",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/1227ca40-15a8-11ed-861d-39b1d64cee8e.jpg"
+      }
+    },
+    {
+      "id_livemenu": "677c33e4ec7376f2eab8d343",
+      "produto": "Suco de Açaí",
+      "categoria": "Moktails/ Sucos",
+      "chave_foto": "bh/suco-de-acai-96521a353d28-20261106.webp",
+      "sha256": "96521a353d280ed967f01c73de083885aa9a0e3fa63dddd42e66483b63b8a16a",
+      "bytes": 119424,
+      "dimensoes": [
+        739,
+        739
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/7a1af910-4bc3-11f1-b7a5-17742548c52b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/b6316957cb30294bf909a1433df7a230f59723fdff9aaba53e02efcef2de081b",
+        "bytes": 55381,
+        "sha256": "b60df6ddda8028e589ae0390e2c02ff4dc05db2343ab1e59003819a8cda42aa9",
+        "dimensoes": [
+          739,
+          739
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/7a1af910-4bc3-11f1-b7a5-17742548c52b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6926f4f4918f647a75ad66f8",
+      "produto": "Chá Matte da Serra",
+      "categoria": "Chás Gelados / Infusões",
+      "chave_foto": "bh/cha-matte-da-serra-21c3f91c071b-20261106.webp",
+      "sha256": "21c3f91c071bddb072b5524b6f2a7d31d7c72b0c93c4786a43b1af265c5206cb",
+      "bytes": 162858,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/0fad1d00-caff-11f0-9117-e7c044f5d26a.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/0d2a16023d7631eece9e4351e0d01891a91262c10df083a84c862f8ebf836eff",
+        "bytes": 56702,
+        "sha256": "1f53bd3974d218bc31053641b5d7cae52dee235f004ce9b0488b06d4a0f6a807",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/0fad1d00-caff-11f0-9117-e7c044f5d26a.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6926f57c918f647a75ad7251",
+      "produto": "Chá Azedim",
+      "categoria": "Chás Gelados / Infusões",
+      "chave_foto": "bh/cha-azedim-2eb0a3ebbaba-20261106.webp",
+      "sha256": "2eb0a3ebbabac46b98189a975d37b49825c878c78c977bb19280efb94ac5983c",
+      "bytes": 177486,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/f7b36b00-cafe-11f0-9117-e7c044f5d26a.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/23dd0fbcd2c6fd15fccf6026008fd3fc784fa3d82ca6cb236c94d4597d1d4d7e",
+        "bytes": 62069,
+        "sha256": "6fe68f41c91b8535f29afe52a48923530b8cf63e638b46016e138ee8fa43618b",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/f7b36b00-cafe-11f0-9117-e7c044f5d26a.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6926f5b7918f647a75ad7826",
+      "produto": "Chá Hibisco Tropical",
+      "categoria": "Chás Gelados / Infusões",
+      "chave_foto": "bh/cha-hibisco-tropical-d862019e282a-20261106.webp",
+      "sha256": "d862019e282a09cdcb3808a00b1339cda01e585c0316973e28fbfbcc1ec699df",
+      "bytes": 190202,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/e043f7a0-cafe-11f0-8e04-d7ed57908e89.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/8eac9e63df2da53b30302dff94b8238bf7652d2ea5c3b7c85a9fbe88a953eb3a",
+        "bytes": 68888,
+        "sha256": "e8aff6ae995a61cf95c758c31c1f04fad9b829f2095fffdd2f056d9732e06dce",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/e043f7a0-cafe-11f0-8e04-d7ed57908e89.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6ae4e0e7464576b04b565c40",
+      "produto": "SPICY BREEZE.",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/spicy-breeze-e3bffcec3aa8-20261106.webp",
+      "sha256": "e3bffcec3aa859e45c7424a17168c214b4a77254a63b0138a75eb9bd4e603baf",
+      "bytes": 66006,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/e4448240-d942-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/e9966fb6653feacec473122b1391fb3e6616cb765ecac3b07444a45ecb7755e3",
+        "bytes": 26224,
+        "sha256": "a08d8dc8563aad3e165c399f9f9d9d1981daec2696508a6c585c831c6efad8d6",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/e4448240-d942-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "68e66dc275a10b7f7ef11de4",
+      "produto": "VERÃO VERMELHO.",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/verao-vermelho-015d0b05e3a9-20261106.webp",
+      "sha256": "015d0b05e3a98cfb0be18be91558f5424bae0160caf4a5afdfb47c5a2e6afc42",
+      "bytes": 82032,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/061212c0-d943-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/873b835ea112842d7b5c34a88907af2371045eb204762cf5a8ff8a579da3adf6",
+        "bytes": 34948,
+        "sha256": "000ce597f7c3779aebe9e3029637f8c1a6d9b8385bef9fbf1d0ad5983ffd14da",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/061212c0-d943-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6ae4e1c2464576b04b566ea1",
+      "produto": "ENTARDECER AMARELO.",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/entardecer-amarelo-cc8bebb8472e-20261106.webp",
+      "sha256": "cc8bebb8472e1a10a81c0bd30b0ae6fbbb3df6d8485cdc606e61ce7e1d323d71",
+      "bytes": 72096,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/89c11f40-d942-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/9437e79a9c4ba270b99a44e32fa76bb1c562f4d714fd1545f96d84948e200c29",
+        "bytes": 31298,
+        "sha256": "c2f858f8f46b9d0ee343ec5658c9c83c10adf306a4d88b9624ed65575ad1e6ed",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/89c11f40-d942-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "64184af2700f98005c1d8b4d",
+      "produto": "Negroni",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/negroni-519fd0b2f406-20261106.webp",
+      "sha256": "519fd0b2f406f553c4788fc069007e458bbffd986b5faf8c6cce1fe080251926",
+      "bytes": 90098,
+      "dimensoes": [
+        608,
+        608
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/c5507790-d942-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/77dc333606129eabc29034aa235a967638340ab1b68a109175f7f4f7f7fee1c4",
+        "bytes": 36686,
+        "sha256": "bf2a7c4b9055f3bb2a53ea16cf3bfd687069f45532801d7f5bf11bfce75646d4",
+        "dimensoes": [
+          608,
+          608
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/c5507790-d942-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d84974291ff90020010c89",
+      "produto": "Aperol Spritz",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/aperol-spritz-4d9755e6d03c-20261106.webp",
+      "sha256": "4d9755e6d03c56dd140a463915d098948402d73f21e0367e8be543055efd74c1",
+      "bytes": 197794,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/3eeab840-bbda-11f0-94be-9bdb183c6c0c.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/150b46d6b83f97915df698d65a4c0a7015cc2822598622d4636ebf21bd9c6e38",
+        "bytes": 60773,
+        "sha256": "4eb377906101bd662cb8ec12f0f555fcfaa5acfbe95cdd3e5eef2fc101bc68b1",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/3eeab840-bbda-11f0-94be-9bdb183c6c0c.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d84a6f291ff90020010cb0",
+      "produto": "Caipirinha",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/caipirinha-759b71468d4f-20261106.webp",
+      "sha256": "759b71468d4f4fa5e93280da56dcf1ad1276b60877af33ba49658f7c6e775431",
+      "bytes": 177174,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/64625aa0-6632-11ef-a44d-f10c103cb578.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/31de1f8afb8e75c66159caa27371e8ccac582f0933f7b5b222db70ac4168a28a",
+        "bytes": 61395,
+        "sha256": "e8c21ddbef687e916cd7dc57080c57d826708c215015c656a9e471a0d1f1a76e",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/64625aa0-6632-11ef-a44d-f10c103cb578.jpg"
+      }
+    },
+    {
+      "id_livemenu": "664e4a0b3e035f0cdfca08e7",
+      "produto": "Carajillo",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/carajillo-aa982ae23b0d-20261106.webp",
+      "sha256": "aa982ae23b0dbe5ce5120fa3c564038a70b6669568d298f1a71145f147b9b8b5",
+      "bytes": 261106,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/4b5cbfd0-1873-11ef-8710-6dd150a65353.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/88162ee32c2e4ab29658bf88c11bf44489daf8aad15a9b380461d65a75ea1aa2",
+        "bytes": 91572,
+        "sha256": "c41b51ee681312de28b0c5e87acd8f2abd6b66c0094758240a60050eb79c2e17",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/4b5cbfd0-1873-11ef-8710-6dd150a65353.jpg"
+      }
+    },
+    {
+      "id_livemenu": "64a19cdd3f17bc0055f9fdd4",
+      "produto": "Mimosa taça",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/mimosa-taca-e88f793a49ba-20261106.webp",
+      "sha256": "e88f793a49ba4a06c08652d7cf5cd48bc926e20ee22f9ce435fbf59687da6b1e",
+      "bytes": 41264,
+      "dimensoes": [
+        362,
+        362
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/88249730-19d2-11ee-be21-9db597470738.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/9511724bd66d5dcdbf1d72fba686889efad50fd154a2631f9db81627286ed242",
+        "bytes": 19710,
+        "sha256": "2f92d1a2cbc5f3050d00c012c35c6b4da9c891a1912924217448dcb2e7872f88",
+        "dimensoes": [
+          362,
+          362
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/88249730-19d2-11ee-be21-9db597470738.jpg"
+      }
+    },
+    {
+      "id_livemenu": "64a19d6e5bbf10005553e8cb",
+      "produto": "Mimosa Jarra",
+      "categoria": "Drinks clássicos",
+      "chave_foto": "bh/mimosa-jarra-c000926e44ec-20261106.webp",
+      "sha256": "c000926e44eca827d3e952235514bf8f68c02138326a1335262bdf183b3199b2",
+      "bytes": 28452,
+      "dimensoes": [
+        324,
+        324
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/af130570-19d2-11ee-aa35-4385473278e5.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/ce6f93b3fe521e4ed6206a3bc3be64cb90586c0271013cb928887bf17f48f0b1",
+        "bytes": 14231,
+        "sha256": "02fe8ded413599a9e82ab666d53530f62331cc578560f6c77bc7c4cb6b89c62b",
+        "dimensoes": [
+          324,
+          324
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/af130570-19d2-11ee-aa35-4385473278e5.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d95d20505d230020bae92a",
+      "produto": "Água S/ Gás",
+      "categoria": "Softs / Cervejas",
+      "chave_foto": "bh/agua-s-gas-88731f7cde51-20261106.webp",
+      "sha256": "88731f7cde517b5f1e420011d2bd4c39c8b86cfb8701285d09ed8028c728d0df",
+      "bytes": 115686,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/3dcc9140-8897-11ee-88cc-996eac39a5e7.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/660b62ccddc4e48bc81763d6144f6f1137ea998ebdce7ea585c282937bd357e9",
+        "bytes": 51436,
+        "sha256": "37a981e8bf6305c0692e33713dafcc35bb1f5285d61f125947f8125582fe1a9b",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/3dcc9140-8897-11ee-88cc-996eac39a5e7.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d95d099d387300203970bd",
+      "produto": "Água Com Gás",
+      "categoria": "Softs / Cervejas",
+      "chave_foto": "bh/agua-com-gas-88731f7cde51-20261106.webp",
+      "sha256": "88731f7cde517b5f1e420011d2bd4c39c8b86cfb8701285d09ed8028c728d0df",
+      "bytes": 115686,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/1d3f7000-8897-11ee-b507-891cad9ef09b.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/67004cb272b6fc19b17a6c6b4b2aa526fe293dd88c3f18e75df32b409d993db5",
+        "bytes": 51436,
+        "sha256": "37a981e8bf6305c0692e33713dafcc35bb1f5285d61f125947f8125582fe1a9b",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/1d3f7000-8897-11ee-b507-891cad9ef09b.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d95ca323a8cc002bcb1380",
+      "produto": "Coca Cola",
+      "categoria": "Softs / Cervejas",
+      "chave_foto": "bh/coca-cola-7e65ddf4e2f1-20261106.webp",
+      "sha256": "7e65ddf4e2f122dc577c246069b34a04877018f3dd824770467b122a9e9f3fd6",
+      "bytes": 58826,
+      "dimensoes": [
+        474,
+        474
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/d613e6d0-08fd-11ed-ac1c-fbe302ed6d41.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/1baea1ffaee5076298669a00eaf66e0cdece5630b8224374808ce734589ffdab",
+        "bytes": 30247,
+        "sha256": "930dbd79d1231cbb7ba59a567fc877c3b727be29d88e895239d64faa85ec8127",
+        "dimensoes": [
+          474,
+          474
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/d613e6d0-08fd-11ed-ac1c-fbe302ed6d41.jpg"
+      }
+    },
+    {
+      "id_livemenu": "62d95cd32f2a990011940a9e",
+      "produto": "Coca Cola Zero",
+      "categoria": "Softs / Cervejas",
+      "chave_foto": "bh/coca-cola-zero-28d0aa87e0f2-20261106.webp",
+      "sha256": "28d0aa87e0f260bf3bef3125ad6706990931433bcf46779af781bffee5d11719",
+      "bytes": 43496,
+      "dimensoes": [
+        474,
+        474
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/f2725280-08fd-11ed-8095-3da46735fc80.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/d9f4c2963f4c1e82083fed19556279663be8ed1ab92f0af9a25fa3ddcefee0d0",
+        "bytes": 21663,
+        "sha256": "90ef5dff8f20f46581bb0f7238928738bb2657cefc8b3dacfa0795130c7459c6",
+        "dimensoes": [
+          474,
+          474
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/f2725280-08fd-11ed-8095-3da46735fc80.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69f27cca55153376bd475008",
+      "produto": "Aresti Sauvignon Blanc",
+      "categoria": "Vinhos Brancos",
+      "chave_foto": "bh/aresti-sauvignon-blanc-b55b21a48002-20261106.webp",
+      "sha256": "b55b21a48002c73700eebfbc2b20339c44d157a50a7f912c66233003bb4bc85b",
+      "bytes": 16778,
+      "dimensoes": [
+        297,
+        528
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/23e30770-b8b3-11eb-8664-4bbec904b79e.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/9da2c7b6bc460f10e826f99028cc9736c3f9c4b76fa3c54168e31af32a252bbf",
+        "bytes": 9512,
+        "sha256": "4ddf217643a3f272a333f767ce6af1f1f550352fa9cdcb689ba13960863ec60a",
+        "dimensoes": [
+          297,
+          528
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/23e30770-b8b3-11eb-8664-4bbec904b79e.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a3ea8ca55ae1f96c976849e",
+      "produto": "Feudo Dei Venti",
+      "categoria": "Vinhos Brancos",
+      "chave_foto": "bh/feudo-dei-venti-569951a31f52-20261106.webp",
+      "sha256": "569951a31f5251deea136392adaa4e3c331591a9902f90fdf3899a1213ac058d",
+      "bytes": 4902,
+      "dimensoes": [
+        224,
+        398
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/432459f0-0bc6-11ee-873a-afbe2bd7cd15.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/2e2171436d5372215f24297847f9a1bdc36b955494bb3d20d0f6d0f549aae3ea",
+        "bytes": 3206,
+        "sha256": "d23854e06cbc100bccc03fae64dc0ee1ca757a9226acf890b25e37a6b5b17e0a",
+        "dimensoes": [
+          224,
+          398
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/432459f0-0bc6-11ee-873a-afbe2bd7cd15.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a3ea81f55ae1f96c976609c",
+      "produto": ".Com Rosé",
+      "categoria": "Vinhos Rosés",
+      "chave_foto": "bh/com-rose-e61bd4a6d753-20261106.webp",
+      "sha256": "e61bd4a6d7537dc0aa77f2d698c984b1de2c10795367cd8b24e85b6457c61c38",
+      "bytes": 22066,
+      "dimensoes": [
+        458,
+        812
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/24db9f80-0b7b-11ee-bd93-c9e9b2f778ee.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/66ab22f426daaf73b4ff71723161af93e1a76eea6a88681e29d1faedb9202932",
+        "bytes": 14170,
+        "sha256": "3597c8692d78bdd40bc07c736a193292ba0021d973023cad7764e9bd720a40bd",
+        "dimensoes": [
+          458,
+          812
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/24db9f80-0b7b-11ee-bd93-c9e9b2f778ee.jpg"
+      }
+    },
+    {
+      "id_livemenu": "69f27af155153376bd46fe23",
+      "produto": "Gravedad Carménère",
+      "categoria": "Vinhos Tintos",
+      "chave_foto": "bh/gravedad-carmenere-a69815444580-20261106.webp",
+      "sha256": "a6981544458050cf2c9302e32128b6e03c0d03c8634e30b63172b624374e2940",
+      "bytes": 21664,
+      "dimensoes": [
+        450,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/ca5a5810-677f-11ee-8123-0fcc262027e0.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/c04f567341f88f3a03f50a0eb2644d9b37b40abef6a95310796f64792218e62a",
+        "bytes": 14821,
+        "sha256": "73629d179706942ee8c0ba94b16746777e0f4a4b836e85605694b1c5f9324ade",
+        "dimensoes": [
+          450,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/ca5a5810-677f-11ee-8123-0fcc262027e0.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a3ea7489832bd639f0a1be3",
+      "produto": "VIGIA SUPERIOR CABERNET SAUVIGNON",
+      "categoria": "Vinhos Tintos",
+      "chave_foto": "bh/vigia-superior-cabernet-sauvignon-5b5311042a6b-20261106.webp",
+      "sha256": "5b5311042a6ba4fec3de5fff0ef64196806b1c361703c82649fbb0159d5ce039",
+      "bytes": 72468,
+      "dimensoes": [
+        720,
+        1280
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/0a318930-9f1a-11f0-9456-1b1d9e6967d1.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/f6bdcd8f8a03a43b6cb8ea331f3eef14548318d8687f6cb95973079cbdcf47c1",
+        "bytes": 40583,
+        "sha256": "e38f553b5deaceedd0fd2f9aa8dc979a864ac9747692ba5cf78929afbe2fd754",
+        "dimensoes": [
+          720,
+          1280
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/0a318930-9f1a-11f0-9456-1b1d9e6967d1.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a3ea7a09832bd639f0a25e4",
+      "produto": "Vigia Gran Reserva Pinot Noir",
+      "categoria": "Vinhos Tintos",
+      "chave_foto": "bh/vigia-gran-reserva-pinot-noir-a4aa2f79ab67-20261106.webp",
+      "sha256": "a4aa2f79ab679627d05b2e7cb6bb289ae5b71317c1456df9e1f47a5a7f647147",
+      "bytes": 50254,
+      "dimensoes": [
+        720,
+        1280
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/38b77ed0-803f-11f0-a733-8ff00f135d14.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/adf1e5fed7d166373c3ea72cab8f4de4d676f916916b97e22023cb28dfecbb39",
+        "bytes": 30441,
+        "sha256": "f86dfce8d63b9f1e5c1bf0de0e38c329c4810de87a69522828f114a761b19d19",
+        "dimensoes": [
+          720,
+          1280
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/38b77ed0-803f-11f0-a733-8ff00f135d14.jpg"
+      }
+    },
+    {
+      "id_livemenu": "6a3ea92955ae1f96c9769856",
+      "produto": "Vinho Verde Fonte Sagrada",
+      "categoria": "Vinho Verde",
+      "chave_foto": "bh/vinho-verde-fonte-sagrada-15e7da6c949e-20261106.webp",
+      "sha256": "15e7da6c949eec75716dd92d710d1898be3f2f7c072100ab1e3b82f4078b7c00",
+      "bytes": 14056,
+      "dimensoes": [
+        292,
+        519
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/86043300-822f-11ee-b0f2-6fcf89ef853a.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/dbeeed1e3f46f494991c1c1d1d033509c504cdf14c8b419ffd29f35fc3a67bfc",
+        "bytes": 9708,
+        "sha256": "90f8414327da092d37ee46f5d4782e05f806dbe9354da57b9c9b943bd64b01f5",
+        "dimensoes": [
+          292,
+          519
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/86043300-822f-11ee-b0f2-6fcf89ef853a.jpg"
+      }
+    },
+    {
+      "id_livemenu": "671fb13709098bab590557d3",
+      "produto": "Espumante Occasione brut",
+      "categoria": "Espumantes",
+      "chave_foto": "bh/espumante-occasione-brut-cbc7fbfeb703-20261106.webp",
+      "sha256": "cbc7fbfeb703292e4cb37c6f0dabf66b98a55f5ff994f8503dddd415022d23d4",
+      "bytes": 69722,
+      "dimensoes": [
+        720,
+        1280
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/e5d94d50-937e-11ee-b643-158095777528.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/441b7ac2191808f98ed38b4d5b8307d94a6f10ecb6d73bbf7fe6a348eb45a446",
+        "bytes": 39076,
+        "sha256": "f57adb5a2467dd864d60b56cba88e620be19bd67bede2c46d8000c843bbf6457",
+        "dimensoes": [
+          720,
+          1280
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/e5d94d50-937e-11ee-b643-158095777528.jpg"
+      }
+    },
+    {
+      "id_livemenu": "671fb258d0aad263c6581849",
+      "produto": "Espumante Occasione Brut rosé",
+      "categoria": "Espumantes",
+      "chave_foto": "bh/espumante-occasione-brut-rose-fef31638f27f-20261106.webp",
+      "sha256": "fef31638f27fcf8ed6e14091a7fd8d2e2d7c24072ce45a7b33e4a2e773326877",
+      "bytes": 70212,
+      "dimensoes": [
+        720,
+        1280
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/75418080-f8ff-11ee-9b68-179017335969.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/20993f33b499a56961fa22133c689d80b9984064833a5b878132789a3a367778",
+        "bytes": 38239,
+        "sha256": "b21640af5eaffa3184fb8a2c99085406bd5b9dd3384581e5432e6e5ec591ca83",
+        "dimensoes": [
+          720,
+          1280
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/75418080-f8ff-11ee-9b68-179017335969.jpg"
+      }
+    },
+    {
+      "id_livemenu": "64a06422cedf0b0055ead52d",
+      "produto": "Xicara de cerâmica artesanal 110 ml",
+      "categoria": "Empório",
+      "chave_foto": "bh/xicara-de-ceramica-artesanal-110-ml-fd95e68bea50-20261106.webp",
+      "sha256": "fd95e68bea50aad402aa46121dbf5b3bc6736ea87f56a5afcfd42975d92c85f1",
+      "bytes": 230930,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/e27023b0-660e-11ef-945a-9faaba19bce9.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/8383d98d6c1455d02b96c5a05227532c507d33288e92a70b020ddc3be5560dad",
+        "bytes": 56430,
+        "sha256": "95942406cccee30d7375b1b056a4bc463ed55985e1ad2e5687ea192d7d4d0f84",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/e27023b0-660e-11ef-945a-9faaba19bce9.jpg"
+      }
+    },
+    {
+      "id_livemenu": "64a067da5bbf10005553ca69",
+      "produto": "Xicara de cerâmica artesanal 200 ml",
+      "categoria": "Empório",
+      "chave_foto": "bh/xicara-de-ceramica-artesanal-200-ml-eda21e938d02-20261106.webp",
+      "sha256": "eda21e938d02808131fadd488ef91cf291c3ea472e37d30feaa30c64541e45b5",
+      "bytes": 100072,
+      "dimensoes": [
+        720,
+        720
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/f7560a00-19da-11ee-be21-9db597470738.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/a82a3f4ee35892573c7045289eedaaa7d32066e9e5bc9162ef50bae703499842",
+        "bytes": 45204,
+        "sha256": "54a15a8e55e03012e937067a791a3221310cf0074d92e6c97926475450263200",
+        "dimensoes": [
+          720,
+          720
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/f7560a00-19da-11ee-be21-9db597470738.jpg"
+      }
+    },
+    {
+      "id_livemenu": "64a18e5ab2ea42005533a529",
+      "produto": "Café Belô grão 250 grs",
+      "categoria": "Empório",
+      "chave_foto": "bh/cafe-belo-grao-250-grs-ec8ab1a0a7e3-20261106.webp",
+      "sha256": "ec8ab1a0a7e3c8dd775122f01e023d00cbd4fafda2995a2770e90afd5ffb51f2",
+      "bytes": 234430,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/51d4fef0-caff-11f0-8e04-d7ed57908e89.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/0c66db9afa2f85eb2b1a825fe7c2496063b0b59e151f09541e147bb165fb802d",
+        "bytes": 102587,
+        "sha256": "a4384bb5786a56f53d09e33a22db9544348c9d90529da75dec8c165bc1bb662e",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/51d4fef0-caff-11f0-8e04-d7ed57908e89.jpg"
+      }
+    },
+    {
+      "id_livemenu": "64a18eb23f17bc0055f9fb3b",
+      "produto": "Café Belô moído 250 grs",
+      "categoria": "Empório",
+      "chave_foto": "bh/cafe-belo-moido-250-grs-ec8ab1a0a7e3-20261106.webp",
+      "sha256": "ec8ab1a0a7e3c8dd775122f01e023d00cbd4fafda2995a2770e90afd5ffb51f2",
+      "bytes": 234430,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/Product/5ddb26c0-caff-11f0-8e04-d7ed57908e89.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/b45be151dbc225b02bc53eab2bbbdc4c52d55c31a018bb0d4fb020890244afd6",
+        "bytes": 102587,
+        "sha256": "a4384bb5786a56f53d09e33a22db9544348c9d90529da75dec8c165bc1bb662e",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/Product/5ddb26c0-caff-11f0-8e04-d7ed57908e89.jpg"
+      }
+    }
+  ]
+}
