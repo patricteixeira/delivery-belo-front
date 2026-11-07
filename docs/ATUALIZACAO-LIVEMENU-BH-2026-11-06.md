@@ -1,15 +1,15 @@
 # Fotos e catálogo de BH — 06/11/2026
 
-A atualização usa a API pública do LiveMenu consultada em 06/11/2026. As 32
-exclusões solicitadas anteriormente continuam aplicadas por identificador, inclusive
-às receitas que receberam novos nomes. SP conserva seus dados e imagens.
+A atualização usa a API pública do LiveMenu consultada em 06/11/2026, com os
+ajustes solicitados em 07/11. A Tostada Probiótica e a Salada Belô Fresh entram no
+cardápio de BH. A salada é a única reinserção entre as 32 exclusões anteriores.
 
-- 127 produtos no catálogo versionado, dos quais 116 têm foto na origem.
-- 115 arquivos WebP novos em `public/cardapio/bh`; as duas posições de Chaufa Veggie
+- 123 produtos no catálogo versionado, dos quais 113 têm foto na origem.
+- 112 arquivos WebP novos em `public/cardapio/bh`. As duas posições de Chaufa Veggie
   compartilham a mesma imagem. As URLs são versionadas pelo conteúdo e pela data.
 - Todos os arquivos foram baixados do CDN da fonte e decodificados integralmente.
   As dimensões publicadas foram mantidas; não houve recorte, ampliação ou geração.
-- Os 11 produtos sem foto na origem continuam sem foto.
+- A fonte tem 10 produtos sem foto entre os itens do catálogo.
 - A fonte bruta tem 151 produtos e 139 fotos. Os downloads originais de todos os
   produtos e de sete imagens de seção foram guardados na pasta privada da operação.
 - Nomes, descrições, preços, volumes, fichas e grupos de montagem vêm do backend.
@@ -17,8 +17,8 @@ exclusões solicitadas anteriormente continuam aplicadas por identificador, incl
 
 O recibo [atualizacao-20261106.json](evidencias-livemenu/atualizacao-20261106.json)
 registra cada foto, URL, dimensões e hashes do original e do WebP. O verificador de
-fotos confronta todos os 116 vínculos. A matriz de recomendações foi regenerada:
-127 contextos e 8.128 combinações, sem falhas.
+fotos confronta todos os 113 vínculos. A matriz de recomendações cobre 123
+contextos e 7.626 combinações sem falhas.
 
 A auditoria de dependências já estava bloqueada por `minimatch` na cadeia de
 desenvolvimento do lint. Foi aplicado um override restrito à dependência de

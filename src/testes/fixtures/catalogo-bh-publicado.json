@@ -1,6 +1,6 @@
 {
   "origem": "cardapio/dados/cardapio_belo_cafe.json",
-  "sha256": "a9c4a0dd3618f13d7dd247329333524d277ab2594f914bb6897cbf87e4df2288",
+  "sha256": "c879a6e5c20478a386c2e3ec8fe2e9bba2695bbeb1ac2c8ae165c2d340f0e45c",
   "cardapio": {
     "unidade": {
       "slug": "bh",
@@ -453,7 +453,7 @@
         "produtos": [
           {
             "id": 29,
-            "nome": "TOSTADA PROBIOTICA",
+            "nome": "Tostada Probiótica",
             "descricao": "Laminas de Avocado, Cottage temperado, azeite de pimenta, Ovo Pochê, e gergelim. Acompanha mix de folhas com molho citrico.",
             "preco": "47.00",
             "chave_foto": "bh/tostada-probiotica-753fd5be78d7-20261106.webp",
@@ -810,11 +810,25 @@
         "produtos": [
           {
             "id": 53,
+            "nome": "Salada Belô Fresh",
+            "descricao": "Camarão grelhado, Mix de folhas temperado com molho cítrico, Pera laminada, semente de Romã fresca, Semente de Abobora, Torrada, Laminas de Avocado, finalizado farofinha de Grana Padano e Castanhas.",
+            "preco": "67.00",
+            "chave_foto": "bh/salada-belo-fresh-eb185a937c64-20261106.webp",
+            "ordem": 1,
+            "preco_minimo": "67.00",
+            "venda_avulsa": true,
+            "informacoes": {
+              "secao": "Pratos",
+              "id_livemenu": "65ccb152b4cea6006abda740"
+            }
+          },
+          {
+            "id": 54,
             "nome": "Salada Caesar",
             "descricao": "Folhas, Frango Grelhado, croutons, Bacon, Crocante, Queijo Canastra e Molho da Casa.",
             "preco": "52.00",
             "chave_foto": "bh/salada-caesar-4969cc1d7e29-20261106.webp",
-            "ordem": 1,
+            "ordem": 2,
             "preco_minimo": "52.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -823,12 +837,12 @@
             }
           },
           {
-            "id": 54,
+            "id": 55,
             "nome": "Bowl 1",
             "descricao": "Arroz negro cremoso com legumes e cogumelos, creme de burrata, folhas diversas, pimenta dedo de moça e gergelim torrado.",
             "preco": "0.00",
             "chave_foto": "bh/bowl-1-22b5ce45ad73-20261106.webp",
-            "ordem": 2,
+            "ordem": 3,
             "preco_minimo": "54.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -837,12 +851,12 @@
             }
           },
           {
-            "id": 55,
+            "id": 56,
             "nome": "Bowl 2",
             "descricao": "Salada de Quinoas coloridas, tomatinho confit, guacamole, mix de folhas com molho de ervas e castanhas.",
             "preco": "0.00",
             "chave_foto": "bh/bowl-2-80f8143706b4-20261106.webp",
-            "ordem": 3,
+            "ordem": 4,
             "preco_minimo": "54.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -851,12 +865,12 @@
             }
           },
           {
-            "id": 56,
+            "id": 57,
             "nome": "Bowl Japonês",
             "descricao": "Salmão com cream cheese, arroz japonês, sunomono, manga, cebola roxa marinada, cenoura e abacate.",
             "preco": "69.00",
             "chave_foto": "bh/bowl-japones-89e0acffde59-20261106.webp",
-            "ordem": 4,
+            "ordem": 5,
             "preco_minimo": "69.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -865,12 +879,12 @@
             }
           },
           {
-            "id": 57,
+            "id": 58,
             "nome": "Chaufa Veggie",
             "descricao": "Bowl com arroz frito e cogumelos, Legumes Salteados, ovo estalado.(Para opção vegana, consulte nosso garçom)",
             "preco": "54.00",
             "chave_foto": "bh/chaufa-veggie-32bfb09aea0a-20261106.webp",
-            "ordem": 5,
+            "ordem": 6,
             "preco_minimo": "54.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -887,7 +901,7 @@
         "ordem": 11,
         "produtos": [
           {
-            "id": 58,
+            "id": 59,
             "nome": "Filé Belô",
             "descricao": "Escalope de filé grelhados, purê de raízes, molho de tomate fresco, fonduta de queijo canastra finalizado com crisp de batata roxa.",
             "preco": "95.00",
@@ -901,7 +915,7 @@
             }
           },
           {
-            "id": 59,
+            "id": 60,
             "nome": "Filé ou Ancho Macarrão Cacio e Pepe",
             "descricao": "Massa do dia ao molho cacio e pepe e medalhão de filé ou ancho com farofa de amêndoas.",
             "preco": "87.00",
@@ -915,7 +929,7 @@
             }
           },
           {
-            "id": 60,
+            "id": 61,
             "nome": "Risoto De Limão (Escolha sua Proteína)",
             "descricao": "Salmão grelhado, Camarão grelhado, Medalhão de filé ou Ancho grelhado.",
             "preco": "99.00",
@@ -929,7 +943,7 @@
             }
           },
           {
-            "id": 61,
+            "id": 62,
             "nome": "Belo Fit",
             "descricao": "Salmão Grelhado, purê de batata roxa e salada com legumes.",
             "preco": "74.00",
@@ -943,7 +957,7 @@
             }
           },
           {
-            "id": 62,
+            "id": 63,
             "nome": "Chaufa Veggie",
             "descricao": "Bowl com arroz frito e cogumelos, Legumes Salteados, ovo estalado.(Para opção vegana, consulte nosso garçom)",
             "preco": "54.00",
@@ -965,7 +979,7 @@
         "ordem": 12,
         "produtos": [
           {
-            "id": 63,
+            "id": 64,
             "nome": "Bolo da Ju",
             "descricao": "Bolo gelado de coco, servido com redução de 3 leites e Sorbet de Abacaxi.",
             "preco": "34.00",
@@ -979,9 +993,9 @@
             }
           },
           {
-            "id": 64,
+            "id": 65,
             "nome": "Brownie",
-            "descricao": "Delicioso Brownie com sorvete de creme",
+            "descricao": "Brownie",
             "preco": "34.00",
             "chave_foto": "bh/brownie-eb2fda348730-20261106.webp",
             "ordem": 2,
@@ -993,9 +1007,9 @@
             }
           },
           {
-            "id": 65,
+            "id": 66,
             "nome": "Brigadeiros da casa",
-            "descricao": "Sabores na vitrine",
+            "descricao": "",
             "preco": "9.00",
             "chave_foto": "bh/brigadeiros-da-casa-7dbeda9b712d-20261106.webp",
             "ordem": 3,
@@ -1007,7 +1021,7 @@
             }
           },
           {
-            "id": 66,
+            "id": 67,
             "nome": "Croissant de Morango com Nutella",
             "descricao": "Croissante recheado com morango e nutella",
             "preco": "42.00",
@@ -1021,7 +1035,7 @@
             }
           },
           {
-            "id": 67,
+            "id": 68,
             "nome": "Croissant Doce de Leite ou Goiabada",
             "descricao": "Croissante recheado com doce de leite ou goiabada e queijo canastra",
             "preco": "39.00",
@@ -1035,26 +1049,12 @@
             }
           },
           {
-            "id": 68,
-            "nome": "Tortas e Doces Belô",
-            "descricao": "Consulte opções na vitrini.",
-            "preco": "29.00",
-            "chave_foto": "bh/tortas-e-doces-belo-d895d29cf97f-20261106.webp",
-            "ordem": 6,
-            "preco_minimo": "29.00",
-            "venda_avulsa": true,
-            "informacoes": {
-              "secao": "Para adoçar",
-              "id_livemenu": "62d869989d38730020392db8"
-            }
-          },
-          {
             "id": 69,
             "nome": "Docim com Queijo",
             "descricao": "Doce de Leite ou goiabada cremosa com queijo canastra.",
             "preco": "12.00",
             "chave_foto": "bh/docim-com-queijo-cdf9c877dae6-20261106.webp",
-            "ordem": 7,
+            "ordem": 6,
             "preco_minimo": "12.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -1068,7 +1068,7 @@
             "descricao": "Recheado com queijo e doce de leite ou Goiabada.",
             "preco": "26.00",
             "chave_foto": "",
-            "ordem": 8,
+            "ordem": 7,
             "preco_minimo": "26.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -1129,26 +1129,11 @@
           },
           {
             "id": 74,
-            "nome": "Matcha Latte",
-            "descricao": "Matcha com leite cremoso",
-            "preco": "22.00",
-            "chave_foto": "bh/matcha-latte-3d00d361f710-20261106.webp",
-            "ordem": 4,
-            "preco_minimo": "22.00",
-            "venda_avulsa": true,
-            "informacoes": {
-              "secao": "Bebidas",
-              "id_livemenu": "69c19c2d77ea32d0ffd78032",
-              "volume": "240ml"
-            }
-          },
-          {
-            "id": 75,
             "nome": "Cappuccino Cremoso",
             "descricao": "Mistura de cappuccino batido com leite.",
             "preco": "15.00",
             "chave_foto": "bh/cappuccino-cremoso-875e0c29d191-20261106.webp",
-            "ordem": 5,
+            "ordem": 4,
             "preco_minimo": "15.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -1158,12 +1143,12 @@
             }
           },
           {
-            "id": 76,
+            "id": 75,
             "nome": "Macchiato",
             "descricao": "Espresso, espuma de leite.",
             "preco": "14.00",
             "chave_foto": "bh/macchiato-29e28879bbd2-20261106.webp",
-            "ordem": 6,
+            "ordem": 5,
             "preco_minimo": "14.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -1173,12 +1158,12 @@
             }
           },
           {
-            "id": 77,
+            "id": 76,
             "nome": "Chocolate Quente",
             "descricao": "",
             "preco": "22.00",
             "chave_foto": "bh/chocolate-quente-fa88f3016295-20261106.webp",
-            "ordem": 7,
+            "ordem": 6,
             "preco_minimo": "22.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -1188,12 +1173,12 @@
             }
           },
           {
-            "id": 78,
+            "id": 77,
             "nome": "Opção com Leite Vegetal",
             "descricao": "Leite de aveia.",
             "preco": "6.00",
             "chave_foto": "",
-            "ordem": 8,
+            "ordem": 7,
             "preco_minimo": "6.00",
             "venda_avulsa": true,
             "informacoes": {
@@ -1205,60 +1190,11 @@
       },
       {
         "id": 14,
-        "nome": "Gelados",
+        "nome": "Moktails/ Sucos",
         "ordem": 14,
         "produtos": [
           {
-            "id": 79,
-            "nome": "Iced Matcha",
-            "descricao": "Matcha, leite vegetal, e geleia da casa.",
-            "preco": "23.00",
-            "chave_foto": "bh/iced-matcha-df417bca5ec1-20261106.webp",
-            "ordem": 1,
-            "preco_minimo": "23.00",
-            "venda_avulsa": true,
-            "informacoes": {
-              "secao": "Bebidas",
-              "id_livemenu": "69c19cdf77ea32d0ffd799a4"
-            }
-          },
-          {
-            "id": 80,
-            "nome": "Cappuccino Gelado com Creme",
-            "descricao": "Nosso delicioso cappuccino, batido com leite e gelo.",
-            "preco": "25.00",
-            "chave_foto": "bh/cappuccino-gelado-com-creme-c999c128da90-20261106.webp",
-            "ordem": 2,
-            "preco_minimo": "25.00",
-            "venda_avulsa": true,
-            "informacoes": {
-              "secao": "Bebidas",
-              "id_livemenu": "62d84535e9e2930011d67371"
-            }
-          },
-          {
-            "id": 81,
-            "nome": "Chocolate Gelado",
-            "descricao": "Leite gelado e Chocolate.",
-            "preco": "23.00",
-            "chave_foto": "",
-            "ordem": 3,
-            "preco_minimo": "23.00",
-            "venda_avulsa": true,
-            "informacoes": {
-              "secao": "Bebidas",
-              "id_livemenu": "69f276fa55153376bd4651c6"
-            }
-          }
-        ]
-      },
-      {
-        "id": 15,
-        "nome": "Moktails/ Sucos",
-        "ordem": 15,
-        "produtos": [
-          {
-            "id": 82,
+            "id": 78,
             "nome": "Belozin",
             "descricao": "Abacaxi, Caramelo Salgado e Três Limões.",
             "preco": "23.00",
@@ -1272,7 +1208,7 @@
             }
           },
           {
-            "id": 83,
+            "id": 79,
             "nome": "GREEN AURA",
             "descricao": "Maça verde, agua de coco, limão e gengibre.",
             "preco": "23.00",
@@ -1286,7 +1222,7 @@
             }
           },
           {
-            "id": 84,
+            "id": 80,
             "nome": "Lemonades (perâ, jabuticaba e kiwi)",
             "descricao": "",
             "preco": "19.00",
@@ -1300,7 +1236,7 @@
             }
           },
           {
-            "id": 85,
+            "id": 81,
             "nome": "Soda Italiana",
             "descricao": "Tangerina, Limão Siciliano, Morango, Maçã Verde, Maracujá, Gengibre ou Amora",
             "preco": "18.00",
@@ -1314,7 +1250,7 @@
             }
           },
           {
-            "id": 86,
+            "id": 82,
             "nome": "Suco Verde",
             "descricao": "Laranja, abacaxi, couve, hortelã, gengibre.",
             "preco": "17.00",
@@ -1328,7 +1264,7 @@
             }
           },
           {
-            "id": 87,
+            "id": 83,
             "nome": "Suco de Laranja, manga, maracujá",
             "descricao": "Suco de Laranja, manga, maracujá",
             "preco": "17.00",
@@ -1342,7 +1278,7 @@
             }
           },
           {
-            "id": 88,
+            "id": 84,
             "nome": "Suco laranja com frutas vermelhas",
             "descricao": "Laranja com frutas vermelhas.",
             "preco": "17.00",
@@ -1356,7 +1292,7 @@
             }
           },
           {
-            "id": 89,
+            "id": 85,
             "nome": "Suco de laranja",
             "descricao": "Suco de laranja integral.",
             "preco": "16.00",
@@ -1370,7 +1306,7 @@
             }
           },
           {
-            "id": 90,
+            "id": 86,
             "nome": "Limonada Suíça",
             "descricao": "Opção com leite condensado",
             "preco": "16.00",
@@ -1384,7 +1320,7 @@
             }
           },
           {
-            "id": 91,
+            "id": 87,
             "nome": "Suco de Açaí",
             "descricao": "Açaí com Laranja",
             "preco": "28.00",
@@ -1400,12 +1336,12 @@
         ]
       },
       {
-        "id": 16,
+        "id": 15,
         "nome": "Chás Gelados / Infusões",
-        "ordem": 16,
+        "ordem": 15,
         "produtos": [
           {
-            "id": 92,
+            "id": 88,
             "nome": "Chá Matte da Serra",
             "descricao": "Chá Mate tostado, gengibre, abacaxi e hortelã",
             "preco": "23.00",
@@ -1419,7 +1355,7 @@
             }
           },
           {
-            "id": 93,
+            "id": 89,
             "nome": "Chá Azedim",
             "descricao": "Banchá, Yuzu, Mel, Limão Siciliano e gengibre.",
             "preco": "23.00",
@@ -1433,7 +1369,7 @@
             }
           },
           {
-            "id": 94,
+            "id": 90,
             "nome": "Chá Hibisco Tropical",
             "descricao": "Hibisco, maracujá e pêra.",
             "preco": "23.00",
@@ -1449,12 +1385,12 @@
         ]
       },
       {
-        "id": 17,
+        "id": 16,
         "nome": "Drinks clássicos",
-        "ordem": 17,
+        "ordem": 16,
         "produtos": [
           {
-            "id": 95,
+            "id": 91,
             "nome": "SPICY BREEZE.",
             "descricao": "Vodka, gengibre, limão, hortelã e mel.",
             "preco": "39.00",
@@ -1468,7 +1404,7 @@
             }
           },
           {
-            "id": 96,
+            "id": 92,
             "nome": "VERÃO VERMELHO.",
             "descricao": "Aperol, concentrado de frutas vermelhas, franboesa e abacaxi.",
             "preco": "42.00",
@@ -1482,7 +1418,7 @@
             }
           },
           {
-            "id": 97,
+            "id": 93,
             "nome": "ENTARDECER AMARELO.",
             "descricao": "Vodka, manga, maracujá, laranja e pimenta.",
             "preco": "41.00",
@@ -1496,7 +1432,7 @@
             }
           },
           {
-            "id": 98,
+            "id": 94,
             "nome": "EXPRESSO ROYAL BELO.",
             "descricao": "Vodka, curaçau, caramelo salgado e café espresso.",
             "preco": "39.00",
@@ -1510,7 +1446,7 @@
             }
           },
           {
-            "id": 99,
+            "id": 95,
             "nome": "Spritz da Ju",
             "descricao": "Vodka, flor de sabugueiro, lichia, espumante e limão",
             "preco": "37.00",
@@ -1524,7 +1460,7 @@
             }
           },
           {
-            "id": 100,
+            "id": 96,
             "nome": "NEGRONI COM NOTAS DE CAFÉ.",
             "descricao": "Gin, campari, vermute rosso e licor de café.",
             "preco": "38.00",
@@ -1538,7 +1474,7 @@
             }
           },
           {
-            "id": 101,
+            "id": 97,
             "nome": "Negroni",
             "descricao": "Gin, vermute rosso e Campari.",
             "preco": "38.00",
@@ -1552,7 +1488,7 @@
             }
           },
           {
-            "id": 102,
+            "id": 98,
             "nome": "Aperol Spritz",
             "descricao": "Aperol, espumante e água com gás",
             "preco": "39.00",
@@ -1566,7 +1502,7 @@
             }
           },
           {
-            "id": 103,
+            "id": 99,
             "nome": "Caipirinha",
             "descricao": "Cachaça, açucar e limão",
             "preco": "32.00",
@@ -1580,7 +1516,7 @@
             }
           },
           {
-            "id": 104,
+            "id": 100,
             "nome": "Carajillo",
             "descricao": "Espresso com licor 43",
             "preco": "35.00",
@@ -1594,7 +1530,7 @@
             }
           },
           {
-            "id": 105,
+            "id": 101,
             "nome": "Mimosa taça",
             "descricao": "Espumante com suco de laranja.",
             "preco": "29.00",
@@ -1608,7 +1544,7 @@
             }
           },
           {
-            "id": 106,
+            "id": 102,
             "nome": "Mimosa Jarra",
             "descricao": "Espumante com suco de laranja.",
             "preco": "129.00",
@@ -1622,7 +1558,7 @@
             }
           },
           {
-            "id": 107,
+            "id": 103,
             "nome": "Clericot Jarra",
             "descricao": "Vinho branco, espumante e frutas.",
             "preco": "129.00",
@@ -1638,12 +1574,12 @@
         ]
       },
       {
-        "id": 18,
+        "id": 17,
         "nome": "Softs / Cervejas",
-        "ordem": 18,
+        "ordem": 17,
         "produtos": [
           {
-            "id": 108,
+            "id": 104,
             "nome": "Água S/ Gás",
             "descricao": "",
             "preco": "9.00",
@@ -1657,7 +1593,7 @@
             }
           },
           {
-            "id": 109,
+            "id": 105,
             "nome": "Água Com Gás",
             "descricao": "",
             "preco": "9.00",
@@ -1671,7 +1607,7 @@
             }
           },
           {
-            "id": 110,
+            "id": 106,
             "nome": "Coca Cola",
             "descricao": "",
             "preco": "10.00",
@@ -1685,7 +1621,7 @@
             }
           },
           {
-            "id": 111,
+            "id": 107,
             "nome": "Coca Cola Zero",
             "descricao": "",
             "preco": "10.00",
@@ -1701,12 +1637,12 @@
         ]
       },
       {
-        "id": 19,
+        "id": 18,
         "nome": "Vinhos Brancos",
-        "ordem": 19,
+        "ordem": 18,
         "produtos": [
           {
-            "id": 112,
+            "id": 108,
             "nome": "Aresti Sauvignon Blanc",
             "descricao": "",
             "preco": "129.00",
@@ -1728,7 +1664,7 @@
             }
           },
           {
-            "id": 113,
+            "id": 109,
             "nome": "Vigia Superior Chardonnay",
             "descricao": "",
             "preco": "129.00",
@@ -1750,7 +1686,7 @@
             }
           },
           {
-            "id": 114,
+            "id": 110,
             "nome": "Feudo Dei Venti",
             "descricao": "Vinho leve e fresco, com boa acidez",
             "preco": "149.00",
@@ -1774,12 +1710,12 @@
         ]
       },
       {
-        "id": 20,
+        "id": 19,
         "nome": "Vinhos Rosés",
-        "ordem": 20,
+        "ordem": 19,
         "produtos": [
           {
-            "id": 115,
+            "id": 111,
             "nome": ".Com Rosé",
             "descricao": "Apresenta um sabor frutado, sem ser excessivo, sendo seco, elegante, fresco e revigorante. É um rosé com um sentido profundamente gastronômico, que anima e realça o sabor dos pratos de verão.",
             "preco": "139.00",
@@ -1802,12 +1738,12 @@
         ]
       },
       {
-        "id": 21,
+        "id": 20,
         "nome": "Vinhos Tintos",
-        "ordem": 21,
+        "ordem": 20,
         "produtos": [
           {
-            "id": 116,
+            "id": 112,
             "nome": "Gravedad Carménère",
             "descricao": "As uvas são provenientes de nossos vinhedos localizados em Villa Alegre, 285 km ao sul de Santiago, no Vale do Maule. Este local tem um clima do tipo mediterrâneo, onde as chuvas de inverno são normais e os verões são secos, com variações acentuadas de temperatura entre o dia e a noite. Isso permite que as uvas obtenham o desenvolvimento de tanino maduro, além de excelentes aromas e concentração de cor. Os solos são uma combinação de solo arenoso e cinzas vulcânicas. O terreno é plano e recebem excelente exposição solar.",
             "preco": "139.00",
@@ -1829,7 +1765,7 @@
             }
           },
           {
-            "id": 117,
+            "id": 113,
             "nome": "VIGIA SUPERIOR CABERNET SAUVIGNON",
             "descricao": "De cor vermelhas intensa com tons violetas, aromas de tabaco e café, na boca framboesa e barris do sul do Chile, com o final típico de Cabernet Sauvignon de ameixa macia. É um vinho com um sabor marcante, taninos médios, com acidez baixa e um final equilibrado. O Vigia Superior Cabernet Sauvignon apresenta uma expressão rica e intensa, com aromas de frutas negras, como cassis, cerejas e ameixas, além de notas herbáceas, como pimentas e uma leve pitada de especiarias.",
             "preco": "139.00",
@@ -1851,7 +1787,7 @@
             }
           },
           {
-            "id": 118,
+            "id": 114,
             "nome": "Vigia Gran Reserva Pinot Noir",
             "descricao": "O Vigia Gran Reserva Pinot Noir tem um corpo leve a médio, com taninos macios e uma acidez refrescante, proporcionando uma boa estrutura e um final longo e elegante. O vinho é um aperitivo perfeito para acompanhar sobremesas de cereja e pratos com legumes fritos e/ou peixes grelhados. Este é um dos vinhos mais icônicos da vinícola. Um corte excepcional de várias variedades de uvas tintas, o Gran Reserva é um vinho complexo, encorpado e cheio de sabor.",
             "preco": "169.00",
@@ -1874,12 +1810,12 @@
         ]
       },
       {
-        "id": 22,
+        "id": 21,
         "nome": "Vinho Verde",
-        "ordem": 22,
+        "ordem": 21,
         "produtos": [
           {
-            "id": 119,
+            "id": 115,
             "nome": "Vinho Verde Fonte Sagrada",
             "descricao": "Cor amarelo citrino. Apresenta aromas intensos de frutas cítricas e brancas e notas florais. Em boca é ligeiramente volumoso, com boa acidez e final de boca refrescante.",
             "preco": "159.00",
@@ -1902,12 +1838,12 @@
         ]
       },
       {
-        "id": 23,
+        "id": 22,
         "nome": "Espumantes",
-        "ordem": 23,
+        "ordem": 22,
         "produtos": [
           {
-            "id": 120,
+            "id": 116,
             "nome": "Espumante Occasione brut",
             "descricao": "Occasione, ocasião no idioma italiano, nasceu com o intuito de comemorarmos as mais diversas conquistas diárias. Elaborados para momentos cotidianos, buscando desmistificar e estimular a cultura de vinhos brasileiros em nosso país. Uma linha para apreciar sem cerimônias. Muito frescor, leveza e alegria, a cara do brasileiro!",
             "preco": "163.00",
@@ -1929,7 +1865,7 @@
             }
           },
           {
-            "id": 121,
+            "id": 117,
             "nome": "Espumante Occasione Brut rosé",
             "descricao": "O Espumante brasileiro Casa Pedrucci Occasione Brut Rosé é proveniente da Serra Gaúcha - RS. Apresenta coloração rosa de boa intensidade e brilhante, com numerosas e finas borbulhas. Seus aromas são frutados, com notas de pequenas frutas vermelhas como morango, amora e framboesa. Ao paladar, tem um toque adocicado, mas também excelente frescor. As frutas que sentimos no aroma também marcam o paladar, com persistência e harmonia.",
             "preco": "163.00",
@@ -1953,12 +1889,12 @@
         ]
       },
       {
-        "id": 24,
+        "id": 23,
         "nome": "Empório",
-        "ordem": 24,
+        "ordem": 23,
         "produtos": [
           {
-            "id": 122,
+            "id": 118,
             "nome": "Xicara de cerâmica artesanal 110 ml",
             "descricao": "Xicara de cerâmica artesanal, com proteção térmica estilo Stanley.",
             "preco": "130.00",
@@ -1972,7 +1908,7 @@
             }
           },
           {
-            "id": 123,
+            "id": 119,
             "nome": "Xicara de cerâmica artesanal 200 ml",
             "descricao": "Xicara de cerâmica artesanal, com proteção térmica estilo Stanley.",
             "preco": "160.00",
@@ -1986,7 +1922,7 @@
             }
           },
           {
-            "id": 124,
+            "id": 120,
             "nome": "Café Belô grão 250 grs",
             "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
             "preco": "58.00",
@@ -2000,7 +1936,7 @@
             }
           },
           {
-            "id": 125,
+            "id": 121,
             "nome": "Café Belô moído 250 grs",
             "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
             "preco": "58.00",
@@ -2014,7 +1950,7 @@
             }
           },
           {
-            "id": 126,
+            "id": 122,
             "nome": "Café Belô grão de 1 kg",
             "descricao": "Café 100% arábico, catuaí amarelo, com torrefação média e semanal. Notas sensoriais: chocolate, caramelo, frutas amarelas.",
             "preco": "129.00",
@@ -2028,7 +1964,7 @@
             }
           },
           {
-            "id": 127,
+            "id": 123,
             "nome": "Cappuccino Belô 1kg",
             "descricao": "Preparo pronto artesanal do nosso delicioso cappuccino.",
             "preco": "80.00",

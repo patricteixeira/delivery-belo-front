@@ -2,10 +2,10 @@
   "unidade": "bh",
   "consultado_em": "2026-11-06",
   "sha256_fonte": "94f3990a991207d16de98fdaaed6991da3e2d687601c2421e74402c921dd03dd",
-  "sha256_catalogo": "a9c4a0dd3618f13d7dd247329333524d277ab2594f914bb6897cbf87e4df2288",
-  "total_produtos": 127,
-  "total_fotos": 116,
-  "total_categorias": 24,
+  "sha256_catalogo": "c879a6e5c20478a386c2e3ec8fe2e9bba2695bbeb1ac2c8ae165c2d340f0e45c",
+  "total_produtos": 123,
+  "total_fotos": 113,
+  "total_categorias": 23,
   "sp_preservado": true,
   "renomeados": [
     {
@@ -85,10 +85,6 @@
       "nome_atual": "Brusquetas Cremosas"
     },
     {
-      "id": "65ccb152b4cea6006abda740",
-      "nome_atual": "Salada Belô Fresh"
-    },
-    {
       "id": "62d94e8cf7f44a0021f7de03",
       "nome_atual": "Arroz de Galinha Preguento"
     },
@@ -113,6 +109,10 @@
       "nome_atual": "Affogato Mineiro"
     },
     {
+      "id": "62d869989d38730020392db8",
+      "nome_atual": "Tortas e Doces Belô"
+    },
+    {
       "id": "62d842aef7f44a0021f7a6c6",
       "nome_atual": "Espresso"
     },
@@ -131,6 +131,10 @@
     {
       "id": "62d842989d38730020390d4b",
       "nome_atual": "Latte"
+    },
+    {
+      "id": "69c19c2d77ea32d0ffd78032",
+      "nome_atual": "Matcha Latte"
     },
     {
       "id": "62d84238f7f44a0021f7a6be",
@@ -153,6 +157,10 @@
       "nome_atual": "Shake Proteico"
     },
     {
+      "id": "69c19cdf77ea32d0ffd799a4",
+      "nome_atual": "Iced Matcha"
+    },
+    {
       "id": "62d844a6275a630011b24224",
       "nome_atual": "Milk shake Belô"
     },
@@ -165,12 +173,20 @@
       "nome_atual": "Frappé Doce de Leite"
     },
     {
+      "id": "62d84535e9e2930011d67371",
+      "nome_atual": "Cappuccino Gelado com Creme"
+    },
+    {
       "id": "62d84588e9e2930011d6737a",
       "nome_atual": "Iced Coffee"
     },
     {
       "id": "661d313ff20e57006b0e4968",
       "nome_atual": "Iced Coffee Caramel Salgado"
+    },
+    {
+      "id": "69f276fa55153376bd4651c6",
+      "nome_atual": "Chocolate Gelado"
     },
     {
       "id": "62d95d879d387300203970e6",
@@ -852,7 +868,7 @@
     },
     {
       "id_livemenu": "6ae4d873464576b04b556865",
-      "produto": "TOSTADA PROBIOTICA",
+      "produto": "Tostada Probiótica",
       "categoria": "Toast",
       "chave_foto": "bh/tostada-probiotica-753fd5be78d7-20261106.webp",
       "sha256": "753fd5be78d7c1d18397522b4faf436bf1f94bf46f318750f1a95b78c8c07481",
@@ -1427,6 +1443,30 @@
       }
     },
     {
+      "id_livemenu": "65ccb152b4cea6006abda740",
+      "produto": "Salada Belô Fresh",
+      "categoria": "Bolws e Saladas",
+      "chave_foto": "bh/salada-belo-fresh-eb185a937c64-20261106.webp",
+      "sha256": "eb185a937c6418805f85f39095f5b7b8f88ace9310f2286feae73516cae82c69",
+      "bytes": 323818,
+      "dimensoes": [
+        800,
+        800
+      ],
+      "url": "https://static.tagme.com.br/pubimg/MenuItem/a54992c0-d941-11f1-9b40-11428fe98ed6.jpg?ims=filters:quality(100):format(webp)",
+      "original": {
+        "arquivo": "originais/0de7e82930fefcdd7ead186462ac44b795226ccc4636c290fa157c3e0965bc78",
+        "bytes": 134030,
+        "sha256": "41299fa46b32f068315b46f923c4b45c9c9626736bbc8226bd1109a2b31b605d",
+        "dimensoes": [
+          800,
+          800
+        ],
+        "formato": "JPEG",
+        "url": "https://static.tagme.com.br/pubimg/MenuItem/a54992c0-d941-11f1-9b40-11428fe98ed6.jpg"
+      }
+    },
+    {
       "id_livemenu": "65ccb0a7b4cea6006abda719",
       "produto": "Salada Caesar",
       "categoria": "Bolws e Saladas",
@@ -1763,30 +1803,6 @@
       }
     },
     {
-      "id_livemenu": "62d869989d38730020392db8",
-      "produto": "Tortas e Doces Belô",
-      "categoria": "Sobremesas",
-      "chave_foto": "bh/tortas-e-doces-belo-d895d29cf97f-20261106.webp",
-      "sha256": "d895d29cf97f5cbc168142e8510a63bfcfdc1a1521ca2fb936077f935853a784",
-      "bytes": 338062,
-      "dimensoes": [
-        800,
-        800
-      ],
-      "url": "https://static.tagme.com.br/pubimg/MenuItem/5d5251f0-bb4c-11f0-8321-81257e082d73.jpg?ims=filters:quality(100):format(webp)",
-      "original": {
-        "arquivo": "originais/100d84705724e9a56778a1dcbf7f703c85c826df8fd23a43459eb0e6d1305613",
-        "bytes": 123779,
-        "sha256": "0f47a550a03e316314b984ad1dd077225c441d3c7b7a00286a5299812dfea938",
-        "dimensoes": [
-          800,
-          800
-        ],
-        "formato": "JPEG",
-        "url": "https://static.tagme.com.br/pubimg/MenuItem/5d5251f0-bb4c-11f0-8321-81257e082d73.jpg"
-      }
-    },
-    {
       "id_livemenu": "67fe466b7049ad27a75463dd",
       "produto": "Docim com Queijo",
       "categoria": "Sobremesas",
@@ -1883,30 +1899,6 @@
       }
     },
     {
-      "id_livemenu": "69c19c2d77ea32d0ffd78032",
-      "produto": "Matcha Latte",
-      "categoria": "Cafés",
-      "chave_foto": "bh/matcha-latte-3d00d361f710-20261106.webp",
-      "sha256": "3d00d361f710f06276a25f38b4caa6d9646bb1a69e2a3dd597ea62b70996a38a",
-      "bytes": 52978,
-      "dimensoes": [
-        456,
-        456
-      ],
-      "url": "https://static.tagme.com.br/pubimg/Product/56e62ee0-4bac-11f1-b7a5-17742548c52b.jpg?ims=filters:quality(100):format(webp)",
-      "original": {
-        "arquivo": "originais/9d64d0f0d59960427f5657ea83dcd900459eadbfea16764cc6fbc05c3670734a",
-        "bytes": 23532,
-        "sha256": "1f4b31952b9fb276df717bdd7dc765f26b06e19e49962a23be7d73603aaddbb4",
-        "dimensoes": [
-          456,
-          456
-        ],
-        "formato": "JPEG",
-        "url": "https://static.tagme.com.br/pubimg/Product/56e62ee0-4bac-11f1-b7a5-17742548c52b.jpg"
-      }
-    },
-    {
       "id_livemenu": "62d842182f2a99001193aed8",
       "produto": "Cappuccino Cremoso",
       "categoria": "Cafés",
@@ -1976,54 +1968,6 @@
         ],
         "formato": "JPEG",
         "url": "https://static.tagme.com.br/pubimg/Product/9ff966f0-15a6-11ed-85c2-b5df4d0e33c7.jpg"
-      }
-    },
-    {
-      "id_livemenu": "69c19cdf77ea32d0ffd799a4",
-      "produto": "Iced Matcha",
-      "categoria": "Gelados",
-      "chave_foto": "bh/iced-matcha-df417bca5ec1-20261106.webp",
-      "sha256": "df417bca5ec1d6e66a315ed0e2ef1b54033b1e2ae9ea6e6a29698e5da410b082",
-      "bytes": 114036,
-      "dimensoes": [
-        800,
-        800
-      ],
-      "url": "https://static.tagme.com.br/pubimg/Product/6ac50170-4bac-11f1-8ace-756dd7fd102f.jpg?ims=filters:quality(100):format(webp)",
-      "original": {
-        "arquivo": "originais/12e1e4fd157d3f548109fb5cda26e35ea621398166dad6196f3f453ff0d3c0e5",
-        "bytes": 50202,
-        "sha256": "8e8a385b2f354c4eca29d8c877228f03f6af55fb5ea6510f4aad23edb12662a6",
-        "dimensoes": [
-          800,
-          800
-        ],
-        "formato": "JPEG",
-        "url": "https://static.tagme.com.br/pubimg/Product/6ac50170-4bac-11f1-8ace-756dd7fd102f.jpg"
-      }
-    },
-    {
-      "id_livemenu": "62d84535e9e2930011d67371",
-      "produto": "Cappuccino Gelado com Creme",
-      "categoria": "Gelados",
-      "chave_foto": "bh/cappuccino-gelado-com-creme-c999c128da90-20261106.webp",
-      "sha256": "c999c128da900066ef801ef4a688f104b8dc78b90b2217e2b93392172b0f9431",
-      "bytes": 121454,
-      "dimensoes": [
-        739,
-        739
-      ],
-      "url": "https://static.tagme.com.br/pubimg/Product/6ab21e40-4bc3-11f1-b7a5-17742548c52b.jpg?ims=filters:quality(100):format(webp)",
-      "original": {
-        "arquivo": "originais/de397e95de71e5ac25efbf72bdefb85131e3af57758c8e1009403f3edbbb159e",
-        "bytes": 53989,
-        "sha256": "c7a72208f6bce7e21bc538cab092e88932c8d0a0b4fbaeb0d8e74bac74d17aee",
-        "dimensoes": [
-          739,
-          739
-        ],
-        "formato": "JPEG",
-        "url": "https://static.tagme.com.br/pubimg/Product/6ab21e40-4bc3-11f1-b7a5-17742548c52b.jpg"
       }
     },
     {

@@ -1,6 +1,6 @@
 # Cobertura de recomendações — BH
 
-127/127 produtos com três sugestões. 8128 combinações de dois itens/duas unidades verificadas; 0 falhas.
+123/123 produtos com três sugestões. 7626 combinações de dois itens/duas unidades verificadas; 0 falhas.
 
 Valores do catálogo versionado. A matriz mostra cada produto sozinho; a oferta muda com quantidade, combos, adicionais e demais itens do pedido. A ativação da interface está restrita a BH.
 
@@ -36,7 +36,7 @@ Gerado por `node scripts/auditar-sugestoes-bh.mjs`.
 | Sanduiches | Tostado Mineiro | Cappuccino Cremoso — R$ 15,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Sanduiches | Croque Monsieur ou Madame(acrescimo ovo) | Cappuccino Cremoso — R$ 15,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Sanduiches | Prensadinho de Banana | Cappuccino Cremoso — R$ 15,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
-| Toast | TOSTADA PROBIOTICA | Cappuccino Cremoso — R$ 15,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
+| Toast | Tostada Probiótica | Cappuccino Cremoso — R$ 15,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Toast | TOAST PARMA | Cappuccino Cremoso — R$ 15,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Toast | Salmão Toast | Cappuccino Cremoso — R$ 15,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Toast | Avocado Toast | Cappuccino Cremoso — R$ 15,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
@@ -60,6 +60,7 @@ Gerado por `node scripts/auditar-sugestoes-bh.mjs`.
 | Entradinhas | Croqueta de Fraldinha com Queijo | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Água S/ Gás — R$ 9,00 |
 | Entradinhas | Burrata da Casa | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Água S/ Gás — R$ 9,00 |
 | Entradinhas | Dadinho de Tapioca | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Água S/ Gás — R$ 9,00 |
+| Bolws e Saladas | Salada Belô Fresh | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Bolws e Saladas | Salada Caesar | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Bolws e Saladas | Bowl 1 | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
 | Bolws e Saladas | Bowl 2 | Coca Cola — R$ 10,00 | Suco de laranja — R$ 16,00 | Brigadeiros da casa — R$ 9,00 |
@@ -75,20 +76,15 @@ Gerado por `node scripts/auditar-sugestoes-bh.mjs`.
 | Sobremesas | Brigadeiros da casa | Cappuccino Cremoso — R$ 15,00 | Água S/ Gás — R$ 9,00 | Pão de Queijo — R$ 7,00 |
 | Sobremesas | Croissant de Morango com Nutella | Cappuccino Cremoso — R$ 15,00 | Água S/ Gás — R$ 9,00 | Pão de Queijo — R$ 7,00 |
 | Sobremesas | Croissant Doce de Leite ou Goiabada | Cappuccino Cremoso — R$ 15,00 | Água S/ Gás — R$ 9,00 | Pão de Queijo — R$ 7,00 |
-| Sobremesas | Tortas e Doces Belô | Cappuccino Cremoso — R$ 15,00 | Água S/ Gás — R$ 9,00 | Pão de Queijo — R$ 7,00 |
 | Sobremesas | Docim com Queijo | Cappuccino Cremoso — R$ 15,00 | Água S/ Gás — R$ 9,00 | Pão de Queijo — R$ 7,00 |
 | Sobremesas | Pão De Queijo Doce | Cappuccino Cremoso — R$ 15,00 | Água S/ Gás — R$ 9,00 | Pão de Queijo — R$ 7,00 |
 | Cafés | Americano | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
 | Cafés | Café Descafeinado | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
 | Cafés | Coadinho Especial Belô | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
-| Cafés | Matcha Latte | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
 | Cafés | Cappuccino Cremoso | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
 | Cafés | Macchiato | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
 | Cafés | Chocolate Quente | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
 | Cafés | Opção com Leite Vegetal | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
-| Gelados | Iced Matcha | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
-| Gelados | Cappuccino Gelado com Creme | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
-| Gelados | Chocolate Gelado | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Água S/ Gás — R$ 9,00 |
 | Moktails/ Sucos | Belozin | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Cappuccino Cremoso — R$ 15,00 |
 | Moktails/ Sucos | GREEN AURA | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Cappuccino Cremoso — R$ 15,00 |
 | Moktails/ Sucos | Lemonades (perâ, jabuticaba e kiwi) | Pão de Queijo — R$ 7,00 | Brigadeiros da casa — R$ 9,00 | Cappuccino Cremoso — R$ 15,00 |

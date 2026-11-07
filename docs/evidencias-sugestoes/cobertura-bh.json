@@ -1,11 +1,11 @@
 {
   "resumo": {
     "unidade": "bh",
-    "produtos": 127,
-    "produtosComTresSugestoes": 127,
-    "paresVerificados": 8128,
+    "produtos": 123,
+    "produtosComTresSugestoes": 123,
+    "paresVerificados": 7626,
     "falhasPares": [],
-    "sha256CatalogoOrigem": "a9c4a0dd3618f13d7dd247329333524d277ab2594f914bb6897cbf87e4df2288",
+    "sha256CatalogoOrigem": "c879a6e5c20478a386c2e3ec8fe2e9bba2695bbeb1ac2c8ae165c2d340f0e45c",
     "fonte": "Catálogo versionado; não representa consulta ao banco em execução."
   },
   "produtos": [
@@ -543,7 +543,7 @@
     },
     {
       "categoria": "Toast",
-      "produto": "TOSTADA PROBIOTICA",
+      "produto": "Tostada Probiótica",
       "preco": "47.00",
       "sugestoes": [
         {
@@ -999,6 +999,25 @@
     },
     {
       "categoria": "Bolws e Saladas",
+      "produto": "Salada Belô Fresh",
+      "preco": "67.00",
+      "sugestoes": [
+        {
+          "nome": "Coca Cola",
+          "preco": "10.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Bolws e Saladas",
       "produto": "Salada Caesar",
       "preco": "52.00",
       "sugestoes": [
@@ -1284,25 +1303,6 @@
     },
     {
       "categoria": "Sobremesas",
-      "produto": "Tortas e Doces Belô",
-      "preco": "29.00",
-      "sugestoes": [
-        {
-          "nome": "Cappuccino Cremoso",
-          "preco": "15.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Sobremesas",
       "produto": "Docim com Queijo",
       "preco": "12.00",
       "sugestoes": [
@@ -1398,25 +1398,6 @@
     },
     {
       "categoria": "Cafés",
-      "produto": "Matcha Latte",
-      "preco": "22.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
       "produto": "Cappuccino Cremoso",
       "preco": "15.00",
       "sugestoes": [
@@ -1476,63 +1457,6 @@
       "categoria": "Cafés",
       "produto": "Opção com Leite Vegetal",
       "preco": "6.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Iced Matcha",
-      "preco": "23.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Cappuccino Gelado com Creme",
-      "preco": "25.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Chocolate Gelado",
-      "preco": "23.00",
       "sugestoes": [
         {
           "nome": "Pão de Queijo",
