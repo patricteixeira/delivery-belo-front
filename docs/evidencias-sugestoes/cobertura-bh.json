@@ -1,17 +1,17 @@
 {
   "resumo": {
     "unidade": "bh",
-    "produtos": 151,
-    "produtosComTresSugestoes": 151,
-    "paresVerificados": 11476,
+    "produtos": 123,
+    "produtosComTresSugestoes": 123,
+    "paresVerificados": 7626,
     "falhasPares": [],
-    "sha256CatalogoOrigem": "d1973093b4edece28ceb96326e4f2c382465e805a030cfcfeeea917510caee2f",
+    "sha256CatalogoOrigem": "c879a6e5c20478a386c2e3ec8fe2e9bba2695bbeb1ac2c8ae165c2d340f0e45c",
     "fonte": "Catálogo versionado; não representa consulta ao banco em execução."
   },
   "produtos": [
     {
       "categoria": "Entrada",
-      "produto": "MIX DE QUINOA TROPICAL",
+      "produto": "BRUSCHETTA CAPRESE",
       "preco": "0.00",
       "sugestoes": [
         {
@@ -30,7 +30,7 @@
     },
     {
       "categoria": "Entrada",
-      "produto": "CREME DE CEBOLA AVELUDADO",
+      "produto": "CESTINHA DE SALPICAO.",
       "preco": "0.00",
       "sugestoes": [
         {
@@ -49,7 +49,7 @@
     },
     {
       "categoria": "PRATOS",
-      "produto": "ANCHO COM ALIGOT DE BATATA",
+      "produto": "ANCHO COM MOLHO ROTI.",
       "preco": "55.00",
       "sugestoes": [
         {
@@ -68,7 +68,7 @@
     },
     {
       "categoria": "PRATOS",
-      "produto": "TILÁPIA",
+      "produto": "TILAPIA GRELHADA.",
       "preco": "55.00",
       "sugestoes": [
         {
@@ -87,7 +87,7 @@
     },
     {
       "categoria": "PRATOS",
-      "produto": "FRICASSÊ DE FRANGO",
+      "produto": "SOBRECOXA ABERTA GRELHADA.",
       "preco": "55.00",
       "sugestoes": [
         {
@@ -106,7 +106,26 @@
     },
     {
       "categoria": "PRATOS",
-      "produto": "MACARRÃO NA CHAPA (opção Vegetariana)",
+      "produto": "LOMBO SUINO NA CHAPA.",
+      "preco": "55.00",
+      "sugestoes": [
+        {
+          "nome": "Coca Cola",
+          "preco": "10.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "PRATOS",
+      "produto": "LINGUINE AO MOLHO PESTO.",
       "preco": "55.00",
       "sugestoes": [
         {
@@ -125,12 +144,12 @@
     },
     {
       "categoria": "SOBREMESA",
-      "produto": "CREME AERADO BRANCO COM DOCE DE PÊSSEGO",
+      "produto": "BANANA E CHOCOLATE.",
       "preco": "0.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -144,12 +163,12 @@
     },
     {
       "categoria": "SOBREMESA",
-      "produto": "BOLO FLORESTA NEGRA",
+      "produto": "MOUSSE TRUFADO.",
       "preco": "0.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -167,8 +186,8 @@
       "preco": "29.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -186,8 +205,8 @@
       "preco": "26.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -205,8 +224,8 @@
       "preco": "34.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -224,8 +243,8 @@
       "preco": "17.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -243,8 +262,8 @@
       "preco": "69.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -262,8 +281,27 @@
       "preco": "69.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "BRUNCH",
+      "produto": "Brunch Da Chef",
+      "preco": "55.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -281,8 +319,8 @@
       "preco": "59.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -314,70 +352,13 @@
       ]
     },
     {
-      "categoria": "BRUNCH",
-      "produto": "Brunch Belô",
-      "preco": "159.00",
-      "sugestoes": [
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Chá Matte da Serra",
-          "preco": "23.00"
-        },
-        {
-          "nome": "Bolo da Ju",
-          "preco": "34.00"
-        }
-      ]
-    },
-    {
-      "categoria": "BRUNCH",
-      "produto": "Belô Jour",
-      "preco": "95.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "BRUNCH",
-      "produto": "Brunch Da Chef",
-      "preco": "55.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
       "categoria": "Sanduiches",
       "produto": "Ciabatta Churrasco",
       "preco": "52.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -391,12 +372,12 @@
     },
     {
       "categoria": "Sanduiches",
-      "produto": "Ciabatta carne de panela",
+      "produto": "Ciabatta Carne de Panela",
       "preco": "45.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -414,8 +395,8 @@
       "preco": "45.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -433,8 +414,8 @@
       "preco": "42.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -452,8 +433,8 @@
       "preco": "42.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -471,8 +452,8 @@
       "preco": "36.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -490,8 +471,8 @@
       "preco": "42.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -509,8 +490,8 @@
       "preco": "29.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -528,8 +509,8 @@
       "preco": "44.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -547,8 +528,27 @@
       "preco": "39.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Toast",
+      "produto": "Tostada Probiótica",
+      "preco": "47.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -566,8 +566,8 @@
       "preco": "48.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -585,8 +585,8 @@
       "preco": "49.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -604,8 +604,8 @@
       "preco": "44.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -623,8 +623,8 @@
       "preco": "42.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -642,8 +642,8 @@
       "preco": "49.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -661,8 +661,8 @@
       "preco": "42.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -676,69 +676,12 @@
     },
     {
       "categoria": "LANCHES",
-      "produto": "Pão de Queijo carne de panela e queijo canastra.",
-      "preco": "28.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "Pão de Queijo de Frango com Requeijão de Raspas",
-      "preco": "28.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "Pão de Queijo Caprese",
-      "preco": "28.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
       "produto": "Croissant Belô",
       "preco": "44.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -756,8 +699,8 @@
       "preco": "44.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -775,141 +718,8 @@
       "preco": "43.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "Croissant Tradicional",
-      "preco": "24.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "OMELETE",
-      "preco": "0.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "Waffle De Pão De Queijo Recheado",
-      "preco": "39.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "Pão na Chapa",
-      "preco": "13.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "Pão de Queijo",
-      "preco": "7.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "Broinha de fubá com queijo",
-      "preco": "12.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "LANCHES",
-      "produto": "Croissant Misto",
-      "preco": "37.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -927,8 +737,8 @@
       "preco": "37.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Suco de laranja",
@@ -936,6 +746,196 @@
         },
         {
           "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "Croissant Misto",
+      "preco": "37.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "Croissant Tradicional",
+      "preco": "24.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "Pão de Queijo carne de panela e queijo canastra.",
+      "preco": "28.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "Pão de Queijo de Frango com Requeijão de Raspas",
+      "preco": "28.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "Pão de Queijo Caprese",
+      "preco": "28.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "Pão de Queijo",
+      "preco": "7.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "OMELETE",
+      "preco": "34.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "Pão na Chapa",
+      "preco": "13.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "LANCHES",
+      "produto": "Broinha de fubá com queijo",
+      "preco": "12.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Entradinhas",
+      "produto": "Steak Tarttare com Pão Tostado",
+      "preco": "69.00",
+      "sugestoes": [
+        {
+          "nome": "Coca Cola",
+          "preco": "10.00"
+        },
+        {
+          "nome": "Suco de laranja",
+          "preco": "16.00"
+        },
+        {
+          "nome": "Água S/ Gás",
           "preco": "9.00"
         }
       ]
@@ -980,25 +980,6 @@
     },
     {
       "categoria": "Entradinhas",
-      "produto": "Brusquetas Cremosas",
-      "preco": "59.00",
-      "sugestoes": [
-        {
-          "nome": "Coca Cola",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Entradinhas",
       "produto": "Dadinho de Tapioca",
       "preco": "49.00",
       "sugestoes": [
@@ -1017,28 +998,9 @@
       ]
     },
     {
-      "categoria": "Entradinhas",
-      "produto": "Steak Tarttare com Pão Tostado",
-      "preco": "69.00",
-      "sugestoes": [
-        {
-          "nome": "Coca Cola",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
       "categoria": "Bolws e Saladas",
-      "produto": "Salada Belô",
-      "preco": "57.00",
+      "produto": "Salada Belô Fresh",
+      "preco": "67.00",
       "sugestoes": [
         {
           "nome": "Coca Cola",
@@ -1113,8 +1075,8 @@
     },
     {
       "categoria": "Bolws e Saladas",
-      "produto": "Bowl 3",
-      "preco": "0.00",
+      "produto": "Bowl Japonês",
+      "preco": "69.00",
       "sugestoes": [
         {
           "nome": "Coca Cola",
@@ -1134,44 +1096,6 @@
       "categoria": "Bolws e Saladas",
       "produto": "Chaufa Veggie",
       "preco": "54.00",
-      "sugestoes": [
-        {
-          "nome": "Coca Cola",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Bolws e Saladas",
-      "produto": "Bowl Jaonês",
-      "preco": "69.00",
-      "sugestoes": [
-        {
-          "nome": "Coca Cola",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Principais",
-      "produto": "Galinhada Belô",
-      "preco": "76.00",
       "sugestoes": [
         {
           "nome": "Coca Cola",
@@ -1227,46 +1151,8 @@
     },
     {
       "categoria": "Principais",
-      "produto": "Pirarucu Belô",
-      "preco": "97.00",
-      "sugestoes": [
-        {
-          "nome": "Coca Cola",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Principais",
-      "produto": "Salmão com Risoto De Limão",
+      "produto": "Risoto De Limão (Escolha sua Proteína)",
       "preco": "99.00",
-      "sugestoes": [
-        {
-          "nome": "Coca Cola",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Principais",
-      "produto": "Risoto Pomodoro Al Mare",
-      "preco": "107.00",
       "sugestoes": [
         {
           "nome": "Coca Cola",
@@ -1303,27 +1189,8 @@
     },
     {
       "categoria": "Principais",
-      "produto": "Salada Especial Com Hamburguer Falafel",
-      "preco": "66.00",
-      "sugestoes": [
-        {
-          "nome": "Coca Cola",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Suco de laranja",
-          "preco": "16.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Principais",
-      "produto": "Belozinho Kids",
-      "preco": "38.00",
+      "produto": "Chaufa Veggie",
+      "preco": "54.00",
       "sugestoes": [
         {
           "nome": "Coca Cola",
@@ -1345,27 +1212,8 @@
       "preco": "34.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Sobremesas",
-      "produto": "Creme Brulée De Doce De Leite",
-      "preco": "32.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -1383,27 +1231,8 @@
       "preco": "34.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Sobremesas",
-      "produto": "Affogato Mineiro",
-      "preco": "26.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -1421,65 +1250,8 @@
       "preco": "9.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Sobremesas",
-      "produto": "Tortas e Doces Belô",
-      "preco": "29.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Sobremesas",
-      "produto": "Docim com Queijo",
-      "preco": "12.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Sobremesas",
-      "produto": "Pavê de Vó",
-      "preco": "29.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -1497,27 +1269,8 @@
       "preco": "42.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Sobremesas",
-      "produto": "Pão De Queijo Doce",
-      "preco": "26.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -1535,8 +1288,8 @@
       "preco": "39.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -1550,12 +1303,31 @@
     },
     {
       "categoria": "Sobremesas",
-      "produto": "Belônoffee",
+      "produto": "Docim com Queijo",
+      "preco": "12.00",
+      "sugestoes": [
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        },
+        {
+          "nome": "Água S/ Gás",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Pão de Queijo",
+          "preco": "7.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Sobremesas",
+      "produto": "Pão De Queijo Doce",
       "preco": "26.00",
       "sugestoes": [
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         },
         {
           "nome": "Água S/ Gás",
@@ -1564,82 +1336,6 @@
         {
           "nome": "Pão de Queijo",
           "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Sobremesas",
-      "produto": "Rabanada Original",
-      "preco": "39.00",
-      "sugestoes": [
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
-      "produto": "Espresso",
-      "preco": "10.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
-      "produto": "Espresso Duplo",
-      "preco": "16.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
-      "produto": "Espresso Carioca",
-      "preco": "10.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
         }
       ]
     },
@@ -1702,63 +1398,6 @@
     },
     {
       "categoria": "Cafés",
-      "produto": "Prensa Francesa",
-      "preco": "17.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
-      "produto": "Latte",
-      "preco": "13.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
-      "produto": "Matcha Latte",
-      "preco": "22.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
       "produto": "Cappuccino Cremoso",
       "preco": "15.00",
       "sugestoes": [
@@ -1778,65 +1417,8 @@
     },
     {
       "categoria": "Cafés",
-      "produto": "Cappuccino 70%",
-      "preco": "16.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
-      "produto": "Mochaccino",
-      "preco": "22.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
-      "produto": "Caramel Latte",
-      "preco": "22.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Cafés",
-      "produto": "Nutellinha",
-      "preco": "22.00",
+      "produto": "Macchiato",
+      "preco": "14.00",
       "sugestoes": [
         {
           "nome": "Pão de Queijo",
@@ -1891,177 +1473,6 @@
       ]
     },
     {
-      "categoria": "Gelados",
-      "produto": "Shake Proteico",
-      "preco": "33.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Iced Matcha",
-      "preco": "23.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Milk shake Belô",
-      "preco": "32.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Frappé de Nutella",
-      "preco": "32.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Frappé Doce de Leite",
-      "preco": "32.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Cappuccino Gelado com Creme",
-      "preco": "25.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Iced Coffee",
-      "preco": "15.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Iced Coffee Caramel Salgado",
-      "preco": "25.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Gelados",
-      "produto": "Chocolate Gelado",
-      "preco": "23.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        }
-      ]
-    },
-    {
       "categoria": "Moktails/ Sucos",
       "produto": "Belozin",
       "preco": "23.00",
@@ -2075,14 +1486,33 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },
     {
       "categoria": "Moktails/ Sucos",
-      "produto": "Lemonades",
+      "produto": "GREEN AURA",
+      "preco": "23.00",
+      "sugestoes": [
+        {
+          "nome": "Pão de Queijo",
+          "preco": "7.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Moktails/ Sucos",
+      "produto": "Lemonades (perâ, jabuticaba e kiwi)",
       "preco": "19.00",
       "sugestoes": [
         {
@@ -2094,8 +1524,8 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },
@@ -2113,46 +1543,8 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Moktails/ Sucos",
-      "produto": "Suco de laranja",
-      "preco": "16.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Moktails/ Sucos",
-      "produto": "Limonada Suíça",
-      "preco": "16.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },
@@ -2170,46 +1562,8 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Moktails/ Sucos",
-      "produto": "Suco laranja com frutas vermelhas",
-      "preco": "17.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Moktails/ Sucos",
-      "produto": "Suco de Açaí",
-      "preco": "28.00",
-      "sugestoes": [
-        {
-          "nome": "Pão de Queijo",
-          "preco": "7.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },
@@ -2227,8 +1581,84 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Moktails/ Sucos",
+      "produto": "Suco laranja com frutas vermelhas",
+      "preco": "17.00",
+      "sugestoes": [
+        {
+          "nome": "Pão de Queijo",
+          "preco": "7.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Moktails/ Sucos",
+      "produto": "Suco de laranja",
+      "preco": "16.00",
+      "sugestoes": [
+        {
+          "nome": "Pão de Queijo",
+          "preco": "7.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Moktails/ Sucos",
+      "produto": "Limonada Suíça",
+      "preco": "16.00",
+      "sugestoes": [
+        {
+          "nome": "Pão de Queijo",
+          "preco": "7.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Moktails/ Sucos",
+      "produto": "Suco de Açaí",
+      "preco": "28.00",
+      "sugestoes": [
+        {
+          "nome": "Pão de Queijo",
+          "preco": "7.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },
@@ -2291,8 +1721,8 @@
     },
     {
       "categoria": "Drinks clássicos",
-      "produto": "Mimosa taça",
-      "preco": "29.00",
+      "produto": "SPICY BREEZE.",
+      "preco": "39.00",
       "sugestoes": [
         {
           "nome": "Burrata da Casa",
@@ -2310,8 +1740,8 @@
     },
     {
       "categoria": "Drinks clássicos",
-      "produto": "Mimosa Jarra",
-      "preco": "129.00",
+      "produto": "VERÃO VERMELHO.",
+      "preco": "42.00",
       "sugestoes": [
         {
           "nome": "Burrata da Casa",
@@ -2329,7 +1759,26 @@
     },
     {
       "categoria": "Drinks clássicos",
-      "produto": "Aperol Spritz",
+      "produto": "ENTARDECER AMARELO.",
+      "preco": "41.00",
+      "sugestoes": [
+        {
+          "nome": "Burrata da Casa",
+          "preco": "69.00"
+        },
+        {
+          "nome": "Água S/ Gás",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Drinks clássicos",
+      "produto": "EXPRESSO ROYAL BELO.",
       "preco": "39.00",
       "sugestoes": [
         {
@@ -2367,8 +1816,8 @@
     },
     {
       "categoria": "Drinks clássicos",
-      "produto": "Caipirinha",
-      "preco": "32.00",
+      "produto": "NEGRONI COM NOTAS DE CAFÉ.",
+      "preco": "38.00",
       "sugestoes": [
         {
           "nome": "Burrata da Casa",
@@ -2405,6 +1854,44 @@
     },
     {
       "categoria": "Drinks clássicos",
+      "produto": "Aperol Spritz",
+      "preco": "39.00",
+      "sugestoes": [
+        {
+          "nome": "Burrata da Casa",
+          "preco": "69.00"
+        },
+        {
+          "nome": "Água S/ Gás",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Drinks clássicos",
+      "produto": "Caipirinha",
+      "preco": "32.00",
+      "sugestoes": [
+        {
+          "nome": "Burrata da Casa",
+          "preco": "69.00"
+        },
+        {
+          "nome": "Água S/ Gás",
+          "preco": "9.00"
+        },
+        {
+          "nome": "Brigadeiros da casa",
+          "preco": "9.00"
+        }
+      ]
+    },
+    {
+      "categoria": "Drinks clássicos",
       "produto": "Carajillo",
       "preco": "35.00",
       "sugestoes": [
@@ -2424,8 +1911,8 @@
     },
     {
       "categoria": "Drinks clássicos",
-      "produto": "Bela Donna",
-      "preco": "41.00",
+      "produto": "Mimosa taça",
+      "preco": "29.00",
       "sugestoes": [
         {
           "nome": "Burrata da Casa",
@@ -2443,8 +1930,8 @@
     },
     {
       "categoria": "Drinks clássicos",
-      "produto": "Maré Rubra",
-      "preco": "42.00",
+      "produto": "Mimosa Jarra",
+      "preco": "129.00",
       "sugestoes": [
         {
           "nome": "Burrata da Casa",
@@ -2493,8 +1980,8 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },
@@ -2512,8 +1999,8 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },
@@ -2531,8 +2018,8 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },
@@ -2550,27 +2037,8 @@
           "preco": "9.00"
         },
         {
-          "nome": "Espresso",
-          "preco": "10.00"
-        }
-      ]
-    },
-    {
-      "categoria": "Softs / Cervejas",
-      "produto": "Long Neck",
-      "preco": "16.00",
-      "sugestoes": [
-        {
-          "nome": "Burrata da Casa",
-          "preco": "69.00"
-        },
-        {
-          "nome": "Água S/ Gás",
-          "preco": "9.00"
-        },
-        {
-          "nome": "Brigadeiros da casa",
-          "preco": "9.00"
+          "nome": "Cappuccino Cremoso",
+          "preco": "15.00"
         }
       ]
     },

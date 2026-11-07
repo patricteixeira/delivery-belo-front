@@ -60,7 +60,7 @@ describe("contexto comercial do pedido inteiro", () => {
       categoria.produtos = categoria.produtos.filter((produto) => produto.id !== doce.id);
       if (categoria.nome === "Sanduiches") categoria.produtos.push(doce);
     });
-    expect(nomes(cardapio, [linha(doce)])[0]).toBe("Espresso");
+    expect(nomes(cardapio, [linha(doce)])[0]).toBe("Cappuccino Cremoso");
   });
 
   it("considera as bebidas incluídas em um combo", () => {
@@ -71,7 +71,7 @@ describe("contexto comercial do pedido inteiro", () => {
   });
 
   it("considera bebidas escolhidas como adicionais do prato", () => {
-    const pedido = linha(buscar(bh, "Galinhada Belô"));
+    const pedido = linha(buscar(bh, "Filé Belô"));
     pedido.exibicao.adicionais = [{ id: 700, nome: "Coca Cola", acrescimo_preco: "10.00" }];
     pedido.adicionais_ids = [700];
     const resposta = nomes(bh, [pedido]);
@@ -80,12 +80,12 @@ describe("contexto comercial do pedido inteiro", () => {
   });
 
   it("ainda oferece bebida quando três refeições têm só uma bebida", () => {
-    const resposta = nomes(bh, [linha(buscar(bh, "Galinhada Belô"), 3), linha(buscar(bh, "Coca Cola"))]);
+    const resposta = nomes(bh, [linha(buscar(bh, "Filé Belô"), 3), linha(buscar(bh, "Coca Cola"))]);
     expect(resposta).toContain("Suco de laranja");
   });
 
   it("mantém três alternativas quando o pedido já tem refeição, bebida, doce, café e água", () => {
-    const pedido = ["Galinhada Belô", "Coca Cola", "Brigadeiros da casa", "Espresso", "Água S/ Gás"]
+    const pedido = ["Filé Belô", "Coca Cola", "Brigadeiros da casa", "Cappuccino Cremoso", "Água S/ Gás"]
       .map((nome) => linha(buscar(bh, nome)));
     const resposta = sugerirComplementos(bh, pedido, "bh");
     expect(resposta).toHaveLength(3);
@@ -105,7 +105,7 @@ describe("contexto comercial do pedido inteiro", () => {
 
   it("novas categorias recebem uma combinação geral sem exigir cadastro manual", () => {
     const cardapio = structuredClone(bh);
-    const novidade = { ...buscar(bh, "Galinhada Belô"), id: 999, nome: "Novidade da casa" };
+    const novidade = { ...buscar(bh, "Filé Belô"), id: 999, nome: "Novidade da casa" };
     cardapio.categorias.push({ id: 99, ordem: 99, nome: "Especiais da temporada", produtos: [novidade] });
     expect(sugerirComplementos(cardapio, [linha(novidade)], "bh")).toHaveLength(3);
   });
@@ -115,7 +115,7 @@ describe("contexto comercial do pedido inteiro", () => {
   });
 
   it("mantém a oferta para cada produto mesmo em um pedido com todas as famílias principais", () => {
-    const base = ["Galinhada Belô", "Coca Cola", "Brigadeiros da casa", "Espresso", "Água S/ Gás"];
+    const base = ["Filé Belô", "Coca Cola", "Brigadeiros da casa", "Cappuccino Cremoso", "Água S/ Gás"];
     for (const produto of produtos(bh)) {
       const itens = [produto, ...base.map((nome) => buscar(bh, nome))];
       const unicos = [...new Map(itens.map((item) => [item.id, item])).values()];
