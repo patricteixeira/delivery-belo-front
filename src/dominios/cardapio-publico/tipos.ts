@@ -87,6 +87,7 @@ export interface UnidadePublica {
 }
 
 export interface InformacoesUnidade {
+  pagamento?: { provedor: "pagbank"; chave_publica_cartao: string; sandbox: boolean } | null;
   nome: string;
   slug: string;
   endereco: EnderecoPublicoOuVazio;

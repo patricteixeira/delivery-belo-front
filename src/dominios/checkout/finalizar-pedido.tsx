@@ -11,6 +11,7 @@ import { conferirLinhas } from "@/dominios/carrinho/revalidacao-carrinho";
 import { deCentavos, formatarReais } from "@/dominios/dinheiro/dinheiro";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 import { calcularFrete, criarPedidoBh, type EntradaCheckout } from "./checkout";
+import { CamposCartaoPagBank, criptografarCartao } from "./cartao-pagbank";
 import estilos from "./finalizar-pedido.module.css";
 
 const CHAVE_TENTATIVA = "belo:bh:tentativa-checkout";
@@ -44,6 +45,8 @@ export function FinalizarPedido({ informacoes, cardapio }: {
   const [tipo, definirTipo] = useState<"retirada" | "entrega">(
     informacoes.atendimento.aceita_retirada ? "retirada" : "entrega",
   );
+  const pagbank = informacoes.pagamento?.provedor === "pagbank" ? informacoes.pagamento : null;
+  const [metodo, definirMetodo] = useState<"pix" | "cartao_credito">("pix");
   const [enviando, definirEnviando] = useState(false);
   const [problema, definirProblema] = useState("");
   const [codigoCriado, definirCodigoCriado] = useState("");
@@ -91,33 +94,53 @@ export function FinalizarPedido({ informacoes, cardapio }: {
     if (ocupado.current || bloqueado || !linhas.length) return;
     ocupado.current = true;
     definirEnviando(true); definirProblema("");
-    if (!tentativa.current) {
-      const dados = new FormData(evento.currentTarget);
-      const texto = (campo: string) => String(dados.get(campo) ?? "").trim();
-      tentativa.current = {
-        lembrar_cliente: lembrar,
-        chave_checkout: obterChave(), total_conferido: deCentavos(subtotalEmCentavos + (frete ?? 0)),
-        tipo_entrega: tipo, cliente_nome: texto("cliente_nome"), cliente_telefone: formatarTelefone(texto("cliente_telefone")),
-        observacoes: texto("observacoes"),
-        ...(tipo === "entrega" ? { endereco: Object.fromEntries(
-          ["cep", "logradouro", "numero", "bairro", "cidade", "complemento"].map((campo) => [campo, texto(campo)]),
-        ) } : {}),
-        itens: linhas.map(({ produto_id, quantidade, adicionais_ids, observacao }) => ({
-          produto_id, quantidade, adicionais_ids, observacao,
-        })),
-      };
-    }
     try {
+      if (!tentativa.current) {
+        const formulario = evento.currentTarget;
+        const dados = new FormData(formulario);
+        const texto = (campo: string) => String(dados.get(campo) ?? "").trim();
+        let dadosPagamento: EntradaCheckout["dados_pagamento"];
+        if (pagbank) {
+          try {
+            dadosPagamento = {
+              metodo, cpf: texto("cpf"), email: texto("email"),
+              ...(metodo === "cartao_credito"
+                ? { cartao_criptografado: criptografarCartao(formulario, pagbank.chave_publica_cartao) }
+                : {}),
+            };
+          } catch (erro) {
+            definirProblema(erro instanceof Error ? erro.message : "Confira os dados do cartão.");
+            return;
+          }
+        }
+        tentativa.current = {
+          lembrar_cliente: lembrar,
+          chave_checkout: obterChave(),
+          total_conferido: deCentavos(subtotalEmCentavos + (frete ?? 0)),
+          tipo_entrega: tipo,
+          cliente_nome: texto("cliente_nome"),
+          cliente_telefone: formatarTelefone(texto("cliente_telefone")),
+          observacoes: texto("observacoes"),
+          ...(tipo === "entrega" ? { endereco: Object.fromEntries(
+            ["cep", "logradouro", "numero", "bairro", "cidade", "complemento"].map((campo) => [campo, texto(campo)]),
+          ) } : {}),
+          itens: linhas.map(({ produto_id, quantidade, adicionais_ids, observacao }) => ({
+            produto_id, quantidade, adicionais_ids, observacao,
+          })),
+          ...(dadosPagamento ? { dados_pagamento: dadosPagamento } : {}),
+        };
+      }
       definirTentativaPendente(true);
       const pedido = await criarPedidoBh(tentativa.current);
       encerrarTentativa();
+      tentativa.current = null;
       definirCodigoCriado(pedido.codigo_publico);
       limpar();
       navegador.push(`/bh/pedido/${pedido.codigo_publico}`);
     } catch (erro) {
       if (erro instanceof ErroApi && erro.status >= 400 && erro.status < 500) {
         definirProblema(erro.message);
-        if (erro.status === 400 || erro.status === 404 || erro.status === 429) {
+        if (erro.status === 400 || (!pagbank && (erro.status === 404 || erro.status === 429))) {
           tentativa.current = null; encerrarTentativa();
           definirTentativaPendente(false);
         }
@@ -129,11 +152,12 @@ export function FinalizarPedido({ informacoes, cardapio }: {
     }
   }
 
-  if (codigoCriado) return <p role="status">Pedido criado. <Link href={`/bh/pedido/${codigoCriado}`}>Acompanhar e simular pagamento</Link></p>;
+  if (codigoCriado) return <p role="status">Pedido criado. <Link href={`/bh/pedido/${codigoCriado}`}>{pagbank ? "Acompanhar pedido" : "Acompanhar e simular pagamento"}</Link></p>;
   if (!linhas.length) return <p>Seu carrinho está vazio. <Link href="/bh">Voltar ao cardápio</Link></p>;
 
-  return <form className={estilos.formulario} onSubmit={enviar} onChange={() => { editou.current = true; }}>
-    <p>Pedido de teste, sem cobrança nem entrega real. Após criar, você poderá simular o pagamento.</p>
+  return <form method="post" className={estilos.formulario} onSubmit={enviar} onChange={() => { editou.current = true; }}>
+    {pagbank ? (pagbank.sandbox ? <p>Ambiente de teste do PagBank. Use dados de teste.</p> : null)
+      : <p>Pedido de teste, sem cobrança nem entrega real. Após criar, você poderá simular o pagamento.</p>}
     {!informacoes.aberto_agora ? <p role="status">A casa está fechada para novos pedidos.</p> : null}
     {divergente ? <p role="status">O cardápio mudou. Confira os itens no carrinho antes de continuar.</p> : null}
     {reconhecido ? <div>
@@ -150,7 +174,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
         <input type="radio" name="tipo_entrega" checked={tipo === "entrega"} onChange={() => definirTipo("entrega")} />Entrega
       </label> : null}
       {!aceita ? <p>Nenhuma modalidade disponível agora.</p> : null}
-      <label>Seu nome<input name="cliente_nome" autoComplete="name" required maxLength={160} value={cliente.nome} onChange={(evento) => definirCliente({ ...cliente, nome: evento.target.value })} /></label>
+      <label>Seu nome<input name="cliente_nome" autoComplete="name" required maxLength={pagbank ? 120 : 160} value={cliente.nome} onChange={(evento) => definirCliente({ ...cliente, nome: evento.target.value })} /></label>
       <label>Telefone<input name="cliente_telefone" type="tel" autoComplete="tel" required minLength={10} maxLength={32} value={cliente.telefone}
         onChange={(evento) => definirCliente({ ...cliente, telefone: evento.target.value })}
         onBlur={(evento) => definirCliente({ ...cliente, telefone: formatarTelefone(evento.target.value) })} /></label>
@@ -161,6 +185,16 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       <label className={estilos.opcao}><input type="checkbox" checked={lembrar} onChange={(evento) => definirLembrar(evento.target.checked)} />Lembrar meus dados neste dispositivo</label>
       <label>Observação para a loja<textarea name="observacoes" maxLength={2000} rows={3} /></label>
     </fieldset>
+    {pagbank ? <fieldset disabled={enviando || esquecendo || tentativaPendente} className={estilos.campos}>
+      <legend>Como deseja pagar?</legend>
+      <label className={estilos.opcao}><input type="radio" name="metodo_pagamento" checked={metodo === "pix"} onChange={() => definirMetodo("pix")} />Pix</label>
+      {pagbank.chave_publica_cartao ? <label className={estilos.opcao}>
+        <input type="radio" name="metodo_pagamento" checked={metodo === "cartao_credito"} onChange={() => definirMetodo("cartao_credito")} />Cartão de crédito
+      </label> : null}
+      <label>CPF<input name="cpf" inputMode="numeric" maxLength={14} required /></label>
+      <label>E-mail<input name="email" type="email" autoComplete="email" maxLength={255} required /></label>
+      {metodo === "cartao_credito" ? <CamposCartaoPagBank repetir={tentativaPendente} /> : null}
+    </fieldset> : null}
     <section aria-label="Resumo do pedido" className={estilos.resumo}>
       <h2>Confira seu pedido</h2>
       <ul>{linhas.map((linha) => <li key={linha.linha_id}>
@@ -177,7 +211,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
     </section>
     {problema ? <p role="alert">{problema}</p> : null}
     <button className="publico-entrar" type="submit" disabled={enviando || esquecendo || bloqueado}>
-      {enviando ? "Criando pedido…" : problema && tentativaPendente ? "Tentar novamente" : "Criar pedido de teste"}
+      {enviando ? "Criando pedido…" : problema && tentativaPendente ? "Tentar novamente" : pagbank ? "Pagar pedido" : "Criar pedido de teste"}
     </button>
     <Link href="/bh/carrinho">Voltar ao carrinho</Link>
   </form>;

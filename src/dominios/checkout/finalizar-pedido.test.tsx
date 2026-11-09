@@ -7,9 +7,11 @@ import { consultarCliente, esquecerCliente } from "@/dominios/clientes/api-clien
 import { ProvedorCarrinho, useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { gravarCarrinhoArmazenado } from "@/dominios/carrinho/armazenamento-carrinho";
 import type { InformacoesUnidade, CardapioPublico } from "@/dominios/cardapio-publico/tipos";
+import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 const navegar = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: navegar }) }));
+vi.mock("next/script", () => ({ default: () => null }));
 vi.mock("@/dominios/clientes/api-cliente", () => ({ consultarCliente: vi.fn(), esquecerCliente: vi.fn() }));
 vi.mock("./checkout", async (original) => ({
   ...await original<typeof import("./checkout")>(), criarPedidoBh: vi.fn(),
@@ -44,6 +46,51 @@ beforeEach(() => {
 });
 
 describe("finalização do pedido", () => {
+  it("envia somente o cartão criptografado ao pagar com PagBank", async () => {
+    const encryptCard = vi.fn().mockReturnValue({ encryptedCard: "cartao-criptografado" });
+    vi.stubGlobal("PagSeguro", { encryptCard });
+    try {
+      vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "p".repeat(24) });
+      montar({ ...informacoes, pagamento: { provedor: "pagbank", chave_publica_cartao: "chave", sandbox: true } });
+      await preencher();
+      await usuario.type(screen.getByLabelText("CPF"), "52998224725");
+      await usuario.type(screen.getByLabelText("E-mail"), "teste@example.com");
+      await usuario.click(screen.getByLabelText("Cartão de crédito"));
+      await usuario.type(screen.getByLabelText("Nome no cartão"), "Pessoa Teste");
+      await usuario.type(screen.getByLabelText("Número do cartão"), "4111111111111111");
+      await usuario.type(screen.getByLabelText("Validade (MM/AAAA)"), "12/2030");
+      await usuario.type(screen.getByLabelText("Código de segurança"), "123");
+      await usuario.click(screen.getByRole("button", { name: "Pagar pedido" }));
+      await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledOnce());
+      const entrada = vi.mocked(criarPedidoBh).mock.calls[0]?.[0];
+      expect(entrada?.dados_pagamento).toEqual({
+        metodo: "cartao_credito", cpf: "52998224725", email: "teste@example.com",
+        cartao_criptografado: "cartao-criptografado",
+      });
+      expect(JSON.stringify(entrada)).not.toContain("4111111111111111");
+      expect(JSON.stringify(sessionStorage)).not.toContain("cartao-criptografado");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("mantém a chave de cobrança do PagBank após um limite de tentativas", async () => {
+    vi.mocked(criarPedidoBh).mockRejectedValueOnce(new TypeError("resposta perdida"))
+      .mockRejectedValueOnce(new ErroApi({ status: 429, codigo: "LIMITE", mensagem: "Aguarde." }))
+      .mockResolvedValueOnce({ codigo_publico: "a".repeat(24) });
+    montar({ ...informacoes, pagamento: { provedor: "pagbank", chave_publica_cartao: "chave", sandbox: true } });
+    await preencher();
+    await usuario.type(screen.getByLabelText("CPF"), "52998224725");
+    await usuario.type(screen.getByLabelText("E-mail"), "teste@example.com");
+    await usuario.click(screen.getByRole("button", { name: "Pagar pedido" }));
+    await usuario.click(await screen.findByRole("button", { name: "Tentar novamente" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Aguarde.");
+    await usuario.click(screen.getByRole("button", { name: "Tentar novamente" }));
+    const chaves = vi.mocked(criarPedidoBh).mock.calls.map(([entrada]) => entrada.chave_checkout);
+    expect(chaves).toHaveLength(3);
+    expect(new Set(chaves).size).toBe(1);
+  });
+
   it.each([
     ["31993086505", "+55 31 993086505"],
     ["(31) 99308-6505", "+55 31 993086505"],

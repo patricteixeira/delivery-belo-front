@@ -61,7 +61,7 @@ describe("histórico administrativo", () => {
     })));
     renderizar(42);
     expect(await screen.findByText("Substitui Café original")).toBeInTheDocument();
-    expect(screen.getByText(/Devolução Pix.*aguardando o provedor/)).toHaveTextContent("8,50");
+    expect(screen.getByText(/Devolução.*aguardando o provedor/)).toHaveTextContent("8,50");
     expect(screen.getByText("Item trocado com autorização do cliente")).toBeInTheDocument();
   });
   beforeEach(() => {

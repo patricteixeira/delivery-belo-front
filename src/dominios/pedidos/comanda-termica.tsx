@@ -65,7 +65,7 @@ export function ComandaTermica({ pedido, nomeUnidade, segundaVia = false }: {
             {item.observacao ? <p className="observacao-comanda"><strong>Observação: </strong>{item.observacao}</p> : null}
           </div>
         )) : null}
-        {pedido.itens.filter(item => item.ajuste?.tipo === "devolucao").map(item => <p className="observacao-comanda" key={item.id}><strong>NÃO PREPARAR: {item.quantidade} × {item.nome}</strong> · Devolução Pix solicitada.</p>)}
+        {pedido.itens.filter(item => item.ajuste?.tipo === "devolucao").map(item => <p className="observacao-comanda" key={item.id}><strong>NÃO PREPARAR: {item.quantidade} × {item.nome}</strong> · Devolução solicitada.</p>)}
       </section>
       {pedido.observacoes ? <section>
         <h2>Observações do pedido</h2>
