@@ -14,6 +14,12 @@ export interface EntradaCheckout {
   cliente_telefone: string;
   observacoes: string;
   endereco?: Record<string, string>;
+  dados_pagamento?: {
+    metodo: "pix" | "cartao_credito";
+    cpf: string;
+    email: string;
+    cartao_criptografado?: string;
+  };
   itens: { produto_id: number; quantidade: number; adicionais_ids: number[]; observacao: string }[];
 }
 
@@ -30,9 +36,9 @@ export function calcularFrete(
   return faixa ? paraCentavos(faixa.valor) : null;
 }
 
-async function enviar(caminho: string, corpo: unknown, buscar: typeof fetch, comCsrf = false) {
+async function enviar(caminho: string, corpo: unknown, buscar: typeof fetch, comCsrf = false, prazo = 15_000) {
   const controle = new AbortController();
-  const limite = setTimeout(() => controle.abort(), 15_000);
+  const limite = setTimeout(() => controle.abort(), prazo);
   try {
     const headers: Record<string, string> = { "Content-Type": "application/json", Accept: "application/json" };
     if (comCsrf) headers["X-CSRFToken"] = await prepararCsrfCliente(buscar);
@@ -56,7 +62,8 @@ async function enviar(caminho: string, corpo: unknown, buscar: typeof fetch, com
 }
 
 export function criarPedidoBh(entrada: EntradaCheckout, buscar: typeof fetch = fetch) {
-  return enviar("/api/pedidos/", { ...entrada, slug_unidade: "bh" }, buscar, entrada.lembrar_cliente !== undefined);
+  return enviar("/api/pedidos/", { ...entrada, slug_unidade: "bh" }, buscar,
+    entrada.lembrar_cliente !== undefined, entrada.dados_pagamento ? 25_000 : 15_000);
 }
 
 export function simularPagamentoBh(codigo: string, buscar: typeof fetch = fetch) {

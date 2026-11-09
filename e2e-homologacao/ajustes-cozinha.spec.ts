@@ -74,7 +74,7 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
     await entrar("gerencia", process.env.SENHA_GERENCIA_HOMOLOGACAO!);
     await page.goto("/administracao/bh/pedidos");
     const cartao = page.locator(".cartao-pedido").filter({ has: page.locator(`#cliente-${pedidoId}`) });
-    await cartao.getByRole("button", { name: "Trocar item ou devolver Pix" }).click();
+    await cartao.getByRole("button", { name: "Trocar item ou devolver pagamento" }).click();
     await cartao.getByLabel("Produto substituto").selectOption(String(substituto.id));
     await cartao.getByLabel("Motivo e acordo com o cliente").fill("Troca combinada no cenário de teste");
     await cartao.getByLabel("Conversei com o cliente e confirmei esta solução").check();
@@ -84,19 +84,19 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
       return pedido.revisao_comanda >= 2 && !pedido.impressao_pendente && pedido.itens[0].nome === substituto.nome;
     }, { timeout: 120_000 }).toBe(true);
 
-    await cartao.getByRole("button", { name: "Trocar item ou devolver Pix" }).click();
-    await cartao.getByLabel("Devolver por Pix", { exact: true }).check();
+    await cartao.getByRole("button", { name: "Trocar item ou devolver pagamento" }).click();
+    await cartao.getByLabel("Devolver no meio de pagamento original", { exact: true }).check();
     await cartao.getByLabel("Motivo e acordo com o cliente").fill("Cliente de teste preferiu devolução");
     await cartao.getByLabel("Conversei com o cliente e confirmei esta solução").check();
-    await cartao.getByRole("button", { name: "Solicitar devolução por Pix", exact: true }).click();
+    await cartao.getByRole("button", { name: "Solicitar devolução", exact: true }).click();
     await expect.poll(async () => (await consultar()).devolucoes[0]?.estado, { timeout: 60_000 }).toBe("concluida");
     await expect.poll(async () => (await consultar()).impressao_pendente, { timeout: 60_000 }).toBe(false);
     await expect(cartao).toContainText("simulação, sem transferência real");
     // A segunda linha restante é retirada; o saldo integral deve voltar sem duplicação.
-    await cartao.getByRole("button", { name: "Trocar item ou devolver Pix" }).click();
+    await cartao.getByRole("button", { name: "Trocar item ou devolver pagamento" }).click();
     await cartao.getByLabel("Motivo e acordo com o cliente").fill("Último item indisponível no teste");
     await cartao.getByLabel("Conversei com o cliente e confirmei esta solução").check();
-    await cartao.getByRole("button", { name: "Solicitar devolução por Pix", exact: true }).click();
+    await cartao.getByRole("button", { name: "Solicitar devolução", exact: true }).click();
     await expect.poll(async () => {
       const pedido = await consultar();
       return pedido.estado === "cancelado" && pedido.devolucoes.length === 2
@@ -112,5 +112,5 @@ test("cozinha bloqueia itens; gerência troca e solicita Pix com comanda corrigi
     await expect(page.getByRole("region", { name: "Devoluções Pix" })).toContainText("confirmada pelo provedor");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true);
   } finally { await estacao.close(); }
-  console.log("Bloqueio, permissão de pronto, troca, comandas corrigidas e devolução Pix simulada integral conferidos online.");
+  console.log("Bloqueio, permissão de pronto, troca, comandas corrigidas e devolução simulada integral conferidos online.");
 });

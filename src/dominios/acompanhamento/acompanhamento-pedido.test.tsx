@@ -26,6 +26,16 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("acompanhamento do pedido", () => {
+  it("mostra o Pix pendente do PagBank para copiar", async () => {
+    consultar.mockResolvedValue({
+      ...pedido, estado: "criado",
+      pagamento: { estado: "pendente", pix: "000201-pix-pagbank", expira_em: "2026-11-10T10:00:00Z" },
+    });
+    await montar();
+    expect(screen.getByLabelText("Pix Copia e Cola")).toHaveValue("000201-pix-pagbank");
+    expect(screen.queryByRole("button", { name: "Simular pagamento" })).not.toBeInTheDocument();
+  });
+
   it("oferece receber no WhatsApp enquanto o pedido não está ligado", async () => {
     await montar();
     expect(screen.getByRole("button", { name: "Receber no WhatsApp" })).toBeVisible();

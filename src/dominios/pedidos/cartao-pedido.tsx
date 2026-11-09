@@ -168,7 +168,7 @@ export function CartaoPedido({
                   <span>{formatarMoeda(item.preco_unitario)} cada</span>
                 </p>
                 {item.ajuste ? <>
-                  <p>{item.ajuste.tipo === "troca" ? `Substitui ${item.ajuste.nome_original}` : "Retirado do preparo · devolução Pix solicitada"}</p>
+                  <p>{item.ajuste.tipo === "troca" ? `Substitui ${item.ajuste.nome_original}` : "Retirado do preparo · devolução solicitada"}</p>
                   <p>{item.ajuste.motivo}</p>
                 </> : null}
                 {item.observacao ? <p>{item.observacao}</p> : null}

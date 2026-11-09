@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
@@ -23,6 +24,27 @@ const semConexao = "Você está sem conexão. A consulta será retomada quando a
 function paginaVisivel() {
   // Ler novamente após cada await: o documento pode mudar de estado durante a consulta.
   return document.visibilityState === "visible";
+}
+
+function PixPendente({ pix, expiraEm }: { pix: string; expiraEm?: string }) {
+  const [aviso, definirAviso] = useState("");
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(pix);
+      definirAviso("Código Pix copiado.");
+    } catch {
+      definirAviso("Selecione o código acima e copie manualmente.");
+    }
+  }
+  return <div className={estilos.pix}>
+    <p>Copie o código e cole na opção Pix do seu banco.</p>
+    <label>Pix Copia e Cola<textarea rows={3} readOnly value={pix} /></label>
+    {expiraEm ? <p>Válido até <time dateTime={expiraEm}>{new Date(expiraEm).toLocaleTimeString("pt-BR", {
+      hour: "2-digit", minute: "2-digit",
+    })}</time>.</p> : null}
+    <button type="button" onClick={() => void copiar()}>Copiar código Pix</button>
+    {aviso ? <p aria-live="polite">{aviso}</p> : null}
+  </div>;
 }
 
 export function AcompanhamentoPedido({ codigoPublico }: { codigoPublico: string }) {
@@ -117,8 +139,15 @@ function ConsultaPedido({ codigoPublico }: { codigoPublico: string }) {
       <p>{pedido.tipo_entrega === "retirada" ? "Retirada na loja" : "Entrega"}</p>
       {pedido.estado === "pronto" && pedido.tipo_entrega === "entrega" ? <p>Seu pedido foi preparado. Aguarde a entrega.</p> : null}
       {pedido.pagamento ? <p>{pagamentos[pedido.pagamento.estado]}</p> : null}
+      {pedido.estado === "criado" && pedido.pagamento?.estado === "pendente" && pedido.pagamento.pix
+        ? <PixPendente pix={pedido.pagamento.pix} expiraEm={pedido.pagamento.expira_em} /> : null}
+      {pedido.estado === "criado" && pedido.pagamento?.estado === "pendente" && pedido.pagamento.metodo === "cartao_credito"
+        ? <p>Aguarde a confirmação do cartão. O pedido será atualizado assim que o PagBank responder.</p> : null}
+      {pedido.pagamento?.simulado === false && (pedido.pagamento.estado === "recusado" || pedido.pagamento.estado === "expirado")
+        ? <Link href="/bh">Voltar ao cardápio e refazer o pedido</Link> : null}
       {!encerrado && !pedido.whatsapp_vinculado ? <ReceberNoWhatsapp codigoPublico={codigoPublico} /> : null}
-      {process.env.NEXT_PUBLIC_AMBIENTE === "homologacao" && pedido.estado === "criado" && pedido.pagamento?.estado === "pendente" ? (
+      {process.env.NEXT_PUBLIC_AMBIENTE === "homologacao" && pedido.estado === "criado"
+        && pedido.pagamento?.estado === "pendente" && pedido.pagamento.simulado !== false && !pedido.pagamento.pix ? (
         <SimulacaoPagamento codigoPublico={codigoPublico} aoConfirmar={() => atualizar.current()} />
       ) : null}
       {!encerrado && pedido.tempo_estimado_min > 0 ? <p>

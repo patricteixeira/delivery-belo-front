@@ -9,3 +9,14 @@
 .aviso { border-left: 3px solid var(--barro-escuro); padding-left: 1rem; }
 .atualizacao { color: var(--cafe-suave); font-size: 0.875rem; }
 .acompanhamento button:disabled { opacity: 0.65; cursor: wait; }
+.pix label {
+  display: grid;
+  gap: .4rem;
+  margin-block: .75rem;
+}
+
+.pix textarea {
+  width: 100%;
+  padding: .5rem;
+  resize: vertical;
+}

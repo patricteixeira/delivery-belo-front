@@ -12,7 +12,16 @@ const esquemaPedido = z.object({
   taxa_entrega: dinheiro,
   total: dinheiro,
   tempo_estimado_min: z.number().int().min(0).max(32767),
-  pagamento: z.object({ estado: z.enum(["pendente", "aprovado", "expirado", "recusado", "estornado"]) }).nullable(),
+  pagamento: z.object({
+    estado: z.enum(["pendente", "aprovado", "expirado", "recusado", "estornado"]),
+    metodo: z.enum(["pix", "cartao_credito"]).optional(),
+    simulado: z.boolean().optional(),
+    pix: z.string().max(4096).optional(),
+    expira_em: z.iso.datetime({ offset: true }).optional(),
+  }).transform((pagamento) => {
+    if (!pagamento.pix) delete pagamento.expira_em;
+    return pagamento;
+  }).nullable(),
   whatsapp_vinculado: z.boolean().default(false),
 });
 
@@ -36,7 +45,7 @@ export async function consultarPedidoBh(
   if (!resposta.ok) {
     throw new ErroApi({ status: resposta.status, codigo: "CONSULTA_INDISPONIVEL", mensagem: "Não foi possível consultar o pedido." });
   }
-  // A projeção descarta código público, Pix e qualquer campo pessoal adicional.
+  // A projeção descarta o código público, o Pix legado e campos pessoais adicionais.
   return esquemaPedido.parse(await resposta.json());
 }
 
