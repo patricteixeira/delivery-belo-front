@@ -1010,6 +1010,13 @@ h3 {
   text-transform: uppercase;
 }
 
+.erro-aviso-sonoro {
+  max-width: 28ch;
+  color: var(--cafe-suave);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
 .sincronizacao-fila button,
 .filtros-fila button,
 .erro-fila button {
