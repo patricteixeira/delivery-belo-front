@@ -47,6 +47,7 @@ export function FotoProduto({ chaveFoto, nome }: PropriedadesFotoProduto) {
       <dialog
         aria-labelledby={titulo}
         className="publico-foto-dialogo"
+        onCancel={(evento) => evento.stopPropagation()}
         onClick={(evento) => {
           if (evento.target === evento.currentTarget) evento.currentTarget.close();
         }}
