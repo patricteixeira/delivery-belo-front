@@ -156,6 +156,94 @@
   object-fit: cover;
 }
 
+.publico-foto-ampliar {
+  position: relative;
+  align-self: start;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.publico-foto-ampliar:focus-visible,
+.publico-foto-fechar:focus-visible {
+  outline: 2px solid var(--cafe);
+  outline-offset: 3px;
+}
+
+.publico-foto-mais {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  display: grid;
+  width: 1.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--papel-claro);
+  background: var(--cafe);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.publico-foto-dialogo {
+  position: fixed;
+  inset: 0;
+  width: min(100% - 1.5rem, 65rem);
+  max-height: calc(100% - 1.5rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--linha-forte);
+  color: var(--cafe);
+  background: var(--papel-claro);
+}
+
+.publico-foto-dialogo::backdrop {
+  background: rgb(36 23 19 / 82%);
+}
+
+body:has(.publico-foto-dialogo[open]) {
+  overflow: hidden;
+}
+
+.publico-foto-figura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  margin: 0;
+}
+
+.publico-foto-legenda {
+  padding: 0.75rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+.publico-foto-fechar {
+  min-height: 2.75rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-left: 1px solid var(--linha);
+  color: inherit;
+  background: var(--papel-escuro);
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.publico-foto-fechar:focus-visible {
+  outline-offset: -3px;
+}
+
+.publico-foto-inteira {
+  display: block;
+  grid-column: 1 / -1;
+  width: 100%;
+  max-height: 80dvh;
+  object-fit: contain;
+  background: var(--papel-escuro);
+}
+
 .publico-foto-vazia {
   border: 1px dashed var(--linha-forte);
   background: repeating-linear-gradient(
@@ -614,7 +702,8 @@
 @media (min-width: 48rem) {
   .publico-sugestoes-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .publico-sugestao { grid-template-columns: 1fr; align-content: start; }
-  .publico-sugestao .publico-foto { max-width: 8rem; }
+  .publico-sugestao .publico-foto,
+  .publico-sugestao .publico-foto-ampliar { max-width: 8rem; }
 }
 
 .publico-estado {

@@ -1,3 +1,7 @@
+"use client";
+
+import { useId, useRef, useState } from "react";
+
 import { resolverUrlFoto } from "@/dominios/cardapio-publico/resolver-foto";
 
 interface PropriedadesFotoProduto {
@@ -5,13 +9,11 @@ interface PropriedadesFotoProduto {
   nome: string;
 }
 
-/**
- * O slot mantém proporção fixa para que a chegada das fotos não desloque o layout.
- * Enquanto não há storage, o vazio é desenhado deliberadamente — parte da linguagem
- * visual, não um retângulo quebrado.
- */
 export function FotoProduto({ chaveFoto, nome }: PropriedadesFotoProduto) {
   const url = resolverUrlFoto(chaveFoto);
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const titulo = useId();
+  const [aberta, definirAberta] = useState(false);
 
   if (!url) {
     return (
@@ -23,9 +25,49 @@ export function FotoProduto({ chaveFoto, nome }: PropriedadesFotoProduto) {
     );
   }
 
-  // `next/image` exige `remotePatterns` da origem de mídia, que só existirá quando o
-  // storage for decidido. Até lá, a tag nativa mantém o seam honesto e sem
-  // configuração especulativa.
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img alt={nome} className="publico-foto" data-testid="slot-foto" src={url} />;
+  function ampliar() {
+    dialogo.current?.showModal();
+    definirAberta(true);
+  }
+
+  return (
+    <>
+      <button
+        aria-haspopup="dialog"
+        aria-label={`Ampliar foto de ${nome}`}
+        className="publico-foto-ampliar"
+        onClick={ampliar}
+        type="button"
+      >
+        {/* As fotos podem vir da API ou dos arquivos estáticos do cardápio. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img alt={nome} className="publico-foto" data-testid="slot-foto" loading="lazy" src={url} />
+        <span aria-hidden="true" className="publico-foto-mais">+</span>
+      </button>
+      <dialog
+        aria-labelledby={titulo}
+        className="publico-foto-dialogo"
+        onClick={(evento) => {
+          if (evento.target === evento.currentTarget) evento.currentTarget.close();
+        }}
+        onClose={() => definirAberta(false)}
+        ref={dialogo}
+      >
+        <figure className="publico-foto-figura">
+          <figcaption className="publico-foto-legenda" id={titulo}>{nome}</figcaption>
+          <button
+            className="publico-foto-fechar"
+            onClick={() => dialogo.current?.close()}
+            type="button"
+          >
+            Fechar
+          </button>
+          {aberta ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img alt={nome} className="publico-foto-inteira" src={url} />
+          ) : null}
+        </figure>
+      </dialog>
+    </>
+  );
 }
