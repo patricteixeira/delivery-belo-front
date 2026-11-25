@@ -90,17 +90,18 @@ que o cookie do servidor foi encerrado.
 
 ### Composição
 
-Em tablet e desktop, o quadro tem três raias:
+Em tablet e desktop, o quadro tem quatro raias:
 
 1. `Confirmados`;
 2. `Em preparo`;
-3. `Prontos`.
+3. `Prontos`;
+4. `Saíram para entrega`.
 
 Cada raia preserva FIFO. Em celular, as raias viram seções ou abas com contagem textual,
 mantendo uma visão acessível de todas as etapas sem rolagem horizontal obrigatória.
 
-Pedidos `criado` aparecem apenas em um filtro deliberado para gerente/administrador,
-principalmente para cancelamento permitido. `concluido` e `cancelado` não aparecem: o
+Pedidos `criado` aparecem no filtro **Pedidos criados**. O cancelamento nesse filtro
+exige gerente ou administrador. `concluido` e `cancelado` saem da fila e o
 menu **Histórico** usa o [contrato próprio](HISTORICO-PEDIDOS.md), com todos os
 estados, filtros, paginação e segunda via.
 
@@ -132,9 +133,11 @@ ser explícita e comunicar o que foi copiado.
 
 | Estado atual | Ação principal | Resultado |
 |---|---|---|
-| `confirmado` | “Iniciar preparo” | `em_preparo` |
+| `confirmado` | “Aceitar pedido” ou “Iniciar preparo”, conforme a impressão | Aguarda impressão ou avança para `em_preparo` |
 | `em_preparo` | “Marcar como pronto” | `pronto` |
-| `pronto` | “Concluir pedido” | `concluido` e saída da fila |
+| `pronto` (retirada) | “Concluir pedido” | `concluido` e saída da fila |
+| `pronto` (entrega) | “Saiu para entrega” | `saiu_para_entrega` |
+| `saiu_para_entrega` | “Entregue” | `concluido` e saída da fila |
 
 Durante a mutação, somente o pedido afetado fica em progresso. A resposta atualiza o
 cartão; conflito mantém o estado conhecido, avisa que o pedido mudou e refaz a fila.
@@ -158,15 +161,16 @@ O painel nunca oferece confirmação manual de `criado`.
 
 ### Sincronização
 
-- leitura a cada 10 segundos na aba visível;
+- leitura a cada 10 segundos na aba visível. A consulta da fila operacional
+  também roda em segundo plano na estação da cozinha;
 - “Atualizado às HH:mm:ss” próximo ao controle de atualização;
 - atualização em segundo plano não apaga nem bloqueia o quadro;
 - offline mostra faixa persistente e marca dados como possivelmente desatualizados;
 - reconexão refaz a consulta;
 - sem pedidos é um estado positivo: “Nenhum pedido aguardando ação”.
 
-Não haverá alerta sonoro no primeiro marco. Sons exigirão regra de permissão, repetição,
-volume e acessibilidade antes de serem introduzidos.
+Na estação da cozinha, a versão local de 12/11 toca um aviso por pedido novo na
+fila operacional. Veja o [controle de som](OPERACAO-COZINHA.md#aviso-sonoro-de-novos-pedidos).
 
 ## 7. Configuração de entrega
 

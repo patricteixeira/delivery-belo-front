@@ -44,8 +44,9 @@ tecnologia assistiva entram no aceite de cada fatia.
 - Carregamento recebe texto acessível sem anunciar a cada repaint.
 - Resultado de uma ação iniciada pela pessoa usa região de status adequada.
 - Polling silencioso não dispara anúncio completo a cada 10 segundos.
-- Novo pedido pode ganhar indicação visual e textual na lista, mas alerta sonoro ou
-  anúncio intrusivo exige decisão futura.
+- O novo pedido aparece na lista com estado textual. Na estação da cozinha, o
+  aviso sonoro complementa a fila e pode ser silenciado. Quando a reprodução
+  está bloqueada, a interface anuncia a falha e oferece um botão para liberar o som.
 - Offline, reconexão, sessão expirada e sucesso de salvamento são anunciados de forma
   concisa.
 

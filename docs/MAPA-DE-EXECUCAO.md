@@ -1,5 +1,8 @@
 # Mapa de execução do frontend
 
+Registro histórico dos primeiros marcos. Para operação atual e checkout, consulte
+o [README do frontend](../README.md) e o [índice de manutenção](README.md).
+
 **Estado em 16 de agosto de 2026:** M0, M1, M2, M3, M4, M5 e M6 implementados e
 validados; o M7 está em aceite final, limitado aos gates humanos e ambientais abaixo.
 

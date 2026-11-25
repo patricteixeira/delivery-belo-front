@@ -1,4 +1,21 @@
-# Operação da cozinha e ajustes — 05/10/2026
+# Operação da cozinha e ajustes
+
+## Aviso sonoro de novos pedidos
+
+O som vem ligado ao abrir ou recarregar a estação da cozinha. Se o navegador
+bloquear a reprodução automática, clique em **Liberar som de novos pedidos** para
+ouvir os avisos pendentes da página. **Silenciar novos pedidos** desliga o som
+enquanto a página estiver aberta. **Ativar som de novos pedidos** liga de novo e
+toca uma amostra para conferir o volume.
+
+O som de três pulsos toca uma vez por pedido novo detectado na fila operacional,
+após o pagamento confirmado. Ao abrir a estação, pedidos confirmados ainda
+aguardando impressão também recebem aviso.
+Se vários pedidos chegarem na mesma atualização, os avisos tocam em sequência.
+A fila é consultada a cada 10 segundos e o aviso funciona com a impressão
+automática desligada e durante a visualização de **Pedidos criados**.
+
+## Operação da cozinha
 
 No login cozinha, abrir **Cardápio disponível** na navegação ou **Bloquear ou liberar
 itens do cardápio** na estação. Buscar produto e bloquear quando acabar; liberar
@@ -6,9 +23,10 @@ quando voltar. Aguarda confirmação da API e pausa alterações offline. Atendi
 não edita preços ou exclui cadastros. `Entrada`, `PRATOS`, `SOBREMESA` e `Drinks
 clássicos` ficam ocultos no público de BH. SP conserva seu catálogo.
 
-O botão **Marcar como pronto** pertence à gerência/administração. Cozinha acompanha
-preparo e impressão. Pagamento aprovado → aceite automático → impressão → preparo
-continua padrão. Aceite manual é configurável por unidade.
+Desde 21/10/2026, a cozinha também pode **Marcar como pronto**. Para entregas, a
+equipe registra **Saiu para entrega** antes de marcar **Entregue**. O padrão é
+pagamento aprovado → aceite automático → impressão → preparo. Aceite manual é
+configurável por unidade.
 
 ## Item indisponível em pedido pago
 
@@ -24,11 +42,12 @@ Devolução retira a linha inteira do preparo. O servidor calcula o valor pago c
 desconto proporcional. Frete permanece se houver outros itens; a última retirada
 cancela o pedido e solicita o saldo integral restante. A tela distingue aguardando
 provedor e confirmado; homologação mostra **simulação, sem transferência real**.
-Não existe registro manual de Pix: integração real do provedor permanece pendente.
+O PagBank está integrado. A devolução precisa de aceite com o provedor antes
+da operação comercial.
 
 A comanda corrigida entra automaticamente na estação, informa revisão, substituto
 e itens que não devem ser preparados. Cancelamento integral imprime **NÃO PREPARAR**.
-Troca após pronto reabre preparo; gerência confirma pronto novamente depois do
+Troca após pronto reabre preparo. A equipe confirma pronto novamente depois do
 disparo da correção. Comanda em envio impede ajuste até registrar/recuperar disparo.
 Histórico mantém indicação do item original, acordo, eventos e resultado do Pix.
 

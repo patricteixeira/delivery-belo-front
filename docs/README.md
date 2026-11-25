@@ -1,9 +1,8 @@
 # Índice da documentação do frontend
 
-Esta pasta é a fonte de planejamento e especificação do painel frontend. Fundação,
-sessão, contexto de unidade, fila operacional, configuração de entrega e cardápio estão
-executáveis até o M6; os documentos separam comportamento implementado, contrato
-disponível, próximo marco e capacidade futura.
+Esta pasta reúne contratos, desenvolvimento e operação do site e do painel.
+Para o ambiente publicado e as pendências comerciais, consulte
+[Homologação](HOMOLOGACAO.md) e o [runbook AWS](https://github.com/patricteixeira/delivery-belo-docs/blob/main/infra/README.md).
 
 ## Ordem de leitura
 
@@ -24,7 +23,11 @@ PR #11, commit `881e9fca3c4e57fde8c6ab6c076b783efac4e98b`.
 5. [`ACESSIBILIDADE.md`](ACESSIBILIDADE.md) — critérios verificáveis de inclusão.
 6. [`SEGURANCA.md`](SEGURANCA.md) — sessão, CSRF, privacidade e gates.
 7. [`TESTES.md`](TESTES.md) — TDD, matriz de cenários e comandos executáveis.
-8. [`MAPA-DE-EXECUCAO.md`](MAPA-DE-EXECUCAO.md) — sequência de implementação e aceite.
+8. [`OPERACAO-COZINHA.md`](OPERACAO-COZINHA.md) — fila, aviso sonoro e ajustes.
+9. [`IMPRESSAO.md`](IMPRESSAO.md) — configuração, diagnóstico e aceite físico da Epson.
+
+O [mapa dos primeiros marcos](MAPA-DE-EXECUCAO.md) preserva o planejamento e seus
+aceites por data.
 
 ## Documentos de entrada
 

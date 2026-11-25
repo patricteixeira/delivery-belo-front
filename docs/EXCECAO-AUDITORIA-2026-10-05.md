@@ -1,4 +1,8 @@
-# Exceção temporária de desenvolvimento
+# Registro histórico da exceção de desenvolvimento
+
+A exceção expirou em 05/11/2026 UTC. Em 12/11/2026, o comando
+`npm run auditar:dependencias` passou com o lockfile atual. A lógica do script
+recusa a exceção após o vencimento.
 
 Em 05/10/2026, o CI passou a bloquear `braces@3.0.3` por
 [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm), revisado

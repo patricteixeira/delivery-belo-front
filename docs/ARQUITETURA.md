@@ -1,11 +1,8 @@
 # Arquitetura do frontend
 
-**Estado:** fundação M1, autenticação M2, shell/contexto de unidade M3, fila operacional
-M4, configuração de entrega M5 e cardápio administrativo M6 executáveis em 31 de julho
-de 2026.
-
-Este documento descreve a primeira arquitetura executável do painel administrativo. Ele
-não apresenta checkout, pagamento ou site público como partes já existentes.
+Este documento cobre a arquitetura do site e do painel. As árvores de pastas
+datadas preservam o contexto dos primeiros marcos. O [README](../README.md)
+e os [contratos atuais](CONTRATOS-API.md) orientam a manutenção.
 
 ## 1. Contexto
 
@@ -49,8 +46,12 @@ e não a conveniência inicial, decidirá novas dependências.
 /administracao/entrar
 /administracao
 /administracao/{slug_unidade}/pedidos
+/administracao/{slug_unidade}/cozinha
+/administracao/{slug_unidade}/historico
+/administracao/{slug_unidade}/financeiro
 /administracao/{slug_unidade}/configuracao-entrega
 /administracao/{slug_unidade}/cardapio
+/administracao/{slug_unidade}/perfil-publico
 ```
 
 Comportamento de `/administracao`:
@@ -273,7 +274,8 @@ Regras:
 
 ### Fila operacional
 
-- `refetchInterval`: 10 segundos com a aba visível;
+- `refetchInterval`: 10 segundos com a aba visível. Na estação da cozinha, a
+  fila operacional também é consultada em segundo plano e com o filtro de criados aberto;
 - polling em segundo plano: desativado;
 - refetch em foco e reconexão: ativado;
 - botão de atualização manual: disponível;
@@ -292,7 +294,7 @@ estão em curso. No sucesso:
 - transição de pedido atualiza o item retornado e invalida a fila afetada;
 - configuração invalida sua consulta;
 - criação, edição ou remoção de cardápio invalida o cardápio administrativo;
-- disponibilidade invalida também o futuro cardápio público quando ele existir.
+- a leitura pública segue a política de cache definida em [Contratos](CONTRATOS-API.md).
 
 No erro, a interface preserva o estado anterior e expõe a mensagem adequada. Nenhuma
 mutação crítica tem retry automático.
@@ -354,7 +356,9 @@ src/app/
 │       │   ├── default.tsx
 │       │   └── (.)produto/[produto_id]/page.tsx
 │       ├── produto/[produto_id]/page.tsx
-│       └── carrinho/page.tsx
+│       ├── carrinho/page.tsx
+│       ├── finalizar/page.tsx
+│       └── pedido/[codigo_publico]/page.tsx
 └── administracao/
     ├── layout.tsx              metadata noindex + ProvedorConsultas
     └── ...
@@ -388,26 +392,18 @@ montagem, slot de foto), `carrinho` (reducer, persistência, provedor, revalida�
 painel) e `unidades-publicas` (conteúdo editorial das casas). `dinheiro` centraliza a
 aritmética em centavos usada pelas duas áreas.
 
-## 13. Fronteiras futuras
+## 13. Checkout e operação
 
-Permanecem fora da árvore:
-
-- checkout e criação pública de pedidos;
-- pagamento, webhook, QR Code e estorno;
-- acompanhamento público do pedido;
-- promoções e relatórios adicionais ao financeiro;
-- upload e transformação de imagens;
-- offline-first/PWA.
-
-Essas capacidades não devem gerar módulos vazios nem tipos especulativos. O carrinho não
-oferece caminho de finalização enquanto o checkout não existir, e um teste trava essa
-ausência.
+O checkout em `/bh/finalizar` e o botão do carrinho exigem
+`NEXT_PUBLIC_AMBIENTE=homologacao`. O domínio de checkout cria o pedido e
+encaminha para o acompanhamento público. O backend confirma o pagamento e
+processa os webhooks. Fotos enviadas pelo painel são validadas pelo backend.
 
 A impressão da fila usa os snapshots já autorizados da API. `ComandaTermica` projeta o
 pedido em papel de 80 mm; `useImpressaoPedidos` serializa solicitações em memória e
-monta uma superfície de impressão isolada via portal. O disparo automático pertence ao
-sucesso de `confirmado -> em_preparo` iniciado nesta estação, nunca ao polling. Não há
-persistência de comandas, endpoint novo nem confirmação de impressão física pelo browser.
+monta uma superfície de impressão isolada via portal. A estação consulta e
+reserva comandas persistidas pelo backend. Depois da autorização, registra o
+disparo para liberar o preparo. O navegador confirma o disparo da impressão.
 Configuração e limites estão em [`IMPRESSAO.md`](IMPRESSAO.md).
 
 O histórico usa uma rota própria por unidade e os módulos `api-historico` e

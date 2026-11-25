@@ -18,12 +18,16 @@ limpa o carrinho só depois de receber código válido. Em falha incerta, repete
 mesma tentativa, com os mesmos dados. Dados pessoais não são persistidos pelo
 checkout no navegador; apenas a chave aleatória permanece na sessão até sucesso.
 
-A página de acompanhamento oferece “Simular pagamento aprovado” para pedido
-pendente. O servidor confere ambiente e estado. Após aprovação, fila e financeiro
-usam os mesmos registros de domínio da operação, isolados no banco de testes.
-SP não recebe checkout. Produção real continua dependendo da integração do gateway.
+No adaptador falso, o acompanhamento pode oferecer **Simular pagamento aprovado**.
+Com PagBank no sandbox, a finalização oferece Pix e cartão à vista conforme o
+contrato da unidade. Após aprovação, fila e financeiro usam os registros do banco
+de testes. O checkout atende BH.
 
-O workflow manual **Homologação online** usa um navegador no GitHub contra a AWS,
+O botão no carrinho e a rota `/bh/finalizar` só aparecem com
+`NEXT_PUBLIC_AMBIENTE=homologacao`. A abertura comercial exige adequar e testar
+essas condições no frontend, além de homologar o pagamento com o PagBank.
+
+O workflow manual **Homologação online** usa o adaptador falso e um navegador no GitHub contra a AWS,
 cria um pedido de teste, confere financeiro antes/depois, repete a confirmação para
 verificar idempotência e conclui o pedido. Senhas são GitHub Actions secrets;
 não há gravação de vídeo, trace ou screenshot com credenciais.

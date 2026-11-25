@@ -343,6 +343,14 @@ axe. PDFs curtos têm uma página, e a massa extensa tem sete páginas de largur
 regressão também confirma que a perda de acesso descarta a impressão pendente e que a
 recuperação da consulta não a reenvia. Não houve teste em impressora física.
 
+## Aviso sonoro da cozinha
+
+`estacao-cozinha.test.tsx` cobre ativação por padrão, um aviso por pedido,
+sequência de toques, filtro de pedidos criados, bloqueio do navegador e
+silenciamento. Em `e2e/impressao-termica.spec.ts`, o Chromium reproduz o arquivo
+de áudio ao detectar um pedido na atualização automática. O volume no aparelho
+da loja é verificado durante o [aceite da cozinha](OPERACAO-COZINHA.md).
+
 ## Histórico de pedidos
 
 `api-historico.test.ts` e `painel-historico.test.tsx` verificam filtros, contratos,

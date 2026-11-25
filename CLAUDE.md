@@ -19,10 +19,10 @@ O marco inclui:
 5. configuração de entrega para gerentes e administradores;
 6. gestão do cardápio para gerentes e administradores.
 
-Não fazem parte deste marco: site público, carrinho, checkout, pagamento, cupons,
-relatórios, histórico completo, impressão, upload de fotos, notificações sonoras e
-infraestrutura de produção. Fronteiras futuras podem ser preservadas, mas não haverá
-interface fictícia para capacidade ainda inexistente.
+O primeiro marco descreve a origem do painel. O site, o carrinho, o checkout de
+homologação, o acompanhamento, a impressão, o histórico e o financeiro foram
+adicionados depois. Consulte [README.md](README.md) para o estado atual e
+[Operação da cozinha](docs/OPERACAO-COZINHA.md) para o aviso sonoro.
 
 ## 2. Autoridades e precedência
 
@@ -78,7 +78,7 @@ frontend é organizado por domínio, não por uma coleção genérica de compone
 - Estado navegável fica na URL: unidade, tela e filtros que precisam sobreviver a
   atualização ou compartilhamento.
 - Estado efêmero local permanece no componente ou formulário.
-- Zustand não será instalado no primeiro marco. Um futuro carrinho público poderá
+- Zustand não será instalado no primeiro marco. O carrinho público poderá
   justificar uma decisão própria, sem contaminar o painel atual.
 - React Hook Form e Zod estruturam formulários e validam formatos de entrada/saída; as
   regras finais continuam no backend.

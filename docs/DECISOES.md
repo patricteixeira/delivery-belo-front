@@ -425,3 +425,12 @@ contagem do prazo calculado no servidor, porque avisam o cliente pelo WhatsApp. 
 acompanhamento oferece "Receber no WhatsApp" enquanto o pedido não está ligado a um
 número; só aceita como destino `wa.me` ou o simulador. O simulador do WhatsApp
 existe no painel de BH só em homologação e desenvolvimento, para a gestão.
+
+## D-FE-036 — Aviso sonoro de novos pedidos na cozinha
+
+Em 12/11/2026, a estação da cozinha usa a fila operacional da unidade para tocar
+uma vez por pedido novo detectado após a confirmação do pagamento. A consulta
+continua ativa ao visualizar pedidos criados e em segundo plano na estação. O som
+vem ligado por padrão. Se o navegador bloquear o toque, a estação mantém os avisos
+pendentes e oferece um botão para liberar a reprodução.
+[Operação da cozinha](OPERACAO-COZINHA.md#aviso-sonoro-de-novos-pedidos).

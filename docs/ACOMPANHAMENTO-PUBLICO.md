@@ -1,23 +1,25 @@
 # Acompanhamento de pedidos de BH
 
-Implementado em 21/09/2026 na rota `/bh/pedido/{codigo_publico}`. A página atende
-pedidos existentes pelo código opaco que o backend fornece na criação. O checkout
-web e o envio automático do link ainda não estão implementados. Não há pesquisa
-por número sequencial, telefone ou nome, nem geração de pedido nesta tela.
+Em `/bh/pedido/{codigo_publico}`, o cliente acompanha o pedido pelo código opaco
+emitido na criação. O checkout de homologação oferece o link ao finalizar. Um
+pedido vinculado ao WhatsApp também pode receber o link no resumo da compra.
 
 ## Contrato e apresentação
 
 Consome `GET /api/unidades/bh/pedidos/{codigo_publico}/`. O backend confere unidade
 e código; a resposta tem o contrato do acompanhamento anterior. O frontend valida
 os dados com Zod e retém apenas número, estado, tipo de atendimento, valores,
-estimativa inicial e estado do pagamento. Campos inesperados, token e dados do Pix
-são descartados da projeção usada pela tela.
+estimativa inicial, vínculo de WhatsApp e situação do pagamento. A projeção
+preserva o Pix Copia e Cola e sua validade quando presentes e descarta dados
+pessoais adicionais.
 
-Os seis estados reais são apresentados: aguardando pagamento, confirmado, em
-preparo, pronto, concluído e cancelado. `pronto` para retirada diz **Pronto para
+Os estados apresentados são aguardando pagamento, confirmado, em
+preparo, pronto, saiu para entrega, concluído e cancelado. `pronto` para retirada diz **Pronto para
 retirada**; para entrega diz **Pedido pronto**, sem presumir saída de um entregador.
 A estimativa não é uma contagem regressiva nem promessa de horário de chegada.
-Não há botão para pagar, regenerar Pix, cancelar ou alterar o pedido.
+O acompanhamento mostra Pix pendente, cartão em análise e o resultado da cobrança.
+Na homologação com adaptador falso pode mostrar o controle de simulação. Alterações
+do pedido pertencem ao painel da equipe.
 
 ## Consulta e falhas
 
@@ -33,8 +35,9 @@ Não há botão para pagar, regenerar Pix, cancelar ou alterar o pedido.
 
 ## Privacidade e limites
 
-Somente BH tem a página; SP retorna não encontrado. A leitura não envia cookies,
-sessão administrativa, CSRF ou Referer. Usa `cache: no-store`. A página é dinâmica,
+Somente BH tem a página. A leitura usa `cache: no-store` e
+`referrerPolicy: no-referrer`, com credenciais de mesma origem na homologação e
+`credentials: omit` nos demais ambientes. A página é dinâmica,
 tem `noindex`, `nofollow` e `Referrer-Policy: no-referrer`; não grava token ou resposta
 no localStorage, sessionStorage ou cache de consultas compartilhado.
 
@@ -51,5 +54,5 @@ de desenvolvimento, o Next usa `no-cache, must-revalidate`; as requisições de 
 continuam `no-store` nos dois ambientes. Esse modo usa `E2E_PRODUCAO=1` e só roda no
 GitHub nesta entrega.
 
-O backend testa a leitura real com banco separadamente. O aceite integrado do
-checkout ao acompanhamento depende da implementação do checkout e do gateway real.
+O backend testa a leitura com banco. O aceite comercial depende da validação
+com o PagBank e da abertura do checkout no perfil de produção.

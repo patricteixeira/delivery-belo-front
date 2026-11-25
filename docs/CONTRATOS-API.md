@@ -1,6 +1,7 @@
 # Contratos de API consumidos pelo frontend
 
-**Fotografia contratual:** 22 de julho de 2026.
+Matriz inicial de 22/07/2026, revisada em 12/11/2026 para checkout,
+acompanhamento, cozinha e fotos.
 
 Este documento é uma matriz de consumo do frontend, não uma segunda autoridade do
 backend. Em divergência, prevalecem código, testes e documentação do branch integrado do
@@ -46,8 +47,9 @@ O contrato público não expõe `ativo`, `disponivel` nem `categoria_id`: o back
 filtra o que não pode ser comprado. Por isso os tipos em
 `src/dominios/cardapio-publico/tipos.ts` são distintos dos administrativos.
 
-`chave_foto` chega no contrato, mas não existe storage nem derivação de URL. O frontend
-isola isso em `resolverUrlFoto`, que devolve vazio até `NEXT_PUBLIC_BASE_FOTOS` existir.
+`resolverUrlFoto` usa `NEXT_PUBLIC_BASE_FOTOS` para fotos versionadas e a rota
+`/api/unidades/{slug_unidade}/fotos/{identificador}.webp` para arquivos enviados
+pelo painel.
 
 Endereço, expediente e a listagem de unidades passaram a ser contrato do backend
 (D-FE-023). Só a apresentação editorial de cada casa continua versionada no frontend.
@@ -56,10 +58,12 @@ O contrato administrativo do perfil público é
 `GET/PATCH /api/administracao/unidades/{slug_unidade}/perfil-publico/`, com `endereco` e
 `horarios_funcionamento`, restrito a `admin_geral` e `gerente_unidade`.
 
-Atualização de 21/09/2026: o backend possui checkout local com gateway falso; o site
-continua sem finalização até a integração do provedor real. A página de acompanhamento
-de BH consome `GET /api/unidades/bh/pedidos/{codigo_publico}/`, sem cache nem cookies.
-Ver [ACOMPANHAMENTO-PUBLICO.md](ACOMPANHAMENTO-PUBLICO.md).
+O checkout de BH usa `POST /api/pedidos/` com a chave de idempotência
+`chave_checkout` e `total_conferido`. A configuração pública da unidade indica o
+provedor e, quando aplicável, as opções PagBank. A página de acompanhamento
+consome `GET /api/unidades/bh/pedidos/{codigo_publico}/`.
+[Homologação](HOMOLOGACAO.md) · [Acompanhamento](ACOMPANHAMENTO-PUBLICO.md) ·
+[Contrato de pagamentos](https://github.com/patricteixeira/delivery-belo-back/blob/main/docs/PAGAMENTOS.md)
 
 Referências externas:
 
@@ -182,8 +186,8 @@ GET /api/administracao/unidades/{slug_unidade}/pedidos/
 GET /api/administracao/unidades/{slug_unidade}/pedidos/?estado=criado
 ```
 
-Sem filtro, retorna `confirmado`, `em_preparo` e `pronto` em FIFO por `criado_em` e
-`id`. O filtro aceita apenas `criado`, `confirmado`, `em_preparo` ou `pronto`.
+Sem filtro, retorna `confirmado`, `em_preparo`, `pronto` e `saiu_para_entrega`
+em FIFO por `criado_em` e `id`. O filtro aceita também `criado`.
 
 Os pedidos incluem:
 
@@ -210,7 +214,9 @@ Transições humanas:
 |---|---|---|
 | `confirmado` | `em_preparo` | todos os três |
 | `em_preparo` | `pronto` | todos os três |
-| `pronto` | `concluido` | todos os três |
+| `pronto` (retirada) | `concluido` | todos os três |
+| `pronto` (entrega) | `saiu_para_entrega` | todos os três |
+| `saiu_para_entrega` | `concluido` | todos os três |
 
 Gerente ou administrador pode cancelar somente `criado`, com `motivo` obrigatório.
 Atendente não pode cancelar. Nenhum papel pode executar `criado -> confirmado` nem
@@ -346,24 +352,17 @@ arquivo.
 | cardápio GET | não | limitada para rede/5xx | — |
 | CRUD do cardápio | não | nunca | cardápio da unidade |
 
-## 8. Contratos deliberadamente ausentes
+## 8. Fronteiras
 
-Não há rotas frontend para:
-
-- checkout ou criação pública de pedido;
-- pagamento, Pix, webhook, consulta de pagamento ou estorno;
-- promoções e cupons;
-- relatórios adicionais além do financeiro descrito em [FINANCEIRO.md](FINANCEIRO.md);
-- upload de fotos.
-
-Essas ausências são limites de produto, não lacunas a preencher com mocks permanentes.
+Promoções, cupons e relatórios além do [financeiro atual](FINANCEIRO.md) ficam
+fora do fluxo entregue. Webhooks e conciliação são responsabilidade do backend.
+O checkout de BH está restrito ao perfil de homologação no frontend.
 
 ## 9. Comanda térmica reutiliza o contrato de pedidos
 
-Impressão manual usa `PedidoAdministrativo` da fila autenticada da unidade. O disparo
-após aceite usa a resposta de sucesso do PATCH de estado, sem recalcular preços ou
-buscar nomes no cardápio atual. Não cria rota pública, arquivo de cliente no servidor,
-estado `impresso` nem outra mutação. A falha de impressão não desfaz o aceite.
+Impressão manual usa `PedidoAdministrativo` da fila autenticada. A estação
+consulta e reserva comandas, autoriza o envio e registra o disparo pela API.
+Os dados vêm do snapshot do pedido. Veja [Impressão](IMPRESSAO.md).
 
 ## 10. Histórico administrativo
 
@@ -377,7 +376,7 @@ A segunda via usa o detalhe recém-consultado, identifica estado e histórico e 
 dispara preparo. Cache somente em memória, descarte ao desmontar e tratamento de
 sessão seguem [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
 
-[Atualização vigente 05/10/2026: disponibilidade, ajustes, revisão e devoluções](OPERACAO-COZINHA.md). As seções históricas de contratos ausentes são superadas pelo checkout de homologação, envio de fotos e ajustes documentados nas decisões posteriores.
+[Disponibilidade, ajustes, revisão e devoluções](OPERACAO-COZINHA.md).
 
 ## 11. Bot de WhatsApp (BH)
 
@@ -387,6 +386,6 @@ sessão seguem [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
 | `POST /api/unidades/bh/pedidos/{codigo_publico}/whatsapp/` | acompanhamento | CSRF + cookies da mesma origem; 201 `{ "url": string }`; 403 `SEM_PERMISSAO` fora do aparelho da compra; 409 se já ligado |
 | `GET\|POST /api/administracao/unidades/bh/whatsapp-simulado/mensagens/` | simulador | gestão de BH; `?numero=`; POST `{ numero, texto }`; resposta `{ mensagens: [{ direcao, texto, momento, estado }] }` |
 
-Campos novos: `PedidoAdministrativo.transicao_desfazivel` (`{ evento_id, expira_em }`
+Campos novos: `PedidoAdministrativo.transicao_desfazivel` (`{ evento_id, expira_em, avisa_cliente }`
 ou `null`), estado `saiu_para_entrega` e, no acompanhamento público,
 `whatsapp_vinculado: boolean`.
