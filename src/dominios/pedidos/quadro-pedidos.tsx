@@ -12,6 +12,7 @@ import {
 } from "@/dominios/pedidos/api-pedidos";
 import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
 import { AjustesPedidoPago } from "@/dominios/pedidos/ajustes-pedido-pago";
+import { AvisoSonoroPedidos } from "@/dominios/pedidos/aviso-sonoro-pedidos";
 import { useImpressaoPedidos } from "@/dominios/pedidos/usar-impressao-pedidos";
 import { ConfiguracaoProducaoCozinha, useConfiguracaoProducao } from "@/dominios/pedidos/configuracao-producao";
 import { aceitarPedido, reenviarComanda } from "@/dominios/pedidos/api-producao";
@@ -117,14 +118,26 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
   const roteador = useRouter();
   const clienteConsultas = useQueryClient();
   const online = useEstadoConexao();
-  const [estadoFiltrado, setEstadoFiltrado] = useState<EstadoFila | undefined>();
+  const [estadoFiltrado, setEstadoFiltrado] = useState<"criado" | undefined>();
   const [mensagem, setMensagem] = useState<
     { tipo: "sucesso" | "erro"; texto: string } | undefined
   >();
   const chaveConsulta = chaveFila(unidade.slug, estadoFiltrado);
-  const consulta = useQuery({
-    queryKey: chaveConsulta,
-    queryFn: () => consultarFilaPedidos(unidade.slug, estadoFiltrado),
+  const consultaOperacional = useQuery({
+    queryKey: chaveFila(unidade.slug),
+    queryFn: () => consultarFilaPedidos(unidade.slug),
+    enabled: estacaoCozinha || !estadoFiltrado,
+    refetchInterval: () =>
+      obterIntervaloAtualizacaoFila(
+        estacaoCozinha || document.visibilityState === "visible",
+        navigator.onLine,
+      ),
+    refetchIntervalInBackground: estacaoCozinha,
+  });
+  const consultaCriados = useQuery({
+    queryKey: chaveFila(unidade.slug, "criado"),
+    queryFn: () => consultarFilaPedidos(unidade.slug, "criado"),
+    enabled: estadoFiltrado === "criado",
     refetchInterval: () =>
       obterIntervaloAtualizacaoFila(
         document.visibilityState === "visible",
@@ -132,9 +145,9 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
       ),
     refetchIntervalInBackground: false,
   });
-  const sessaoExpirada =
-    consulta.error instanceof ErroApi &&
-    consulta.error.codigo === "NAO_AUTENTICADO";
+  const consulta = estadoFiltrado ? consultaCriados : consultaOperacional;
+  const sessaoExpirada = [consulta.error, estacaoCozinha ? consultaOperacional.error : null]
+    .some((erro) => erro instanceof ErroApi && erro.codigo === "NAO_AUTENTICADO");
   const { cancelarPendentes } = impressao;
 
   useEffect(() => {
@@ -331,6 +344,14 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
           >
             {consulta.isFetching && !consulta.isPending ? "Atualizando…" : "Atualizar agora"}
           </button>
+          {estacaoCozinha ? (
+            <AvisoSonoroPedidos
+              key={unidade.slug}
+              pedidos={consultaOperacional.isSuccess && consultaOperacional.isFetchedAfterMount
+                ? consultaOperacional.data.pedidos
+                : undefined}
+            />
+          ) : null}
         </div>
       </header>
 

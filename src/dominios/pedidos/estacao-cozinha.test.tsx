@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, it, vi, type Mock } from "vitest";
@@ -44,12 +44,97 @@ beforeEach(() => {
     http.post(`${origem}/impressao/1/registrar-disparo/`, registrarDisparo),
   );
 });
-afterEach(() => imprimir.mockRestore());
+afterEach(() => vi.restoreAllMocks());
 
 function abrir(cozinha = true, papel: "atendente" | "gerente_unidade" = "atendente") {
   const Quadro = QuadroPedidos as ComponentType<{ estacaoCozinha?: boolean }>;
-  return render(<QueryClientProvider client={criarClienteConsultas()}><ProvedorUnidadeAtual unidade={{ id: 1, nome: "Belô Café BH", slug: "bh", papel }}><Quadro estacaoCozinha={cozinha} /></ProvedorUnidadeAtual></QueryClientProvider>);
+  const consultas = criarClienteConsultas();
+  const tela = render(<QueryClientProvider client={consultas}><ProvedorUnidadeAtual unidade={{ id: 1, nome: "Belô Café BH", slug: "bh", papel }}><Quadro estacaoCozinha={cozinha} /></ProvedorUnidadeAtual></QueryClientProvider>);
+  return { ...tela, consultas };
 }
+
+function simularFilaSemImpressao() {
+  let pedidos = [pedido];
+  servidor.use(
+    http.get(`${origem}/pedidos/`, ({ request }) => {
+      const estado = new URL(request.url).searchParams.get("estado");
+      return HttpResponse.json({
+        unidade: { id: 1, nome: "Belô Café BH", slug: "bh" },
+        pedidos: pedidos.filter((item) => estado ? item.estado === estado : item.estado !== "criado"),
+      });
+    }),
+    http.get(`${origem}/configuracao-producao/`, () => HttpResponse.json({ aceite_automatico: true, impressao_automatica: false })),
+  );
+  return (fila: PedidoAdministrativo[]) => { pedidos = fila; };
+}
+
+it("avisa por padrão uma vez por pedido que entra na fila operacional, inclusive durante a visão de criados", async () => {
+  const atualizarFila = simularFilaSemImpressao();
+  const tocar = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  const { consultas } = abrir();
+  await screen.findByText("BH-042");
+  expect(tocar).not.toHaveBeenCalled();
+
+  expect(screen.getByRole("button", { name: "Silenciar novos pedidos" })).toBeEnabled();
+
+  const novo = { ...pedido, id: 43, numero: "BH-043", estado: "criado" } as const;
+  atualizarFila([pedido, novo]);
+  await userEvent.click(screen.getByRole("button", { name: "Pedidos criados" }));
+  await screen.findByText("BH-043");
+  expect(tocar).not.toHaveBeenCalled();
+
+  atualizarFila([pedido, { ...novo, estado: "em_preparo" }, { ...novo, id: 44, numero: "BH-044", estado: "confirmado" }]);
+  await act(() => consultas.invalidateQueries({ queryKey: ["pedidos", "bh"] }));
+  await waitFor(() => expect(tocar).toHaveBeenCalledTimes(1));
+  const audio = tocar.mock.contexts[0] as HTMLAudioElement;
+  fireEvent.ended(audio);
+  expect(tocar).toHaveBeenCalledTimes(2);
+  fireEvent.ended(audio);
+
+  await userEvent.click(screen.getByRole("button", { name: "Em operação" }));
+  await screen.findByText("BH-044");
+  await act(() => consultas.invalidateQueries({ queryKey: ["pedidos", "bh"] }));
+  expect(tocar).toHaveBeenCalledTimes(2);
+  expect(imprimir).not.toHaveBeenCalled();
+});
+
+it("recupera o aviso bloqueado pelo navegador e permite silenciar novos pedidos", async () => {
+  const atualizarFila = simularFilaSemImpressao();
+  const tocar = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue()
+    .mockRejectedValueOnce(new DOMException("Reprodução bloqueada", "NotAllowedError"));
+  vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
+  const { consultas } = abrir();
+  await screen.findByText("BH-042");
+
+  const novo = { ...pedido, id: 43, numero: "BH-043" };
+  atualizarFila([pedido, novo]);
+  await act(() => consultas.invalidateQueries({ queryKey: ["pedidos", "bh"] }));
+  expect(await screen.findByRole("alert")).toHaveTextContent("Não foi possível tocar o aviso");
+  expect(tocar).toHaveBeenCalledTimes(1);
+  await userEvent.click(screen.getByRole("button", { name: "Liberar som de novos pedidos" }));
+  expect(tocar).toHaveBeenCalledTimes(2);
+  await waitFor(() => expect(screen.queryByRole("alert")).not.toBeInTheDocument());
+  await userEvent.click(screen.getByRole("button", { name: "Silenciar novos pedidos" }));
+
+  atualizarFila([pedido, novo, { ...pedido, id: 44, numero: "BH-044" }]);
+  await act(() => consultas.invalidateQueries({ queryKey: ["pedidos", "bh"] }));
+  expect(await screen.findByText("BH-044")).toBeInTheDocument();
+  expect(tocar).toHaveBeenCalledTimes(2);
+});
+
+it("avisa sobre comanda inicial aguardando impressão sem repetir as que já foram disparadas", async () => {
+  const tocar = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
+  const atualizarFila = simularFilaSemImpressao();
+  const pendente = { ...pedido, id: 43, numero: "BH-043", impressao_pendente: true };
+  atualizarFila([{ ...pedido, impressao_pendente: false }, pendente]);
+  const { consultas } = abrir();
+  await screen.findByText("BH-043");
+  await waitFor(() => expect(tocar).toHaveBeenCalledTimes(1));
+  fireEvent.ended(tocar.mock.contexts[0] as HTMLAudioElement);
+
+  await act(() => consultas.invalidateQueries({ queryKey: ["pedidos", "bh"] }));
+  expect(tocar).toHaveBeenCalledTimes(1);
+});
 
 it("imprime o pedido aceito e só então libera preparo sem clique do cozinheiro", async () => {
   abrir();

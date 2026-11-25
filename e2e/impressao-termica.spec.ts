@@ -23,6 +23,7 @@ async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false, c
       observacao: `Preparar separadamente. ${"ObservacaoSemEspacos".repeat(8)}`,
     }));
   }
+  const pedidos = [pedido];
   let alteracoes = 0;
   let comandaEnviada = false;
   await page.addInitScript(() => {
@@ -46,7 +47,7 @@ async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false, c
       pedido.estado = "em_preparo";
       return rota.fulfill({ headers, json: { registrada: true } });
     }
-    if (caminho === `/api/administracao/unidades/${slug}/pedidos/`) return rota.fulfill({ headers, json: { unidade: { id: slug === "bh" ? 1 : 2, nome: nomeUnidade, slug }, pedidos: [pedido] } });
+    if (caminho === `/api/administracao/unidades/${slug}/pedidos/`) return rota.fulfill({ headers, json: { unidade: { id: slug === "bh" ? 1 : 2, nome: nomeUnidade, slug }, pedidos } });
     if (caminho === `/api/administracao/unidades/${slug}/pedidos/42/estado/` && requisicao.method() === "PATCH") {
       expect(requisicao.headers()["x-csrftoken"]).toBe("csrf-teste");
       alteracoes += 1;
@@ -57,7 +58,14 @@ async function prepararImpressao(page: Page, slug: "bh" | "sp", longo = false, c
   });
   await page.goto(`/administracao/${slug}/${cozinha ? "cozinha" : "pedidos"}`);
   await expect(page.locator(".modulo-fila").getByText(pedido.numero, { exact: true })).toBeVisible();
-  return { numero: pedido.numero, nomeUnidade, obterAlteracoes: () => alteracoes };
+  return {
+    numero: pedido.numero,
+    nomeUnidade,
+    obterAlteracoes: () => alteracoes,
+    adicionarPedidoConfirmado: () => {
+      pedidos.push({ ...pedido, id: 43, numero: `${slug.toUpperCase()}-043`, estado: "confirmado", aceito_em: null });
+    },
+  };
 }
 
 for (const slug of ["bh", "sp"] as const) {
@@ -102,6 +110,25 @@ test("cozinha imprime sem clique e atualização da fila ou próxima etapa não 
   await page.getByRole("button", { name: "Marcar como pronto o pedido BH-042" }).click();
   await expect(page.getByText("BH-042 avançou para Prontos.")).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("data-impressoes-teste", "1");
+});
+
+test("cozinha toca o arquivo de aviso ao detectar um pedido na atualização automática", async ({ page }, informacao) => {
+  test.skip(informacao.project.name !== "chromium-desktop", "O navegador é o mesmo nos outros tamanhos de tela.");
+  const cenario = await prepararImpressao(page, "bh", false, true);
+  const audio = page.locator("audio");
+  await audio.evaluate((elemento) => {
+    elemento.dataset.toquesConcluidos = "0";
+    elemento.addEventListener("ended", () => {
+      elemento.dataset.toquesConcluidos = String(Number(elemento.dataset.toquesConcluidos) + 1);
+    });
+  });
+
+  await expect(page.getByRole("button", { name: "Silenciar novos pedidos" })).toBeEnabled();
+  // Uma interação comum com a página satisfaz a política de reprodução do navegador.
+  await page.getByRole("heading", { name: "Fila de pedidos" }).click();
+  cenario.adicionarPedidoConfirmado();
+  await expect(page.getByText("BH-043", { exact: true })).toBeVisible({ timeout: 15_000 });
+  await expect(audio).toHaveAttribute("data-toques-concluidos", "1");
 });
 
 test("comanda extensa preserva texto e quebra páginas sem exceder o papel", async ({ page }, informacao) => {
