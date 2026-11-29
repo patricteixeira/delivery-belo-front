@@ -7,6 +7,7 @@ import { ProvedorCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { servidor } from "@/testes/msw/servidor";
 
 const ORIGEM = "http://127.0.0.1:8000";
+const CAMINHO_CLIENTE = `${ORIGEM}/api/unidades/bh/cliente/`;
 
 const CARDAPIO = {
   unidade: { nome: "Belô Café Savassi", slug: "bh" },
@@ -77,11 +78,13 @@ function prepararBackend(
   cardapio: typeof CARDAPIO = CARDAPIO,
   abertoAgora = true,
 ) {
+  window.history.replaceState(null, "", "/bh");
   servidor.use(
     http.get(`${ORIGEM}/api/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
     http.get(`${ORIGEM}/api/unidades/bh/informacoes/`, () =>
       HttpResponse.json({ ...INFORMACOES, aberto_agora: abertoAgora }),
     ),
+    http.get(CAMINHO_CLIENTE, () => HttpResponse.json({ cliente: null })),
   );
 }
 
@@ -101,6 +104,77 @@ describe("cardápio público da unidade", () => {
     expect(
       screen.getByRole("heading", { name: "Belô Café Savassi", level: 1 }),
     ).toBeInTheDocument();
+  });
+
+  it("abre o cardápio e reconhece quem já tem cadastro neste dispositivo", async () => {
+    prepararBackend();
+    servidor.use(http.get(CAMINHO_CLIENTE, () => HttpResponse.json({ cliente: {
+      nome: "Maria Antônia", telefone: "+5531999990000", endereco: {}, tipo_entrega: "retirada",
+    } })));
+
+    await renderizarCardapio();
+
+    expect(screen.getByRole("heading", { name: "Espresso" })).toBeInTheDocument();
+    expect(await screen.findByText("Olá, Maria.")).toBeInTheDocument();
+    expect(screen.queryByText(/Antônia|31999990000/)).toBeNull();
+  });
+
+  it("usa o link pessoal ali mesmo, tira o segredo da URL e só então consulta o cadastro", async () => {
+    prepararBackend();
+    const codigo = "a".repeat(43);
+    window.history.replaceState(null, "", `/bh?origem=mensagem#cliente=${codigo}`);
+    document.cookie = "csrftoken=csrf-teste; path=/";
+    const acessos: string[] = [];
+    servidor.use(
+      http.post(`${CAMINHO_CLIENTE}entrar/`, async ({ request }) => {
+        expect(window.location.hash).toBe("");
+        expect(await request.json()).toEqual({ codigo });
+        acessos.push("entrar");
+        return new HttpResponse(null, { status: 204 });
+      }),
+      http.get(CAMINHO_CLIENTE, () => {
+        acessos.push("consultar");
+        return HttpResponse.json({ cliente: {
+          nome: "Joana", telefone: "+5531999990000", endereco: {}, tipo_entrega: "retirada",
+        } });
+      }),
+    );
+
+    await renderizarCardapio();
+
+    expect(await screen.findByText("Olá, Joana.")).toBeInTheDocument();
+    expect(acessos).toEqual(["entrar", "consultar"]);
+    expect(window.location.pathname + window.location.search).toBe("/bh?origem=mensagem");
+  });
+
+  it("mantém o cardápio aberto quando o link pessoal já foi usado", async () => {
+    prepararBackend();
+    window.history.replaceState(null, "", `/bh#cliente=${"b".repeat(43)}`);
+    document.cookie = "csrftoken=csrf-teste; path=/";
+    servidor.use(http.post(`${CAMINHO_CLIENTE}entrar/`, () => HttpResponse.json({}, { status: 404 })));
+
+    await renderizarCardapio();
+
+    expect(await screen.findByText(/continue pelo cardápio/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Espresso" })).toBeInTheDocument();
+    expect(window.location.hash).toBe("");
+  });
+
+  it("preserva o cadastro do navegador quando o link pessoal expira", async () => {
+    prepararBackend();
+    window.history.replaceState(null, "", `/bh#cliente=${"c".repeat(43)}`);
+    document.cookie = "csrftoken=csrf-teste; path=/";
+    servidor.use(
+      http.post(`${CAMINHO_CLIENTE}entrar/`, () => HttpResponse.json({}, { status: 404 })),
+      http.get(CAMINHO_CLIENTE, () => HttpResponse.json({ cliente: {
+        nome: "Cecília", telefone: "+5531999990000", endereco: {}, tipo_entrega: "retirada",
+      } })),
+    );
+
+    await renderizarCardapio();
+
+    expect(await screen.findByText("Olá, Cecília.")).toBeInTheDocument();
+    expect(screen.queryByText(/continue pelo cardápio/i)).toBeNull();
   });
 
   it("apresenta as categorias na ordem editorial", async () => {

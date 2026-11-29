@@ -24,6 +24,12 @@ const CAMPOS_ENDERECO = [
   { campo: "bairro", rotulo: "Bairro", limite: 100 },
   { campo: "cidade", rotulo: "Cidade", limite: 100, completar: "address-level2" },
 ];
+
+function resumirEndereco(endereco: DadosCliente["endereco"]) {
+  return [endereco.logradouro, endereco.numero, endereco.complemento, endereco.bairro, endereco.cidade]
+    .filter(Boolean).join(", ");
+}
+
 function obterChave() {
   try {
     const anterior = sessionStorage.getItem(CHAVE_TENTATIVA);
@@ -52,10 +58,14 @@ export function FinalizarPedido({ informacoes, cardapio }: {
   const [codigoCriado, definirCodigoCriado] = useState("");
   const [tentativaPendente, definirTentativaPendente] = useState(false);
   const [cliente, definirCliente] = useState<DadosCliente>(DADOS_VAZIOS);
-  const [lembrar, definirLembrar] = useState(true);
-  const [reconhecido, definirReconhecido] = useState(false);
+  const [enderecoSalvoId, definirEnderecoSalvoId] = useState("");
+  const [editandoEndereco, definirEditandoEndereco] = useState(false);
+  const [lembrar, definirLembrar] = useState(false);
+  const [reconhecido, definirReconhecido] = useState<"cadastro" | "telefone" | null>(null);
   const [esquecendo, definirEsquecendo] = useState(false);
   const [avisoCliente, definirAvisoCliente] = useState("");
+  const campoCep = useRef<HTMLInputElement>(null);
+  const solicitouFocoEndereco = useRef(false);
   const editou = useRef(false);
   const ocupado = useRef(false);
   const tentativa = useRef<EntradaCheckout | null>(null);
@@ -63,12 +73,20 @@ export function FinalizarPedido({ informacoes, cardapio }: {
   const frete = calcularFrete(tipo, subtotalEmCentavos, informacoes.frete);
   const aceita = tipo === "retirada" ? informacoes.atendimento.aceita_retirada : informacoes.atendimento.aceita_entrega;
   const bloqueado = !informacoes.aberto_agora || divergente || frete === null || !aceita;
+  const enderecosSalvos = cliente.enderecos ?? [];
+  const exibirCamposEndereco = !enderecoSalvoId || editandoEndereco
+    || CAMPOS_ENDERECO.some(({ campo }) => campo !== "complemento" && !cliente.endereco[campo]?.trim());
 
   useEffect(() => {
     const controle = new AbortController();
     void consultarCliente(controle.signal).then((dados) => {
       if (!dados || controle.signal.aborted || editou.current) return;
-      definirCliente({ ...dados, telefone: formatarTelefone(dados.telefone) }); definirReconhecido(true);
+      const telefone = formatarTelefone(dados.telefone);
+      const enderecoSalvo = dados.enderecos?.[0];
+      definirCliente({ ...dados, telefone, endereco: enderecoSalvo?.endereco ?? dados.endereco });
+      definirEnderecoSalvoId(enderecoSalvo?.id ?? "");
+      definirReconhecido(dados.nome ? "cadastro" : "telefone");
+      definirLembrar(Boolean(dados.nome));
       if ((dados.tipo_entrega === "entrega" && informacoes.atendimento.aceita_entrega)
         || (dados.tipo_entrega === "retirada" && informacoes.atendimento.aceita_retirada)) definirTipo(dados.tipo_entrega);
     }).catch(() => {
@@ -77,12 +95,28 @@ export function FinalizarPedido({ informacoes, cardapio }: {
     return () => controle.abort();
   }, [informacoes.atendimento.aceita_entrega, informacoes.atendimento.aceita_retirada]);
 
+  useEffect(() => {
+    if (solicitouFocoEndereco.current && campoCep.current) {
+      campoCep.current.focus();
+      solicitouFocoEndereco.current = false;
+    }
+  }, [enderecoSalvoId, exibirCamposEndereco]);
+
+  function selecionarEndereco(id: string) {
+    const endereco = enderecosSalvos.find((salvo) => salvo.id === id);
+    editou.current = true;
+    definirEnderecoSalvoId(endereco?.id ?? "");
+    definirCliente((anterior) => ({ ...anterior, endereco: endereco?.endereco ?? {} }));
+    definirEditandoEndereco(false);
+  }
+
   async function esquecer() {
     if (ocupado.current) return;
     ocupado.current = true; definirEsquecendo(true);
     try {
       await esquecerCliente();
-      definirCliente(DADOS_VAZIOS); definirReconhecido(false); definirLembrar(false);
+      definirCliente(DADOS_VAZIOS); definirReconhecido(null); definirLembrar(false);
+      definirEnderecoSalvoId(""); definirEditandoEndereco(false);
       definirAvisoCliente("Dados esquecidos neste dispositivo.");
       editou.current = true;
     } catch { definirAvisoCliente("Não foi possível esquecer os dados. Tente novamente."); }
@@ -99,6 +133,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
         const formulario = evento.currentTarget;
         const dados = new FormData(formulario);
         const texto = (campo: string) => String(dados.get(campo) ?? "").trim();
+        const telefone = formatarTelefone(texto("cliente_telefone"));
         let dadosPagamento: EntradaCheckout["dados_pagamento"];
         if (pagbank) {
           try {
@@ -119,11 +154,13 @@ export function FinalizarPedido({ informacoes, cardapio }: {
           total_conferido: deCentavos(subtotalEmCentavos + (frete ?? 0)),
           tipo_entrega: tipo,
           cliente_nome: texto("cliente_nome"),
-          cliente_telefone: formatarTelefone(texto("cliente_telefone")),
+          cliente_telefone: telefone,
           observacoes: texto("observacoes"),
           ...(tipo === "entrega" ? { endereco: Object.fromEntries(
-            ["cep", "logradouro", "numero", "bairro", "cidade", "complemento"].map((campo) => [campo, texto(campo)]),
+            CAMPOS_ENDERECO.map(({ campo }) => [campo, dados.has(campo) ? texto(campo) : (cliente.endereco[campo] ?? "").trim()]),
           ) } : {}),
+          ...(tipo === "entrega" && lembrar && enderecoSalvoId
+            ? { endereco_salvo_id: enderecoSalvoId } : {}),
           itens: linhas.map(({ produto_id, quantidade, adicionais_ids, observacao }) => ({
             produto_id, quantidade, adicionais_ids, observacao,
           })),
@@ -161,7 +198,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
     {!informacoes.aberto_agora ? <p role="status">A casa está fechada para novos pedidos.</p> : null}
     {divergente ? <p role="status">O cardápio mudou. Confira os itens no carrinho antes de continuar.</p> : null}
     {reconhecido ? <div>
-      <p>Preenchemos seus dados da última compra. Confira ou altere antes de continuar.</p>
+      <p>{reconhecido === "cadastro" ? "Seus dados já estão preenchidos." : "Preenchemos seu telefone do WhatsApp."}</p>
       <button type="button" disabled={enviando || esquecendo || tentativaPendente} onClick={() => void esquecer()}>Esquecer meus dados neste dispositivo</button>
     </div> : null}
     {avisoCliente ? <p role="status">{avisoCliente}</p> : null}
@@ -178,11 +215,30 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       <label>Telefone<input name="cliente_telefone" type="tel" autoComplete="tel" required minLength={10} maxLength={32} value={cliente.telefone}
         onChange={(evento) => definirCliente({ ...cliente, telefone: evento.target.value })}
         onBlur={(evento) => definirCliente({ ...cliente, telefone: formatarTelefone(evento.target.value) })} /></label>
-      {tipo === "entrega" ? CAMPOS_ENDERECO.map(({ campo, rotulo, limite, completar }) => <label key={campo}>{rotulo}<input
-        name={campo} autoComplete={completar} required={campo !== "complemento"} maxLength={limite}
-        value={cliente.endereco[campo] ?? ""} onChange={(evento) => definirCliente({ ...cliente, endereco: { ...cliente.endereco, [campo]: evento.target.value } })}
-      /></label>) : null}
-      <label className={estilos.opcao}><input type="checkbox" checked={lembrar} onChange={(evento) => definirLembrar(evento.target.checked)} />Lembrar meus dados neste dispositivo</label>
+      {tipo === "entrega" ? <>
+        {enderecosSalvos.length ? <>
+          <label>Endereço de entrega<select value={enderecoSalvoId} onChange={(evento) => selecionarEndereco(evento.target.value)}>
+            {!enderecoSalvoId ? <option value="" disabled>Novo endereço</option> : null}
+            {enderecosSalvos.map(({ id, endereco }) => <option key={id} value={id}>{resumirEndereco(endereco)}</option>)}
+          </select></label>
+          {enderecoSalvoId ? <div className={estilos.acoesEndereco}>
+            {!exibirCamposEndereco ? <button type="button" onClick={() => {
+              solicitouFocoEndereco.current = true;
+              definirEditandoEndereco(true);
+            }}>Editar endereço</button> : null}
+            <button type="button" onClick={() => {
+              solicitouFocoEndereco.current = true;
+              selecionarEndereco("");
+            }}>Adicionar endereço</button>
+          </div> : null}
+        </> : null}
+        {exibirCamposEndereco ? CAMPOS_ENDERECO.map(({ campo, rotulo, limite, completar }) => <label key={campo}>{rotulo}<input
+          ref={campo === "cep" ? campoCep : undefined}
+          name={campo} autoComplete={completar} required={campo !== "complemento"} maxLength={limite}
+          value={cliente.endereco[campo] ?? ""} onChange={(evento) => definirCliente({ ...cliente, endereco: { ...cliente.endereco, [campo]: evento.target.value } })}
+        /></label>) : null}
+      </> : null}
+      <label className={estilos.opcao}><input type="checkbox" checked={lembrar} onChange={(evento) => definirLembrar(evento.target.checked)} />Lembrar meus dados para os próximos pedidos</label>
       <label>Observação para a loja<textarea name="observacoes" maxLength={2000} rows={3} /></label>
     </fieldset>
     {pagbank ? <fieldset disabled={enviando || esquecendo || tentativaPendente} className={estilos.campos}>
