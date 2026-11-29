@@ -25,12 +25,15 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
   const cookie = (await context.cookies()).find((item) => item.name === "belo_cliente_bh")!;
   expect(cookie.httpOnly).toBe(true); expect(cookie.secure).toBe(true);
 
+  await page.goto("/bh");
+  await expect(page.getByText("Olá, Cliente.")).toBeVisible();
   await page.goto(`/bh/produto/${produto.id}`);
   await page.getByRole("button", { name: /Adicionar ao pedido/ }).click();
   await page.getByRole("link", { name: /Ver o pedido/ }).click();
   await page.getByRole("link", { name: "Finalizar pedido", exact: true }).click();
   await expect(page.getByLabel("Seu nome")).toHaveValue(nomeClienteTeste);
   await expect(page.getByLabel("Telefone", { exact: true })).toHaveValue("+55 31 988880000");
+  await page.getByRole("button", { name: "Editar endereço" }).click();
   await expect(page.getByLabel("Rua ou avenida")).toHaveValue("Rua de Teste");
   await expect(page.getByLabel("Número", { exact: true })).toHaveValue("100");
   await page.getByLabel("Número", { exact: true }).fill("102");
@@ -79,6 +82,7 @@ test("segunda compra lembra endereço e link pessoal funciona em outro aparelho"
     await novaPagina.getByRole("button", { name: /Adicionar ao pedido/ }).click();
     await novaPagina.getByRole("link", { name: /Ver o pedido/ }).click();
     await novaPagina.getByRole("link", { name: "Finalizar pedido", exact: true }).click();
+    await novaPagina.getByRole("button", { name: "Editar endereço" }).click();
     await expect(novaPagina.getByLabel("Número", { exact: true })).toHaveValue("102");
     await novaPagina.getByRole("button", { name: "Esquecer meus dados neste dispositivo" }).click();
     await expect(novaPagina.getByLabel("Seu nome")).toHaveValue("");

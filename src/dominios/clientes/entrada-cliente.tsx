@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { entrarPorLink } from "./api-cliente";
+import { consumirCodigoCliente } from "./codigo-cliente";
 
 export function EntradaCliente() {
   const { replace } = useRouter();
@@ -11,10 +12,7 @@ export function EntradaCliente() {
   const [erro, definirErro] = useState("");
   useEffect(() => {
     if (!tentativa.current) {
-      const codigo = new URLSearchParams(window.location.hash.slice(1)).get("cliente") ?? "";
-      // O fragmento não chega ao servidor; removê-lo também do histórico antes da troca.
-      window.history.replaceState(window.history.state, "", window.location.pathname);
-      tentativa.current = entrarPorLink(codigo);
+      tentativa.current = entrarPorLink(consumirCodigoCliente() ?? "");
     }
     let ativo = true;
     void tentativa.current.then(() => { if (ativo) replace("/bh"); }).catch((causa: unknown) => {
