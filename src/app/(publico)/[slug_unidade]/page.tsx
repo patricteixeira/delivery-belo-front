@@ -10,6 +10,7 @@ import type {
   InformacoesUnidade,
 } from "@/dominios/cardapio-publico/tipos";
 import { AtalhoCarrinho } from "@/dominios/carrinho/atalho-carrinho";
+import { ClienteNoCardapio } from "@/dominios/clientes/cliente-no-cardapio";
 import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
@@ -43,6 +44,8 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
   return (
     <main className="publico-secao" id="conteudo-principal">
       <h1 className="publico-titulo">{cardapio.unidade.nome}</h1>
+
+      {slug_unidade === "bh" ? <ClienteNoCardapio /> : null}
 
       <p className="publico-linha-fina" data-testid="estimativas">
         Retirada em cerca de {informacoes.atendimento.tempo_estimado_retirada_min}{" "}

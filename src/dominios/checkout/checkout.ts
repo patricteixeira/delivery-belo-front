@@ -14,6 +14,7 @@ export interface EntradaCheckout {
   cliente_telefone: string;
   observacoes: string;
   endereco?: Record<string, string>;
+  endereco_salvo_id?: string;
   dados_pagamento?: {
     metodo: "pix" | "cartao_credito";
     cpf: string;

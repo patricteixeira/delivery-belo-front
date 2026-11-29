@@ -25,3 +25,24 @@ it("recusa link inválido e não repete a tentativa automaticamente", async () =
   await expect(entrarPorLink("a".repeat(43), buscar)).rejects.toThrow();
   expect(buscar).toHaveBeenCalledOnce();
 });
+it("espera a sessão do link quando o checkout consulta o cadastro durante a troca", async () => {
+  let concluirEntrada!: (resposta: Response) => void;
+  const buscar = vi.fn<typeof fetch>()
+    .mockImplementationOnce(() => new Promise((resolver) => { concluirEntrada = resolver; }))
+    .mockResolvedValueOnce(Response.json({ cliente: {
+      nome: "Pessoa", telefone: "+5531999990000", endereco: {}, tipo_entrega: "retirada",
+    } }));
+
+  const entrada = entrarPorLink("a".repeat(43), buscar);
+  const consulta = consultarCliente(undefined, buscar);
+  try {
+    await vi.waitFor(() => expect(buscar).toHaveBeenCalledOnce());
+    expect(buscar.mock.calls[0]?.[1]?.method).toBe("POST");
+  } finally {
+    concluirEntrada(new Response(null, { status: 204 }));
+  }
+
+  await entrada;
+  expect((await consulta)?.nome).toBe("Pessoa");
+  expect(buscar.mock.calls[1]?.[1]?.method).toBe("GET");
+});

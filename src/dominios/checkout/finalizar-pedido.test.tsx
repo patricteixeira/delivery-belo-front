@@ -25,6 +25,16 @@ const informacoes: InformacoesUnidade = {
 const cardapio: CardapioPublico = { unidade: { nome: "BH", slug: "bh" }, categorias: [
   { id: 1, nome: "Café", ordem: 0, produtos: [{ id: 1, nome: "Espresso", preco: "10.00", descricao: "", ordem: 0, chave_foto: "", grupos_adicionais: [] }] },
 ] };
+const enderecoCasa = { cep: "30130-174", logradouro: "Rua Sergipe", numero: "1329", bairro: "Savassi", cidade: "Belo Horizonte", complemento: "Portaria" };
+const enderecoTrabalho = { ...enderecoCasa, logradouro: "Rua da Bahia", numero: "400", complemento: "Recepção" };
+const idCasa = "6a743bcb-c52d-4544-bf11-9dc37752ee07";
+const idTrabalho = "f2e6f64b-03cc-40c8-87d0-d7f7919f88ef";
+function lembrarDoisEnderecos() {
+  vi.mocked(consultarCliente).mockResolvedValue({
+    nome: "Cliente recorrente", telefone: "+5531999990000", tipo_entrega: "entrega", endereco: enderecoCasa,
+    enderecos: [{ id: idCasa, endereco: enderecoCasa }, { id: idTrabalho, endereco: enderecoTrabalho }],
+  });
+}
 function Quantidade() { return <span data-testid="quantidade">{useCarrinho().quantidadeTotal}</span>; }
 function montar(info = informacoes, card = cardapio) {
   gravarCarrinhoArmazenado("bh", [{
@@ -129,11 +139,94 @@ describe("finalização do pedido", () => {
     expect(JSON.stringify(sessionStorage)).not.toMatch(/Sergipe|recorrente|31999990000/);
   });
 
+  it("usa o endereço habitual com um clique, sem abrir o formulário do endereço", async () => {
+    lembrarDoisEnderecos();
+    vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "d".repeat(24) });
+    montar();
+
+    expect(await screen.findByLabelText("Endereço de entrega")).toHaveValue(idCasa);
+    expect(screen.queryByLabelText("CEP")).not.toBeInTheDocument();
+    await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
+
+    await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({
+      lembrar_cliente: true, endereco: enderecoCasa, endereco_salvo_id: idCasa,
+    })));
+  });
+
+  it("permite escolher e editar outro endereço, mantendo o endereço habitual disponível", async () => {
+    lembrarDoisEnderecos();
+    vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "d".repeat(24) });
+    montar();
+
+    const enderecos = await screen.findByLabelText("Endereço de entrega");
+    await usuario.selectOptions(enderecos, idTrabalho);
+    expect(screen.getByRole("option", { name: /Rua Sergipe/ })).toBeInTheDocument();
+    await usuario.click(screen.getByRole("button", { name: "Editar endereço" }));
+    expect(screen.getByLabelText("Rua ou avenida")).toHaveValue("Rua da Bahia");
+    expect(screen.getByLabelText("Número")).toHaveValue("400");
+    await usuario.clear(screen.getByLabelText("Número"));
+    await usuario.type(screen.getByLabelText("Número"), "402");
+    await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
+
+    await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({
+      endereco: { ...enderecoTrabalho, numero: "402" }, endereco_salvo_id: idTrabalho,
+    })));
+  });
+
+  it("permite adicionar um endereço novo sem gerar uma edição no endereço habitual", async () => {
+    lembrarDoisEnderecos();
+    vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "d".repeat(24) });
+    montar();
+
+    await usuario.click(await screen.findByRole("button", { name: "Adicionar endereço" }));
+    expect(screen.getByLabelText("Rua ou avenida")).toHaveValue("");
+    expect(screen.getByLabelText("Endereço de entrega")).toHaveValue("");
+    for (const [rotulo, valor] of [
+      ["CEP", "30130-011"], ["Rua ou avenida", "Avenida Afonso Pena"], ["Número", "700"],
+      ["Bairro", "Centro"], ["Cidade", "Belo Horizonte"],
+    ]) await usuario.type(screen.getByLabelText(rotulo!), valor!);
+    await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
+
+    await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({
+      endereco: expect.objectContaining({ logradouro: "Avenida Afonso Pena", numero: "700" }),
+    })));
+    expect(vi.mocked(criarPedidoBh).mock.calls[0]?.[0]).not.toHaveProperty("endereco_salvo_id");
+  });
+
   it("aceita o cadastro vindo do bot, só com o telefone do WhatsApp", async () => {
     vi.mocked(consultarCliente).mockResolvedValue({ nome: "", telefone: "+5531999990000", tipo_entrega: "entrega", endereco: {} });
     montar();
     await waitFor(() => expect(screen.getByLabelText("Telefone")).toHaveValue("+55 31 999990000"));
     expect(screen.getByLabelText("Seu nome")).toHaveValue("");
+    expect(screen.getByLabelText(/Lembrar meus dados/)).not.toBeChecked();
+  });
+
+  it("guarda os dados de uma primeira compra somente quando a pessoa escolhe lembrar", async () => {
+    vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "d".repeat(24) });
+    montar();
+
+    const lembrar = screen.getByLabelText(/Lembrar meus dados/);
+    expect(lembrar).not.toBeChecked();
+    await usuario.click(lembrar);
+    await preencher();
+    await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
+
+    await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({ lembrar_cliente: true })));
+  });
+
+  it("continua sem atualizar endereço salvo quando a pessoa desmarca a opção de lembrar", async () => {
+    lembrarDoisEnderecos();
+    vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "d".repeat(24) });
+    montar();
+
+    expect(await screen.findByLabelText("Endereço de entrega")).toHaveValue(idCasa);
+    await usuario.click(screen.getByLabelText(/Lembrar meus dados/));
+    await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
+
+    await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({
+      lembrar_cliente: false, endereco: enderecoCasa,
+    })));
+    expect(vi.mocked(criarPedidoBh).mock.calls[0]?.[0]).not.toHaveProperty("endereco_salvo_id");
   });
 
   it("esquece o dispositivo e limpa os dados preenchidos", async () => {
@@ -143,7 +236,7 @@ describe("finalização do pedido", () => {
     await waitFor(() => expect(esquecerCliente).toHaveBeenCalledOnce());
     expect(screen.getByLabelText("Seu nome")).toHaveValue("");
     expect(screen.getByLabelText("Telefone")).toHaveValue("");
-    expect(screen.getByLabelText("Lembrar meus dados neste dispositivo")).not.toBeChecked();
+    expect(screen.getByLabelText(/Lembrar meus dados/)).not.toBeChecked();
   });
 
   it("não substitui o que o cliente já digitou quando a consulta demora", async () => {
