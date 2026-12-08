@@ -9,6 +9,9 @@
 .campos .opcao { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; }
 .acoesEndereco { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
 .acoesEndereco button { min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; }
+.cupom { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1rem; }
+.cupom label { flex: 1 1 12rem; }
+.cupom button { min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; }
 .resumo { border-block: 1px solid currentColor; padding-block: 1rem; }
 .resumo h2 { font-size: 1.2rem; font-weight: 700; }
 .resumo p, .resumo ul { margin-top: .75rem; }

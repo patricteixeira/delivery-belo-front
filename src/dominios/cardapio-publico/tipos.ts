@@ -21,6 +21,9 @@ export interface ProdutoResumoPublico {
   nome: string;
   descricao: string;
   preco: string;
+  preco_regular?: string;
+  selos?: string[];
+  eh_combo?: boolean;
   chave_foto: string;
   ordem: number;
   preco_minimo?: string | null;
@@ -49,6 +52,9 @@ export interface ProdutoDetalhePublico {
   nome: string;
   descricao: string;
   preco: string;
+  preco_regular?: string;
+  selos?: string[];
+  eh_combo?: boolean;
   chave_foto: string;
   categoria: {
     id: number;
@@ -87,6 +93,7 @@ export interface UnidadePublica {
 }
 
 export interface InformacoesUnidade {
+  cupom_primeira_compra_disponivel?: boolean;
   pagamento?: { provedor: "pagbank"; chave_publica_cartao: string; sandbox: boolean } | null;
   nome: string;
   slug: string;
@@ -100,7 +107,7 @@ export interface InformacoesUnidade {
     tempo_estimado_entrega_min: number;
   };
   frete: {
-    modo: "fixo" | "por_faixa" | "gratis";
+    modo: "fixo" | "por_faixa" | "gratis" | "por_distancia";
     valor: string;
     faixas: { ate_subtotal: string; valor: string }[];
   };

@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import { FotoProduto } from "@/dominios/cardapio-publico/foto-produto";
 import type { CategoriaPublica } from "@/dominios/cardapio-publico/tipos";
-import { descreverPrecoProduto } from "@/dominios/cardapio-publico/apresentacao-produto";
+import { PrecoProduto, SelosProduto } from "@/dominios/cardapio-publico/apresentacao-produto";
 
 interface PropriedadesListaCardapio {
   slugUnidade: string;
@@ -36,11 +36,10 @@ export function ListaCardapio({ slugUnidade, categorias }: PropriedadesListaCard
 
                   <div className="publico-produto-texto">
                     <h3>{produto.nome}</h3>
+                    <SelosProduto selos={produto.selos} />
                     <p>{produto.descricao}</p>
                     {produto.informacoes?.volume ? <p className="publico-nota">{produto.informacoes.volume}</p> : null}
-                    <p className="publico-preco">
-                      {descreverPrecoProduto(produto)}
-                    </p>
+                    <PrecoProduto produto={produto} classe="publico-preco" />
                     <Link
                       className="publico-abrir-produto"
                       href={`/${slugUnidade}/produto/${produto.id}`}

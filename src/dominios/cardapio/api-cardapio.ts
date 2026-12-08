@@ -19,6 +19,7 @@ function caminhoBase(slugUnidade: string): string {
 
 export interface ApiCardapio {
   consultar(slugUnidade: string): Promise<CardapioAdministrativo>;
+  replicarGrupo(slugUnidade: string, grupoId: number, produtosIds: number[]): Promise<{ criados: number; existentes: number }>;
   criar<Tipo extends TipoRecursoCardapio>(
     slugUnidade: string,
     tipo: Tipo,
@@ -37,6 +38,12 @@ export interface ApiCardapio {
 
 export function criarApiCardapio(cliente: ClienteApi): ApiCardapio {
   return {
+    replicarGrupo(slugUnidade, grupoId, produtosIds) {
+      return cliente.solicitar(
+        `${caminhoBase(slugUnidade)}/grupos-adicionais/${grupoId}/replicar/`,
+        { metodo: "POST", corpo: { produtos_ids: produtosIds } },
+      );
+    },
     consultar(slugUnidade) {
       return cliente.solicitar<CardapioAdministrativo>(
         `${caminhoBase(slugUnidade)}/cardapio/`,

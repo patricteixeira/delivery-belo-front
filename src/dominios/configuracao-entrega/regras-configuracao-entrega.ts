@@ -16,6 +16,8 @@ export interface RascunhoConfiguracaoEntrega {
   modo_frete: ModoFrete;
   valor_frete: string;
   faixas_frete: FaixaFreteRascunho[];
+  faixas_distancia: { ate_km: string; valor: string; tempo_minutos: string }[];
+  frete_gratis_distancia: boolean;
   tempo_estimado_retirada_min: string;
   tempo_estimado_entrega_min: string;
 }
@@ -28,6 +30,7 @@ export interface ErroFaixaFrete {
 export interface ErrosRascunhoConfiguracao {
   valor_frete?: string;
   faixas_frete?: string;
+  faixas_distancia?: string;
   faixas?: ErroFaixaFrete[];
   tempo_estimado_retirada_min?: string;
   tempo_estimado_entrega_min?: string;
@@ -73,6 +76,8 @@ export function criarRascunhoConfiguracao(
   return {
     ...configuracao,
     faixas_frete: configuracao.faixas_frete.map((faixa) => ({ ...faixa })),
+    faixas_distancia: (configuracao.faixas_distancia ?? []).map((faixa) => ({ ...faixa, tempo_minutos: String(faixa.tempo_minutos) })),
+    frete_gratis_distancia: configuracao.frete_gratis_distancia ?? false,
     tempo_estimado_retirada_min: String(
       configuracao.tempo_estimado_retirada_min,
     ),
@@ -96,6 +101,17 @@ export function validarRascunhoConfiguracao(
 
   if (rascunho.modo_frete === "fixo" && !normalizarMoeda(rascunho.valor_frete)) {
     erros.valor_frete = MENSAGEM_MOEDA;
+  }
+
+  if (rascunho.modo_frete === "por_distancia") {
+    const limites = rascunho.faixas_distancia.map((faixa) => normalizarMoeda(faixa.ate_km));
+    if (!limites.length) erros.faixas_distancia = "Cadastre ao menos uma faixa de distância.";
+    else if (limites.some((limite) => !limite || limite.centavos < 1n || limite.centavos > 99999n)
+      || rascunho.faixas_distancia.some((faixa) => !normalizarMoeda(faixa.valor) || !normalizarTempo(faixa.tempo_minutos))) {
+      erros.faixas_distancia = "Confira a distância, a taxa e o prazo de cada faixa.";
+    } else if (new Set(limites.map((limite) => limite?.texto)).size !== limites.length) {
+      erros.faixas_distancia = "Cada limite de distância deve ser único.";
+    }
   }
 
   if (rascunho.modo_frete === "por_faixa") {
@@ -165,6 +181,14 @@ function normalizarRascunho(
       rascunho.modo_frete === "por_faixa"
         ? normalizarFaixas(rascunho.faixas_frete)
         : [],
+    ...(rascunho.modo_frete === "por_distancia" ? {
+      faixas_distancia: rascunho.faixas_distancia.map((faixa) => ({
+        ate_km: normalizarMoeda(faixa.ate_km)!.texto,
+        valor: normalizarMoeda(faixa.valor)!.texto,
+        tempo_minutos: normalizarTempo(faixa.tempo_minutos)!,
+      })).sort((a, b) => Number(a.ate_km) - Number(b.ate_km)),
+      frete_gratis_distancia: rascunho.frete_gratis_distancia,
+    } : {}),
     tempo_estimado_retirada_min: normalizarTempo(
       rascunho.tempo_estimado_retirada_min,
     )!,

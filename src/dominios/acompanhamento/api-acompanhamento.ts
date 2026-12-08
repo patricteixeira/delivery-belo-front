@@ -9,6 +9,8 @@ const esquemaPedido = z.object({
   estado: z.enum(["criado", "confirmado", "em_preparo", "pronto", "saiu_para_entrega", "concluido", "cancelado"]),
   tipo_entrega: z.enum(["retirada", "entrega"]),
   subtotal: dinheiro,
+  desconto: dinheiro.optional(),
+  cupom_codigo: z.string().max(40).optional(),
   taxa_entrega: dinheiro,
   total: dinheiro,
   tempo_estimado_min: z.number().int().min(0).max(32767),

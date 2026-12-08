@@ -101,6 +101,66 @@ function renderizarGestao(papel: PapelUnidade = "gerente_unidade") {
 }
 
 describe("gestão administrativa do cardápio", () => {
+  it("permite criar um combo com preço próprio pelo painel", async () => {
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.post(`${origemApi}/api/administracao/unidades/bh/produtos/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ id: 32, ...(registro as object) }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Novo combo" }));
+    await userEvent.type(screen.getByLabelText("Nome", { exact: true }), "Brunch e bebida");
+    await userEvent.type(screen.getByLabelText("Preço total do combo"), "82,00");
+    await userEvent.type(screen.getByLabelText("Desconto promocional (%)"), "10");
+    await userEvent.click(screen.getByRole("button", { name: "Calcular preço promocional" }));
+    await userEvent.click(screen.getByRole("button", { name: "Criar combo" }));
+    expect(await screen.findByText("Combo criado")).toBeInTheDocument();
+    expect(registro).toMatchObject({ nome: "Brunch e bebida", preco: "82.00", preco_promocional: "73.80", eh_combo: true });
+  });
+
+  it("permite à equipe salvar o código do cupom de primeira compra", async () => {
+    let registro: unknown;
+    const rota = `${origemApi}/api/administracao/unidades/bh/cupom-primeira-compra/`;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.get(rota, () => HttpResponse.json({ codigo: "", percentual: 10 })),
+      http.patch(rota, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ codigo: "BELO10", percentual: 10 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Cupom de primeira compra" }));
+    await userEvent.type(await screen.findByLabelText("Código de primeira compra"), "BELO10");
+    await userEvent.click(screen.getByRole("button", { name: "Salvar cupom" }));
+    expect(await screen.findByText("Cupom salvo.")).toBeInTheDocument();
+    expect(registro).toEqual({ codigo: "BELO10" });
+  });
+
+  it("replica um grupo reutilizável somente nos produtos escolhidos", async () => {
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json({
+        ...cardapio, modelos_adicionais: [{ id: 40, produto_id: null, nome: "Deseja talheres?", minimo_selecoes: 0, maximo_selecoes: 1,
+          adicionais: [{ id: 41, grupo_id: 40, nome: "Sim", acrescimo_preco: "0.00", disponivel: true }] }],
+      })),
+      http.post(`${origemApi}/api/administracao/unidades/bh/grupos-adicionais/40/replicar/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ criados: 1, existentes: 0 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Complementos reutilizáveis" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar Deseja talheres? a produtos" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Espresso" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar aos selecionados" }));
+    expect(await screen.findByText("Grupo aplicado a 1 produto.")).toBeInTheDocument();
+    expect(registro).toEqual({ produtos_ids: [10] });
+  });
+
   it("oferece edição de foto por produto na gestão de BH", async () => {
     servidor.use(http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)));
     renderizarGestao();

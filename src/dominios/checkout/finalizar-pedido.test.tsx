@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import usuario from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FinalizarPedido } from "./finalizar-pedido";
-import { criarPedidoBh } from "./checkout";
+import { cotarPedidoBh, criarPedidoBh } from "./checkout";
 import { consultarCliente, esquecerCliente } from "@/dominios/clientes/api-cliente";
 import { ProvedorCarrinho, useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { gravarCarrinhoArmazenado } from "@/dominios/carrinho/armazenamento-carrinho";
@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: navegar }) }));
 vi.mock("next/script", () => ({ default: () => null }));
 vi.mock("@/dominios/clientes/api-cliente", () => ({ consultarCliente: vi.fn(), esquecerCliente: vi.fn() }));
 vi.mock("./checkout", async (original) => ({
-  ...await original<typeof import("./checkout")>(), criarPedidoBh: vi.fn(),
+  ...await original<typeof import("./checkout")>(), criarPedidoBh: vi.fn(), cotarPedidoBh: vi.fn(),
 }));
 
 const informacoes: InformacoesUnidade = {
@@ -56,6 +56,37 @@ beforeEach(() => {
 });
 
 describe("finalização do pedido", () => {
+  it("confere o frete por trajeto e invalida a cotação ao mudar de endereço", async () => {
+    lembrarDoisEnderecos();
+    vi.mocked(cotarPedidoBh).mockResolvedValue({
+      subtotal: "20.00", taxa_entrega: "7.99", desconto: "0.00", total: "27.99", tempo_estimado_min: 23, cupom_codigo: "",
+    });
+    montar({ ...informacoes, frete: { ...informacoes.frete, modo: "por_distancia" } });
+    expect(await screen.findByLabelText("Endereço de entrega")).toHaveValue(idCasa);
+    await usuario.click(screen.getByRole("button", { name: "Calcular entrega" }));
+    expect(await screen.findByTestId("total-checkout")).toHaveTextContent("27,99");
+    expect(screen.getByText(/prazo previsto: 23 minutos/i)).toBeInTheDocument();
+    await usuario.selectOptions(screen.getByLabelText("Endereço de entrega"), idTrabalho);
+    expect(screen.queryByTestId("total-checkout")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Criar pedido de teste" })).toBeDisabled();
+  });
+
+  it("aplica o cupom pelo servidor e confere o total com desconto ao pagar", async () => {
+    vi.mocked(cotarPedidoBh).mockResolvedValue({
+      subtotal: "20.00", taxa_entrega: "0.00", desconto: "2.00", total: "18.00", tempo_estimado_min: 20, cupom_codigo: "BELO10",
+    });
+    vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "c".repeat(24) });
+    montar({ ...informacoes, cupom_primeira_compra_disponivel: true });
+    await preencher();
+    await usuario.type(screen.getByLabelText("Código do cupom"), "belo10");
+    await usuario.click(screen.getByRole("button", { name: "Aplicar cupom" }));
+    await waitFor(() => expect(screen.getByTestId("total-checkout")).toHaveTextContent("18,00"));
+    await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
+    await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({
+      cupom_codigo: "BELO10", total_conferido: "18.00",
+    })));
+  });
+
   it("envia somente o cartão criptografado ao pagar com PagBank", async () => {
     const encryptCard = vi.fn().mockReturnValue({ encryptedCard: "cartao-criptografado" });
     vi.stubGlobal("PagSeguro", { encryptCard });

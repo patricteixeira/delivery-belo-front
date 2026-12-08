@@ -1,8 +1,14 @@
-export type ModoFrete = "fixo" | "gratis" | "por_faixa";
+export type ModoFrete = "fixo" | "gratis" | "por_faixa" | "por_distancia";
 
 export interface FaixaFrete {
   ate_subtotal: string;
   valor: string;
+}
+
+export interface FaixaDistancia {
+  ate_km: string;
+  valor: string;
+  tempo_minutos: number;
 }
 
 export interface ConfiguracaoEntrega {
@@ -11,6 +17,8 @@ export interface ConfiguracaoEntrega {
   modo_frete: ModoFrete;
   valor_frete: string;
   faixas_frete: FaixaFrete[];
+  faixas_distancia?: FaixaDistancia[];
+  frete_gratis_distancia?: boolean;
   tempo_estimado_retirada_min: number;
   tempo_estimado_entrega_min: number;
 }
