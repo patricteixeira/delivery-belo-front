@@ -3,9 +3,16 @@ on:
   workflow_dispatch:
     inputs:
       origem_publica:
-        description: Origem HTTPS do ambiente de testes, sem caminho
+        description: Origem HTTPS do ambiente, sem caminho
         required: true
         type: string
+      ambiente:
+        description: Configuração pública da imagem
+        type: choice
+        default: homologacao
+        options:
+          - homologacao
+          - producao
 permissions:
   contents: write
 jobs:
@@ -19,17 +26,26 @@ jobs:
       - name: Validar origem e construir
         env:
           ORIGEM_PUBLICA: ${{ inputs.origem_publica }}
+          AMBIENTE_PUBLICO: ${{ inputs.ambiente }}
         run: |
           node -e 'const u=new URL(process.env.ORIGEM_PUBLICA); if(u.protocol!=="https:" || u.username || u.password || u.pathname!=="/" || u.search || u.hash) process.exit(1)'
-          docker build --build-arg NEXT_PUBLIC_ORIGEM_API="$ORIGEM_PUBLICA" -t belo-web:${{ github.sha }} .
+          docker build --build-arg NEXT_PUBLIC_ORIGEM_API="$ORIGEM_PUBLICA" \
+            --build-arg NEXT_PUBLIC_AMBIENTE="$AMBIENTE_PUBLICO" -t belo-web:${{ github.sha }} .
       - name: Verificar servidor compilado e aviso
+        env:
+          AMBIENTE_PUBLICO: ${{ inputs.ambiente }}
         run: |
           docker run -d --name belo-web -p 3000:3000 belo-web:${{ github.sha }}
           for tentativa in $(seq 1 30); do
             if curl -fsS http://localhost:3000/administracao/entrar > /tmp/pagina.html; then break; fi
             sleep 2
           done
-          grep -q 'Ambiente de testes' /tmp/pagina.html
+          test -s /tmp/pagina.html
+          if [ "$AMBIENTE_PUBLICO" = homologacao ]; then
+            grep -q 'Ambiente de testes' /tmp/pagina.html
+          else
+            ! grep -q 'Ambiente de testes' /tmp/pagina.html
+          fi
           test "$(docker exec belo-web id -u)" != 0
           docker stop belo-web
       - name: Exportar imagem
