@@ -880,7 +880,7 @@ test("administra o cardápio completo sem perder acessibilidade ou contexto", as
   editor = page.getByRole("dialog", { name: "Novo produto" });
   await editor.getByLabel("Nome").fill("Tostada");
   await editor.getByLabel("Descrição").fill("Pão artesanal tostado.");
-  await editor.getByLabel("Preço").fill("22,5");
+  await editor.getByLabel("Preço", { exact: true }).fill("22,5");
   await editor.getByLabel("Ordem").fill("1");
   await editor.getByRole("button", { name: "Criar produto" }).click();
   await expect(page.getByText("Tostada", { exact: true })).toBeVisible();
