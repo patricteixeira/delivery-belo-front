@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
+import { MiniaturaItemCardapio } from "@/dominios/cardapio-publico/miniatura-item-cardapio";
 import { apiCardapio, type DadosDuplicacaoProduto } from "@/dominios/cardapio/api-cardapio";
 import { BibliotecaAdicionais } from "@/dominios/cardapio/biblioteca-adicionais";
 import { CuponsPromocionais } from "@/dominios/cardapio/cupons-promocionais";
@@ -922,6 +923,12 @@ export function GestaoCardapio() {
     () => filtrarCategoriasCardapio(consulta.data?.categorias ?? [], filtro),
     [consulta.data?.categorias, filtro],
   );
+  const fotosPorProduto = useMemo(
+    () => new Map(consulta.data?.categorias.flatMap((categoria) =>
+      categoria.produtos.map((produto) => [produto.id, produto.chave_foto] as const),
+    )),
+    [consulta.data?.categorias],
+  );
 
   useEffect(() => {
     const dialogoAberto = Boolean(editor || exclusao || produtoParaCopiar);
@@ -1267,7 +1274,12 @@ export function GestaoCardapio() {
                               {grupo.adicionais.map((adicional) => (
                                 <li key={adicional.id}>
                                   <div>
-                                    <strong>{adicional.nome}</strong>
+                                    <strong className="nome-item-cardapio">
+                                      {produto.eh_combo && adicional.produto_componente_id ? (
+                                        <MiniaturaItemCardapio chaveFoto={fotosPorProduto.get(adicional.produto_componente_id)} nome={adicional.nome} />
+                                      ) : null}
+                                      {adicional.nome}
+                                    </strong>
                                     <span>{formatarValor(adicional.acrescimo_preco)}</span>
                                     <small>{adicional.disponivel ? "Disponível" : "Indisponível"}</small>
                                   </div>

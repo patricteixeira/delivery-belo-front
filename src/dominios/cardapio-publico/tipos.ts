@@ -7,6 +7,7 @@ export interface AdicionalPublico {
   nome: string;
   acrescimo_preco: string;
   preco_avulso?: string;
+  chave_foto?: string;
 }
 
 export interface GrupoAdicionalPublico {

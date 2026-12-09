@@ -2368,6 +2368,22 @@ h3 {
   font-size: 0.73rem;
 }
 
+.nome-item-cardapio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.miniatura-item-cardapio {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.25rem;
+  object-fit: cover;
+}
+
 .lista-adicionais-cardapio span,
 .lista-adicionais-cardapio small {
   color: var(--cafe-suave);

@@ -101,6 +101,36 @@ function renderizarGestao(papel: PapelUnidade = "gerente_unidade") {
 }
 
 describe("gestão administrativa do cardápio", () => {
+  it("mostra no combo as fotos dos itens vinculados, inclusive de outra categoria", async () => {
+    const chaveUai = `envios/bh/${"a".repeat(32)}.webp`;
+    const chaveCoadinho = `envios/bh/${"b".repeat(32)}.webp`;
+    const uai = { ...cardapio.categorias[0]!.produtos[0]!, nome: "Uai só", chave_foto: chaveUai };
+    const coadinho = { ...cardapio.categorias[1]!.produtos[0]!, nome: "Coadinho", chave_foto: chaveCoadinho };
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json({
+        ...cardapio,
+        categorias: [
+          { ...cardapio.categorias[0], produtos: [uai] },
+          { ...cardapio.categorias[1], produtos: [coadinho] },
+          { id: 3, nome: "Combos", ordem: 3, ativo: true, produtos: [{
+            ...uai, id: 12, categoria_id: 3, nome: "Uai só + Coadinho", eh_combo: true,
+            grupos_adicionais: [{
+              id: 90, produto_id: 12, nome: "Itens do combo", minimo_selecoes: 2, maximo_selecoes: 2,
+              adicionais: [uai, coadinho].map((produto) => ({
+                id: produto.id + 100, grupo_id: 90, nome: produto.nome,
+                produto_componente_id: produto.id, acrescimo_preco: "0.00", disponivel: true,
+              })),
+            }],
+          }] },
+        ],
+      })),
+    );
+    renderizarGestao();
+    const grupoCombo = (await screen.findByRole("heading", { name: "Itens do combo" })).closest("section")!;
+    expect(within(grupoCombo).getByAltText("Uai só")).toHaveAttribute("src", `${origemApi}/api/unidades/bh/fotos/${"a".repeat(32)}.webp`);
+    expect(within(grupoCombo).getByAltText("Coadinho")).toHaveAttribute("src", `${origemApi}/api/unidades/bh/fotos/${"b".repeat(32)}.webp`);
+  });
+
   it("duplica um produto em outra categoria com o nome escolhido e a opção de combo", async () => {
     let registro: unknown;
     servidor.use(
