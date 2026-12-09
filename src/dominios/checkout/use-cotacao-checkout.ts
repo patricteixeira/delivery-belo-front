@@ -1,48 +1,68 @@
-import { useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { paraCentavos } from "@/dominios/dinheiro/dinheiro";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 import { cotarPedidoBh, type CotacaoCheckout, type EntradaCotacao } from "./checkout";
 
-export function useCotacaoCheckout(entrada: EntradaCotacao, subtotal: number) {
+type Registro =
+  | { chave: string; dados: CotacaoCheckout }
+  | { chave: string; erro: string };
+
+export function useCotacaoCheckout(entrada: EntradaCotacao, subtotal: number, automatica: boolean) {
   const [codigo, setCodigo] = useState("");
   const [cupomAplicado, setCupomAplicado] = useState("");
-  const [registro, setRegistro] = useState<{ assinatura: string; dados: CotacaoCheckout }>();
-  const [consultando, setConsultando] = useState(false);
-  const [erro, setErro] = useState("");
-  const emAndamento = useRef(false);
+  const [solicitacao, definirSolicitacao] = useState({ assinatura: "", revisao: 0 });
+  const [registro, definirRegistro] = useState<Registro>();
 
-  const cotacao = registro?.assinatura === JSON.stringify({ ...entrada, cupom_codigo: cupomAplicado })
-    ? registro.dados : undefined;
+  function assinar(cupom: string) {
+    return JSON.stringify({ ...entrada, ...(cupom ? { cupom_codigo: cupom } : {}) });
+  }
 
-  async function cotar(novoCodigo = cupomAplicado) {
-    if (emAndamento.current) return;
-    emAndamento.current = true;
-    setConsultando(true);
-    setErro("");
-    const dados = { ...entrada, cupom_codigo: novoCodigo.trim().toUpperCase() };
-    try {
-      const resposta = await cotarPedidoBh(dados);
-      if (paraCentavos(resposta.subtotal) !== subtotal) {
-        setErro("O cardápio mudou. Confira os preços no carrinho.");
-        setRegistro(undefined);
-        return;
-      }
-      setCupomAplicado(resposta.cupom_codigo);
-      setRegistro({ assinatura: JSON.stringify({ ...dados, cupom_codigo: resposta.cupom_codigo }), dados: resposta });
-    } catch (falha) {
-      setErro(falha instanceof ErroApi ? falha.message : "Não foi possível calcular o pedido agora. Tente novamente.");
-    } finally {
-      setConsultando(false);
-      emAndamento.current = false;
-    }
+  const assinatura = assinar(cupomAplicado);
+  const manual = solicitacao.assinatura === assinatura;
+  const chave = JSON.stringify([assinatura, subtotal, solicitacao.revisao]);
+  const consultar = automatica || manual;
+  const atual = registro?.chave === chave ? registro : undefined;
+
+  useEffect(() => {
+    if (!consultar) return;
+    let cancelada = false;
+    const temporizador = setTimeout(() => {
+      void cotarPedidoBh(JSON.parse(assinatura) as EntradaCotacao).then((dados) => {
+        if (cancelada) return;
+        if (paraCentavos(dados.subtotal) !== subtotal) {
+          definirRegistro({ chave, erro: "O cardápio mudou. Confira os preços no carrinho." });
+          return;
+        }
+        definirRegistro({ chave, dados });
+      }).catch((falha: unknown) => {
+        if (!cancelada) definirRegistro({
+          chave,
+          erro: falha instanceof ErroApi ? falha.message : "Não foi possível calcular o pedido agora. Tente novamente.",
+        });
+      });
+    }, manual ? 0 : 250);
+    return () => {
+      cancelada = true;
+      clearTimeout(temporizador);
+    };
+  }, [assinatura, chave, consultar, manual, subtotal]);
+
+  function cotar(novoCodigo = cupomAplicado) {
+    const normalizado = novoCodigo.trim().toUpperCase();
+    setCupomAplicado(normalizado);
+    definirSolicitacao(({ revisao }) => ({ assinatura: assinar(normalizado), revisao: revisao + 1 }));
   }
 
   function removerCupom() {
     setCodigo("");
     setCupomAplicado("");
-    setRegistro(undefined);
-    setErro("");
+    definirSolicitacao(({ revisao }) => ({ assinatura: "", revisao: revisao + 1 }));
   }
 
-  return { codigo, setCodigo, cupomAplicado, cotacao, consultando, erro, cotar, removerCupom };
+  return {
+    codigo, setCodigo, cupomAplicado, cotar, removerCupom,
+    cotacao: atual && "dados" in atual ? atual.dados : undefined,
+    erro: atual && "erro" in atual ? atual.erro : "",
+    consultando: consultar && !atual,
+  };
 }

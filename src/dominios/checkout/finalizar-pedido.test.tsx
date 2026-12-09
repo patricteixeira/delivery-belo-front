@@ -71,6 +71,25 @@ describe("finalização do pedido", () => {
     expect(screen.getByRole("button", { name: "Criar pedido de teste" })).toBeDisabled();
   });
 
+  it("aplica automaticamente o desconto aos produtos ao informar o telefone", async () => {
+    vi.mocked(cotarPedidoBh).mockResolvedValue({
+      subtotal: "20.00", taxa_entrega: "0.00", desconto: "2.00", total: "18.00",
+      tempo_estimado_min: 20, cupom_codigo: "", desconto_primeira_compra: true,
+    });
+    vi.mocked(criarPedidoBh).mockResolvedValue({ codigo_publico: "c".repeat(24) });
+    montar({ ...informacoes, desconto_primeira_compra_automatico: true });
+    await preencher();
+    expect(screen.queryByLabelText("Código do cupom")).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("total-checkout")).toHaveTextContent("18,00"));
+    expect(screen.getByText(/desconto de primeira compra/i)).toBeInTheDocument();
+    expect(vi.mocked(cotarPedidoBh).mock.calls[0]?.[0]).not.toHaveProperty("cupom_codigo");
+    await usuario.click(screen.getByRole("button", { name: "Criar pedido de teste" }));
+    await waitFor(() => expect(criarPedidoBh).toHaveBeenCalledWith(expect.objectContaining({
+      total_conferido: "18.00",
+    })));
+    expect(vi.mocked(criarPedidoBh).mock.calls[0]?.[0]).not.toHaveProperty("cupom_codigo");
+  });
+
   it("aplica o cupom pelo servidor e confere o total com desconto ao pagar", async () => {
     vi.mocked(cotarPedidoBh).mockResolvedValue({
       subtotal: "20.00", taxa_entrega: "0.00", desconto: "2.00", total: "18.00", tempo_estimado_min: 20, cupom_codigo: "BELO10",

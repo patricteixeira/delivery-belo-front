@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { apiCardapio } from "@/dominios/cardapio/api-cardapio";
 import { BibliotecaAdicionais } from "@/dominios/cardapio/biblioteca-adicionais";
-import { CupomPrimeiraCompra } from "@/dominios/cardapio/cupom-primeira-compra";
+import { CuponsPromocionais } from "@/dominios/cardapio/cupons-promocionais";
 import { FotoProdutoAdministrativa } from "@/dominios/cardapio/foto-produto-administrativa";
 import { HorariosProduto } from "@/dominios/cardapio/horarios-produto";
 import {
@@ -49,6 +49,8 @@ interface RascunhoEditor {
   minimo_selecoes: string;
   maximo_selecoes: string;
   eh_combo: boolean;
+  calculo_combo: "fixo" | "percentual";
+  percentual_desconto_combo: string;
   selos: string;
   preco_promocional: string;
   horarios_disponibilidade: HorarioFuncionamento[];
@@ -100,6 +102,8 @@ const rascunhoVazio: RascunhoEditor = {
   minimo_selecoes: "0",
   maximo_selecoes: "1",
   eh_combo: false,
+  calculo_combo: "fixo",
+  percentual_desconto_combo: "",
   selos: "",
   preco_promocional: "",
   horarios_disponibilidade: [],
@@ -136,21 +140,25 @@ function dadosDoRascunho(
   if (tipo === "produto") {
     const selos = rascunho.selos.split(",").map((selo) => selo.trim()).filter(Boolean);
     const promocao = rascunho.preco_promocional.trim();
+    const percentualCombo = rascunho.eh_combo && rascunho.calculo_combo === "percentual";
     const configurado = rascunho.configuracao_comercial || selos.length > 0 || promocao || rascunho.horarios_disponibilidade.length || rascunho.horarios_promocao.length;
     return {
       categoria_id: Number(rascunho.categoria_id),
       nome: rascunho.nome.trim(),
       descricao: rascunho.descricao.trim(),
-      preco: normalizarValorMonetario(rascunho.preco) ?? rascunho.preco,
+      preco: percentualCombo ? "0.00" : normalizarValorMonetario(rascunho.preco) ?? rascunho.preco,
       ordem: Number(rascunho.ordem),
       ativo: rascunho.ativo,
       disponivel: rascunho.disponivel,
       ...(rascunho.eh_combo ? { eh_combo: true } : {}),
+      ...(rascunho.eh_combo ? {
+        percentual_desconto_combo: percentualCombo ? Number(rascunho.percentual_desconto_combo) : null,
+      } : {}),
       ...(configurado ? {
         selos,
-        preco_promocional: promocao ? normalizarValorMonetario(promocao) ?? promocao : null,
+        preco_promocional: promocao && !percentualCombo ? normalizarValorMonetario(promocao) ?? promocao : null,
         horarios_disponibilidade: rascunho.horarios_disponibilidade,
-        horarios_promocao: rascunho.horarios_promocao,
+        horarios_promocao: percentualCombo ? [] : rascunho.horarios_promocao,
       } : {}),
     };
   }
@@ -193,6 +201,8 @@ const esquemaEditor = z
     minimo_selecoes: z.string(),
     maximo_selecoes: z.string(),
     eh_combo: z.boolean(),
+    calculo_combo: z.enum(["fixo", "percentual"]),
+    percentual_desconto_combo: z.string(),
     selos: z.string(),
     preco_promocional: z.string(),
     horarios_disponibilidade: z.array(esquemaHorario),
@@ -205,6 +215,13 @@ const esquemaEditor = z
 
 function esquemaParaTipo(tipo: TipoRecursoCardapio) {
   return esquemaEditor.superRefine((rascunho, contexto) => {
+    if (tipo === "produto" && rascunho.eh_combo && rascunho.calculo_combo === "percentual"
+      && !/^(?:[1-9]|[1-9][0-9])$/.test(rascunho.percentual_desconto_combo)) {
+      contexto.addIssue({
+        code: "custom", path: ["percentual_desconto_combo"],
+        message: "Informe um percentual inteiro entre 1 e 99.",
+      });
+    }
     const erros = validarDadosRecursoCardapio(
       tipo,
       dadosDoRascunho(tipo, rascunho),
@@ -262,6 +279,8 @@ function valoresParaProduto(produto: ProdutoCardapio): RascunhoEditor {
     disponivel: produto.disponivel,
     categoria_id: String(produto.categoria_id),
     eh_combo: produto.eh_combo ?? false,
+    calculo_combo: produto.percentual_desconto_combo ? "percentual" : "fixo",
+    percentual_desconto_combo: produto.percentual_desconto_combo?.toString() ?? "",
     selos: produto.selos?.join(", ") ?? "",
     preco_promocional: produto.preco_promocional ?? "",
     horarios_disponibilidade: produto.horarios_disponibilidade ?? [],
@@ -368,9 +387,9 @@ function EditorCardapio({
     mode: "onChange",
   });
   const produtos = cardapio.categorias.flatMap((categoria) => categoria.produtos);
-  const [grupoId, componenteId, preco] = useWatch({
+  const [grupoId, componenteId, preco, calculoCombo, descontoCombo, precoPromocional] = useWatch({
     control,
-    name: ["grupo_id", "produto_componente_id", "preco"],
+    name: ["grupo_id", "produto_componente_id", "preco", "calculo_combo", "percentual_desconto_combo", "preco_promocional"],
   });
   const grupoSelecionado = Number(grupoId);
   const donoDoGrupo = produtos.find((produto) => produto.grupos_adicionais.some((grupo) => grupo.id === grupoSelecionado));
@@ -380,6 +399,10 @@ function EditorCardapio({
   const precoNormalizado = normalizarValorMonetario(preco);
   const percentualNormalizado = normalizarValorMonetario(percentual);
   const pontosBase = percentualNormalizado ? paraCentavos(percentualNormalizado) : 0;
+  const percentualCombo = editor.valores.eh_combo && calculoCombo === "percentual";
+  const exemploCombo = /^(?:[1-9]|[1-9][0-9])$/.test(descontoCombo)
+    ? formatarValor(deCentavos(10000 - Number(descontoCombo) * 100)).replace(/\s/g, " ")
+    : "";
 
   useProtecaoRascunhoCardapio(isDirty);
 
@@ -403,10 +426,13 @@ function EditorCardapio({
     aoSalvar(dadosDoRascunho(editor.tipo, incluidoNoPreco ? { ...rascunho, acrescimo_preco: "0.00" } : rascunho));
   }
 
-  function calcularPromocao() {
-    if (!precoNormalizado || pontosBase <= 0 || pontosBase > 10000) return;
-    const preco = paraCentavos(precoNormalizado);
-    const promocional = Math.floor((preco * (10000 - pontosBase) + 5000) / 10000);
+  function calcularPromocao(precoInformado: string, descontoInformado: string) {
+    const base = normalizarValorMonetario(precoInformado);
+    const desconto = normalizarValorMonetario(descontoInformado);
+    if (!base || !desconto) return;
+    const pontos = paraCentavos(desconto);
+    if (pontos <= 0 || pontos > 10000) return;
+    const promocional = Math.floor((paraCentavos(base) * (10000 - pontos) + 5000) / 10000);
     setValue("preco_promocional", deCentavos(promocional), { shouldDirty: true, shouldValidate: true });
   }
 
@@ -506,26 +532,48 @@ function EditorCardapio({
                   <label htmlFor="cardapio-descricao">Descrição</label>
                   <textarea id="cardapio-descricao" {...register("descricao")} />
                 </div>
+                {editor.valores.eh_combo ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+                  <label htmlFor="cardapio-calculo-combo">Cálculo do preço do combo</label>
+                  <select id="cardapio-calculo-combo" {...register("calculo_combo")}>
+                    <option value="fixo">Preço total fixo</option>
+                    <option value="percentual">Desconto sobre os preços dos itens</option>
+                  </select>
+                </div> : null}
+                {percentualCombo ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+                  <label htmlFor="cardapio-desconto-combo">Desconto sobre os itens (%)</label>
+                  <input id="cardapio-desconto-combo" inputMode="numeric" maxLength={2}
+                    aria-describedby="ajuda-desconto-combo" {...register("percentual_desconto_combo")} />
+                  <p id="ajuda-desconto-combo">O sistema soma os preços avulsos dos produtos que o cliente escolher e aplica o desconto ao total. Adicionais com acréscimo são cobrados à parte.</p>
+                  {exemploCombo ? <p role="status">Exemplo: R$ 100,00 avulsos saem por {exemploCombo} no combo.</p> : null}
+                  {campoErro("percentual_desconto_combo") ? <p className="erro-campo">{campoErro("percentual_desconto_combo")}</p> : null}
+                </div> : <>
                 <div className="campo-editor-cardapio">
                   <label htmlFor="cardapio-preco">{editor.valores.eh_combo ? "Preço total do combo" : "Preço"}</label>
                   <input
                     id="cardapio-preco"
                     inputMode="decimal"
                     aria-invalid={Boolean(campoErro("preco"))}
-                    {...register("preco")}
+                    {...register("preco", { onChange: (evento) => calcularPromocao(evento.target.value, percentual) })}
                   />
                   {campoErro("preco") ? <p className="erro-campo">{campoErro("preco")}</p> : null}
                 </div>
                 <div className="campo-editor-cardapio">
                   <label htmlFor="cardapio-preco-promocional">Preço promocional</label>
-                  <input id="cardapio-preco-promocional" inputMode="decimal" {...register("preco_promocional")} />
+                  <input id="cardapio-preco-promocional" inputMode="decimal"
+                    {...register("preco_promocional", { onChange: () => setPercentual("") })} />
                   {campoErro("preco_promocional") ? <p className="erro-campo">{campoErro("preco_promocional")}</p> : null}
                 </div>
                 <div className="campo-editor-cardapio campo-editor-cardapio--largo calculadora-promocao-cardapio">
                   <label htmlFor="cardapio-percentual">Desconto promocional (%)</label>
-                  <input id="cardapio-percentual" inputMode="decimal" value={percentual} onChange={(evento) => setPercentual(evento.target.value)} />
-                  <button type="button" onClick={calcularPromocao} disabled={!precoNormalizado || pontosBase <= 0 || pontosBase > 10000}>Calcular preço promocional</button>
+                  <input id="cardapio-percentual" inputMode="decimal" value={percentual} onChange={(evento) => {
+                    setPercentual(evento.target.value);
+                    calcularPromocao(preco, evento.target.value);
+                  }} />
+                  <p>O percentual é aplicado ao preço regular do produto.</p>
+                  {precoNormalizado && precoPromocional && pontosBase > 0 && pontosBase <= 10000
+                    ? <p role="status">De {formatarValor(precoNormalizado)} por {formatarValor(precoPromocional)}.</p> : null}
                 </div>
+                </>}
                 <div className="campo-editor-cardapio campo-editor-cardapio--largo">
                   <label htmlFor="cardapio-selos">Selos, separados por vírgulas</label>
                   <input id="cardapio-selos" {...register("selos")} />
@@ -537,9 +585,9 @@ function EditorCardapio({
                     <HorariosProduto rotulo="Disponibilidade do produto" horarios={field.value} aoAlterar={field.onChange} />
                   )} />
                   {campoErro("horarios_disponibilidade") ? <p className="erro-campo">{campoErro("horarios_disponibilidade")}</p> : null}
-                  <Controller control={control} name="horarios_promocao" render={({ field }) => (
+                  {!percentualCombo ? <Controller control={control} name="horarios_promocao" render={({ field }) => (
                     <HorariosProduto rotulo="Horário da promoção" horarios={field.value} aoAlterar={field.onChange} />
-                  )} />
+                  )} /> : null}
                   {campoErro("horarios_promocao") ? <p className="erro-campo">{campoErro("horarios_promocao")}</p> : null}
                 </details>
               </>
@@ -914,7 +962,7 @@ export function GestaoCardapio() {
       <div className="filtros-cardapio secoes-cardapio" aria-label="Seções do cardápio">
         <button type="button" aria-pressed={secao === "produtos"} className={secao === "produtos" ? "ativo" : undefined} onClick={() => setSecao("produtos")}>Produtos e combos</button>
         <button type="button" aria-pressed={secao === "biblioteca"} className={secao === "biblioteca" ? "ativo" : undefined} onClick={() => setSecao("biblioteca")}>Complementos reutilizáveis</button>
-        <button type="button" aria-pressed={secao === "cupom"} className={secao === "cupom" ? "ativo" : undefined} onClick={() => setSecao("cupom")}>Cupom de primeira compra</button>
+        <button type="button" aria-pressed={secao === "cupom"} className={secao === "cupom" ? "ativo" : undefined} onClick={() => setSecao("cupom")}>Cupons promocionais</button>
       </div>
 
       {secao === "produtos" ? <div className="barra-cardapio">
@@ -958,7 +1006,7 @@ export function GestaoCardapio() {
         </p>
       ) : null}
 
-      {secao === "cupom" ? <CupomPrimeiraCompra slug={unidade.slug} /> : secao === "biblioteca" ? (
+      {secao === "cupom" ? <CuponsPromocionais slug={unidade.slug} /> : secao === "biblioteca" ? (
         <BibliotecaAdicionais slug={unidade.slug} modelos={cardapioAtual.modelos_adicionais ?? []}
           produtos={cardapioAtual.categorias.flatMap((categoria) => categoria.produtos)}
           acoes={{
@@ -1032,7 +1080,9 @@ export function GestaoCardapio() {
                             <p>Adicione os produtos aos grupos para disponibilizar o combo.</p>
                           ) : null}
                           <div className="metadados-produto-cardapio">
-                            <strong>{formatarValor(produto.preco)}</strong>
+                            <strong>{produto.percentual_desconto_combo
+                              ? `${produto.percentual_desconto_combo}% de desconto sobre os itens`
+                              : formatarValor(produto.preco)}</strong>
                             <span>ordem {produto.ordem}</span>
                             {produto.chave_foto ? <span>imagem vinculada</span> : <span>sem imagem</span>}
                           </div>

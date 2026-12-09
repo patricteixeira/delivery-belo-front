@@ -6,6 +6,7 @@ export interface AdicionalPublico {
   id: number;
   nome: string;
   acrescimo_preco: string;
+  preco_avulso?: string;
 }
 
 export interface GrupoAdicionalPublico {
@@ -24,6 +25,7 @@ export interface ProdutoResumoPublico {
   preco_regular?: string;
   selos?: string[];
   eh_combo?: boolean;
+  percentual_desconto_combo?: number;
   chave_foto: string;
   ordem: number;
   preco_minimo?: string | null;
@@ -55,6 +57,7 @@ export interface ProdutoDetalhePublico {
   preco_regular?: string;
   selos?: string[];
   eh_combo?: boolean;
+  percentual_desconto_combo?: number;
   chave_foto: string;
   categoria: {
     id: number;
@@ -94,6 +97,8 @@ export interface UnidadePublica {
 
 export interface InformacoesUnidade {
   cupom_primeira_compra_disponivel?: boolean;
+  cupom_promocional_disponivel?: boolean;
+  desconto_primeira_compra_automatico?: boolean;
   pagamento?: { provedor: "pagbank"; chave_publica_cartao: string; sandbox: boolean } | null;
   nome: string;
   slug: string;

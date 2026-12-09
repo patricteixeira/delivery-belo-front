@@ -101,6 +101,28 @@ function renderizarGestao(papel: PapelUnidade = "gerente_unidade") {
 }
 
 describe("gestão administrativa do cardápio", () => {
+  it("salva o percentual calculado sobre os produtos escolhidos no combo", async () => {
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.post(`${origemApi}/api/administracao/unidades/bh/produtos/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ id: 98 }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Novo combo" }));
+    await userEvent.type(screen.getByLabelText("Nome", { exact: true }), "Cafés juntos");
+    await userEvent.selectOptions(screen.getByLabelText("Cálculo do preço do combo"), "percentual");
+    await userEvent.type(screen.getByLabelText("Desconto sobre os itens (%)"), "30");
+    expect(screen.getByText(/R\$ 100,00 avulsos saem por R\$ 70,00/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Criar combo" }));
+    expect(await screen.findByText("Combo criado")).toBeInTheDocument();
+    expect(registro).toMatchObject({
+      eh_combo: true, preco: "0.00", percentual_desconto_combo: 30,
+    });
+  });
+
   it("permite criar um combo com preço próprio pelo painel", async () => {
     let registro: unknown;
     servidor.use(
@@ -115,29 +137,29 @@ describe("gestão administrativa do cardápio", () => {
     await userEvent.type(screen.getByLabelText("Nome", { exact: true }), "Brunch e bebida");
     await userEvent.type(screen.getByLabelText("Preço total do combo"), "82,00");
     await userEvent.type(screen.getByLabelText("Desconto promocional (%)"), "10");
-    await userEvent.click(screen.getByRole("button", { name: "Calcular preço promocional" }));
     await userEvent.click(screen.getByRole("button", { name: "Criar combo" }));
     expect(await screen.findByText("Combo criado")).toBeInTheDocument();
     expect(registro).toMatchObject({ nome: "Brunch e bebida", preco: "82.00", preco_promocional: "73.80", eh_combo: true });
   });
 
-  it("permite à equipe salvar o código do cupom de primeira compra", async () => {
+  it("permite à equipe criar um cupom com percentual próprio", async () => {
     let registro: unknown;
-    const rota = `${origemApi}/api/administracao/unidades/bh/cupom-primeira-compra/`;
+    const rota = `${origemApi}/api/administracao/unidades/bh/cupons/`;
     servidor.use(
       http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
-      http.get(rota, () => HttpResponse.json({ codigo: "", percentual: 10 })),
-      http.patch(rota, async ({ request }) => {
+      http.get(rota, () => HttpResponse.json([])),
+      http.post(rota, async ({ request }) => {
         registro = await request.json();
-        return HttpResponse.json({ codigo: "BELO10", percentual: 10 });
+        return HttpResponse.json({ id: 5, codigo: "BRUNCH15", percentual: 15, ativo: true }, { status: 201 });
       }),
     );
     renderizarGestao();
-    await userEvent.click(await screen.findByRole("button", { name: "Cupom de primeira compra" }));
-    await userEvent.type(await screen.findByLabelText("Código de primeira compra"), "BELO10");
-    await userEvent.click(screen.getByRole("button", { name: "Salvar cupom" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Cupons promocionais" }));
+    await userEvent.type(await screen.findByLabelText("Código do cupom"), "brunch15");
+    await userEvent.type(screen.getByLabelText("Desconto (%)"), "15");
+    await userEvent.click(screen.getByRole("button", { name: "Criar cupom" }));
     expect(await screen.findByText("Cupom salvo.")).toBeInTheDocument();
-    expect(registro).toEqual({ codigo: "BELO10" });
+    expect(registro).toEqual({ codigo: "BRUNCH15", percentual: 15 });
   });
 
   it("replica um grupo reutilizável somente nos produtos escolhidos", async () => {

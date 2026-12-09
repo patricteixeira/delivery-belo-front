@@ -8,12 +8,14 @@ interface PropriedadesSelecaoAdicionais {
   grupos: GrupoAdicionalPublico[];
   selecionados: number[];
   aoAlternar(adicionalId: number): void;
+  mostrarPrecosAvulsos?: boolean;
 }
 
 export function SelecaoAdicionais({
   grupos,
   selecionados,
   aoAlternar,
+  mostrarPrecosAvulsos = false,
 }: PropriedadesSelecaoAdicionais) {
   return (
     <div className="publico-grupos">
@@ -53,7 +55,9 @@ export function SelecaoAdicionais({
                       />
                       <span>{adicional.nome}</span>
                       <span className="publico-acrescimo">
-                        + {formatarReais(paraCentavos(adicional.acrescimo_preco))}
+                        {mostrarPrecosAvulsos && adicional.preco_avulso !== undefined
+                          ? `${formatarReais(paraCentavos(adicional.preco_avulso))} avulso`
+                          : `+ ${formatarReais(paraCentavos(adicional.acrescimo_preco))}`}
                       </span>
                     </label>
                   </li>

@@ -10,6 +10,7 @@ const esquemaPedido = z.object({
   tipo_entrega: z.enum(["retirada", "entrega"]),
   subtotal: dinheiro,
   desconto: dinheiro.optional(),
+  desconto_primeira_compra: z.boolean().optional(),
   cupom_codigo: z.string().max(40).optional(),
   taxa_entrega: dinheiro,
   total: dinheiro,

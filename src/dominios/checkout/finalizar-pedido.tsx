@@ -72,19 +72,28 @@ export function FinalizarPedido({ informacoes, cardapio }: {
   const tentativa = useRef<EntradaCheckout | null>(null);
   const itens = linhas.map(({ produto_id, quantidade, adicionais_ids, observacao }) => ({ produto_id, quantidade, adicionais_ids, observacao }));
   const trajetos = tipo === "entrega" && informacoes.frete.modo === "por_distancia";
+  const aceita = tipo === "retirada" ? informacoes.atendimento.aceita_retirada : informacoes.atendimento.aceita_entrega;
+  const divergente = conferirLinhas(linhas, cardapio).some((linha) => linha.divergencias.length > 0);
+  const telefone = formatarTelefone(cliente.telefone);
+  const telefoneValido = /^\+55 \d{2} \d{8,9}$/.test(telefone);
+  const enderecoCompleto = tipo === "retirada" || CAMPOS_ENDERECO.every(({ campo }) =>
+    campo === "complemento" || Boolean(cliente.endereco[campo]?.trim()));
+  const podeCotar = aceita && informacoes.aberto_agora && !divergente && itens.length > 0 && enderecoCompleto;
+  const descontoAutomatico = Boolean(informacoes.desconto_primeira_compra_automatico);
+  const cotacaoAutomatica = descontoAutomatico && podeCotar && telefoneValido && !tentativaPendente;
+  const aceitaCupons = informacoes.cupom_promocional_disponivel || informacoes.cupom_primeira_compra_disponivel;
   const cotacao = useCotacaoCheckout({
     tipo_entrega: tipo,
-    cliente_telefone: formatarTelefone(cliente.telefone),
+    cliente_telefone: telefoneValido ? telefone : "",
     ...(tipo === "entrega" ? { endereco: Object.fromEntries(CAMPOS_ENDERECO.map(({ campo }) => [campo, (cliente.endereco[campo] ?? "").trim()])) } : {}),
     itens,
-  }, subtotalEmCentavos);
-  const divergente = conferirLinhas(linhas, cardapio).some((linha) => linha.divergencias.length > 0);
+  }, subtotalEmCentavos, cotacaoAutomatica);
   const frete = cotacao.cotacao ? paraCentavos(cotacao.cotacao.taxa_entrega) : calcularFrete(tipo, subtotalEmCentavos, informacoes.frete);
   const desconto = cotacao.cotacao ? paraCentavos(cotacao.cotacao.desconto) : 0;
   const total = subtotalEmCentavos - desconto + (frete ?? 0);
-  const cotacaoPendente = Boolean(cotacao.cupomAplicado && !cotacao.cotacao);
-  const aceita = tipo === "retirada" ? informacoes.atendimento.aceita_retirada : informacoes.atendimento.aceita_entrega;
-  const bloqueado = !informacoes.aberto_agora || divergente || frete === null || !aceita || cotacao.consultando || cotacaoPendente;
+  const cotacaoPendente = Boolean((cotacaoAutomatica || cotacao.cupomAplicado) && !cotacao.cotacao);
+  const bloqueado = !informacoes.aberto_agora || divergente || frete === null || !aceita
+    || (!tentativaPendente && (cotacaoPendente || (descontoAutomatico && (!telefoneValido || !enderecoCompleto))));
   const enderecosSalvos = cliente.enderecos ?? [];
   const exibirCamposEndereco = !enderecoSalvoId || editandoEndereco
     || CAMPOS_ENDERECO.some(({ campo }) => campo !== "complemento" && !cliente.endereco[campo]?.trim());
@@ -191,6 +200,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
         if (erro.status === 400 || (!pagbank && (erro.status === 404 || erro.status === 429))) {
           tentativa.current = null; encerrarTentativa();
           definirTentativaPendente(false);
+          if (erro.status === 400 && descontoAutomatico) cotacao.cotar();
         }
       } else {
         definirProblema("Não recebemos a confirmação. Tente novamente com a mesma tentativa; seu pedido não será duplicado.");
@@ -252,18 +262,20 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       <label className={estilos.opcao}><input type="checkbox" checked={lembrar} onChange={(evento) => definirLembrar(evento.target.checked)} />Lembrar meus dados para os próximos pedidos</label>
       <label>Observação para a loja<textarea name="observacoes" maxLength={2000} rows={3} /></label>
     </fieldset>
-    {trajetos || informacoes.cupom_primeira_compra_disponivel ? <fieldset className={estilos.campos}
-      disabled={enviando || esquecendo || tentativaPendente || cotacao.consultando || !informacoes.aberto_agora || divergente}>
+    {trajetos || descontoAutomatico || aceitaCupons ? <fieldset className={estilos.campos}
+      disabled={enviando || esquecendo || tentativaPendente || !informacoes.aberto_agora || divergente}>
       <legend>Entrega e descontos</legend>
       {trajetos ? <div className={estilos.acoesEndereco}>
-        <button type="button" onClick={() => void cotacao.cotar()}>Calcular entrega</button>
+        <button type="button" disabled={!podeCotar || cotacao.consultando} onClick={() => cotacao.cotar()}>Calcular entrega</button>
       </div> : null}
-      {informacoes.cupom_primeira_compra_disponivel ? <div className={estilos.cupom}>
+      {descontoAutomatico && !telefoneValido ? <p>Informe seu telefone para calcular o desconto da primeira compra.</p> : null}
+      {aceitaCupons ? <div className={estilos.cupom}>
         <label>Código do cupom<input value={cotacao.codigo} maxLength={40} onChange={(evento) => cotacao.setCodigo(evento.target.value)} /></label>
-        <button type="button" disabled={!cotacao.codigo.trim()} onClick={() => void cotacao.cotar(cotacao.codigo)}>Aplicar cupom</button>
+        <button type="button" disabled={!podeCotar || !telefoneValido || !cotacao.codigo.trim() || cotacao.consultando} onClick={() => cotacao.cotar(cotacao.codigo)}>Aplicar cupom</button>
         {cotacao.cupomAplicado ? <button type="button" onClick={cotacao.removerCupom}>Remover cupom</button> : null}
       </div> : null}
       {cotacao.consultando ? <p role="status">Calculando o pedido…</p> : null}
+      {cotacao.erro && descontoAutomatico && !cotacao.cupomAplicado ? <button type="button" onClick={() => cotacao.cotar()}>Recalcular pedido</button> : null}
       {cotacao.erro ? <p role="alert">{cotacao.erro}</p> : null}
     </fieldset> : null}
     {pagbank ? <fieldset disabled={enviando || esquecendo || tentativaPendente} className={estilos.campos}>
@@ -284,8 +296,8 @@ export function FinalizarPedido({ informacoes, cardapio }: {
         {linha.observacao ? <p>{linha.observacao}</p> : null}
       </li>)}</ul>
       <p>Produtos: {formatarReais(subtotalEmCentavos)}</p>
-      {desconto ? <p>Desconto de primeira compra: −{formatarReais(desconto)}</p> : null}
-      {cotacaoPendente ? <p role="status">Recalcule o pedido com o cupom para conferir o novo total.</p>
+      {desconto ? <p>{cotacao.cotacao?.desconto_primeira_compra ? "Desconto de primeira compra" : "Desconto do cupom"}: −{formatarReais(desconto)}</p> : null}
+      {cotacaoPendente ? <p role="status">Confira o desconto e o total antes de pagar.</p>
         : frete === null ? <p role="status">{trajetos ? "Calcule a entrega para o endereço selecionado." : "Não há frete configurado para este valor. Escolha retirada ou ajuste o pedido."}</p> : <>
         <p>Taxa de entrega: {formatarReais(frete)}</p>
         <p data-testid="total-checkout"><strong>Total: {formatarReais(total)}</strong></p>

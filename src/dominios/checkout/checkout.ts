@@ -31,6 +31,7 @@ const moedaCotacao = z.string().regex(/^\d{1,6}\.\d{2}$/);
 const esquemaCotacao = z.object({
   subtotal: moedaCotacao, desconto: moedaCotacao, taxa_entrega: moedaCotacao, total: moedaCotacao,
   tempo_estimado_min: z.number().int().positive(), cupom_codigo: z.string(),
+  desconto_primeira_compra: z.boolean().optional(),
 });
 export type CotacaoCheckout = z.infer<typeof esquemaCotacao>;
 

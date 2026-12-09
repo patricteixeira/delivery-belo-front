@@ -156,7 +156,8 @@ function ConsultaPedido({ codigoPublico }: { codigoPublico: string }) {
       <dl className={estilos.valores}>
         <div><dt>Produtos</dt><dd>{formatarReais(paraCentavos(pedido.subtotal))}</dd></div>
         {pedido.desconto && paraCentavos(pedido.desconto) > 0 ? <div>
-          <dt>{pedido.cupom_codigo ? `Desconto · ${pedido.cupom_codigo}` : "Desconto"}</dt>
+          <dt>{pedido.desconto_primeira_compra ? "Desconto de primeira compra"
+            : pedido.cupom_codigo ? `Desconto · ${pedido.cupom_codigo}` : "Desconto"}</dt>
           <dd>−{formatarReais(paraCentavos(pedido.desconto))}</dd>
         </div> : null}
         <div><dt>Taxa de entrega</dt><dd>{formatarReais(paraCentavos(pedido.taxa_entrega))}</dd></div>

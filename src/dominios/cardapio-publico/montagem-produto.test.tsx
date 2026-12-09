@@ -88,6 +88,25 @@ describe("montagem do produto", () => {
     localStorage.clear();
   });
 
+  it("soma os preços avulsos, mostra o desconto e coloca o valor calculado no carrinho", async () => {
+    renderizar({
+      ...BOWL, preco: "0.00", percentual_desconto_combo: 30,
+      grupos_adicionais: [{
+        id: 5, nome: "Escolha os cafés", minimo_selecoes: 0, maximo_selecoes: 2,
+        adicionais: [
+          { id: 31, nome: "Espresso", acrescimo_preco: "0.00", preco_avulso: "8.50" },
+          { id: 32, nome: "Coado", acrescimo_preco: "0.00", preco_avulso: "11.50" },
+        ],
+      }],
+    });
+    expect(screen.getByRole("button", { name: /adicionar/iu })).toBeDisabled();
+    await usuario.click(screen.getByRole("checkbox", { name: /espresso/i }));
+    await usuario.click(screen.getByRole("checkbox", { name: /coado/i }));
+    expect(screen.getByText(/itens avulsos.*20,00.*no combo.*14,00/i)).toBeInTheDocument();
+    await usuario.click(screen.getByRole("button", { name: /adicionar.*14,00/i }));
+    expect(screen.getByText("itens: 1 subtotal: 1400")).toBeInTheDocument();
+  });
+
   it("edita a montagem inicial sem adicionar outra linha", async () => {
     const confirmar = vi.fn();
     render(<ProvedorCarrinho slugUnidade="bh">

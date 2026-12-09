@@ -31,6 +31,7 @@ export interface ProdutoCardapio {
   disponivel: boolean;
   grupos_adicionais: GrupoAdicionalCardapio[];
   eh_combo?: boolean;
+  percentual_desconto_combo?: number | null;
   selos?: string[];
   horarios_disponibilidade?: HorarioFuncionamento[];
   preco_promocional?: string | null;
@@ -71,6 +72,7 @@ export interface DadosProdutoCardapio {
   ativo: boolean;
   disponivel: boolean;
   eh_combo?: boolean;
+  percentual_desconto_combo?: number | null;
   selos?: string[];
   horarios_disponibilidade?: HorarioFuncionamento[];
   preco_promocional?: string | null;
