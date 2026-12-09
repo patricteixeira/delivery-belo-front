@@ -268,7 +268,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       {trajetos ? <div className={estilos.acoesEndereco}>
         <button type="button" disabled={!podeCotar || cotacao.consultando} onClick={() => cotacao.cotar()}>Calcular entrega</button>
       </div> : null}
-      {descontoAutomatico && !telefoneValido ? <p>Informe seu telefone para calcular o desconto da primeira compra.</p> : null}
+      {descontoAutomatico && !telefoneValido ? <p>Informe seu telefone para verificar os 10% de desconto da primeira compra.</p> : null}
       {aceitaCupons ? <div className={estilos.cupom}>
         <label>Código do cupom<input value={cotacao.codigo} maxLength={40} onChange={(evento) => cotacao.setCodigo(evento.target.value)} /></label>
         <button type="button" disabled={!podeCotar || !telefoneValido || !cotacao.codigo.trim() || cotacao.consultando} onClick={() => cotacao.cotar(cotacao.codigo)}>Aplicar cupom</button>

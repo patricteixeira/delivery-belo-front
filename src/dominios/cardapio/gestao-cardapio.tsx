@@ -544,7 +544,7 @@ function EditorCardapio({
                   <input id="cardapio-desconto-combo" inputMode="numeric" maxLength={2}
                     aria-describedby="ajuda-desconto-combo" {...register("percentual_desconto_combo")} />
                   <p id="ajuda-desconto-combo">O sistema soma os preços avulsos dos produtos que o cliente escolher e aplica o desconto ao total. Adicionais com acréscimo são cobrados à parte.</p>
-                  {exemploCombo ? <p role="status">Exemplo: R$ 100,00 avulsos saem por {exemploCombo} no combo.</p> : null}
+                  {exemploCombo ? <p role="status">Com esse desconto, R$ 100,00 avulsos saem por {exemploCombo} no combo.</p> : null}
                   {campoErro("percentual_desconto_combo") ? <p className="erro-campo">{campoErro("percentual_desconto_combo")}</p> : null}
                 </div> : <>
                 <div className="campo-editor-cardapio">
@@ -569,7 +569,7 @@ function EditorCardapio({
                     setPercentual(evento.target.value);
                     calcularPromocao(preco, evento.target.value);
                   }} />
-                  <p>O percentual é aplicado ao preço regular do produto.</p>
+                  <p>O percentual é aplicado {editor.valores.eh_combo ? "ao preço fixo do combo" : "ao preço regular do produto"}.</p>
                   {precoNormalizado && precoPromocional && pontosBase > 0 && pontosBase <= 10000
                     ? <p role="status">De {formatarValor(precoNormalizado)} por {formatarValor(precoPromocional)}.</p> : null}
                 </div>
