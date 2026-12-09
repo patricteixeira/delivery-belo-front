@@ -3,11 +3,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import { apiCardapio } from "@/dominios/cardapio/api-cardapio";
+import { apiCardapio, type DadosDuplicacaoProduto } from "@/dominios/cardapio/api-cardapio";
 import { BibliotecaAdicionais } from "@/dominios/cardapio/biblioteca-adicionais";
 import { CuponsPromocionais } from "@/dominios/cardapio/cupons-promocionais";
 import { FotoProdutoAdministrativa } from "@/dominios/cardapio/foto-produto-administrativa";
@@ -715,6 +715,72 @@ function ControlesRegistro({
   );
 }
 
+function EditorDuplicacaoProduto({
+  produto, categorias, salvando, erro, aoFechar, aoSalvar,
+}: {
+  produto: ProdutoCardapio;
+  categorias: CategoriaCardapio[];
+  salvando: boolean;
+  erro: Error | null;
+  aoFechar: () => void;
+  aoSalvar: (dados: DadosDuplicacaoProduto) => void;
+}) {
+  const [nome, definirNome] = useState(`${produto.nome.slice(0, 132)} (cópia)`);
+  const [categoriaId, definirCategoriaId] = useState(produto.categoria_id);
+  const [comoCombo, definirComoCombo] = useState(false);
+  const detalhe = erro instanceof ErroApi ? Object.values(erro.campos ?? {})[0] : undefined;
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (nome.trim() && !salvando) {
+      aoSalvar({ nome: nome.trim(), categoria_id: categoriaId, como_combo: comoCombo });
+    }
+  }
+
+  return (
+    <div className="fundo-editor-cardapio" role="presentation">
+      <section className="editor-cardapio" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-duplicar-produto"
+        onKeyDown={(evento) => controlarTecladoDialogo(evento, aoFechar)}>
+        <header>
+          <h3 id="titulo-duplicar-produto">Duplicar produto</h3>
+          <button type="button" disabled={salvando} aria-label="Fechar editor" onClick={aoFechar}>Fechar</button>
+        </header>
+        <form onSubmit={enviar}>
+          <fieldset disabled={salvando}>
+            <p className="campo-editor-cardapio--largo">
+              A cópia de {produto.nome} mantém a foto, a descrição e os complementos. Ela fica inativa até a equipe publicar.
+            </p>
+            <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+              <label htmlFor="nome-copia-produto">Nome da cópia</label>
+              <input id="nome-copia-produto" autoFocus required maxLength={140} value={nome}
+                onChange={(evento) => definirNome(evento.target.value)} />
+            </div>
+            <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+              <label htmlFor="categoria-copia-produto">Categoria de destino</label>
+              <select id="categoria-copia-produto" value={categoriaId}
+                onChange={(evento) => definirCategoriaId(Number(evento.target.value))}>
+                {categorias.map((categoria) => <option key={categoria.id} value={categoria.id}>{categoria.nome}</option>)}
+              </select>
+            </div>
+            {!produto.eh_combo ? <label className="controle-binario-cardapio campo-editor-cardapio--largo">
+              <input type="checkbox" checked={comoCombo} onChange={(evento) => definirComoCombo(evento.target.checked)} />
+              <span><strong>Duplicar como combo</strong><small>Inclui o produto original como item principal. A equipe pode acrescentar os outros itens depois.</small></span>
+            </label> : null}
+          </fieldset>
+          {erro ? <p role="alert">{detalhe ? primeiroTextoValidacao(detalhe) : erro.message}</p> : null}
+          <footer>
+            <button type="button" disabled={salvando} onClick={aoFechar}>Cancelar</button>
+            <button className="acao-principal-cardapio" type="submit" disabled={salvando || !nome.trim()}>
+              {salvando ? "Criando cópia…" : "Criar cópia"}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  );
+}
+
 export function GestaoCardapio() {
   const unidade = useUnidadeAtual();
   const permiteAdministracao = podeAdministrarUnidade(unidade.papel);
@@ -724,6 +790,7 @@ export function GestaoCardapio() {
   const [filtro, setFiltro] = useState<FiltroCardapio>("todos");
   const [secao, setSecao] = useState<"produtos" | "biblioteca" | "cupom">("produtos");
   const [editor, setEditor] = useState<EditorAberto>();
+  const [produtoParaCopiar, definirProdutoParaCopiar] = useState<ProdutoCardapio>();
   const [exclusao, setExclusao] = useState<ExclusaoPendente>();
   const [mensagem, setMensagem] = useState<{ tipo: "sucesso" | "erro"; texto: string }>();
   const focoAntesDoDialogo = useRef<HTMLElement | null>(null);
@@ -741,6 +808,20 @@ export function GestaoCardapio() {
       `/administracao/entrar?retorno=${encodeURIComponent(`/administracao/${unidade.slug}/cardapio`)}`,
     );
   }
+
+  const mutacaoDuplicacao = useMutation({
+    mutationFn: ({ produtoId, dados }: { produtoId: number; dados: DadosDuplicacaoProduto }) =>
+      apiCardapio.duplicarProduto(unidade.slug, produtoId, dados),
+    onSuccess: async () => {
+      await clienteConsultas.invalidateQueries({ queryKey: chaveConsulta });
+      setFiltro("todos");
+      definirProdutoParaCopiar(undefined);
+      setMensagem({ tipo: "sucesso", texto: "Cópia criada" });
+    },
+    onError: (erro) => {
+      if (erro instanceof ErroApi && erro.codigo === "NAO_AUTENTICADO") redirecionarSessaoExpirada();
+    },
+  });
 
   const mutacaoDisponibilidade = useMutation({
     mutationFn: ({
@@ -843,7 +924,7 @@ export function GestaoCardapio() {
   );
 
   useEffect(() => {
-    const dialogoAberto = Boolean(editor || exclusao);
+    const dialogoAberto = Boolean(editor || exclusao || produtoParaCopiar);
     if (dialogoAberto) {
       haviaDialogoAberto.current = true;
       return;
@@ -852,7 +933,7 @@ export function GestaoCardapio() {
       focoAntesDoDialogo.current?.focus();
       haviaDialogoAberto.current = false;
     }
-  }, [editor, exclusao]);
+  }, [editor, exclusao, produtoParaCopiar]);
 
   function registrarFocoDeOrigem() {
     focoAntesDoDialogo.current =
@@ -1127,6 +1208,15 @@ export function GestaoCardapio() {
                             }
                             aoExcluir={() => solicitarExclusao("produto", produto.id, produto.nome)}
                           />
+                          <button type="button" aria-label={`Duplicar ${produto.nome}`}
+                            onClick={() => {
+                              registrarFocoDeOrigem();
+                              setMensagem(undefined);
+                              mutacaoDuplicacao.reset();
+                              definirProdutoParaCopiar(produto);
+                            }}>
+                            Duplicar
+                          </button>
                         </div>
                       </div>
 
@@ -1253,6 +1343,17 @@ export function GestaoCardapio() {
             setEditor(undefined);
           }}
           aoSalvar={(dados) => mutacaoEditor.mutate({ configuracao: editor, dados })}
+        />
+      ) : null}
+
+      {produtoParaCopiar ? (
+        <EditorDuplicacaoProduto
+          produto={produtoParaCopiar} categorias={cardapioAtual.categorias}
+          salvando={mutacaoDuplicacao.isPending} erro={mutacaoDuplicacao.error}
+          aoFechar={() => {
+            if (!mutacaoDuplicacao.isPending) definirProdutoParaCopiar(undefined);
+          }}
+          aoSalvar={(dados) => mutacaoDuplicacao.mutate({ produtoId: produtoParaCopiar.id, dados })}
         />
       ) : null}
 

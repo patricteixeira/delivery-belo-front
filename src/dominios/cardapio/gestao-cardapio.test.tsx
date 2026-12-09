@@ -101,6 +101,27 @@ function renderizarGestao(papel: PapelUnidade = "gerente_unidade") {
 }
 
 describe("gestão administrativa do cardápio", () => {
+  it("duplica um produto em outra categoria com o nome escolhido e a opção de combo", async () => {
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.post(`${origemApi}/api/administracao/unidades/bh/produtos/10/duplicar/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ id: 99, nome: "Espresso + Coado" }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Duplicar Espresso" }));
+    const editor = within(screen.getByRole("dialog", { name: "Duplicar produto" }));
+    await userEvent.clear(editor.getByLabelText("Nome da cópia"));
+    await userEvent.type(editor.getByLabelText("Nome da cópia"), "Espresso + Coado");
+    await userEvent.selectOptions(editor.getByLabelText("Categoria de destino"), "2");
+    await userEvent.click(editor.getByRole("checkbox", { name: /duplicar como combo/i }));
+    await userEvent.click(editor.getByRole("button", { name: "Criar cópia" }));
+    expect(await screen.findByText("Cópia criada")).toBeInTheDocument();
+    expect(registro).toEqual({ nome: "Espresso + Coado", categoria_id: 2, como_combo: true });
+  });
+
   it("salva o percentual calculado sobre os produtos escolhidos no combo", async () => {
     let registro: unknown;
     servidor.use(
