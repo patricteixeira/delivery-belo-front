@@ -29,28 +29,33 @@ export function ListaCardapio({ slugUnidade, categorias }: PropriedadesListaCard
           </h2>
 
           <ul className="publico-produtos">
-            {categoria.produtos.map((produto) => (
-              <li key={produto.id}>
-                <article aria-label={produto.nome} className="publico-produto">
-                  <FotoProduto chaveFoto={produto.chave_foto} nome={produto.nome} />
+            {categoria.produtos.map((produto) => {
+              const acao = produto.venda_avulsa === false ? "Ver" : "Montar";
+              return (
+                <li key={produto.id}>
+                  <article aria-label={produto.nome} className="publico-produto">
+                    <FotoProduto chaveFoto={produto.chave_foto} nome={produto.nome} />
 
-                  <div className="publico-produto-texto">
-                    <h3>{produto.nome}</h3>
-                    <p>{produto.descricao}</p>
-                    {produto.informacoes?.volume ? <p className="publico-nota">{produto.informacoes.volume}</p> : null}
-                    <p className="publico-preco">
-                      {descreverPrecoProduto(produto)}
-                    </p>
-                    <Link
-                      className="publico-abrir-produto"
-                      href={`/${slugUnidade}/produto/${produto.id}`}
-                    >
-                      {produto.venda_avulsa === false ? "Ver" : "Montar"} {produto.nome}
-                    </Link>
-                  </div>
-                </article>
-              </li>
-            ))}
+                    <div className="publico-produto-texto">
+                      <h3>{produto.nome}</h3>
+                      <p>{produto.descricao}</p>
+                      {produto.informacoes?.volume ? <p className="publico-nota">{produto.informacoes.volume}</p> : null}
+                      <div className="publico-produto-rodape">
+                        <p className="publico-preco">{descreverPrecoProduto(produto)}</p>
+                        <Link
+                          className="publico-abrir-produto"
+                          href={`/${slugUnidade}/produto/${produto.id}`}
+                          aria-label={`${acao} ${produto.nome}`}
+                        >
+                          {acao}
+                          <span className="publico-seta" aria-hidden="true">→</span>
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}

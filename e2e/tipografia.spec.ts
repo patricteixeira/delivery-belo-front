@@ -2,34 +2,54 @@ import { expect, test } from "@playwright/test";
 
 const PESOS = [100, 300, 400, 500, 600, 700, 900];
 
-test("usa Synapsis no site público e na entrada do painel sem transbordar", async ({ page }, informacoesTeste) => {
-  for (const rota of ["/", "/bh", "/bh/produto/20", "/bh/carrinho", "/administracao/entrar"]) {
+test("estende a identidade da Belô da entrada ao carrinho sem transbordar", async ({ page }, informacoesTeste) => {
+  for (const rota of ["/", "/bh", "/bh/produto/20", "/bh/carrinho"]) {
     await page.goto(rota);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+    const navegacao = page.getByRole("navigation", { name: "Site da Belô" });
+    await expect(navegacao.getByRole("link", { name: "Início" })).toHaveAttribute("href", "https://belocafeteria.com.br/");
 
-    const tipografia = await page.evaluate(() => ({
-      corpo: getComputedStyle(document.body).fontFamily,
-      titulo: getComputedStyle(document.querySelector("h1")!).fontFamily,
-      largura: document.documentElement.scrollWidth,
-      janela: window.innerWidth,
-    }));
+    const tipografia = await page.evaluate(async () => {
+      const fontes = await Promise.all([
+        document.fonts.load('400 16px "DM Sans"', "Belô Café"),
+        document.fonts.load('400 16px "JetBrains Mono"', "Belô Café"),
+      ]);
+      return {
+        corpo: getComputedStyle(document.querySelector("main")!).fontFamily,
+        titulo: getComputedStyle(document.querySelector("h1")!).fontFamily,
+        fontesCarregadas: fontes.map((familia) => familia.some((fonte) => fonte.status === "loaded")),
+        largura: document.documentElement.scrollWidth,
+        janela: window.innerWidth,
+      };
+    });
 
-    expect(tipografia.corpo, rota).toMatch(/synapsis/i);
-    expect(tipografia.titulo, rota).toMatch(/synapsis/i);
+    expect(tipografia.corpo, rota).toMatch(/^"DM Sans"/);
+    expect(tipografia.titulo, rota).toMatch(/^Georgia/);
+    expect(tipografia.fontesCarregadas, rota).toEqual([true, true]);
     expect(tipografia.largura, rota).toBeLessThanOrEqual(tipografia.janela);
 
-    if (rota === "/bh" || rota === "/administracao/entrar") {
+    if (rota === "/bh") {
+      const titulo = page.getByRole("heading", { name: "Cardápio.", level: 1 });
+      await expect(titulo).toHaveCSS("font-style", "italic");
+      expect(await titulo.evaluate((elemento) => {
+        const texto = document.createRange();
+        texto.selectNodeContents(elemento);
+        return texto.getClientRects().length;
+      })).toBe(1);
+      const foto = page.getByRole("img", { name: "Xícara de café e bolinho servidos no Belô." });
+      await expect(foto).toBeVisible();
+      await expect.poll(() => foto.evaluate((imagem: HTMLImageElement) => imagem.naturalWidth)).toBeGreaterThan(0);
+      await expect(page.getByRole("link", { name: "Montar Espresso" })).toHaveCSS("border-top-left-radius", "32px");
       await page.screenshot({
-        path: informacoesTeste.outputPath(rota === "/bh" ? "cardapio.png" : "entrada-painel.png"),
-        fullPage: true,
+        path: informacoesTeste.outputPath("cardapio.png"),
       });
     }
   }
 });
 
 test("carrega os sete pesos reais para texto em português", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/administracao/entrar");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /synapsis/i);
 
   const faces = await page.evaluate(async (pesos) => {
     const familia = getComputedStyle(document.body).fontFamily.split(",")[0];
@@ -52,7 +72,7 @@ test("carrega os sete pesos reais para texto em português", async ({ page }) =>
 });
 
 test("mantém relógios e valores alinhados com algarismos tabulares nativos", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/administracao/entrar");
 
   const medidas = await page.evaluate(async (pesos) => {
     const relogio = document.createElement("time");
