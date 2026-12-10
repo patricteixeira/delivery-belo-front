@@ -120,25 +120,29 @@ export function MontagemProduto({
       ) : null}
 
       <div className="publico-montagem-campos">
-        <label htmlFor={identificadorQuantidade}>Quantidade</label>
-        <input
-          id={identificadorQuantidade}
-          min={1}
-          max={QUANTIDADE_MAXIMA}
-          step={1}
-          onChange={(evento) => definirQuantidade(Number(evento.target.value))}
-          type="number"
-          value={quantidade}
-        />
+        <div className="publico-campo-quantidade">
+          <label htmlFor={identificadorQuantidade}>Quantidade</label>
+          <input
+            id={identificadorQuantidade}
+            min={1}
+            max={QUANTIDADE_MAXIMA}
+            step={1}
+            onChange={(evento) => definirQuantidade(Number(evento.target.value))}
+            type="number"
+            value={quantidade}
+          />
+        </div>
 
-        <label htmlFor={identificadorObservacao}>Observação</label>
-        <textarea
-          id={identificadorObservacao}
-          maxLength={2000}
-          onChange={(evento) => definirObservacao(evento.target.value)}
-          placeholder="Sem açúcar, ponto da carne, alergias…"
-          value={observacao}
-        />
+        <div className="publico-campo-observacao">
+          <label htmlFor={identificadorObservacao}>Observação</label>
+          <textarea
+            id={identificadorObservacao}
+            maxLength={2000}
+            onChange={(evento) => definirObservacao(evento.target.value)}
+            placeholder="Sem açúcar, ponto da carne, alergias…"
+            value={observacao}
+          />
+        </div>
       </div>
 
       {percentual && avulso > 0 ? (
