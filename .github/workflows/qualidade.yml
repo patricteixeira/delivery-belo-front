@@ -54,8 +54,8 @@ jobs:
         env:
           NEXT_PUBLIC_ORIGEM_API: "http://127.0.0.1:8000"
 
-      - name: Conferir acompanhamento na build de produção
-        run: npm run test:e2e -- e2e/acompanhamento.spec.ts --project chromium-desktop
+      - name: Conferir acompanhamento e CSP na build de produção
+        run: npm run test:e2e -- e2e/acompanhamento.spec.ts e2e/politica-conteudo.spec.ts --project chromium-desktop
         env:
           E2E_PRODUCAO: "1"
 

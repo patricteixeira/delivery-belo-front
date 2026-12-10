@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: "light",
-  themeColor: "#eee7d8",
+  themeColor: "#fdf7ec",
 };
 
 interface PropriedadesLayoutPublico {
@@ -18,5 +18,22 @@ interface PropriedadesLayoutPublico {
 }
 
 export default function LayoutPublico({ children }: PropriedadesLayoutPublico) {
-  return <div className="publico">{children}</div>;
+  return (
+    <div className="publico">
+      <header className="publico-cabecalho">
+        <div className="publico-cabecalho-interno">
+          <a className="publico-marca" href="https://belocafeteria.com.br/" aria-label="Belô Café — início">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/cardapio/identidade/belo.webp" width="47" height="34" alt="Belô Café" />
+          </a>
+          <nav aria-label="Site da Belô">
+            <a href="https://belocafeteria.com.br/">Início</a>
+            <a href="https://belocafeteria.com.br/bh/">BH</a>
+            <a href="https://belocafeteria.com.br/sp/">SP</a>
+          </nav>
+        </div>
+      </header>
+      {children}
+    </div>
+  );
 }

@@ -57,6 +57,22 @@ describe("configuração administrativa de entrega", () => {
     substitutos.alterar.mockResolvedValue(configuracaoFixa);
   });
 
+  it("salva faixa por trajeto com taxa e prazo mesmo com entrega grátis", async () => {
+    const usuario = userEvent.setup();
+    renderizarFormulario();
+    await usuario.click(await screen.findByRole("radio", { name: "Frete por distância do trajeto" }));
+    await usuario.click(screen.getByRole("button", { name: "Adicionar faixa de distância" }));
+    await usuario.type(screen.getByLabelText("Até (km) — faixa 1"), "1,5");
+    await usuario.type(screen.getByLabelText("Taxa (R$) — faixa 1"), "7,99");
+    await usuario.type(screen.getByLabelText("Prazo (min) — faixa 1"), "30");
+    await usuario.click(screen.getByRole("checkbox", { name: "Entrega grátis dentro da área" }));
+    await usuario.click(screen.getByRole("button", { name: "Salvar configuração" }));
+    expect(substitutos.alterar).toHaveBeenCalledWith("bh", expect.objectContaining({
+      modo_frete: "por_distancia", frete_gratis_distancia: true,
+      faixas_distancia: [{ ate_km: "1.50", valor: "7.99", tempo_minutos: 30 }],
+    }));
+  });
+
   it("bloqueia acesso direto do atendente sem consultar a configuração", () => {
     renderizarFormulario("atendente");
 

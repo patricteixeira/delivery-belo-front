@@ -13,7 +13,7 @@ import type {
   ProdutoDetalhePublico,
 } from "@/dominios/cardapio-publico/tipos";
 import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
-import { descreverPrecoProduto, InformacoesProduto } from "@/dominios/cardapio-publico/apresentacao-produto";
+import { InformacoesProduto, PrecoProduto, SelosProduto } from "@/dominios/cardapio-publico/apresentacao-produto";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 interface PropriedadesPaginaProduto {
@@ -62,10 +62,9 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
         <div>
           <p className="publico-categoria-etiqueta">{produto.categoria.nome}</p>
           <h1 className="publico-titulo publico-titulo-produto">{produto.nome}</h1>
+          <SelosProduto selos={produto.selos} />
           <p className="publico-linha-fina">{produto.descricao}</p>
-          <p className="publico-preco-detalhe">
-            {descreverPrecoProduto(produto)}
-          </p>
+          <PrecoProduto produto={produto} classe="publico-preco-detalhe" />
           <InformacoesProduto informacoes={produto.informacoes} />
 
           {informacoes.aberto_agora ? null : (

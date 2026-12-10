@@ -54,7 +54,12 @@ export default async function PaginaCarrinho({ params }: PropriedadesPaginaCarri
         </p>
       )}
 
-      <PainelCarrinho key={slug_unidade} cardapio={cardapio} abertoAgora={informacoes.aberto_agora} />
+      <PainelCarrinho
+        key={slug_unidade}
+        cardapio={cardapio}
+        abertoAgora={informacoes.aberto_agora}
+        pagbankReal={informacoes.pagamento?.provedor === "pagbank" && !informacoes.pagamento.sandbox}
+      />
     </main>
   );
 }

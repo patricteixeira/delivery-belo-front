@@ -1,5 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
+import usuario from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import PaginaCardapio from "@/app/(publico)/[slug_unidade]/page";
@@ -97,13 +98,14 @@ async function renderizarCardapio(slug = "bh") {
 }
 
 describe("cardápio público da unidade", () => {
-  it("apresenta o nome da casa como título", async () => {
+  it("apresenta o cardápio e identifica a casa em que o pedido será feito", async () => {
     prepararBackend();
     await renderizarCardapio();
 
     expect(
-      screen.getByRole("heading", { name: "Belô Café Savassi", level: 1 }),
+      screen.getByRole("heading", { name: "Cardápio.", level: 1 }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Belô Café Savassi")).toBeInTheDocument();
   });
 
   it("abre o cardápio e reconhece quem já tem cadastro neste dispositivo", async () => {
@@ -117,6 +119,27 @@ describe("cardápio público da unidade", () => {
     expect(screen.getByRole("heading", { name: "Espresso" })).toBeInTheDocument();
     expect(await screen.findByText("Olá, Maria.")).toBeInTheDocument();
     expect(screen.queryByText(/Antônia|31999990000/)).toBeNull();
+  });
+
+  it("leva os itens de um pedido anterior ao carrinho e informa os itens removidos", async () => {
+    localStorage.clear();
+    prepararBackend();
+    servidor.use(http.get(CAMINHO_CLIENTE, () => HttpResponse.json({ cliente: {
+      nome: "Maria Antônia", telefone: "+5531999990000", endereco: {}, tipo_entrega: "retirada",
+      pedidos_recentes: [{
+        id: 51, numero: "BH-004", criado_em: "2026-12-09T13:00:00Z",
+        itens: [
+          { produto_id: 10, nome: "Espresso", preco: "8.50", quantidade: 2, observacao: "", adicionais: [] },
+          { produto_id: null, nome: "Bolo do dia", preco: "18.00", quantidade: 1, observacao: "", adicionais: [] },
+        ],
+      }],
+    } })));
+    await renderizarCardapio();
+    const recentes = await screen.findByRole("region", { name: "Últimos pedidos" });
+    expect(within(recentes).getByText(/2× Espresso/)).toBeVisible();
+    await usuario.click(within(recentes).getByRole("button", { name: /pedir de novo/i }));
+    expect(await screen.findByRole("link", { name: /ver o pedido.*2 itens/i })).toHaveAttribute("href", "/bh/carrinho");
+    expect(within(recentes).getByRole("status")).toHaveTextContent("Bolo do dia ficou fora do carrinho");
   });
 
   it("usa o link pessoal ali mesmo, tira o segredo da URL e só então consulta o cadastro", async () => {

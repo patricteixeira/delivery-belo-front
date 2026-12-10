@@ -4,12 +4,31 @@ import { lerCookie } from "@/infraestrutura/api/cookie";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 const esquemaEndereco = z.record(z.string(), z.string());
+const esquemaPedidoRecente = z.object({
+  id: z.number().int().positive(),
+  numero: z.string(),
+  criado_em: z.iso.datetime({ offset: true }),
+  itens: z.array(z.object({
+    produto_id: z.number().int().positive().nullable(),
+    nome: z.string(),
+    preco: z.string(),
+    quantidade: z.number().int().positive(),
+    observacao: z.string(),
+    adicionais: z.array(z.object({
+      id: z.number().int().positive().nullable(),
+      nome: z.string(),
+      acrescimo_preco: z.string(),
+    })),
+  })),
+});
 const esquemaCliente = z.object({
   nome: z.string().max(160), telefone: z.string().max(32),
   tipo_entrega: z.enum(["retirada", "entrega"]), endereco: esquemaEndereco,
   enderecos: z.array(z.object({ id: z.uuid(), endereco: esquemaEndereco })).optional(),
+  pedidos_recentes: z.array(esquemaPedidoRecente).optional(),
 });
 export type DadosCliente = z.infer<typeof esquemaCliente>;
+export type PedidoRecente = z.infer<typeof esquemaPedidoRecente>;
 const base = "/api/unidades/bh/cliente/";
 let trocaDeSessao: Promise<Response> | null = null;
 
@@ -41,11 +60,16 @@ async function solicitar(caminho: string, metodo: "GET" | "POST" | "DELETE", cor
   return resposta;
 }
 
-export async function consultarCliente(sinal?: AbortSignal, buscar: typeof fetch = fetch) {
+export async function consultarCliente(
+  sinal?: AbortSignal,
+  buscar: typeof fetch = fetch,
+  { incluirPedidos = false } = {},
+) {
   // Quem navega logo após abrir o cardápio ainda recebe a sessão que está sendo criada.
   await trocaDeSessao?.catch(() => undefined);
   sinal?.throwIfAborted();
-  const resposta = await solicitar(base, "GET", undefined, buscar, sinal);
+  const caminho = incluirPedidos ? base + "?incluir_pedidos=1" : base;
+  const resposta = await solicitar(caminho, "GET", undefined, buscar, sinal);
   return z.object({ cliente: esquemaCliente.nullable() }).parse(await resposta.json()).cliente;
 }
 export async function esquecerCliente(buscar: typeof fetch = fetch) {

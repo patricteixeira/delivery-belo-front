@@ -1,5 +1,6 @@
 "use client";
 
+import { MiniaturaItemCardapio } from "@/dominios/cardapio-publico/miniatura-item-cardapio";
 import { grupoAtingiuMaximo } from "@/dominios/cardapio-publico/regras-selecao";
 import type { GrupoAdicionalPublico } from "@/dominios/cardapio-publico/tipos";
 import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
@@ -8,12 +9,14 @@ interface PropriedadesSelecaoAdicionais {
   grupos: GrupoAdicionalPublico[];
   selecionados: number[];
   aoAlternar(adicionalId: number): void;
+  mostrarPrecosAvulsos?: boolean;
 }
 
 export function SelecaoAdicionais({
   grupos,
   selecionados,
   aoAlternar,
+  mostrarPrecosAvulsos = false,
 }: PropriedadesSelecaoAdicionais) {
   return (
     <div className="publico-grupos">
@@ -51,9 +54,14 @@ export function SelecaoAdicionais({
                         onChange={() => aoAlternar(adicional.id)}
                         type="checkbox"
                       />
-                      <span>{adicional.nome}</span>
+                      <span className="nome-item-cardapio">
+                        <MiniaturaItemCardapio chaveFoto={adicional.chave_foto} nome={adicional.nome} />
+                        {adicional.nome}
+                      </span>
                       <span className="publico-acrescimo">
-                        + {formatarReais(paraCentavos(adicional.acrescimo_preco))}
+                        {mostrarPrecosAvulsos && adicional.preco_avulso !== undefined
+                          ? `${formatarReais(paraCentavos(adicional.preco_avulso))} avulso`
+                          : `+ ${formatarReais(paraCentavos(adicional.acrescimo_preco))}`}
                       </span>
                     </label>
                   </li>

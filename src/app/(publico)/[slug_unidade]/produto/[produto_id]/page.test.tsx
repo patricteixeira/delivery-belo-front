@@ -66,6 +66,17 @@ async function renderizarProduto(produtoId = "20") {
 }
 
 describe("página de produto", () => {
+  it("mostra os selos da equipe e os dois preços quando há promoção", async () => {
+    prepararProduto();
+    servidor.use(http.get(`${ORIGEM}/api/unidades/bh/produtos/20/`, () => HttpResponse.json({
+      ...BOWL, selos: ["Recomendação"], preco: "19.00", preco_regular: "24.00",
+    })));
+    await renderizarProduto();
+    expect(screen.getByText("Recomendação")).toBeInTheDocument();
+    expect(screen.getByText("R$ 24,00", { selector: "del" })).toBeInTheDocument();
+    expect(screen.getByText("R$ 19,00", { selector: "p" })).toBeInTheDocument();
+  });
+
   it("oferece acesso ao pedido depois de adicionar pela página individual", async () => {
     prepararProduto();
     await renderizarProduto();

@@ -17,8 +17,16 @@ function caminhoBase(slugUnidade: string): string {
   return `/api/administracao/unidades/${encodeURIComponent(slugUnidade)}`;
 }
 
+export interface DadosDuplicacaoProduto {
+  nome: string;
+  categoria_id: number;
+  como_combo: boolean;
+}
+
 export interface ApiCardapio {
   consultar(slugUnidade: string): Promise<CardapioAdministrativo>;
+  replicarGrupo(slugUnidade: string, grupoId: number, produtosIds: number[]): Promise<{ criados: number; existentes: number }>;
+  duplicarProduto(slugUnidade: string, produtoId: number, dados: DadosDuplicacaoProduto): Promise<unknown>;
   criar<Tipo extends TipoRecursoCardapio>(
     slugUnidade: string,
     tipo: Tipo,
@@ -37,6 +45,18 @@ export interface ApiCardapio {
 
 export function criarApiCardapio(cliente: ClienteApi): ApiCardapio {
   return {
+    duplicarProduto(slugUnidade, produtoId, dados) {
+      return cliente.solicitar(
+        `${caminhoBase(slugUnidade)}/produtos/${produtoId}/duplicar/`,
+        { metodo: "POST", corpo: dados },
+      );
+    },
+    replicarGrupo(slugUnidade, grupoId, produtosIds) {
+      return cliente.solicitar(
+        `${caminhoBase(slugUnidade)}/grupos-adicionais/${grupoId}/replicar/`,
+        { metodo: "POST", corpo: { produtos_ids: produtosIds } },
+      );
+    },
     consultar(slugUnidade) {
       return cliente.solicitar<CardapioAdministrativo>(
         `${caminhoBase(slugUnidade)}/cardapio/`,

@@ -26,6 +26,13 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("acompanhamento do pedido", () => {
+  it("explica o total pago com o cupom de primeira compra", async () => {
+    consultar.mockResolvedValue({ ...pedido, desconto: "2.00", cupom_codigo: "BELO10", total: "18.00" });
+    await montar();
+    expect(screen.getByText("Desconto · BELO10")).toBeVisible();
+    expect(screen.getByText(/R\$\s*2,00/)).toBeVisible();
+  });
+
   it("mostra o Pix pendente do PagBank para copiar", async () => {
     consultar.mockResolvedValue({
       ...pedido, estado: "criado",

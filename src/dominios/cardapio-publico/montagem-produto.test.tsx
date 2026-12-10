@@ -88,6 +88,45 @@ describe("montagem do produto", () => {
     localStorage.clear();
   });
 
+  it("exibe a foto de cada produto do combo nas opções que o cliente pode escolher", async () => {
+    const chaveUai = `envios/bh/${"a".repeat(32)}.webp`;
+    const chaveCoadinho = `envios/bh/${"b".repeat(32)}.webp`;
+    renderizar({
+      ...BOWL, nome: "Uai só + Coadinho", eh_combo: true,
+      grupos_adicionais: [{
+        id: 5, nome: "Itens do combo", minimo_selecoes: 2, maximo_selecoes: 2,
+        adicionais: [
+          { id: 31, nome: "Uai só", acrescimo_preco: "0.00", chave_foto: chaveUai },
+          { id: 32, nome: "Coadinho", acrescimo_preco: "0.00", chave_foto: chaveCoadinho },
+        ],
+      }],
+    });
+
+    expect(screen.getByAltText("Uai só")).toHaveAttribute("src", `http://127.0.0.1:8000/api/unidades/bh/fotos/${"a".repeat(32)}.webp`);
+    expect(screen.getByAltText("Coadinho")).toHaveAttribute("src", `http://127.0.0.1:8000/api/unidades/bh/fotos/${"b".repeat(32)}.webp`);
+    await usuario.click(screen.getByRole("checkbox", { name: /Coadinho/ }));
+    expect(screen.getByRole("checkbox", { name: /Coadinho/ })).toBeChecked();
+  });
+
+  it("soma os preços avulsos, mostra o desconto e coloca o valor calculado no carrinho", async () => {
+    renderizar({
+      ...BOWL, preco: "0.00", percentual_desconto_combo: 30,
+      grupos_adicionais: [{
+        id: 5, nome: "Escolha os cafés", minimo_selecoes: 0, maximo_selecoes: 2,
+        adicionais: [
+          { id: 31, nome: "Espresso", acrescimo_preco: "0.00", preco_avulso: "8.50" },
+          { id: 32, nome: "Coado", acrescimo_preco: "0.00", preco_avulso: "11.50" },
+        ],
+      }],
+    });
+    expect(screen.getByRole("button", { name: /adicionar/iu })).toBeDisabled();
+    await usuario.click(screen.getByRole("checkbox", { name: /espresso/i }));
+    await usuario.click(screen.getByRole("checkbox", { name: /coado/i }));
+    expect(screen.getByText(/itens avulsos.*20,00.*no combo.*14,00/i)).toBeInTheDocument();
+    await usuario.click(screen.getByRole("button", { name: /adicionar.*14,00/i }));
+    expect(screen.getByText("itens: 1 subtotal: 1400")).toBeInTheDocument();
+  });
+
   it("edita a montagem inicial sem adicionar outra linha", async () => {
     const confirmar = vi.fn();
     render(<ProvedorCarrinho slugUnidade="bh">

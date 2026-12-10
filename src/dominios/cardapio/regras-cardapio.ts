@@ -89,6 +89,12 @@ export function validarDadosRecursoCardapio<Tipo extends TipoRecursoCardapio>(
     if (!normalizarValorMonetario(produto.preco)) {
       erros.preco = "Informe um preço válido, com no máximo duas casas decimais.";
     }
+    if (produto.preco_promocional && (!normalizarValorMonetario(produto.preco_promocional) || Number(produto.preco_promocional) >= Number(produto.preco))) {
+      erros.preco_promocional = "Informe um preço promocional menor que o regular.";
+    }
+    if (!produto.preco_promocional && produto.horarios_promocao?.length) {
+      erros.horarios_promocao = "Informe o preço promocional antes de definir seus horários.";
+    }
   }
 
   if (tipo === "grupo") {
@@ -106,7 +112,9 @@ export function validarDadosRecursoCardapio<Tipo extends TipoRecursoCardapio>(
 
   if (tipo === "adicional") {
     const adicional = dados as DadosPorTipoCardapio["adicional"];
-    validarNomeOrdem(adicional, erros);
+    if (!adicional.produto_componente_id) {
+      validarNomeOrdem({ nome: adicional.nome ?? "" }, erros);
+    }
     if (!normalizarValorMonetario(adicional.acrescimo_preco)) {
       erros.acrescimo_preco =
         "Informe um acréscimo válido, com no máximo duas casas decimais.";

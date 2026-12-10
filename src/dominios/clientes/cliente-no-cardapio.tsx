@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { consultarCliente, entrarPorLink } from "./api-cliente";
+import { consultarCliente, entrarPorLink, type DadosCliente } from "./api-cliente";
 import { consumirCodigoCliente } from "./codigo-cliente";
+import { PedidosRecentes } from "./pedidos-recentes";
 
-export function ClienteNoCardapio() {
+export function ClienteNoCardapio({ abertoAgora }: { abertoAgora: boolean }) {
   const entrada = useRef<Promise<void> | null>(null);
   const [mensagem, definirMensagem] = useState("");
+  const [cliente, definirCliente] = useState<DadosCliente | null>(null);
 
   useEffect(() => {
     let consulta: AbortController | undefined;
@@ -26,9 +28,11 @@ export function ClienteNoCardapio() {
         aviso = "Não conseguimos abrir seu cadastro por este link. Continue pelo cardápio.";
       }
       if (signal.aborted) return;
-      const cliente = await consultarCliente(signal).catch(() => null);
-      const primeiroNome = cliente?.nome.trim().split(/\s+/, 1)[0];
-      if (!signal.aborted) definirMensagem(primeiroNome ? `Olá, ${primeiroNome}.` : aviso);
+      const dados = await consultarCliente(signal, undefined, { incluirPedidos: true }).catch(() => null);
+      if (!signal.aborted) {
+        definirCliente(dados);
+        definirMensagem(aviso);
+      }
     }
 
     void atualizar();
@@ -39,5 +43,11 @@ export function ClienteNoCardapio() {
     };
   }, []);
 
-  return mensagem ? <p className="publico-linha-fina" role="status">{mensagem}</p> : null;
+  const primeiroNome = cliente?.nome.trim().split(/\s+/, 1)[0];
+  const saudacao = primeiroNome ? `Olá, ${primeiroNome}.` : mensagem;
+
+  return <>
+    {saudacao ? <p className="publico-linha-fina" role="status">{saudacao}</p> : null}
+    {cliente?.pedidos_recentes?.length ? <PedidosRecentes pedidos={cliente.pedidos_recentes} abertoAgora={abertoAgora} /> : null}
+  </>;
 }

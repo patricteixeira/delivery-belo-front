@@ -4,6 +4,9 @@ import { AvisoHomologacao } from "@/infraestrutura/ambiente/aviso-homologacao";
 
 import "./globals.css";
 
+// Cada documento HTML usa o nonce da requisição em vez de HTML pré-renderizado.
+export const dynamic = "force-dynamic";
+
 // Entrega Synapsis de 06/09/2026: cada peso usa sua própria face estática.
 const synapsis = localFont({
   src: [
