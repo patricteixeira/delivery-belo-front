@@ -43,21 +43,34 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
 
   return (
     <main className="publico-secao" id="conteudo-principal">
-      <h1 className="publico-titulo">{cardapio.unidade.nome}</h1>
+      <header className="publico-abertura">
+        <div>
+          <h1 className="publico-titulo">Cardápio.</h1>
+          <p className="publico-abertura-casa">{cardapio.unidade.nome}</p>
+          <p className="publico-linha-fina" data-testid="estimativas">
+            Retirada em cerca de {informacoes.atendimento.tempo_estimado_retirada_min}{" "}
+            minutos · Entrega em cerca de{" "}
+            {informacoes.atendimento.tempo_estimado_entrega_min} minutos.
+          </p>
+
+          {informacoes.aberto_agora ? null : (
+            <p className="publico-aviso-fechada">
+              {descreverEstado(informacoes, new Date())}
+            </p>
+          )}
+        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="publico-abertura-foto"
+          src="/cardapio/identidade/cafe-e-bolo.webp"
+          width="760"
+          height="740"
+          fetchPriority="high"
+          alt="Xícara de café e bolinho servidos no Belô."
+        />
+      </header>
 
       {slug_unidade === "bh" ? <ClienteNoCardapio /> : null}
-
-      <p className="publico-linha-fina" data-testid="estimativas">
-        Retirada em cerca de {informacoes.atendimento.tempo_estimado_retirada_min}{" "}
-        minutos · Entrega em cerca de{" "}
-        {informacoes.atendimento.tempo_estimado_entrega_min} minutos.
-      </p>
-
-      {informacoes.aberto_agora ? null : (
-        <p className="publico-aviso-fechada">
-          {descreverEstado(informacoes, new Date())}
-        </p>
-      )}
 
       <ListaCardapio slugUnidade={slug_unidade} categorias={cardapio.categorias} />
 
