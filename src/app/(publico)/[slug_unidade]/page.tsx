@@ -42,16 +42,21 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
   const [cardapio, informacoes] = await carregarCasa(slug_unidade);
 
   return (
-    <main className="publico-secao" id="conteudo-principal">
+    <main className="publico-secao publico-secao-cardapio" id="conteudo-principal">
       <header className="publico-abertura">
         <div>
-          <h1 className="publico-titulo">Cardápio.</h1>
           <p className="publico-abertura-casa">{cardapio.unidade.nome}</p>
-          <p className="publico-linha-fina" data-testid="estimativas">
-            Retirada em cerca de {informacoes.atendimento.tempo_estimado_retirada_min}{" "}
-            minutos · Entrega em cerca de{" "}
-            {informacoes.atendimento.tempo_estimado_entrega_min} minutos.
-          </p>
+          <h1 className="publico-titulo">Cardápio.</h1>
+          <dl className="publico-estimativas" data-testid="estimativas">
+            <div>
+              <dt>Retirada</dt>
+              <dd>Cerca de {informacoes.atendimento.tempo_estimado_retirada_min} minutos</dd>
+            </div>
+            <div>
+              <dt>Entrega</dt>
+              <dd>Cerca de {informacoes.atendimento.tempo_estimado_entrega_min} minutos</dd>
+            </div>
+          </dl>
 
           {informacoes.aberto_agora ? null : (
             <p className="publico-aviso-fechada">
@@ -59,15 +64,17 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
             </p>
           )}
         </div>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className="publico-abertura-foto"
-          src="/cardapio/identidade/cafe-e-bolo.webp"
-          width="760"
-          height="740"
-          fetchPriority="high"
-          alt="Xícara de café e bolinho servidos no Belô."
-        />
+        <figure className="publico-abertura-enquadramento">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className="publico-abertura-foto"
+            src="/cardapio/identidade/cafe-e-bolo.webp"
+            width="760"
+            height="740"
+            fetchPriority="high"
+            alt="Xícara de café e bolinho servidos no Belô."
+          />
+        </figure>
       </header>
 
       {slug_unidade === "bh" ? <ClienteNoCardapio /> : null}

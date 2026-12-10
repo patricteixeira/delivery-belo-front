@@ -40,15 +40,17 @@ export function ListaCardapio({ slugUnidade, categorias }: PropriedadesListaCard
                       <h3>{produto.nome}</h3>
                       <p>{produto.descricao}</p>
                       {produto.informacoes?.volume ? <p className="publico-nota">{produto.informacoes.volume}</p> : null}
-                      <p className="publico-preco">{descreverPrecoProduto(produto)}</p>
-                      <Link
-                        className="publico-abrir-produto"
-                        href={`/${slugUnidade}/produto/${produto.id}`}
-                        aria-label={`${acao} ${produto.nome}`}
-                      >
-                        {acao}
-                        <span className="publico-seta" aria-hidden="true">→</span>
-                      </Link>
+                      <div className="publico-produto-rodape">
+                        <p className="publico-preco">{descreverPrecoProduto(produto)}</p>
+                        <Link
+                          className="publico-abrir-produto"
+                          href={`/${slugUnidade}/produto/${produto.id}`}
+                          aria-label={`${acao} ${produto.nome}`}
+                        >
+                          {acao}
+                          <span className="publico-seta" aria-hidden="true">→</span>
+                        </Link>
+                      </div>
                     </div>
                   </article>
                 </li>
