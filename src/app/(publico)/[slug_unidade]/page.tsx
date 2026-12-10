@@ -45,7 +45,7 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
     <main className="publico-secao" id="conteudo-principal">
       <h1 className="publico-titulo">{cardapio.unidade.nome}</h1>
 
-      {slug_unidade === "bh" ? <ClienteNoCardapio /> : null}
+      {slug_unidade === "bh" ? <ClienteNoCardapio abertoAgora={informacoes.aberto_agora} /> : null}
 
       <p className="publico-linha-fina" data-testid="estimativas">
         Retirada em cerca de {informacoes.atendimento.tempo_estimado_retirada_min}{" "}
