@@ -28,7 +28,7 @@ export function ClienteNoCardapio({ abertoAgora }: { abertoAgora: boolean }) {
         aviso = "Não conseguimos abrir seu cadastro por este link. Continue pelo cardápio.";
       }
       if (signal.aborted) return;
-      const dados = await consultarCliente(signal).catch(() => null);
+      const dados = await consultarCliente(signal, undefined, { incluirPedidos: true }).catch(() => null);
       if (!signal.aborted) {
         definirCliente(dados);
         definirMensagem(aviso);

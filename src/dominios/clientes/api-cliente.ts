@@ -60,11 +60,16 @@ async function solicitar(caminho: string, metodo: "GET" | "POST" | "DELETE", cor
   return resposta;
 }
 
-export async function consultarCliente(sinal?: AbortSignal, buscar: typeof fetch = fetch) {
+export async function consultarCliente(
+  sinal?: AbortSignal,
+  buscar: typeof fetch = fetch,
+  { incluirPedidos = false } = {},
+) {
   // Quem navega logo após abrir o cardápio ainda recebe a sessão que está sendo criada.
   await trocaDeSessao?.catch(() => undefined);
   sinal?.throwIfAborted();
-  const resposta = await solicitar(base, "GET", undefined, buscar, sinal);
+  const caminho = incluirPedidos ? base + "?incluir_pedidos=1" : base;
+  const resposta = await solicitar(caminho, "GET", undefined, buscar, sinal);
   return z.object({ cliente: esquemaCliente.nullable() }).parse(await resposta.json()).cliente;
 }
 export async function esquecerCliente(buscar: typeof fetch = fetch) {
