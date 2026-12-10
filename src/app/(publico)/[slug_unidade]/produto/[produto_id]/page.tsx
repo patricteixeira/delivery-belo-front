@@ -51,21 +51,25 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
   const [produto, informacoes] = await carregarProduto(slug_unidade, identificador);
 
   return (
-    <main className="publico-secao" id="conteudo-principal">
+    <main className="publico-secao publico-secao-produto" id="conteudo-principal">
       <Link className="publico-voltar" href={`/${slug_unidade}`}>
+        <span className="publico-seta" aria-hidden="true">←</span>
         Voltar ao cardápio
       </Link>
 
       <article className="publico-detalhe">
-        <FotoProduto chaveFoto={produto.chave_foto} nome={produto.nome} />
-
-        <div>
+        <header className="publico-detalhe-identidade">
           <p className="publico-categoria-etiqueta">{produto.categoria.nome}</p>
           <h1 className="publico-titulo publico-titulo-produto">{produto.nome}</h1>
-          <p className="publico-linha-fina">{produto.descricao}</p>
-          <p className="publico-preco-detalhe">
-            {descreverPrecoProduto(produto)}
-          </p>
+          {produto.descricao ? <p className="publico-linha-fina">{produto.descricao}</p> : null}
+          <p className="publico-preco-detalhe">{descreverPrecoProduto(produto)}</p>
+        </header>
+
+        <div className="publico-detalhe-midia">
+          <FotoProduto chaveFoto={produto.chave_foto} nome={produto.nome} />
+        </div>
+
+        <div className="publico-detalhe-pedido">
           <InformacoesProduto informacoes={produto.informacoes} />
 
           {informacoes.aberto_agora ? null : (
@@ -78,9 +82,9 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
             produto={produto}
             abertoAgora={informacoes.aberto_agora}
           />}
+          <AtalhoCarrinho />
         </div>
       </article>
-      <AtalhoCarrinho />
     </main>
   );
 }
