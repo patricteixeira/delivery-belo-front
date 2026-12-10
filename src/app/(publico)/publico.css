@@ -550,16 +550,152 @@ body:has(> .publico)::before {
   text-decoration: underline;
 }
 
+.publico-secao-produto {
+  width: min(100% - 2 * var(--margem-publica), 64rem);
+  padding-top: clamp(1.25rem, 3vw, 2.75rem);
+}
+
+.publico-secao-produto > .publico-voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-bottom: clamp(1.25rem, 3vw, 2.25rem);
+  padding-block: 0.35rem;
+}
+
 .publico-detalhe {
   display: grid;
-  gap: clamp(1.5rem, 5vw, 3rem);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "identidade"
+    "foto"
+    "pedido";
+  gap: clamp(1.5rem, 3vw, 2.25rem);
+}
+
+.publico-detalhe-identidade {
+  grid-area: identidade;
+}
+
+.publico-detalhe-identidade .publico-titulo {
+  font-size: clamp(2.65rem, 5.7vw, 5.15rem);
+  color: var(--barro-escuro);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.publico-detalhe-identidade .publico-linha-fina {
+  margin-top: 0.75rem;
+  max-width: 44ch;
+  text-wrap: pretty;
+}
+
+.publico-detalhe-identidade .publico-preco-detalhe {
+  margin: 0.85rem 0 0;
+  color: var(--cafe);
+  font: 400 1.05rem/1.4 var(--fonte-mono);
+}
+
+.publico-detalhe-midia {
+  grid-area: foto;
+  align-self: start;
+  padding: clamp(0.35rem, 1vw, 0.6rem);
+  border: 1px solid var(--linha);
+}
+
+.publico-detalhe-midia .publico-foto {
+  aspect-ratio: 4 / 3;
+}
+
+.publico-detalhe-pedido {
+  grid-area: pedido;
+  min-width: 0;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--linha);
+}
+
+.publico-detalhe-pedido:empty {
+  display: none;
+}
+
+.publico-detalhe-pedido > .publico-ficha-produto:first-child {
+  margin-top: 0;
 }
 
 @media (min-width: 56rem) {
   .publico-detalhe {
-    grid-template-columns: minmax(0, 22rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr);
+    grid-template-areas:
+      "foto identidade"
+      "foto pedido";
     align-items: start;
+    column-gap: clamp(2rem, 5vw, 4.5rem);
   }
+
+  .publico-detalhe-midia {
+    position: sticky;
+    top: 5.75rem;
+  }
+
+  .publico-detalhe-midia .publico-foto {
+    aspect-ratio: 1;
+  }
+}
+
+.publico-detalhe:has(.publico-foto-vazia) {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "identidade" "pedido";
+  max-width: 40rem;
+}
+
+.publico-detalhe-midia:has(.publico-foto-vazia) {
+  display: none;
+}
+
+.publico-detalhe-pedido .publico-grupo {
+  min-inline-size: 0;
+  margin-bottom: 1.4rem;
+  padding: 0;
+  border: 0;
+}
+
+.publico-detalhe-pedido .publico-grupo legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.9rem;
+  width: 100%;
+  padding: 0;
+  color: var(--cafe);
+  font-size: clamp(1.2rem, 3.5vw, 1.55rem);
+}
+
+.publico-detalhe-pedido .publico-grupo ul {
+  gap: 0;
+  border-top: 1px solid var(--linha);
+}
+
+.publico-detalhe-pedido .publico-grupo li {
+  border-bottom: 1px solid var(--linha);
+}
+
+.publico-detalhe-pedido .publico-grupo label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.65rem;
+  min-height: 2.95rem;
+  padding: 0.45rem 0.55rem;
+}
+
+.publico-detalhe-pedido .publico-grupo label:has(input:checked) {
+  background: var(--papel-escuro);
+}
+
+.publico-detalhe-pedido .publico-acrescimo {
+  color: var(--cafe-suave);
+  font-size: 0.75rem;
+  white-space: nowrap;
 }
 
 .publico-titulo-produto {
@@ -597,8 +733,23 @@ body:has(> .publico)::before {
 
 .publico-montagem-campos {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.875rem;
   margin: 1.5rem 0;
+}
+
+.publico-campo-quantidade,
+.publico-campo-observacao {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.publico-detalhe-pedido .publico-campo-quantidade {
+  grid-template-columns: minmax(0, 1fr) minmax(4.5rem, 6rem);
+  align-items: center;
+}
+
+.publico-detalhe-pedido .publico-montagem-campos label {
+  font: 400 0.6875rem/1.4 var(--fonte-mono);
 }
 
 .publico-montagem {
@@ -655,39 +806,6 @@ body:has(> .publico)::before {
 
 .publico-adicionar {
   width: 100%;
-}
-
-/* Sobreposição do produto */
-
-.publico-dialogo {
-  width: min(100% - 1.5rem, 56rem);
-  max-height: 88vh;
-  padding: 0;
-  border: 1px solid var(--linha-forte);
-  color: var(--cafe);
-  background: var(--papel-claro);
-  overflow-y: auto;
-}
-
-.publico-dialogo::backdrop {
-  background: rgb(36 23 19 / 62%);
-}
-
-.publico-dialogo-fechar {
-  position: sticky;
-  z-index: 1;
-  top: 0;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0.75rem 1.25rem;
-  border: 0;
-  border-bottom: 1px solid var(--linha);
-  background: var(--papel-escuro);
-  font: 400 0.75rem/1.4 var(--fonte-mono);
-  letter-spacing: 0.12em;
-  text-align: right;
-  text-transform: uppercase;
-  cursor: pointer;
 }
 
 /* Carrinho */
@@ -788,6 +906,20 @@ body:has(> .publico)::before {
 
 .publico-atalho-carrinho .publico-seta {
   border-color: rgb(253 247 236 / 28%);
+}
+
+.publico-detalhe-pedido .publico-atalho-carrinho {
+  position: static;
+  width: 100%;
+  max-width: none;
+  margin-top: 0.65rem;
+  border-color: var(--linha-forte);
+  color: var(--cafe);
+  background: transparent;
+}
+
+.publico-detalhe-pedido .publico-atalho-carrinho .publico-seta {
+  border-color: var(--linha);
 }
 
 /* Estado operacional da casa */
