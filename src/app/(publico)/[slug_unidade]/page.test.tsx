@@ -237,8 +237,10 @@ describe("cardápio público da unidade", () => {
 
     const estimativas = screen.getByTestId("estimativas");
 
-    expect(estimativas.textContent).toContain("15");
-    expect(estimativas.textContent).toContain("45");
+    expect(within(estimativas).getAllByRole("term").map((termo) => termo.textContent))
+      .toEqual(["Retirada", "Entrega"]);
+    expect(within(estimativas).getAllByRole("definition").map((definicao) => definicao.textContent))
+      .toEqual(["Cerca de 15 minutos", "Cerca de 45 minutos"]);
   });
 
   it("reserva o espaço da foto sem renderizar imagem enquanto não há storage", async () => {
