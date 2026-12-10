@@ -98,13 +98,14 @@ async function renderizarCardapio(slug = "bh") {
 }
 
 describe("cardápio público da unidade", () => {
-  it("apresenta o nome da casa como título", async () => {
+  it("apresenta o cardápio e identifica a casa em que o pedido será feito", async () => {
     prepararBackend();
     await renderizarCardapio();
 
     expect(
-      screen.getByRole("heading", { name: "Belô Café Savassi", level: 1 }),
+      screen.getByRole("heading", { name: "Cardápio.", level: 1 }),
     ).toBeInTheDocument();
+    expect(screen.getByText("Belô Café Savassi")).toBeInTheDocument();
   });
 
   it("abre o cardápio e reconhece quem já tem cadastro neste dispositivo", async () => {
