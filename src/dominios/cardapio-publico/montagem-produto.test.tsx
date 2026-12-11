@@ -88,6 +88,26 @@ describe("montagem do produto", () => {
     localStorage.clear();
   });
 
+  it("mostra adicionais sem preço como opções bloqueadas e mantém a compra do item", async () => {
+    renderizar({
+      ...BOWL,
+      nome: "Açaí Belô",
+      preco: "34.00",
+      grupos_adicionais: [],
+      grupos_com_preco_pendente: [
+        { id: 7, nome: "Adicionais do açaí", adicionais: [{ id: 80, nome: "Paçoca" }] },
+      ],
+    });
+
+    const opcao = screen.getByRole("checkbox", { name: /Paçoca/ });
+    expect(opcao).toBeDisabled();
+    expect(screen.getByText("Preço a definir")).toBeVisible();
+    await usuario.click(opcao);
+    expect(opcao).not.toBeChecked();
+    await usuario.click(screen.getByRole("button", { name: /Adicionar.*34,00/ }));
+    expect(screen.getByText("itens: 1 subtotal: 3400")).toBeVisible();
+  });
+
   it("exibe a foto de cada produto do combo nas opções que o cliente pode escolher", async () => {
     const chaveUai = `envios/bh/${"a".repeat(32)}.webp`;
     const chaveCoadinho = `envios/bh/${"b".repeat(32)}.webp`;

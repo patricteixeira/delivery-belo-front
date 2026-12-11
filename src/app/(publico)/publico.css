@@ -638,6 +638,14 @@ body:has(.publico-foto-dialogo[open]) {
   text-decoration: line-through;
 }
 
+.publico-grupo label.publico-adicional-sem-preco {
+  cursor: default;
+}
+
+.publico-grupo .publico-adicional-sem-preco input:disabled + span {
+  text-decoration: none;
+}
+
 .publico-acrescimo {
   font-family: var(--fonte-tabular);
   margin-left: auto;

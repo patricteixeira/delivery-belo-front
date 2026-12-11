@@ -18,6 +18,12 @@ export interface GrupoAdicionalPublico {
   adicionais: AdicionalPublico[];
 }
 
+export interface GrupoComPrecoPendente {
+  id: number;
+  nome: string;
+  adicionais: Pick<AdicionalPublico, "id" | "nome">[];
+}
+
 export interface ProdutoResumoPublico {
   id: number;
   nome: string;
@@ -65,6 +71,7 @@ export interface ProdutoDetalhePublico {
     nome: string;
   };
   grupos_adicionais: GrupoAdicionalPublico[];
+  grupos_com_preco_pendente?: GrupoComPrecoPendente[];
   preco_minimo?: string | null;
   venda_avulsa?: boolean;
   informacoes?: Record<string, string>;

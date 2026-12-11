@@ -110,9 +110,10 @@ export function MontagemProduto({
   return (
     <fieldset className="publico-montagem" disabled={conferindo}>
       {percentual ? <p className="publico-nota">{percentual}% de desconto sobre o preço avulso dos itens escolhidos.</p> : null}
-      {produto.grupos_adicionais.length > 0 ? (
+      {produto.grupos_adicionais.length || produto.grupos_com_preco_pendente?.length ? (
         <SelecaoAdicionais
           grupos={produto.grupos_adicionais}
+          gruposComPrecoPendente={produto.grupos_com_preco_pendente}
           selecionados={selecionados}
           aoAlternar={alternar}
           mostrarPrecosAvulsos={Boolean(percentual)}
