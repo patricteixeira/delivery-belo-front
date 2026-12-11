@@ -12,6 +12,20 @@ export function descreverPrecoProduto(produto: ProdutoComPreco): string {
   return `${minimo > paraCentavos(produto.preco) ? "A partir de " : ""}${formatarReais(minimo)}`;
 }
 
+export function PrecoProduto({ produto, classe }: { produto: ProdutoComPreco & { preco_regular?: string }; classe: string }) {
+  return <p className={classe}>
+    {produto.preco_regular ? <del className="publico-preco-regular">{formatarReais(paraCentavos(produto.preco_regular))}</del> : null}
+    {descreverPrecoProduto(produto)}
+  </p>;
+}
+
+export function SelosProduto({ selos }: { selos?: string[] }) {
+  if (!selos?.length) return null;
+  return <ul className="publico-selos" aria-label="Características do produto">
+    {selos.map((selo) => <li key={selo}>{selo}</li>)}
+  </ul>;
+}
+
 const ROTULOS: Record<string, string> = {
   volume: "Volume", pais: "País", regiao: "Região", produtor: "Produtor",
   tipo_vinho: "Tipo", safra: "Safra", uvas: "Uvas", teor_alcoolico: "Teor alcoólico",

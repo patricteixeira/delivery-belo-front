@@ -1,17 +1,21 @@
+import type { HorarioFuncionamento } from "@/dominios/perfil-publico/tipos";
+
 export interface AdicionalCardapio {
   id: number;
   grupo_id: number;
   nome: string;
   acrescimo_preco: string;
   disponivel: boolean;
+  produto_componente_id?: number;
 }
 
 export interface GrupoAdicionalCardapio {
   id: number;
-  produto_id: number;
+  produto_id: number | null;
   nome: string;
   minimo_selecoes: number;
   maximo_selecoes: number;
+  ordem?: number;
   adicionais: AdicionalCardapio[];
 }
 
@@ -26,6 +30,12 @@ export interface ProdutoCardapio {
   ativo: boolean;
   disponivel: boolean;
   grupos_adicionais: GrupoAdicionalCardapio[];
+  eh_combo?: boolean;
+  percentual_desconto_combo?: number | null;
+  selos?: string[];
+  horarios_disponibilidade?: HorarioFuncionamento[];
+  preco_promocional?: string | null;
+  horarios_promocao?: HorarioFuncionamento[];
 }
 
 export interface CategoriaCardapio {
@@ -43,6 +53,7 @@ export interface CardapioAdministrativo {
     slug: string;
   };
   categorias: CategoriaCardapio[];
+  modelos_adicionais?: GrupoAdicionalCardapio[];
 }
 
 export interface DadosCategoriaCardapio {
@@ -60,20 +71,28 @@ export interface DadosProdutoCardapio {
   ordem: number;
   ativo: boolean;
   disponivel: boolean;
+  eh_combo?: boolean;
+  percentual_desconto_combo?: number | null;
+  selos?: string[];
+  horarios_disponibilidade?: HorarioFuncionamento[];
+  preco_promocional?: string | null;
+  horarios_promocao?: HorarioFuncionamento[];
 }
 
 export interface DadosGrupoAdicionalCardapio {
-  produto_id: number;
+  produto_id: number | null;
   nome: string;
   minimo_selecoes: number;
   maximo_selecoes: number;
+  ordem?: number;
 }
 
 export interface DadosAdicionalCardapio {
   grupo_id: number;
-  nome: string;
+  nome?: string;
   acrescimo_preco: string;
   disponivel: boolean;
+  produto_componente_id?: number | null;
 }
 
 export interface DadosPorTipoCardapio {

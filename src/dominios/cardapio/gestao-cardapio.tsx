@@ -3,12 +3,16 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import { apiCardapio } from "@/dominios/cardapio/api-cardapio";
+import { MiniaturaItemCardapio } from "@/dominios/cardapio-publico/miniatura-item-cardapio";
+import { apiCardapio, type DadosDuplicacaoProduto } from "@/dominios/cardapio/api-cardapio";
+import { BibliotecaAdicionais } from "@/dominios/cardapio/biblioteca-adicionais";
+import { CuponsPromocionais } from "@/dominios/cardapio/cupons-promocionais";
 import { FotoProdutoAdministrativa } from "@/dominios/cardapio/foto-produto-administrativa";
+import { HorariosProduto } from "@/dominios/cardapio/horarios-produto";
 import {
   filtrarCategoriasCardapio,
   normalizarValorMonetario,
@@ -25,6 +29,8 @@ import type {
   TipoRecursoCardapio,
 } from "@/dominios/cardapio/tipos";
 import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
+import { deCentavos, paraCentavos } from "@/dominios/dinheiro/dinheiro";
+import type { HorarioFuncionamento } from "@/dominios/perfil-publico/tipos";
 import { podeAdministrarUnidade } from "@/dominios/unidades/rotulos-unidade";
 import { ErroApi, type DetalheValidacao } from "@/infraestrutura/api/cliente-api";
 
@@ -43,6 +49,16 @@ interface RascunhoEditor {
   grupo_id: string;
   minimo_selecoes: string;
   maximo_selecoes: string;
+  eh_combo: boolean;
+  calculo_combo: "fixo" | "percentual";
+  percentual_desconto_combo: string;
+  selos: string;
+  preco_promocional: string;
+  horarios_disponibilidade: HorarioFuncionamento[];
+  horarios_promocao: HorarioFuncionamento[];
+  configuracao_comercial: boolean;
+  produto_componente_id: string;
+  era_componente: boolean;
 }
 
 interface EditorAberto {
@@ -86,6 +102,16 @@ const rascunhoVazio: RascunhoEditor = {
   grupo_id: "",
   minimo_selecoes: "0",
   maximo_selecoes: "1",
+  eh_combo: false,
+  calculo_combo: "fixo",
+  percentual_desconto_combo: "",
+  selos: "",
+  preco_promocional: "",
+  horarios_disponibilidade: [],
+  horarios_promocao: [],
+  configuracao_comercial: false,
+  produto_componente_id: "",
+  era_componente: false,
 };
 
 function primeiroTextoValidacao(detalhe: DetalheValidacao): string {
@@ -113,33 +139,53 @@ function dadosDoRascunho(
     };
   }
   if (tipo === "produto") {
+    const selos = rascunho.selos.split(",").map((selo) => selo.trim()).filter(Boolean);
+    const promocao = rascunho.preco_promocional.trim();
+    const percentualCombo = rascunho.eh_combo && rascunho.calculo_combo === "percentual";
+    const configurado = rascunho.configuracao_comercial || selos.length > 0 || promocao || rascunho.horarios_disponibilidade.length || rascunho.horarios_promocao.length;
     return {
       categoria_id: Number(rascunho.categoria_id),
       nome: rascunho.nome.trim(),
       descricao: rascunho.descricao.trim(),
-      preco: normalizarValorMonetario(rascunho.preco) ?? rascunho.preco,
+      preco: percentualCombo ? "0.00" : normalizarValorMonetario(rascunho.preco) ?? rascunho.preco,
       ordem: Number(rascunho.ordem),
       ativo: rascunho.ativo,
       disponivel: rascunho.disponivel,
+      ...(rascunho.eh_combo ? { eh_combo: true } : {}),
+      ...(rascunho.eh_combo ? {
+        percentual_desconto_combo: percentualCombo ? Number(rascunho.percentual_desconto_combo) : null,
+      } : {}),
+      ...(configurado ? {
+        selos,
+        preco_promocional: promocao && !percentualCombo ? normalizarValorMonetario(promocao) ?? promocao : null,
+        horarios_disponibilidade: rascunho.horarios_disponibilidade,
+        horarios_promocao: percentualCombo ? [] : rascunho.horarios_promocao,
+      } : {}),
     };
   }
   if (tipo === "grupo") {
     return {
-      produto_id: Number(rascunho.produto_id),
+      produto_id: rascunho.produto_id ? Number(rascunho.produto_id) : null,
       nome: rascunho.nome.trim(),
       minimo_selecoes: Number(rascunho.minimo_selecoes),
       maximo_selecoes: Number(rascunho.maximo_selecoes),
+      ordem: Number(rascunho.ordem),
     };
   }
   return {
     grupo_id: Number(rascunho.grupo_id),
-    nome: rascunho.nome.trim(),
+    ...(rascunho.produto_componente_id ? { produto_componente_id: Number(rascunho.produto_componente_id) } : {
+      nome: rascunho.nome.trim(),
+      ...(rascunho.era_componente ? { produto_componente_id: null } : {}),
+    }),
     acrescimo_preco:
       normalizarValorMonetario(rascunho.acrescimo_preco) ??
-      rascunho.acrescimo_preco,
+      (rascunho.produto_componente_id && !rascunho.acrescimo_preco ? "0.00" : rascunho.acrescimo_preco),
     disponivel: rascunho.disponivel,
   };
 }
+
+const esquemaHorario = z.object({ dia_semana: z.number(), abre: z.string(), fecha: z.string() });
 
 const esquemaEditor = z
   .object({
@@ -155,11 +201,28 @@ const esquemaEditor = z
     grupo_id: z.string(),
     minimo_selecoes: z.string(),
     maximo_selecoes: z.string(),
+    eh_combo: z.boolean(),
+    calculo_combo: z.enum(["fixo", "percentual"]),
+    percentual_desconto_combo: z.string(),
+    selos: z.string(),
+    preco_promocional: z.string(),
+    horarios_disponibilidade: z.array(esquemaHorario),
+    horarios_promocao: z.array(esquemaHorario),
+    configuracao_comercial: z.boolean(),
+    produto_componente_id: z.string(),
+    era_componente: z.boolean(),
   })
   .and(z.object({ tipo: z.enum(["categoria", "produto", "grupo", "adicional"]).optional() }));
 
 function esquemaParaTipo(tipo: TipoRecursoCardapio) {
   return esquemaEditor.superRefine((rascunho, contexto) => {
+    if (tipo === "produto" && rascunho.eh_combo && rascunho.calculo_combo === "percentual"
+      && !/^(?:[1-9]|[1-9][0-9])$/.test(rascunho.percentual_desconto_combo)) {
+      contexto.addIssue({
+        code: "custom", path: ["percentual_desconto_combo"],
+        message: "Informe um percentual inteiro entre 1 e 99.",
+      });
+    }
     const erros = validarDadosRecursoCardapio(
       tipo,
       dadosDoRascunho(tipo, rascunho),
@@ -216,6 +279,14 @@ function valoresParaProduto(produto: ProdutoCardapio): RascunhoEditor {
     ativo: produto.ativo,
     disponivel: produto.disponivel,
     categoria_id: String(produto.categoria_id),
+    eh_combo: produto.eh_combo ?? false,
+    calculo_combo: produto.percentual_desconto_combo ? "percentual" : "fixo",
+    percentual_desconto_combo: produto.percentual_desconto_combo?.toString() ?? "",
+    selos: produto.selos?.join(", ") ?? "",
+    preco_promocional: produto.preco_promocional ?? "",
+    horarios_disponibilidade: produto.horarios_disponibilidade ?? [],
+    horarios_promocao: produto.horarios_promocao ?? [],
+    configuracao_comercial: Boolean(produto.selos?.length || produto.preco_promocional || produto.horarios_disponibilidade?.length || produto.horarios_promocao?.length),
   };
 }
 
@@ -223,9 +294,10 @@ function valoresParaGrupo(grupo: GrupoAdicionalCardapio): RascunhoEditor {
   return {
     ...rascunhoVazio,
     nome: grupo.nome,
-    produto_id: String(grupo.produto_id),
+    produto_id: grupo.produto_id === null ? "" : String(grupo.produto_id),
     minimo_selecoes: String(grupo.minimo_selecoes),
     maximo_selecoes: String(grupo.maximo_selecoes),
+    ordem: String(grupo.ordem ?? 0),
   };
 }
 
@@ -235,6 +307,8 @@ function valoresParaAdicional(adicional: AdicionalCardapio): RascunhoEditor {
     nome: adicional.nome,
     grupo_id: String(adicional.grupo_id),
     acrescimo_preco: adicional.acrescimo_preco,
+    produto_componente_id: adicional.produto_componente_id ? String(adicional.produto_componente_id) : "",
+    era_componente: Boolean(adicional.produto_componente_id),
     disponivel: adicional.disponivel,
   };
 }
@@ -296,12 +370,15 @@ function EditorCardapio({
   salvando: boolean;
   erroServidor?: ErroApi;
 }) {
-  const titulo =
-    editor.modo === "criar"
+  const titulo = editor.valores.eh_combo
+    ? editor.modo === "criar" ? "Novo combo" : "Editar combo"
+    : editor.modo === "criar"
       ? ROTULOS_NOVO[editor.tipo]
       : `Editar ${ROTULOS_TIPO[editor.tipo]}`;
   const {
     register,
+    control,
+    setValue,
     handleSubmit,
     setError,
     formState: { errors, isDirty },
@@ -310,6 +387,23 @@ function EditorCardapio({
     defaultValues: editor.valores,
     mode: "onChange",
   });
+  const produtos = cardapio.categorias.flatMap((categoria) => categoria.produtos);
+  const [grupoId, componenteId, preco, calculoCombo, descontoCombo, precoPromocional] = useWatch({
+    control,
+    name: ["grupo_id", "produto_componente_id", "preco", "calculo_combo", "percentual_desconto_combo", "preco_promocional"],
+  });
+  const grupoSelecionado = Number(grupoId);
+  const donoDoGrupo = produtos.find((produto) => produto.grupos_adicionais.some((grupo) => grupo.id === grupoSelecionado));
+  const componenteSelecionado = Boolean(componenteId);
+  const incluidoNoPreco = Boolean(donoDoGrupo?.eh_combo && componenteSelecionado);
+  const [percentual, setPercentual] = useState("");
+  const precoNormalizado = normalizarValorMonetario(preco);
+  const percentualNormalizado = normalizarValorMonetario(percentual);
+  const pontosBase = percentualNormalizado ? paraCentavos(percentualNormalizado) : 0;
+  const percentualCombo = editor.valores.eh_combo && calculoCombo === "percentual";
+  const exemploCombo = /^(?:[1-9]|[1-9][0-9])$/.test(descontoCombo)
+    ? formatarValor(deCentavos(10000 - Number(descontoCombo) * 100)).replace(/\s/g, " ")
+    : "";
 
   useProtecaoRascunhoCardapio(isDirty);
 
@@ -330,7 +424,17 @@ function EditorCardapio({
   }
 
   function enviar(rascunho: RascunhoEditor) {
-    aoSalvar(dadosDoRascunho(editor.tipo, rascunho));
+    aoSalvar(dadosDoRascunho(editor.tipo, incluidoNoPreco ? { ...rascunho, acrescimo_preco: "0.00" } : rascunho));
+  }
+
+  function calcularPromocao(precoInformado: string, descontoInformado: string) {
+    const base = normalizarValorMonetario(precoInformado);
+    const desconto = normalizarValorMonetario(descontoInformado);
+    if (!base || !desconto) return;
+    const pontos = paraCentavos(desconto);
+    if (pontos <= 0 || pontos > 10000) return;
+    const promocional = Math.floor((paraCentavos(base) * (10000 - pontos) + 5000) / 10000);
+    setValue("preco_promocional", deCentavos(promocional), { shouldDirty: true, shouldValidate: true });
   }
 
   return (
@@ -353,7 +457,7 @@ function EditorCardapio({
         </header>
         <form onSubmit={handleSubmit(enviar)} noValidate>
           <fieldset disabled={salvando}>
-            <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+            {editor.tipo !== "adicional" || !componenteSelecionado ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
               <label htmlFor="cardapio-nome">Nome</label>
               <input
                 id="cardapio-nome"
@@ -362,7 +466,7 @@ function EditorCardapio({
                 {...register("nome")}
               />
               {campoErro("nome") ? <p className="erro-campo">{campoErro("nome")}</p> : null}
-            </div>
+            </div> : null}
 
             {editor.tipo === "produto" ? (
               <div className="campo-editor-cardapio campo-editor-cardapio--largo">
@@ -379,8 +483,9 @@ function EditorCardapio({
 
             {editor.tipo === "grupo" ? (
               <div className="campo-editor-cardapio campo-editor-cardapio--largo">
-                <label htmlFor="cardapio-produto">Produto</label>
+                <label htmlFor="cardapio-produto">Vínculo do grupo</label>
                 <select id="cardapio-produto" {...register("produto_id")}>
+                  <option value="">Modelo reutilizável</option>
                   {cardapio.categorias.flatMap((categoria) =>
                     categoria.produtos.map((produto) => (
                       <option value={produto.id} key={produto.id}>
@@ -392,10 +497,13 @@ function EditorCardapio({
               </div>
             ) : null}
 
-            {editor.tipo === "adicional" ? (
+            {editor.tipo === "adicional" ? (<>
               <div className="campo-editor-cardapio campo-editor-cardapio--largo">
                 <label htmlFor="cardapio-grupo">Grupo de adicionais</label>
                 <select id="cardapio-grupo" {...register("grupo_id")}>
+                  {(cardapio.modelos_adicionais ?? []).map((grupo) => (
+                    <option value={grupo.id} key={grupo.id}>Modelo — {grupo.nome}</option>
+                  ))}
                   {cardapio.categorias.flatMap((categoria) =>
                     categoria.produtos.flatMap((produto) =>
                       produto.grupos_adicionais.map((grupo) => (
@@ -407,7 +515,17 @@ function EditorCardapio({
                   )}
                 </select>
               </div>
-            ) : null}
+              <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+                <label htmlFor="cardapio-componente">Produto do cardápio</label>
+                <select id="cardapio-componente" {...register("produto_componente_id")}>
+                  <option value="">Opção sem vínculo com produto</option>
+                  {produtos.filter((produto) => !produto.eh_combo && produto.id !== donoDoGrupo?.id).map((produto) => (
+                    <option value={produto.id} key={produto.id}>{produto.nome}</option>
+                  ))}
+                </select>
+                {campoErro("produto_componente_id") ? <p className="erro-campo">{campoErro("produto_componente_id")}</p> : null}
+              </div>
+            </>) : null}
 
             {editor.tipo === "produto" ? (
               <>
@@ -415,20 +533,68 @@ function EditorCardapio({
                   <label htmlFor="cardapio-descricao">Descrição</label>
                   <textarea id="cardapio-descricao" {...register("descricao")} />
                 </div>
+                {editor.valores.eh_combo ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+                  <label htmlFor="cardapio-calculo-combo">Cálculo do preço do combo</label>
+                  <select id="cardapio-calculo-combo" {...register("calculo_combo")}>
+                    <option value="fixo">Preço total fixo</option>
+                    <option value="percentual">Desconto sobre os preços dos itens</option>
+                  </select>
+                </div> : null}
+                {percentualCombo ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+                  <label htmlFor="cardapio-desconto-combo">Desconto sobre os itens (%)</label>
+                  <input id="cardapio-desconto-combo" inputMode="numeric" maxLength={2}
+                    aria-describedby="ajuda-desconto-combo" {...register("percentual_desconto_combo")} />
+                  <p id="ajuda-desconto-combo">O sistema soma os preços avulsos dos produtos que o cliente escolher e aplica o desconto ao total. Adicionais com acréscimo são cobrados à parte.</p>
+                  {exemploCombo ? <p role="status">Com esse desconto, R$ 100,00 avulsos saem por {exemploCombo} no combo.</p> : null}
+                  {campoErro("percentual_desconto_combo") ? <p className="erro-campo">{campoErro("percentual_desconto_combo")}</p> : null}
+                </div> : <>
                 <div className="campo-editor-cardapio">
-                  <label htmlFor="cardapio-preco">Preço</label>
+                  <label htmlFor="cardapio-preco">{editor.valores.eh_combo ? "Preço total do combo" : "Preço"}</label>
                   <input
                     id="cardapio-preco"
                     inputMode="decimal"
                     aria-invalid={Boolean(campoErro("preco"))}
-                    {...register("preco")}
+                    {...register("preco", { onChange: (evento) => calcularPromocao(evento.target.value, percentual) })}
                   />
                   {campoErro("preco") ? <p className="erro-campo">{campoErro("preco")}</p> : null}
                 </div>
+                <div className="campo-editor-cardapio">
+                  <label htmlFor="cardapio-preco-promocional">Preço promocional</label>
+                  <input id="cardapio-preco-promocional" inputMode="decimal"
+                    {...register("preco_promocional", { onChange: () => setPercentual("") })} />
+                  {campoErro("preco_promocional") ? <p className="erro-campo">{campoErro("preco_promocional")}</p> : null}
+                </div>
+                <div className="campo-editor-cardapio campo-editor-cardapio--largo calculadora-promocao-cardapio">
+                  <label htmlFor="cardapio-percentual">Desconto promocional (%)</label>
+                  <input id="cardapio-percentual" inputMode="decimal" value={percentual} onChange={(evento) => {
+                    setPercentual(evento.target.value);
+                    calcularPromocao(preco, evento.target.value);
+                  }} />
+                  <p>O percentual é aplicado {editor.valores.eh_combo ? "ao preço fixo do combo" : "ao preço regular do produto"}.</p>
+                  {precoNormalizado && precoPromocional && pontosBase > 0 && pontosBase <= 10000
+                    ? <p role="status">De {formatarValor(precoNormalizado)} por {formatarValor(precoPromocional)}.</p> : null}
+                </div>
+                </>}
+                <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+                  <label htmlFor="cardapio-selos">Selos, separados por vírgulas</label>
+                  <input id="cardapio-selos" {...register("selos")} />
+                  {campoErro("selos") ? <p className="erro-campo">{campoErro("selos")}</p> : null}
+                </div>
+                <details className="campo-editor-cardapio campo-editor-cardapio--largo">
+                  <summary>Dias e horários</summary>
+                  <Controller control={control} name="horarios_disponibilidade" render={({ field }) => (
+                    <HorariosProduto rotulo="Disponibilidade do produto" horarios={field.value} aoAlterar={field.onChange} />
+                  )} />
+                  {campoErro("horarios_disponibilidade") ? <p className="erro-campo">{campoErro("horarios_disponibilidade")}</p> : null}
+                  {!percentualCombo ? <Controller control={control} name="horarios_promocao" render={({ field }) => (
+                    <HorariosProduto rotulo="Horário da promoção" horarios={field.value} aoAlterar={field.onChange} />
+                  )} /> : null}
+                  {campoErro("horarios_promocao") ? <p className="erro-campo">{campoErro("horarios_promocao")}</p> : null}
+                </details>
               </>
             ) : null}
 
-            {editor.tipo === "adicional" ? (
+            {editor.tipo === "adicional" && !incluidoNoPreco ? (
               <div className="campo-editor-cardapio">
                 <label htmlFor="cardapio-acrescimo">Acréscimo de preço</label>
                 <input
@@ -443,7 +609,7 @@ function EditorCardapio({
               </div>
             ) : null}
 
-            {editor.tipo === "categoria" || editor.tipo === "produto" ? (
+            {editor.tipo === "categoria" || editor.tipo === "produto" || editor.tipo === "grupo" ? (
               <div className="campo-editor-cardapio">
                 <label htmlFor="cardapio-ordem">Ordem</label>
                 <input
@@ -466,6 +632,7 @@ function EditorCardapio({
                     aria-invalid={Boolean(campoErro("minimo_selecoes"))}
                     {...register("minimo_selecoes")}
                   />
+                  <small>Zero torna o grupo opcional.</small>
                   {campoErro("minimo_selecoes") ? (
                     <p className="erro-campo">{campoErro("minimo_selecoes")}</p>
                   ) : null}
@@ -519,7 +686,7 @@ function EditorCardapio({
             <button type="submit" className="acao-principal-cardapio" disabled={salvando}>
               {salvando
                 ? "Salvando…"
-                : `${editor.modo === "criar" ? "Criar" : "Salvar"} ${ROTULOS_TIPO[editor.tipo]}`}
+                : `${editor.modo === "criar" ? "Criar" : "Salvar"} ${editor.valores.eh_combo ? "combo" : ROTULOS_TIPO[editor.tipo]}`}
             </button>
           </footer>
         </form>
@@ -549,6 +716,72 @@ function ControlesRegistro({
   );
 }
 
+function EditorDuplicacaoProduto({
+  produto, categorias, salvando, erro, aoFechar, aoSalvar,
+}: {
+  produto: ProdutoCardapio;
+  categorias: CategoriaCardapio[];
+  salvando: boolean;
+  erro: Error | null;
+  aoFechar: () => void;
+  aoSalvar: (dados: DadosDuplicacaoProduto) => void;
+}) {
+  const [nome, definirNome] = useState(`${produto.nome.slice(0, 132)} (cópia)`);
+  const [categoriaId, definirCategoriaId] = useState(produto.categoria_id);
+  const [comoCombo, definirComoCombo] = useState(false);
+  const detalhe = erro instanceof ErroApi ? Object.values(erro.campos ?? {})[0] : undefined;
+
+  function enviar(evento: FormEvent<HTMLFormElement>) {
+    evento.preventDefault();
+    if (nome.trim() && !salvando) {
+      aoSalvar({ nome: nome.trim(), categoria_id: categoriaId, como_combo: comoCombo });
+    }
+  }
+
+  return (
+    <div className="fundo-editor-cardapio" role="presentation">
+      <section className="editor-cardapio" role="dialog" aria-modal="true"
+        aria-labelledby="titulo-duplicar-produto"
+        onKeyDown={(evento) => controlarTecladoDialogo(evento, aoFechar)}>
+        <header>
+          <h3 id="titulo-duplicar-produto">Duplicar produto</h3>
+          <button type="button" disabled={salvando} aria-label="Fechar editor" onClick={aoFechar}>Fechar</button>
+        </header>
+        <form onSubmit={enviar}>
+          <fieldset disabled={salvando}>
+            <p className="campo-editor-cardapio--largo">
+              A cópia de {produto.nome} mantém a foto, a descrição e os complementos. Ela fica inativa até a equipe publicar.
+            </p>
+            <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+              <label htmlFor="nome-copia-produto">Nome da cópia</label>
+              <input id="nome-copia-produto" autoFocus required maxLength={140} value={nome}
+                onChange={(evento) => definirNome(evento.target.value)} />
+            </div>
+            <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+              <label htmlFor="categoria-copia-produto">Categoria de destino</label>
+              <select id="categoria-copia-produto" value={categoriaId}
+                onChange={(evento) => definirCategoriaId(Number(evento.target.value))}>
+                {categorias.map((categoria) => <option key={categoria.id} value={categoria.id}>{categoria.nome}</option>)}
+              </select>
+            </div>
+            {!produto.eh_combo ? <label className="controle-binario-cardapio campo-editor-cardapio--largo">
+              <input type="checkbox" checked={comoCombo} onChange={(evento) => definirComoCombo(evento.target.checked)} />
+              <span><strong>Duplicar como combo</strong><small>Inclui o produto original como item principal. A equipe pode acrescentar os outros itens depois.</small></span>
+            </label> : null}
+          </fieldset>
+          {erro ? <p role="alert">{detalhe ? primeiroTextoValidacao(detalhe) : erro.message}</p> : null}
+          <footer>
+            <button type="button" disabled={salvando} onClick={aoFechar}>Cancelar</button>
+            <button className="acao-principal-cardapio" type="submit" disabled={salvando || !nome.trim()}>
+              {salvando ? "Criando cópia…" : "Criar cópia"}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  );
+}
+
 export function GestaoCardapio() {
   const unidade = useUnidadeAtual();
   const permiteAdministracao = podeAdministrarUnidade(unidade.papel);
@@ -556,7 +789,9 @@ export function GestaoCardapio() {
   const roteador = useRouter();
   const chaveConsulta = ["cardapio-administrativo", unidade.slug] as const;
   const [filtro, setFiltro] = useState<FiltroCardapio>("todos");
+  const [secao, setSecao] = useState<"produtos" | "biblioteca" | "cupom">("produtos");
   const [editor, setEditor] = useState<EditorAberto>();
+  const [produtoParaCopiar, definirProdutoParaCopiar] = useState<ProdutoCardapio>();
   const [exclusao, setExclusao] = useState<ExclusaoPendente>();
   const [mensagem, setMensagem] = useState<{ tipo: "sucesso" | "erro"; texto: string }>();
   const focoAntesDoDialogo = useRef<HTMLElement | null>(null);
@@ -574,6 +809,20 @@ export function GestaoCardapio() {
       `/administracao/entrar?retorno=${encodeURIComponent(`/administracao/${unidade.slug}/cardapio`)}`,
     );
   }
+
+  const mutacaoDuplicacao = useMutation({
+    mutationFn: ({ produtoId, dados }: { produtoId: number; dados: DadosDuplicacaoProduto }) =>
+      apiCardapio.duplicarProduto(unidade.slug, produtoId, dados),
+    onSuccess: async () => {
+      await clienteConsultas.invalidateQueries({ queryKey: chaveConsulta });
+      setFiltro("todos");
+      definirProdutoParaCopiar(undefined);
+      setMensagem({ tipo: "sucesso", texto: "Cópia criada" });
+    },
+    onError: (erro) => {
+      if (erro instanceof ErroApi && erro.codigo === "NAO_AUTENTICADO") redirecionarSessaoExpirada();
+    },
+  });
 
   const mutacaoDisponibilidade = useMutation({
     mutationFn: ({
@@ -618,7 +867,7 @@ export function GestaoCardapio() {
           ),
     onSuccess: async (_resposta, variaveis) => {
       await clienteConsultas.invalidateQueries({ queryKey: chaveConsulta });
-      const rotulo = ROTULOS_TIPO[variaveis.configuracao.tipo];
+      const rotulo = variaveis.configuracao.valores.eh_combo ? "combo" : ROTULOS_TIPO[variaveis.configuracao.tipo];
       setEditor(undefined);
       setMensagem({
         tipo: "sucesso",
@@ -674,9 +923,15 @@ export function GestaoCardapio() {
     () => filtrarCategoriasCardapio(consulta.data?.categorias ?? [], filtro),
     [consulta.data?.categorias, filtro],
   );
+  const fotosPorProduto = useMemo(
+    () => new Map(consulta.data?.categorias.flatMap((categoria) =>
+      categoria.produtos.map((produto) => [produto.id, produto.chave_foto] as const),
+    )),
+    [consulta.data?.categorias],
+  );
 
   useEffect(() => {
-    const dialogoAberto = Boolean(editor || exclusao);
+    const dialogoAberto = Boolean(editor || exclusao || produtoParaCopiar);
     if (dialogoAberto) {
       haviaDialogoAberto.current = true;
       return;
@@ -685,7 +940,7 @@ export function GestaoCardapio() {
       focoAntesDoDialogo.current?.focus();
       haviaDialogoAberto.current = false;
     }
-  }, [editor, exclusao]);
+  }, [editor, exclusao, produtoParaCopiar]);
 
   function registrarFocoDeOrigem() {
     focoAntesDoDialogo.current =
@@ -694,7 +949,7 @@ export function GestaoCardapio() {
 
   function abrirCriacao(
     tipo: TipoRecursoCardapio,
-    relacao?: { categoriaId?: number; produtoId?: number; grupoId?: number },
+    relacao?: { categoriaId?: number; produtoId?: number; grupoId?: number; combo?: boolean },
   ) {
     registrarFocoDeOrigem();
     setMensagem(undefined);
@@ -706,6 +961,7 @@ export function GestaoCardapio() {
         categoria_id: relacao?.categoriaId ? String(relacao.categoriaId) : "",
         produto_id: relacao?.produtoId ? String(relacao.produtoId) : "",
         grupo_id: relacao?.grupoId ? String(relacao.grupoId) : "",
+        eh_combo: Boolean(relacao?.combo),
       },
     });
   }
@@ -791,7 +1047,13 @@ export function GestaoCardapio() {
         </div>
       </header>
 
-      <div className="barra-cardapio">
+      <div className="filtros-cardapio secoes-cardapio" aria-label="Seções do cardápio">
+        <button type="button" aria-pressed={secao === "produtos"} className={secao === "produtos" ? "ativo" : undefined} onClick={() => setSecao("produtos")}>Produtos e combos</button>
+        <button type="button" aria-pressed={secao === "biblioteca"} className={secao === "biblioteca" ? "ativo" : undefined} onClick={() => setSecao("biblioteca")}>Complementos reutilizáveis</button>
+        <button type="button" aria-pressed={secao === "cupom"} className={secao === "cupom" ? "ativo" : undefined} onClick={() => setSecao("cupom")}>Cupons promocionais</button>
+      </div>
+
+      {secao === "produtos" ? <div className="barra-cardapio">
         <div className="filtros-cardapio" aria-label="Filtrar cardápio">
           {([
             ["todos", "Todos"],
@@ -809,6 +1071,10 @@ export function GestaoCardapio() {
             </button>
           ))}
         </div>
+        <div className="acoes-produto-cardapio">
+        <button type="button" disabled={!cardapioAtual.categorias.length} onClick={() => abrirCriacao("produto", { categoriaId: cardapioAtual.categorias[0]?.id, combo: true })}>
+          Novo combo
+        </button>
         <button
           type="button"
           className="acao-principal-cardapio"
@@ -816,7 +1082,8 @@ export function GestaoCardapio() {
         >
           Nova categoria
         </button>
-      </div>
+        </div>
+      </div> : null}
 
       {mensagem ? (
         <p
@@ -827,7 +1094,19 @@ export function GestaoCardapio() {
         </p>
       ) : null}
 
-      {categoriasFiltradas.length ? (
+      {secao === "cupom" ? <CuponsPromocionais slug={unidade.slug} /> : secao === "biblioteca" ? (
+        <BibliotecaAdicionais slug={unidade.slug} modelos={cardapioAtual.modelos_adicionais ?? []}
+          produtos={cardapioAtual.categorias.flatMap((categoria) => categoria.produtos)}
+          acoes={{
+            aoCriar: () => abrirCriacao("grupo"),
+            aoEditar: (grupo) => abrirEdicao("grupo", grupo.id, grupo.nome, valoresParaGrupo(grupo)),
+            aoExcluir: (grupo) => solicitarExclusao("grupo", grupo.id, grupo.nome),
+            aoAdicionarOpcao: (grupo) => abrirCriacao("adicional", { grupoId: grupo.id }),
+            aoEditarOpcao: (opcao) => abrirEdicao("adicional", opcao.id, opcao.nome, valoresParaAdicional(opcao)),
+            aoExcluirOpcao: (opcao) => solicitarExclusao("adicional", opcao.id, opcao.nome),
+            aoReplicar: () => void clienteConsultas.invalidateQueries({ queryKey: chaveConsulta }),
+          }} />
+      ) : categoriasFiltradas.length ? (
         <ol className="lista-categorias-cardapio">
           {categoriasFiltradas.map((categoria, indiceCategoria) => (
             <li className="categoria-cardapio" key={categoria.id}>
@@ -878,14 +1157,20 @@ export function GestaoCardapio() {
                         <div className="leitura-produto-cardapio">
                           <div className="linha-titulo-cardapio">
                             <h4>{produto.nome}</h4>
+                            {produto.eh_combo ? <span className="estado-registro">Combo</span> : null}
                             {!produto.ativo ? <span className="estado-registro inativo">Inativo</span> : null}
                             <span className={`estado-registro ${produto.disponivel ? "disponivel" : "indisponivel"}`}>
                               {produto.disponivel ? "Disponível" : "Indisponível"}
                             </span>
                           </div>
                           <p>{produto.descricao || "Sem descrição operacional."}</p>
+                          {produto.eh_combo && !produto.grupos_adicionais.some((grupo) => grupo.adicionais.some((opcao) => opcao.produto_componente_id)) ? (
+                            <p>Adicione os produtos aos grupos para disponibilizar o combo.</p>
+                          ) : null}
                           <div className="metadados-produto-cardapio">
-                            <strong>{formatarValor(produto.preco)}</strong>
+                            <strong>{produto.percentual_desconto_combo
+                              ? `${produto.percentual_desconto_combo}% de desconto sobre os itens`
+                              : formatarValor(produto.preco)}</strong>
                             <span>ordem {produto.ordem}</span>
                             {produto.chave_foto ? <span>imagem vinculada</span> : <span>sem imagem</span>}
                           </div>
@@ -930,6 +1215,15 @@ export function GestaoCardapio() {
                             }
                             aoExcluir={() => solicitarExclusao("produto", produto.id, produto.nome)}
                           />
+                          <button type="button" aria-label={`Duplicar ${produto.nome}`}
+                            onClick={() => {
+                              registrarFocoDeOrigem();
+                              setMensagem(undefined);
+                              mutacaoDuplicacao.reset();
+                              definirProdutoParaCopiar(produto);
+                            }}>
+                            Duplicar
+                          </button>
                         </div>
                       </div>
 
@@ -980,7 +1274,12 @@ export function GestaoCardapio() {
                               {grupo.adicionais.map((adicional) => (
                                 <li key={adicional.id}>
                                   <div>
-                                    <strong>{adicional.nome}</strong>
+                                    <strong className="nome-item-cardapio">
+                                      {produto.eh_combo && adicional.produto_componente_id ? (
+                                        <MiniaturaItemCardapio chaveFoto={fotosPorProduto.get(adicional.produto_componente_id)} nome={adicional.nome} />
+                                      ) : null}
+                                      {adicional.nome}
+                                    </strong>
                                     <span>{formatarValor(adicional.acrescimo_preco)}</span>
                                     <small>{adicional.disponivel ? "Disponível" : "Indisponível"}</small>
                                   </div>
@@ -1056,6 +1355,17 @@ export function GestaoCardapio() {
             setEditor(undefined);
           }}
           aoSalvar={(dados) => mutacaoEditor.mutate({ configuracao: editor, dados })}
+        />
+      ) : null}
+
+      {produtoParaCopiar ? (
+        <EditorDuplicacaoProduto
+          produto={produtoParaCopiar} categorias={cardapioAtual.categorias}
+          salvando={mutacaoDuplicacao.isPending} erro={mutacaoDuplicacao.error}
+          aoFechar={() => {
+            if (!mutacaoDuplicacao.isPending) definirProdutoParaCopiar(undefined);
+          }}
+          aoSalvar={(dados) => mutacaoDuplicacao.mutate({ produtoId: produtoParaCopiar.id, dados })}
         />
       ) : null}
 

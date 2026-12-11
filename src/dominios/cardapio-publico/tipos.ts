@@ -1,3 +1,5 @@
+import type { RegraFreteGratisCondicionado } from "@/dominios/configuracao-entrega/tipos";
+
 // O contrato público não expõe `ativo`, `disponivel` nem `categoria_id`: o backend
 // filtra itens ocultos/indisponíveis. Componentes informativos publicados usam
 // `venda_avulsa: false` para impedir compra independente.
@@ -6,6 +8,8 @@ export interface AdicionalPublico {
   id: number;
   nome: string;
   acrescimo_preco: string;
+  preco_avulso?: string;
+  chave_foto?: string;
 }
 
 export interface GrupoAdicionalPublico {
@@ -16,11 +20,21 @@ export interface GrupoAdicionalPublico {
   adicionais: AdicionalPublico[];
 }
 
+export interface GrupoComPrecoPendente {
+  id: number;
+  nome: string;
+  adicionais: Pick<AdicionalPublico, "id" | "nome">[];
+}
+
 export interface ProdutoResumoPublico {
   id: number;
   nome: string;
   descricao: string;
   preco: string;
+  preco_regular?: string;
+  selos?: string[];
+  eh_combo?: boolean;
+  percentual_desconto_combo?: number;
   chave_foto: string;
   ordem: number;
   preco_minimo?: string | null;
@@ -49,12 +63,17 @@ export interface ProdutoDetalhePublico {
   nome: string;
   descricao: string;
   preco: string;
+  preco_regular?: string;
+  selos?: string[];
+  eh_combo?: boolean;
+  percentual_desconto_combo?: number;
   chave_foto: string;
   categoria: {
     id: number;
     nome: string;
   };
   grupos_adicionais: GrupoAdicionalPublico[];
+  grupos_com_preco_pendente?: GrupoComPrecoPendente[];
   preco_minimo?: string | null;
   venda_avulsa?: boolean;
   informacoes?: Record<string, string>;
@@ -87,6 +106,9 @@ export interface UnidadePublica {
 }
 
 export interface InformacoesUnidade {
+  cupom_primeira_compra_disponivel?: boolean;
+  cupom_promocional_disponivel?: boolean;
+  desconto_primeira_compra_automatico?: boolean;
   pagamento?: { provedor: "pagbank"; chave_publica_cartao: string; sandbox: boolean } | null;
   nome: string;
   slug: string;
@@ -100,8 +122,9 @@ export interface InformacoesUnidade {
     tempo_estimado_entrega_min: number;
   };
   frete: {
-    modo: "fixo" | "por_faixa" | "gratis";
+    modo: "fixo" | "por_faixa" | "gratis" | "por_distancia";
     valor: string;
     faixas: { ate_subtotal: string; valor: string }[];
+    frete_gratis_condicionado?: RegraFreteGratisCondicionado;
   };
 }

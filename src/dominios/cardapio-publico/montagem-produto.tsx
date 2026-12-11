@@ -3,12 +3,13 @@
 import { useId, useMemo, useState } from "react";
 
 import { pendenciasDaSelecao } from "@/dominios/cardapio-publico/regras-selecao";
+import { precoComDescontoPercentual, precoDosItensAvulsos } from "@/dominios/cardapio-publico/preco-combo";
 import { SelecaoAdicionais } from "@/dominios/cardapio-publico/selecao-adicionais";
 import type { ProdutoDetalhePublico } from "@/dominios/cardapio-publico/tipos";
 import { useCarrinho } from "@/dominios/carrinho/provedor-carrinho";
 import { quantidadeValida, QUANTIDADE_MAXIMA } from "@/dominios/carrinho/reducer-carrinho";
 import type { ItemParaAdicionar } from "@/dominios/carrinho/tipos";
-import { formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
+import { deCentavos, formatarReais, paraCentavos } from "@/dominios/dinheiro/dinheiro";
 
 interface PropriedadesMontagemProduto {
   produto: ProdutoDetalhePublico;
@@ -47,6 +48,10 @@ export function MontagemProduto({
   );
 
   const pendencias = pendenciasDaSelecao(produto.grupos_adicionais, selecionados);
+  const percentual = produto.percentual_desconto_combo;
+  if (percentual && !adicionaisEscolhidos.some((opcao) => opcao.preco_avulso !== undefined)) {
+    pendencias.push("Escolha ao menos um produto para o combo.");
+  }
   if (!quantidadeValida(quantidade)) pendencias.push(`Informe uma quantidade inteira entre 1 e ${QUANTIDADE_MAXIMA}.`);
   if (observacao.length > 2000) pendencias.push("A observação deve ter no máximo 2000 caracteres.");
 
@@ -56,8 +61,10 @@ export function MontagemProduto({
     ? pendencias
     : ["Esta casa está fechada agora e não aceita novos itens."];
 
+  const avulso = precoDosItensAvulsos(adicionaisEscolhidos);
+  const precoBase = percentual ? precoComDescontoPercentual(avulso, percentual) : paraCentavos(produto.preco);
   const totalEmCentavos =
-    (paraCentavos(produto.preco) +
+    (precoBase +
       adicionaisEscolhidos.reduce(
         (soma, adicional) => soma + paraCentavos(adicional.acrescimo_preco),
         0,
@@ -81,7 +88,7 @@ export function MontagemProduto({
       observacao,
       exibicao: {
         nome: produto.nome,
-        preco: produto.preco,
+        preco: percentual ? deCentavos(precoBase) : produto.preco,
         adicionais: adicionaisEscolhidos.map((adicional) => ({
           id: adicional.id,
           nome: adicional.nome,
@@ -102,11 +109,14 @@ export function MontagemProduto({
 
   return (
     <fieldset className="publico-montagem" disabled={conferindo}>
-      {produto.grupos_adicionais.length > 0 ? (
+      {percentual ? <p className="publico-nota">{percentual}% de desconto sobre o preço avulso dos itens escolhidos.</p> : null}
+      {produto.grupos_adicionais.length || produto.grupos_com_preco_pendente?.length ? (
         <SelecaoAdicionais
           grupos={produto.grupos_adicionais}
+          gruposComPrecoPendente={produto.grupos_com_preco_pendente}
           selecionados={selecionados}
           aoAlternar={alternar}
+          mostrarPrecosAvulsos={Boolean(percentual)}
         />
       ) : null}
 
@@ -135,6 +145,10 @@ export function MontagemProduto({
           />
         </div>
       </div>
+
+      {percentual && avulso > 0 ? (
+        <p className="publico-nota">Itens avulsos {formatarReais(avulso)} · No combo {formatarReais(precoBase)}</p>
+      ) : null}
 
       {/* `role="status"` fica no invólucro: aplicado ao <ul>, ele substituiria o
           papel implícito de lista e deixaria os <li> sem contêiner para leitores

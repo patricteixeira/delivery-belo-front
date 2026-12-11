@@ -101,6 +101,139 @@ function renderizarGestao(papel: PapelUnidade = "gerente_unidade") {
 }
 
 describe("gestão administrativa do cardápio", () => {
+  it("mostra no combo as fotos dos itens vinculados, inclusive de outra categoria", async () => {
+    const chaveUai = `envios/bh/${"a".repeat(32)}.webp`;
+    const chaveCoadinho = `envios/bh/${"b".repeat(32)}.webp`;
+    const uai = { ...cardapio.categorias[0]!.produtos[0]!, nome: "Uai só", chave_foto: chaveUai };
+    const coadinho = { ...cardapio.categorias[1]!.produtos[0]!, nome: "Coadinho", chave_foto: chaveCoadinho };
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json({
+        ...cardapio,
+        categorias: [
+          { ...cardapio.categorias[0], produtos: [uai] },
+          { ...cardapio.categorias[1], produtos: [coadinho] },
+          { id: 3, nome: "Combos", ordem: 3, ativo: true, produtos: [{
+            ...uai, id: 12, categoria_id: 3, nome: "Uai só + Coadinho", eh_combo: true,
+            grupos_adicionais: [{
+              id: 90, produto_id: 12, nome: "Itens do combo", minimo_selecoes: 2, maximo_selecoes: 2,
+              adicionais: [uai, coadinho].map((produto) => ({
+                id: produto.id + 100, grupo_id: 90, nome: produto.nome,
+                produto_componente_id: produto.id, acrescimo_preco: "0.00", disponivel: true,
+              })),
+            }],
+          }] },
+        ],
+      })),
+    );
+    renderizarGestao();
+    const grupoCombo = (await screen.findByRole("heading", { name: "Itens do combo" })).closest("section")!;
+    expect(within(grupoCombo).getByAltText("Uai só")).toHaveAttribute("src", `${origemApi}/api/unidades/bh/fotos/${"a".repeat(32)}.webp`);
+    expect(within(grupoCombo).getByAltText("Coadinho")).toHaveAttribute("src", `${origemApi}/api/unidades/bh/fotos/${"b".repeat(32)}.webp`);
+  });
+
+  it("duplica um produto em outra categoria com o nome escolhido e a opção de combo", async () => {
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.post(`${origemApi}/api/administracao/unidades/bh/produtos/10/duplicar/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ id: 99, nome: "Espresso + Coado" }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Duplicar Espresso" }));
+    const editor = within(screen.getByRole("dialog", { name: "Duplicar produto" }));
+    await userEvent.clear(editor.getByLabelText("Nome da cópia"));
+    await userEvent.type(editor.getByLabelText("Nome da cópia"), "Espresso + Coado");
+    await userEvent.selectOptions(editor.getByLabelText("Categoria de destino"), "2");
+    await userEvent.click(editor.getByRole("checkbox", { name: /duplicar como combo/i }));
+    await userEvent.click(editor.getByRole("button", { name: "Criar cópia" }));
+    expect(await screen.findByText("Cópia criada")).toBeInTheDocument();
+    expect(registro).toEqual({ nome: "Espresso + Coado", categoria_id: 2, como_combo: true });
+  });
+
+  it("salva o percentual calculado sobre os produtos escolhidos no combo", async () => {
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.post(`${origemApi}/api/administracao/unidades/bh/produtos/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ id: 98 }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Novo combo" }));
+    await userEvent.type(screen.getByLabelText("Nome", { exact: true }), "Cafés juntos");
+    await userEvent.selectOptions(screen.getByLabelText("Cálculo do preço do combo"), "percentual");
+    await userEvent.type(screen.getByLabelText("Desconto sobre os itens (%)"), "30");
+    expect(screen.getByText(/R\$ 100,00 avulsos saem por R\$ 70,00/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Criar combo" }));
+    expect(await screen.findByText("Combo criado")).toBeInTheDocument();
+    expect(registro).toMatchObject({
+      eh_combo: true, preco: "0.00", percentual_desconto_combo: 30,
+    });
+  });
+
+  it("permite criar um combo com preço próprio pelo painel", async () => {
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.post(`${origemApi}/api/administracao/unidades/bh/produtos/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ id: 32, ...(registro as object) }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Novo combo" }));
+    await userEvent.type(screen.getByLabelText("Nome", { exact: true }), "Brunch e bebida");
+    await userEvent.type(screen.getByLabelText("Preço total do combo"), "82,00");
+    await userEvent.type(screen.getByLabelText("Desconto promocional (%)"), "10");
+    await userEvent.click(screen.getByRole("button", { name: "Criar combo" }));
+    expect(await screen.findByText("Combo criado")).toBeInTheDocument();
+    expect(registro).toMatchObject({ nome: "Brunch e bebida", preco: "82.00", preco_promocional: "73.80", eh_combo: true });
+  });
+
+  it("permite à equipe criar um cupom com percentual próprio", async () => {
+    let registro: unknown;
+    const rota = `${origemApi}/api/administracao/unidades/bh/cupons/`;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.get(rota, () => HttpResponse.json([])),
+      http.post(rota, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ id: 5, codigo: "BRUNCH15", percentual: 15, ativo: true }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Cupons promocionais" }));
+    await userEvent.type(await screen.findByLabelText("Código do cupom"), "brunch15");
+    await userEvent.type(screen.getByLabelText("Desconto (%)"), "15");
+    await userEvent.click(screen.getByRole("button", { name: "Criar cupom" }));
+    expect(await screen.findByText("Cupom salvo.")).toBeInTheDocument();
+    expect(registro).toEqual({ codigo: "BRUNCH15", percentual: 15 });
+  });
+
+  it("replica um grupo reutilizável somente nos produtos escolhidos", async () => {
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json({
+        ...cardapio, modelos_adicionais: [{ id: 40, produto_id: null, nome: "Deseja talheres?", minimo_selecoes: 0, maximo_selecoes: 1,
+          adicionais: [{ id: 41, grupo_id: 40, nome: "Sim", acrescimo_preco: "0.00", disponivel: true }] }],
+      })),
+      http.post(`${origemApi}/api/administracao/unidades/bh/grupos-adicionais/40/replicar/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ criados: 1, existentes: 0 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Complementos reutilizáveis" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar Deseja talheres? a produtos" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Espresso" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar aos selecionados" }));
+    expect(await screen.findByText("Grupo aplicado a 1 produto.")).toBeInTheDocument();
+    expect(registro).toEqual({ produtos_ids: [10] });
+  });
+
   it("oferece edição de foto por produto na gestão de BH", async () => {
     servidor.use(http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)));
     renderizarGestao();

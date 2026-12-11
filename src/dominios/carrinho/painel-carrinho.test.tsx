@@ -38,17 +38,24 @@ const ESPRESSO: LinhaCarrinho = {
   exibicao: { nome: "Espresso", preco: "8.50", adicionais: [] },
 };
 
-function renderizar(linhas: LinhaCarrinho[]) {
+function renderizar(linhas: LinhaCarrinho[], pagbankReal = false) {
   gravarCarrinhoArmazenado("bh", linhas);
 
   return render(
     <ProvedorCarrinho slugUnidade="bh">
-      <PainelCarrinho cardapio={CARDAPIO} abertoAgora />
+      <PainelCarrinho cardapio={CARDAPIO} abertoAgora pagbankReal={pagbankReal} />
     </ProvedorCarrinho>,
   );
 }
 
 describe("painel do carrinho", () => {
+  it("exibe a finalização em produção quando a unidade aceita PagBank real", () => {
+    vi.stubEnv("NEXT_PUBLIC_AMBIENTE", "producao");
+    try {
+      renderizar([ESPRESSO], true);
+      expect(screen.getByRole("link", { name: "Finalizar pedido" })).toHaveAttribute("href", "/bh/finalizar");
+    } finally { vi.unstubAllEnvs(); }
+  });
   it("abre a finalização de BH na homologação somente com carrinho conferido", () => {
     vi.stubEnv("NEXT_PUBLIC_AMBIENTE", "homologacao");
     try {

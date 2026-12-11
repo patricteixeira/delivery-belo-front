@@ -77,7 +77,7 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
         </figure>
       </header>
 
-      {slug_unidade === "bh" ? <ClienteNoCardapio /> : null}
+      {slug_unidade === "bh" ? <ClienteNoCardapio abertoAgora={informacoes.aberto_agora} /> : null}
 
       <ListaCardapio slugUnidade={slug_unidade} categorias={cardapio.categorias} />
 

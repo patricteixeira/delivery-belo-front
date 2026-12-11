@@ -32,6 +32,9 @@ const rascunhoInicial: RascunhoConfiguracaoEntrega = {
   modo_frete: "fixo",
   valor_frete: "0.00",
   faixas_frete: [],
+  faixas_distancia: [],
+  frete_gratis_distancia: false,
+  frete_gratis_condicionado: { ate_km: "", acima_subtotal: "" },
   tempo_estimado_retirada_min: "20",
   tempo_estimado_entrega_min: "50",
 };
@@ -43,6 +46,8 @@ function adicionarQuestoesValidacao(
   const campos = [
     "valor_frete",
     "faixas_frete",
+    "faixas_distancia",
+    "frete_gratis_condicionado",
     "tempo_estimado_retirada_min",
     "tempo_estimado_entrega_min",
   ] as const;
@@ -79,11 +84,14 @@ const esquemaRascunho = z
   .object({
     aceita_retirada: z.boolean(),
     aceita_entrega: z.boolean(),
-    modo_frete: z.enum(["fixo", "gratis", "por_faixa"]),
+    modo_frete: z.enum(["fixo", "gratis", "por_faixa", "por_distancia"]),
     valor_frete: z.string(),
     faixas_frete: z.array(
       z.object({ ate_subtotal: z.string(), valor: z.string() }),
     ),
+    faixas_distancia: z.array(z.object({ ate_km: z.string(), valor: z.string(), tempo_minutos: z.string() })),
+    frete_gratis_distancia: z.boolean(),
+    frete_gratis_condicionado: z.object({ ate_km: z.string(), acima_subtotal: z.string() }),
     tempo_estimado_retirada_min: z.string(),
     tempo_estimado_entrega_min: z.string(),
   })
@@ -120,6 +128,8 @@ function possuiErros(erros: ErrosRascunhoConfiguracao) {
   return Boolean(
     erros.valor_frete ||
       erros.faixas_frete ||
+      erros.faixas_distancia ||
+      erros.frete_gratis_condicionado ||
       erros.tempo_estimado_retirada_min ||
       erros.tempo_estimado_entrega_min ||
       erros.faixas?.some((erro) => erro.ate_subtotal || erro.valor),
@@ -173,7 +183,8 @@ function ResumoConfiguracao({
       ? "frete grátis"
       : rascunho.modo_frete === "fixo"
         ? `frete fixo de R$ ${rascunho.valor_frete || "—"}`
-        : `${rascunho.faixas_frete.length} ${rascunho.faixas_frete.length === 1 ? "faixa" : "faixas"} de frete`;
+        : rascunho.modo_frete === "por_distancia" ? "Por distância do trajeto"
+          : `${rascunho.faixas_frete.length} ${rascunho.faixas_frete.length === 1 ? "faixa" : "faixas"} de frete`;
 
   return (
     <aside className="resumo-configuracao" aria-label="Resumo da configuração">
@@ -228,6 +239,7 @@ export function FormularioConfiguracaoEntrega() {
     control,
     name: "faixas_frete",
   });
+  const faixasDistancia = useFieldArray({ control, name: "faixas_distancia" });
   const rascunho = useWatch({
     control,
     defaultValue: rascunhoInicial,
@@ -450,6 +462,10 @@ export function FormularioConfiguracaoEntrega() {
                 />
                 <span><strong>Frete por faixa</strong><small>O subtotal reduz ou altera o frete.</small></span>
               </label>
+              <label>
+                <input type="radio" value="por_distancia" {...register("modo_frete")} aria-label="Frete por distância do trajeto" />
+                <span><strong>Frete por distância do trajeto</strong><small>Taxa e prazo conforme os quilômetros até o endereço.</small></span>
+              </label>
             </div>
 
             {rascunho.modo_frete === "fixo" ? (
@@ -542,6 +558,52 @@ export function FormularioConfiguracaoEntrega() {
                 </ol>
               </div>
             ) : null}
+            {rascunho.modo_frete === "por_distancia" ? <div className="editor-faixas">
+              <header>
+                <div><h3>Faixas de distância</h3><p>A maior faixa define a área de entrega.</p></div>
+                <button type="button" onClick={() => faixasDistancia.append({ ate_km: "", valor: "", tempo_minutos: "" })}>Adicionar faixa de distância</button>
+              </header>
+              <label className="controle-binario-configuracao">
+                <input
+                  type="checkbox"
+                  aria-labelledby="rotulo-frete-gratis-distancia"
+                  aria-describedby="descricao-frete-gratis-distancia"
+                  {...register("frete_gratis_distancia")}
+                />
+                <span>
+                  <strong id="rotulo-frete-gratis-distancia">Entrega grátis dentro da área</strong>
+                  <small id="descricao-frete-gratis-distancia">Os valores ficam salvos e o prazo continua por faixa.</small>
+                </span>
+              </label>
+              {errosServidor.faixas_distancia || errosLocais.faixas_distancia ? <p className="erro-campo" role="status">{errosServidor.faixas_distancia ?? errosLocais.faixas_distancia}</p> : null}
+              <ol className="faixas-distancia">
+                {faixasDistancia.fields.map((faixa, indice) => <li key={faixa.id}>
+                  <label className="campo-configuracao">Até (km) — faixa {indice + 1}<input inputMode="decimal" {...register(`faixas_distancia.${indice}.ate_km`)} /></label>
+                  <label className="campo-configuracao">Taxa (R$) — faixa {indice + 1}<input inputMode="decimal" {...register(`faixas_distancia.${indice}.valor`)} /></label>
+                  <label className="campo-configuracao">Prazo (min) — faixa {indice + 1}<input type="number" min="1" max="1440" {...register(`faixas_distancia.${indice}.tempo_minutos`)} /></label>
+                  <button type="button" className="remover-faixa" aria-label={`Remover faixa de distância ${indice + 1}`} onClick={() => faixasDistancia.remove(indice)}>Remover</button>
+                </li>)}
+              </ol>
+            </div> : null}
+            <div className="editor-faixas">
+              <h3>Frete grátis por distância e subtotal</h3>
+              <p>Válido no frete por trajeto. Preencha os dois campos ou deixe ambos em branco.</p>
+              <div className="campos-estimativa">
+                <label className="campo-configuracao">
+                  Frete grátis até (km)
+                  <input inputMode="decimal" {...register("frete_gratis_condicionado.ate_km")} />
+                </label>
+                <label className="campo-configuracao">
+                  Frete grátis acima de (R$)
+                  <input inputMode="decimal" {...register("frete_gratis_condicionado.acima_subtotal")} />
+                </label>
+              </div>
+              {errosServidor.frete_gratis_condicionado || errosLocais.frete_gratis_condicionado ? (
+                <p className="erro-campo" role="status">
+                  {errosServidor.frete_gratis_condicionado ?? errosLocais.frete_gratis_condicionado}
+                </p>
+              ) : null}
+            </div>
           </fieldset>
 
           <fieldset disabled={mutacao.isPending}>

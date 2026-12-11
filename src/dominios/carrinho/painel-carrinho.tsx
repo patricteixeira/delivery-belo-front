@@ -27,10 +27,15 @@ const AVISOS: Record<Divergencia, string> = {
 interface PropriedadesPainelCarrinho {
   cardapio: CardapioPublico;
   abertoAgora: boolean;
+  pagbankReal?: boolean;
 }
 
-export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarrinho) {
+export function PainelCarrinho({ cardapio, abertoAgora, pagbankReal = false }: PropriedadesPainelCarrinho) {
   const { slugUnidade, linhas, alterarQuantidade, remover } = useCarrinho();
+  const ambiente = process.env.NEXT_PUBLIC_AMBIENTE;
+  const checkoutDisponivel = slugUnidade === "bh" && (
+    ambiente === "homologacao" || (ambiente === "producao" && pagbankReal)
+  );
   const [linhaEmEdicao, definirLinhaEmEdicao] = useState<string | null>(null);
   const [mensagem, definirMensagem] = useState("");
   const botaoEdicao = useRef<HTMLButtonElement | null>(null);
@@ -168,7 +173,7 @@ export function PainelCarrinho({ cardapio, abertoAgora }: PropriedadesPainelCarr
         <strong>{formatarReais(subtotal)}</strong>
       </p>
 
-      {process.env.NEXT_PUBLIC_AMBIENTE === "homologacao" && slugUnidade === "bh" ? (
+      {checkoutDisponivel ? (
         abertoAgora && linhaEmEdicao === null && conferidas.every((linha) => linha.divergencias.length === 0) ? (
           <Link className="publico-entrar" href="/bh/finalizar">Finalizar pedido</Link>
         ) : <p className="publico-nota">Confira os itens e o funcionamento da casa para finalizar.</p>

@@ -3,6 +3,7 @@ import type {
   ProdutoResumoPublico,
 } from "@/dominios/cardapio-publico/tipos";
 import type { LinhaCarrinho } from "@/dominios/carrinho/tipos";
+import { precoComDescontoPercentual, precoDosItensAvulsos } from "@/dominios/cardapio-publico/preco-combo";
 import { deCentavos, paraCentavos } from "@/dominios/dinheiro/dinheiro";
 
 /**
@@ -52,13 +53,22 @@ export function conferirLinhas(
       return { linha, divergencias, precoAtual: linha.exibicao.preco };
     }
 
+    const percentual = produto.percentual_desconto_combo;
     const divergencias: Divergencia[] =
-      produto.preco === linha.exibicao.preco ? [] : ["preco_alterado"];
+      percentual || produto.preco === linha.exibicao.preco ? [] : ["preco_alterado"];
 
     let precoAtual = paraCentavos(produto.preco);
     if (produto.grupos_adicionais) {
       const adicionais = new Map(produto.grupos_adicionais.flatMap(grupo =>
         grupo.adicionais.map(adicional => [adicional.id, adicional] as const)));
+      const selecionados = linha.adicionais_ids.flatMap(id => {
+        const opcao = adicionais.get(id);
+        return opcao ? [opcao] : [];
+      });
+      if (percentual) {
+        precoAtual = precoComDescontoPercentual(precoDosItensAvulsos(selecionados), percentual);
+        if (deCentavos(precoAtual) !== linha.exibicao.preco) divergencias.push("preco_alterado");
+      }
       for (const id of linha.adicionais_ids) {
         const atual = adicionais.get(id);
         if (!atual) {
@@ -72,6 +82,7 @@ export function conferirLinhas(
         }
       }
       const invalida = new Set(linha.adicionais_ids).size !== linha.adicionais_ids.length ||
+        (percentual && !selecionados.some((opcao) => opcao.preco_avulso !== undefined)) ||
         produto.grupos_adicionais.some(grupo => {
           const quantidade = grupo.adicionais.filter(adicional => linha.adicionais_ids.includes(adicional.id)).length;
           return quantidade < grupo.minimo_selecoes || quantidade > grupo.maximo_selecoes;

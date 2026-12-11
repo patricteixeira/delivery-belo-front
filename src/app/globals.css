@@ -1010,6 +1010,13 @@ h3 {
   text-transform: uppercase;
 }
 
+.erro-aviso-sonoro {
+  max-width: 28ch;
+  color: var(--cafe-suave);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
 .sincronizacao-fila button,
 .filtros-fila button,
 .erro-fila button {
@@ -1818,6 +1825,25 @@ h3 {
   margin-top: 0;
 }
 
+.editor-faixas .faixas-distancia li {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+}
+
+.editor-faixas .faixas-distancia input {
+  width: 100%;
+}
+
+.controle-binario-configuracao {
+  display: flex;
+  gap: .65rem;
+  align-items: start;
+  margin-block: .9rem;
+}
+
+.controle-binario-configuracao small {
+  display: block;
+}
+
 .indice-faixa {
   padding-bottom: 1rem;
   color: var(--barro-escuro);
@@ -2342,6 +2368,22 @@ h3 {
   font-size: 0.73rem;
 }
 
+.nome-item-cardapio {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.miniatura-item-cardapio {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.25rem;
+  object-fit: cover;
+}
+
 .lista-adicionais-cardapio span,
 .lista-adicionais-cardapio small {
   color: var(--cafe-suave);
@@ -2462,6 +2504,49 @@ h3 {
 .controle-binario-cardapio {
   grid-column: 1 / -1;
 }
+
+.secoes-cardapio {
+  flex-wrap: wrap;
+  margin-block: .8rem;
+}
+
+.biblioteca-cardapio, .cupom-cardapio, .cupom-cardapio form {
+  display: grid;
+  gap: .8rem;
+}
+
+.cupom-cardapio form {
+  max-width: 32rem;
+  justify-items: start;
+}
+
+.cupom-cardapio form .campo-editor-cardapio { width: 100%; }
+
+.opcoes-biblioteca-cardapio { list-style: none; padding: 0; }
+.opcoes-biblioteca-cardapio > li { display: flex; justify-content: space-between; padding-block: .4rem; border-bottom: 1px solid var(--linha); }
+.produtos-biblioteca-cardapio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .5rem;
+  max-height: 20rem;
+  overflow-y: auto;
+  margin-block: .7rem;
+  padding: .7rem;
+  border: 1px solid var(--linha);
+}
+
+.editor-cardapio .agenda-produto-cardapio {
+  grid-template-columns: 1fr;
+  padding-block: .6rem;
+  gap: .25rem;
+}
+
+.agenda-produto-cardapio legend { font-weight: 700; }
+.dia-agenda-produto { display: grid; grid-template-columns: minmax(5rem, 1fr) repeat(2, minmax(4.5rem, 1fr)); align-items: center; gap: .55rem; }
+.dia-agenda-produto label { display: flex; align-items: center; gap: .45rem; min-height: 2rem; }
+.dia-agenda-produto input[type="checkbox"] { width: auto; min-height: 0; }
+.calculadora-promocao-cardapio { align-items: end; grid-template-columns: minmax(0, 1fr) auto; }
+.calculadora-promocao-cardapio label { grid-column: 1 / -1; }
 
 .campo-editor-cardapio label {
   font-size: 0.67rem;
@@ -3067,6 +3152,8 @@ h3 {
   .editor-faixas li {
     grid-template-columns: 1.5rem minmax(0, 1fr);
   }
+
+  .editor-faixas .faixas-distancia li { grid-template-columns: 1fr; }
 
   .editor-faixas li .campo-configuracao,
   .editor-faixas li .remover-faixa {
