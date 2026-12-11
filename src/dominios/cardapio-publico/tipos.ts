@@ -1,3 +1,5 @@
+import type { RegraFreteGratisCondicionado } from "@/dominios/configuracao-entrega/tipos";
+
 // O contrato público não expõe `ativo`, `disponivel` nem `categoria_id`: o backend
 // filtra itens ocultos/indisponíveis. Componentes informativos publicados usam
 // `venda_avulsa: false` para impedir compra independente.
@@ -123,5 +125,6 @@ export interface InformacoesUnidade {
     modo: "fixo" | "por_faixa" | "gratis" | "por_distancia";
     valor: string;
     faixas: { ate_subtotal: string; valor: string }[];
+    frete_gratis_condicionado?: RegraFreteGratisCondicionado;
   };
 }

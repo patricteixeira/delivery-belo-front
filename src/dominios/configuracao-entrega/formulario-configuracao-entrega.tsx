@@ -34,6 +34,7 @@ const rascunhoInicial: RascunhoConfiguracaoEntrega = {
   faixas_frete: [],
   faixas_distancia: [],
   frete_gratis_distancia: false,
+  frete_gratis_condicionado: { ate_km: "", acima_subtotal: "" },
   tempo_estimado_retirada_min: "20",
   tempo_estimado_entrega_min: "50",
 };
@@ -46,6 +47,7 @@ function adicionarQuestoesValidacao(
     "valor_frete",
     "faixas_frete",
     "faixas_distancia",
+    "frete_gratis_condicionado",
     "tempo_estimado_retirada_min",
     "tempo_estimado_entrega_min",
   ] as const;
@@ -89,6 +91,7 @@ const esquemaRascunho = z
     ),
     faixas_distancia: z.array(z.object({ ate_km: z.string(), valor: z.string(), tempo_minutos: z.string() })),
     frete_gratis_distancia: z.boolean(),
+    frete_gratis_condicionado: z.object({ ate_km: z.string(), acima_subtotal: z.string() }),
     tempo_estimado_retirada_min: z.string(),
     tempo_estimado_entrega_min: z.string(),
   })
@@ -126,6 +129,7 @@ function possuiErros(erros: ErrosRascunhoConfiguracao) {
     erros.valor_frete ||
       erros.faixas_frete ||
       erros.faixas_distancia ||
+      erros.frete_gratis_condicionado ||
       erros.tempo_estimado_retirada_min ||
       erros.tempo_estimado_entrega_min ||
       erros.faixas?.some((erro) => erro.ate_subtotal || erro.valor),
@@ -581,6 +585,25 @@ export function FormularioConfiguracaoEntrega() {
                 </li>)}
               </ol>
             </div> : null}
+            <div className="editor-faixas">
+              <h3>Frete grátis por distância e subtotal</h3>
+              <p>Válido no frete por trajeto. Preencha os dois campos ou deixe ambos em branco.</p>
+              <div className="campos-estimativa">
+                <label className="campo-configuracao">
+                  Frete grátis até (km)
+                  <input inputMode="decimal" {...register("frete_gratis_condicionado.ate_km")} />
+                </label>
+                <label className="campo-configuracao">
+                  Frete grátis acima de (R$)
+                  <input inputMode="decimal" {...register("frete_gratis_condicionado.acima_subtotal")} />
+                </label>
+              </div>
+              {errosServidor.frete_gratis_condicionado || errosLocais.frete_gratis_condicionado ? (
+                <p className="erro-campo" role="status">
+                  {errosServidor.frete_gratis_condicionado ?? errosLocais.frete_gratis_condicionado}
+                </p>
+              ) : null}
+            </div>
           </fieldset>
 
           <fieldset disabled={mutacao.isPending}>

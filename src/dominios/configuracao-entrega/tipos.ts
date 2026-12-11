@@ -11,6 +11,11 @@ export interface FaixaDistancia {
   tempo_minutos: number;
 }
 
+export interface RegraFreteGratisCondicionado {
+  ate_km: string;
+  acima_subtotal: string;
+}
+
 export interface ConfiguracaoEntrega {
   aceita_retirada: boolean;
   aceita_entrega: boolean;
@@ -19,6 +24,7 @@ export interface ConfiguracaoEntrega {
   faixas_frete: FaixaFrete[];
   faixas_distancia?: FaixaDistancia[];
   frete_gratis_distancia?: boolean;
+  frete_gratis_condicionado?: RegraFreteGratisCondicionado | null;
   tempo_estimado_retirada_min: number;
   tempo_estimado_entrega_min: number;
 }

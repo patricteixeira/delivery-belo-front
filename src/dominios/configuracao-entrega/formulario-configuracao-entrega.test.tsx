@@ -73,6 +73,17 @@ describe("configuração administrativa de entrega", () => {
     }));
   });
 
+  it("salva os limites promocionais juntos sem precisar mudar o modo de frete", async () => {
+    const usuario = userEvent.setup();
+    renderizarFormulario();
+    await usuario.type(await screen.findByLabelText("Frete grátis até (km)"), "5");
+    await usuario.type(screen.getByLabelText("Frete grátis acima de (R$)"), "70");
+    await usuario.click(screen.getByRole("button", { name: "Salvar configuração" }));
+    expect(substitutos.alterar).toHaveBeenCalledWith("bh", {
+      frete_gratis_condicionado: { ate_km: "5.00", acima_subtotal: "70.00" },
+    });
+  });
+
   it("bloqueia acesso direto do atendente sem consultar a configuração", () => {
     renderizarFormulario("atendente");
 

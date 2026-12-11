@@ -3,6 +3,7 @@ import type {
   ConfiguracaoEntrega,
   FaixaFrete,
   ModoFrete,
+  RegraFreteGratisCondicionado,
 } from "@/dominios/configuracao-entrega/tipos";
 
 export interface FaixaFreteRascunho {
@@ -18,6 +19,7 @@ export interface RascunhoConfiguracaoEntrega {
   faixas_frete: FaixaFreteRascunho[];
   faixas_distancia: { ate_km: string; valor: string; tempo_minutos: string }[];
   frete_gratis_distancia: boolean;
+  frete_gratis_condicionado: RegraFreteGratisCondicionado;
   tempo_estimado_retirada_min: string;
   tempo_estimado_entrega_min: string;
 }
@@ -31,6 +33,7 @@ export interface ErrosRascunhoConfiguracao {
   valor_frete?: string;
   faixas_frete?: string;
   faixas_distancia?: string;
+  frete_gratis_condicionado?: string;
   faixas?: ErroFaixaFrete[];
   tempo_estimado_retirada_min?: string;
   tempo_estimado_entrega_min?: string;
@@ -78,6 +81,10 @@ export function criarRascunhoConfiguracao(
     faixas_frete: configuracao.faixas_frete.map((faixa) => ({ ...faixa })),
     faixas_distancia: (configuracao.faixas_distancia ?? []).map((faixa) => ({ ...faixa, tempo_minutos: String(faixa.tempo_minutos) })),
     frete_gratis_distancia: configuracao.frete_gratis_distancia ?? false,
+    frete_gratis_condicionado: configuracao.frete_gratis_condicionado ?? {
+      ate_km: "",
+      acima_subtotal: "",
+    },
     tempo_estimado_retirada_min: String(
       configuracao.tempo_estimado_retirada_min,
     ),
@@ -91,6 +98,13 @@ export function validarRascunhoConfiguracao(
   rascunho: RascunhoConfiguracaoEntrega,
 ): ErrosRascunhoConfiguracao {
   const erros: ErrosRascunhoConfiguracao = {};
+  const promocao = rascunho.frete_gratis_condicionado;
+  if (promocao.ate_km.trim() || promocao.acima_subtotal.trim()) {
+    const limite = normalizarMoeda(promocao.ate_km);
+    if (!limite || limite.centavos < 1n || limite.centavos > 99999n || !normalizarMoeda(promocao.acima_subtotal)) {
+      erros.frete_gratis_condicionado = "Informe a distância limite e o subtotal para o frete grátis.";
+    }
+  }
 
   if (!normalizarTempo(rascunho.tempo_estimado_retirada_min)) {
     erros.tempo_estimado_retirada_min = MENSAGEM_TEMPO;
@@ -169,6 +183,8 @@ function normalizarFaixas(faixas: FaixaFreteRascunho[]): FaixaFrete[] {
 function normalizarRascunho(
   rascunho: RascunhoConfiguracaoEntrega,
 ): ConfiguracaoEntrega {
+  const limitePromocao = normalizarMoeda(rascunho.frete_gratis_condicionado.ate_km);
+  const subtotalPromocao = normalizarMoeda(rascunho.frete_gratis_condicionado.acima_subtotal);
   return {
     aceita_retirada: rascunho.aceita_retirada,
     aceita_entrega: rascunho.aceita_entrega,
@@ -189,6 +205,9 @@ function normalizarRascunho(
       })).sort((a, b) => Number(a.ate_km) - Number(b.ate_km)),
       frete_gratis_distancia: rascunho.frete_gratis_distancia,
     } : {}),
+    frete_gratis_condicionado: limitePromocao && subtotalPromocao
+      ? { ate_km: limitePromocao.texto, acima_subtotal: subtotalPromocao.texto }
+      : null,
     tempo_estimado_retirada_min: normalizarTempo(
       rascunho.tempo_estimado_retirada_min,
     )!,
@@ -203,12 +222,13 @@ export function obterAlteracoesConfiguracao(
   rascunho: RascunhoConfiguracaoEntrega,
 ): AlteracoesConfiguracaoEntrega {
   const configuracaoAtual = normalizarRascunho(rascunho);
+  const base = { frete_gratis_condicionado: null, ...configuracaoBase };
   const alteracoes: AlteracoesConfiguracaoEntrega = {};
   const campos = Object.keys(configuracaoAtual) as (keyof ConfiguracaoEntrega)[];
 
   for (const campo of campos) {
     if (
-      JSON.stringify(configuracaoBase[campo]) !==
+      JSON.stringify(base[campo]) !==
       JSON.stringify(configuracaoAtual[campo])
     ) {
       Object.assign(alteracoes, { [campo]: configuracaoAtual[campo] });

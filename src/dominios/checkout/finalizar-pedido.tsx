@@ -72,6 +72,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
   const tentativa = useRef<EntradaCheckout | null>(null);
   const itens = linhas.map(({ produto_id, quantidade, adicionais_ids, observacao }) => ({ produto_id, quantidade, adicionais_ids, observacao }));
   const trajetos = tipo === "entrega" && informacoes.frete.modo === "por_distancia";
+  const promocaoFrete = trajetos ? informacoes.frete.frete_gratis_condicionado : undefined;
   const aceita = tipo === "retirada" ? informacoes.atendimento.aceita_retirada : informacoes.atendimento.aceita_entrega;
   const divergente = conferirLinhas(linhas, cardapio).some((linha) => linha.divergencias.length > 0);
   const telefone = formatarTelefone(cliente.telefone);
@@ -265,6 +266,9 @@ export function FinalizarPedido({ informacoes, cardapio }: {
     {trajetos || descontoAutomatico || aceitaCupons ? <fieldset className={estilos.campos}
       disabled={enviando || esquecendo || tentativaPendente || !informacoes.aberto_agora || divergente}>
       <legend>Entrega e descontos</legend>
+      {promocaoFrete ? (
+        <p>Frete grátis até {Number(promocaoFrete.ate_km).toLocaleString("pt-BR")} km para pedidos acima de {formatarReais(paraCentavos(promocaoFrete.acima_subtotal))} em produtos.</p>
+      ) : null}
       {trajetos ? <div className={estilos.acoesEndereco}>
         <button type="button" disabled={!podeCotar || cotacao.consultando} onClick={() => cotacao.cotar()}>Calcular entrega</button>
       </div> : null}
