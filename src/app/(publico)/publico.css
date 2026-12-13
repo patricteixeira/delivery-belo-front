@@ -176,24 +176,39 @@ body:has(> .publico)::before {
 
 .publico-cardapio-inativo {
   display: grid;
-  gap: clamp(2rem, 6vw, 4.5rem);
   align-items: start;
-  padding-top: clamp(3rem, 8vw, 7rem);
+  row-gap: clamp(1.65rem, 4vw, 2.3rem);
+  width: min(100% - 2 * var(--margem-publica), 69rem);
+  padding-block: clamp(2.3rem, 6vw, 5rem) clamp(3rem, 8vw, 6rem);
+}
+
+.publico-cardapio-inativo-aviso {
+  align-self: end;
 }
 
 .publico-cardapio-inativo .publico-titulo {
-  max-width: 12ch;
+  max-width: 16ch;
   color: var(--barro-escuro);
+  font-size: clamp(2.8rem, 5.8vw, 5rem);
+  text-wrap: balance;
+}
+
+.publico-cardapio-inativo .publico-linha-fina {
+  max-width: 38ch;
+  margin-top: clamp(0.65rem, 2.5vw, 1.1rem);
 }
 
 .publico-expediente {
-  border-top: 1px solid var(--linha-forte);
+  padding: clamp(1rem, 3.5vw, 2.25rem);
+  border: 1px solid var(--linha);
+  border-top: 2px solid var(--barro);
+  background: var(--papel-escuro);
   color: var(--cafe);
 }
 
 .publico-expediente h2 {
-  margin: 0.8rem 0 0.65rem;
-  font: 400 clamp(1.3rem, 3vw, 1.75rem)/1.2 var(--fonte-editorial);
+  margin: 0 0 clamp(0.9rem, 2.5vw, 1.6rem);
+  font: 400 clamp(1.45rem, 3vw, 2rem)/1.12 var(--fonte-editorial);
 }
 
 .publico-expediente ul {
@@ -207,19 +222,51 @@ body:has(> .publico)::before {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
   gap: 0.7rem;
-  padding-block: 0.55rem;
-  border-bottom: 1px solid var(--linha);
+  padding-block: clamp(0.42rem, 1vw, 0.65rem);
+  border-top: 1px solid var(--linha);
 }
 
 .publico-expediente li span:last-child {
   color: var(--cafe-suave);
-  font-size: 0.875rem;
+  font: 400 clamp(0.76rem, 1.3vw, 0.9rem)/1.45 var(--fonte-tabular);
   font-variant-numeric: tabular-nums;
+}
+
+.publico-cardapio-inativo-foto {
+  align-self: start;
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--linha);
+}
+
+.publico-cardapio-inativo-foto img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2 / 1;
+  object-fit: cover;
+  object-position: center 54%;
 }
 
 @media (min-width: 48rem) {
   .publico-cardapio-inativo {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    grid-template-areas:
+      "aviso expediente"
+      "foto expediente";
+    column-gap: clamp(2rem, 6vw, 5rem);
+  }
+
+  .publico-cardapio-inativo-aviso {
+    grid-area: aviso;
+  }
+
+  .publico-expediente {
+    grid-area: expediente;
+  }
+
+  .publico-cardapio-inativo-foto {
+    grid-area: foto;
   }
 }
 

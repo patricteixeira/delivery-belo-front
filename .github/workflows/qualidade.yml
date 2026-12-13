@@ -59,14 +59,14 @@ jobs:
         env:
           E2E_PRODUCAO: "1"
 
-      - name: Executar testes ponta a ponta
-        run: npm run test:e2e
-
       - name: Conferir cardápio fechado no celular
         run: npm run test:e2e -- e2e/casa-fechada.spec.ts --project chromium-celular
         env:
           CASA_ABERTA: "0"
           E2E_PRODUCAO: "1"
+
+      - name: Executar testes ponta a ponta
+        run: npm run test:e2e
 
       - name: Publicar evidências de falha do Playwright
         if: failure()

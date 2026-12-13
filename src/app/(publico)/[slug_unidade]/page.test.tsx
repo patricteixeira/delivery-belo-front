@@ -270,6 +270,9 @@ describe("cardápio público da unidade", () => {
     const horarios = screen.getByRole("list", { name: "Horários de funcionamento" });
     expect(within(horarios).getAllByRole("listitem")).toHaveLength(7);
     expect(within(horarios).getByText("Domingo")).toBeVisible();
+    const foto = screen.getByRole("img", { name: "Xícara de café e bolinho servidos no Belô." });
+    expect(foto).toHaveAttribute("src", "/cardapio/identidade/cafe-e-bolo.webp");
+    expect(horarios.compareDocumentPosition(foto) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Espresso" })).toBeNull();
     expect(consultarProdutos).not.toHaveBeenCalled();
   });
