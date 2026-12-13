@@ -2,7 +2,8 @@
 
 Implementado em 21/09/2026 na rota `/bh/pedido/{codigo_publico}`. A página atende
 pedidos existentes pelo código opaco que o backend fornece na criação. O checkout
-web e o envio automático do link ainda não estão implementados. Não há pesquisa
+web foi integrado depois, na homologação BH com Pix falso. Avisos com link estão
+implementados, mas sua entrega real em um pedido ainda exige aceite. Não há pesquisa
 por número sequencial, telefone ou nome, nem geração de pedido nesta tela.
 
 ## Contrato e apresentação
@@ -13,11 +14,14 @@ os dados com Zod e retém apenas número, estado, tipo de atendimento, valores,
 estimativa inicial e estado do pagamento. Campos inesperados, token e dados do Pix
 são descartados da projeção usada pela tela.
 
-Os seis estados reais são apresentados: aguardando pagamento, confirmado, em
-preparo, pronto, concluído e cancelado. `pronto` para retirada diz **Pronto para
+Os sete estados reais são apresentados: aguardando pagamento, confirmado, em
+preparo, pronto, saiu para entrega, concluído e cancelado. `pronto` para retirada diz **Pronto para
 retirada**; para entrega diz **Pedido pronto**, sem presumir saída de um entregador.
 A estimativa não é uma contagem regressiva nem promessa de horário de chegada.
-Não há botão para pagar, regenerar Pix, cancelar ou alterar o pedido.
+Na homologação há confirmação simulada de pagamento e botão "Receber no WhatsApp"
+enquanto não vinculado. O primeiro não movimenta dinheiro; o segundo exige o
+aparelho da compra e mensagem enviada pelo cliente. Uma saudação real foi aceita
+em 02/11/2026; vínculo e avisos reais ainda precisam de teste. [Contrato](WHATSAPP.md).
 
 ## Consulta e falhas
 
@@ -33,8 +37,10 @@ Não há botão para pagar, regenerar Pix, cancelar ou alterar o pedido.
 
 ## Privacidade e limites
 
-Somente BH tem a página; SP retorna não encontrado. A leitura não envia cookies,
-sessão administrativa, CSRF ou Referer. Usa `cache: no-store`. A página é dinâmica,
+Somente BH tem a página; SP retorna não encontrado. A leitura usa `same-origin` na
+homologação para a proteção externa e `omit` nos demais ambientes; não requer sessão
+administrativa ou CSRF. A mutação de vínculo usa cookie do aparelho e CSRF. Não
+envia Referer. Usa `cache: no-store`. A página é dinâmica,
 tem `noindex`, `nofollow` e `Referrer-Policy: no-referrer`; não grava token ou resposta
 no localStorage, sessionStorage ou cache de consultas compartilhado.
 
