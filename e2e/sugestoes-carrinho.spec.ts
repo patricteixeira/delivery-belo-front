@@ -5,9 +5,11 @@ test("um pedido com comida, café e suco continua recebendo três ofertas", asyn
   await page.goto("/bh/produto/20");
   await page.getByRole("checkbox", { name: /Frango/ }).check();
   await page.getByRole("button", { name: /adicionar ao pedido/i }).click();
-  for (const produto of [10, 40]) {
+  await expect(page.getByRole("link", { name: /Ver o pedido · 1 item ·/ })).toBeVisible();
+  for (const [indice, produto] of [10, 40].entries()) {
     await page.goto(`/bh/produto/${produto}`);
     await page.getByRole("button", { name: /adicionar ao pedido/i }).click();
+    await expect(page.getByRole("link", { name: new RegExp(`Ver o pedido · ${indice + 2} itens ·`) })).toBeVisible();
   }
   await page.goto("/bh/carrinho");
   const ofertas = page.getByRole("region", { name: "Adicionar mais alguma coisa?" });

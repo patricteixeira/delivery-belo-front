@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useReducer,
   type ReactNode,
@@ -21,6 +22,7 @@ import type { ItemParaAdicionar, LinhaCarrinho } from "@/dominios/carrinho/tipos
 
 interface ValorCarrinho {
   slugUnidade: string;
+  restaurado: boolean;
   linhas: LinhaCarrinho[];
   quantidadeTotal: number;
   subtotalEmCentavos: number;
@@ -62,10 +64,11 @@ export function ProvedorCarrinho({
     });
   }, [slugUnidade]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Só grava depois de ter restaurado esta unidade; caso contrário, o estado
     // vazio inicial apagaria o carrinho guardado, e uma troca de casa gravaria as
-    // linhas da casa anterior sob a chave da nova.
+    // linhas da casa anterior sob a chave da nova. A gravação acompanha a
+    // confirmação visual, antes que o cliente siga para outra página.
     if (estado.unidade_restaurada !== slugUnidade) {
       return;
     }
@@ -76,6 +79,7 @@ export function ProvedorCarrinho({
   const valor = useMemo<ValorCarrinho>(
     () => ({
       slugUnidade,
+      restaurado: estado.unidade_restaurada === slugUnidade,
       linhas: estado.linhas,
       quantidadeTotal: estado.linhas.reduce((soma, linha) => soma + linha.quantidade, 0),
       subtotalEmCentavos: estado.linhas.reduce(
@@ -89,7 +93,7 @@ export function ProvedorCarrinho({
       remover: (linha_id) => despachar({ tipo: "remover", linha_id }),
       limpar: () => despachar({ tipo: "limpar" }),
     }),
-    [slugUnidade, estado.linhas],
+    [slugUnidade, estado.linhas, estado.unidade_restaurada],
   );
 
   return <ContextoCarrinho.Provider value={valor}>{children}</ContextoCarrinho.Provider>;

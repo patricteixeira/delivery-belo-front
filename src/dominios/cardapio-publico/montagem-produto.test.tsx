@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import usuario from "@testing-library/user-event";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MontagemProduto } from "@/dominios/cardapio-publico/montagem-produto";
@@ -86,6 +87,19 @@ describe("montagem do produto com a casa fechada", () => {
 describe("montagem do produto", () => {
   beforeEach(() => {
     localStorage.clear();
+  });
+
+  it("bloqueia a primeira inclusão até restaurar o carrinho do navegador", () => {
+    const pagina = new DOMParser().parseFromString(renderToStaticMarkup(
+      <ProvedorCarrinho slugUnidade="bh">
+        <MontagemProduto produto={ESPRESSO} abertoAgora />
+      </ProvedorCarrinho>,
+    ), "text/html");
+    const adicionar = pagina.querySelector<HTMLButtonElement>(".publico-adicionar");
+    expect(adicionar?.disabled).toBe(true);
+
+    renderizar(ESPRESSO);
+    expect(screen.getByRole("button", { name: /adicionar ao pedido/i })).toBeEnabled();
   });
 
   it("mostra adicionais sem preço como opções bloqueadas e mantém a compra do item", async () => {

@@ -28,7 +28,7 @@ export function MontagemProduto({
   rotuloConfirmacao = "Adicionar ao pedido",
   conferindo = false,
 }: PropriedadesMontagemProduto) {
-  const { adicionar } = useCarrinho();
+  const { adicionar, restaurado } = useCarrinho();
   const [selecionados, definirSelecionados] = useState<number[]>(() =>
     (itemInicial?.adicionais_ids ?? []).filter((id) =>
       produto.grupos_adicionais.some((grupo) => grupo.adicionais.some((adicional) => adicional.id === id)),
@@ -80,7 +80,7 @@ export function MontagemProduto({
   }
 
   function confirmar() {
-    if (conferindo || produto.venda_avulsa === false || impedimentos.length > 0) return;
+    if (!restaurado || conferindo || produto.venda_avulsa === false || impedimentos.length > 0) return;
     (aoConfirmar ?? adicionar)({
       produto_id: produto.id,
       quantidade,
@@ -165,7 +165,7 @@ export function MontagemProduto({
 
       <button
         className="publico-adicionar"
-        disabled={impedimentos.length > 0}
+        disabled={!restaurado || impedimentos.length > 0}
         onClick={confirmar}
         type="button"
       >
