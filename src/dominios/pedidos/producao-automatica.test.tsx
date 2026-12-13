@@ -53,3 +53,29 @@ it("informa o modo ao atendente sem oferecer alteração da configuração", asy
   expect(await screen.findByText("Pagamento aprovado → aceite automático → impressão automática → preparo.")).toBeInTheDocument();
   expect(screen.queryByRole("checkbox", { name: "Exigir aceite manual" })).not.toBeInTheDocument();
 });
+
+it("permite ao atendente desligar e ligar o cardápio diretamente na fila", async () => {
+  const rotaPausa = `${origem}/api/administracao/unidades/bh/pausa-cardapio/`;
+  const salvarPausa = vi.fn(async ({ request }: { request: Request }) => {
+    expect(request.headers.get("x-csrftoken")).toBe("token-publico-exclusivo-do-teste");
+    const dados = (await request.json()) as { cardapio_pausado: boolean };
+    return HttpResponse.json({
+      ...dados,
+      estado_cardapio: dados.cardapio_pausado ? "pausado" : "fechado",
+    });
+  });
+  servidor.use(
+    http.get(rotaPausa, () => HttpResponse.json({
+      cardapio_pausado: false, estado_cardapio: "aberto",
+    })),
+    http.patch(rotaPausa, salvarPausa),
+  );
+  abrir("atendente");
+
+  await userEvent.click(await screen.findByRole("button", { name: "Desligar cardápio" }));
+  expect(await screen.findByText("Cardápio desligado")).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Ligar cardápio" }));
+  expect(await screen.findByText("Ligado · fora do expediente")).toBeVisible();
+  expect(salvarPausa).toHaveBeenCalledTimes(2);
+  expect(screen.getByRole("heading", { name: "Fila de pedidos" })).toBeVisible();
+});

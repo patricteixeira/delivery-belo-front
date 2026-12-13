@@ -16,6 +16,7 @@ import { AvisoSonoroPedidos } from "@/dominios/pedidos/aviso-sonoro-pedidos";
 import { useImpressaoPedidos } from "@/dominios/pedidos/usar-impressao-pedidos";
 import { ConfiguracaoProducaoCozinha, useConfiguracaoProducao } from "@/dominios/pedidos/configuracao-producao";
 import { aceitarPedido, reenviarComanda } from "@/dominios/pedidos/api-producao";
+import { ControlePausaCardapio } from "@/dominios/pedidos/pausa-cardapio";
 import { RecepcaoComandas } from "@/dominios/pedidos/recepcao-comandas";
 import {
   agruparFilaOperacional,
@@ -355,6 +356,7 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
         </div>
       </header>
 
+      <ControlePausaCardapio key={unidade.slug} slug={unidade.slug} online={online} />
       <ConfiguracaoProducaoCozinha />
       {estacaoCozinha ? <RecepcaoComandas slug={unidade.slug} habilitada={online && consulta.isSuccess && !consulta.isError} impressao={impressao} /> : null}
       {impressao.controles}

@@ -1,7 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import usuario from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import PaginaCardapio from "@/app/(publico)/[slug_unidade]/page";
 import { ProvedorCarrinho } from "@/dominios/carrinho/provedor-carrinho";
@@ -260,11 +260,30 @@ describe("cardápio público da unidade", () => {
     expect(screen.getByText(/nenhum item disponível/i)).toBeInTheDocument();
   });
 
-  it("avisa quando a casa está fechada, com o horário de reabertura", async () => {
+  it("mostra o expediente completo quando fechada e não carrega os produtos", async () => {
     prepararBackend(CARDAPIO, false);
+    const consultarProdutos = vi.fn(() => HttpResponse.json(CARDAPIO));
+    servidor.use(http.get(`${ORIGEM}/api/unidades/bh/cardapio/`, consultarProdutos));
     await renderizarCardapio();
 
-    expect(screen.getByText(/Fechada agora, abre/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Estamos fechados agora." })).toBeVisible();
+    const horarios = screen.getByRole("list", { name: "Horários de funcionamento" });
+    expect(within(horarios).getAllByRole("listitem")).toHaveLength(7);
+    expect(within(horarios).getByText("Domingo")).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Espresso" })).toBeNull();
+    expect(consultarProdutos).not.toHaveBeenCalled();
+  });
+
+  it("informa pausa manual durante o expediente no link do WhatsApp", async () => {
+    prepararBackend(CARDAPIO, false);
+    servidor.use(http.get(`${ORIGEM}/api/unidades/bh/informacoes/`, () =>
+      HttpResponse.json({ ...INFORMACOES, aberto_agora: false, estado_cardapio: "pausado" }),
+    ));
+    window.history.replaceState(null, "", `/bh#cliente=${"a".repeat(43)}`);
+    await renderizarCardapio();
+
+    expect(screen.getByRole("heading", { name: "O delivery está pausado." })).toBeVisible();
+    expect(screen.queryByRole("heading", { name: "Espresso" })).toBeNull();
   });
 
   it("não avisa nada quando a casa está aberta", async () => {

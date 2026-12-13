@@ -174,6 +174,55 @@ body:has(> .publico)::before {
   content: "";
 }
 
+.publico-cardapio-inativo {
+  display: grid;
+  gap: clamp(2rem, 6vw, 4.5rem);
+  align-items: start;
+  padding-top: clamp(3rem, 8vw, 7rem);
+}
+
+.publico-cardapio-inativo .publico-titulo {
+  max-width: 12ch;
+  color: var(--barro-escuro);
+}
+
+.publico-expediente {
+  border-top: 1px solid var(--linha-forte);
+  color: var(--cafe);
+}
+
+.publico-expediente h2 {
+  margin: 0.8rem 0 0.65rem;
+  font: 400 clamp(1.3rem, 3vw, 1.75rem)/1.2 var(--fonte-editorial);
+}
+
+.publico-expediente ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.publico-expediente li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.7rem;
+  padding-block: 0.55rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.publico-expediente li span:last-child {
+  color: var(--cafe-suave);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (min-width: 48rem) {
+  .publico-cardapio-inativo {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+}
+
 .publico-estimativas {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

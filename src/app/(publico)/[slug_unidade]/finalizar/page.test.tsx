@@ -3,6 +3,7 @@ import { lerInformacoesUnidade } from "@/dominios/cardapio-publico/api-cardapio-
 import PaginaFinalizar from "./page";
 const informacoes = vi.hoisted(() => ({
   slug: "bh",
+  aberto_agora: true,
   pagamento: { provedor: "pagbank" as const, chave_publica_cartao: "", sandbox: false },
 }));
 vi.mock("@/dominios/cardapio-publico/api-cardapio-publico", () => ({

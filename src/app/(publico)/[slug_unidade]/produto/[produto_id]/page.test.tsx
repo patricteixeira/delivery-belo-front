@@ -126,8 +126,8 @@ describe("página de produto", () => {
     prepararProduto(false);
     await renderizarProduto();
 
-    expect(screen.getByRole("button", { name: /adicionar/i })).toBeDisabled();
-    expect(screen.getByText(/fechada agora e não aceita novos itens/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Estamos fechados agora." })).toBeVisible();
+    expect(screen.queryByRole("button", { name: /adicionar/i })).toBeNull();
   });
 
   it("com a casa aberta, o impedimento é a escolha pendente, não o horário", async () => {

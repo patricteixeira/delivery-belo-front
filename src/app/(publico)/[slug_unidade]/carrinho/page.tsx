@@ -5,11 +5,7 @@ import {
   lerCardapioParaCarrinho,
   lerInformacoesUnidade,
 } from "@/dominios/cardapio-publico/api-cardapio-publico";
-import type {
-  CardapioPublico,
-  InformacoesUnidade,
-} from "@/dominios/cardapio-publico/tipos";
-import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
+import { CardapioInativo } from "@/dominios/unidades-publicas/cardapio-inativo";
 import { PainelCarrinho } from "@/dominios/carrinho/painel-carrinho";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
@@ -19,14 +15,11 @@ interface PropriedadesPaginaCarrinho {
 
 // A busca fica isolada da renderização: JSX construído dentro de try/catch daria a
 // impressão falsa de que erros de renderização seriam capturados aqui.
-async function carregarCardapio(
-  slugUnidade: string,
-): Promise<[CardapioPublico, InformacoesUnidade]> {
+async function carregarCardapio(slugUnidade: string) {
   try {
-    return await Promise.all([
-      lerCardapioParaCarrinho(slugUnidade),
-      lerInformacoesUnidade(slugUnidade),
-    ]);
+    const informacoes = await lerInformacoesUnidade(slugUnidade);
+    const cardapio = informacoes.aberto_agora ? await lerCardapioParaCarrinho(slugUnidade) : null;
+    return { informacoes, cardapio };
   } catch (causa) {
     if (causa instanceof ErroApi && causa.status === 404) {
       notFound();
@@ -38,7 +31,8 @@ async function carregarCardapio(
 
 export default async function PaginaCarrinho({ params }: PropriedadesPaginaCarrinho) {
   const { slug_unidade } = await params;
-  const [cardapio, informacoes] = await carregarCardapio(slug_unidade);
+  const { cardapio, informacoes } = await carregarCardapio(slug_unidade);
+  if (!cardapio) return <CardapioInativo unidade={informacoes} />;
 
   return (
     <main className="publico-secao" id="conteudo-principal">
@@ -48,16 +42,10 @@ export default async function PaginaCarrinho({ params }: PropriedadesPaginaCarri
 
       <h1 className="publico-titulo publico-titulo-produto">Seu pedido</h1>
 
-      {informacoes.aberto_agora ? null : (
-        <p className="publico-aviso-fechada">
-          {descreverEstado(informacoes, new Date())}
-        </p>
-      )}
-
       <PainelCarrinho
         key={slug_unidade}
         cardapio={cardapio}
-        abertoAgora={informacoes.aberto_agora}
+        abertoAgora
         pagbankReal={informacoes.pagamento?.provedor === "pagbank" && !informacoes.pagamento.sandbox}
       />
     </main>

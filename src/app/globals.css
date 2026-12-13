@@ -971,6 +971,39 @@ h3 {
   gap: 1.5rem;
 }
 
+.controle-cardapio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1.5rem;
+  border-block: 1px solid var(--linha-forte);
+  padding-block: 0.8rem;
+}
+
+.controle-cardapio h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.controle-cardapio p {
+  margin: 0.2rem 0 0;
+  color: var(--cafe-suave);
+  font-size: 0.85rem;
+}
+
+.controle-cardapio button {
+  min-height: 2.75rem;
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--barro-escuro);
+  background: var(--barro-escuro);
+  color: white;
+}
+
+.controle-cardapio button:disabled {
+  opacity: 0.55;
+}
+
 .cabecalho-fila {
   display: grid;
   padding-bottom: clamp(1.5rem, 3vw, 2.5rem);

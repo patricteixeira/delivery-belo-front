@@ -8,11 +8,7 @@ import {
 import { FotoProduto } from "@/dominios/cardapio-publico/foto-produto";
 import { MontagemProduto } from "@/dominios/cardapio-publico/montagem-produto";
 import { AtalhoCarrinho } from "@/dominios/carrinho/atalho-carrinho";
-import type {
-  InformacoesUnidade,
-  ProdutoDetalhePublico,
-} from "@/dominios/cardapio-publico/tipos";
-import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
+import { CardapioInativo } from "@/dominios/unidades-publicas/cardapio-inativo";
 import { InformacoesProduto, PrecoProduto, SelosProduto } from "@/dominios/cardapio-publico/apresentacao-produto";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
@@ -25,12 +21,11 @@ interface PropriedadesPaginaProduto {
 async function carregarProduto(
   slugUnidade: string,
   produtoId: number,
-): Promise<[ProdutoDetalhePublico, InformacoesUnidade]> {
+) {
   try {
-    return await Promise.all([
-      lerProdutoPublico(slugUnidade, produtoId),
-      lerInformacoesUnidade(slugUnidade),
-    ]);
+    const informacoes = await lerInformacoesUnidade(slugUnidade);
+    const produto = informacoes.aberto_agora ? await lerProdutoPublico(slugUnidade, produtoId) : null;
+    return { informacoes, produto };
   } catch (causa) {
     if (causa instanceof ErroApi && causa.status === 404) {
       notFound();
@@ -48,7 +43,8 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
     notFound();
   }
 
-  const [produto, informacoes] = await carregarProduto(slug_unidade, identificador);
+  const { produto, informacoes } = await carregarProduto(slug_unidade, identificador);
+  if (!produto) return <CardapioInativo unidade={informacoes} />;
 
   return (
     <main className="publico-secao publico-secao-produto" id="conteudo-principal">
@@ -73,15 +69,9 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
         <div className="publico-detalhe-pedido">
           <InformacoesProduto informacoes={produto.informacoes} />
 
-          {informacoes.aberto_agora ? null : (
-            <p className="publico-aviso-fechada">
-              {descreverEstado(informacoes, new Date())}
-            </p>
-          )}
-
           {produto.venda_avulsa === false ? null : <MontagemProduto
             produto={produto}
-            abertoAgora={informacoes.aberto_agora}
+            abertoAgora
           />}
           <AtalhoCarrinho />
         </div>

@@ -97,12 +97,15 @@ export interface EnderecoPublico {
 /** Objeto vazio significa endereço não informado, conforme o contrato. */
 export type EnderecoPublicoOuVazio = EnderecoPublico | Record<string, never>;
 
+export type EstadoCardapio = "aberto" | "pausado" | "fechado";
+
 export interface UnidadePublica {
   nome: string;
   slug: string;
   endereco: EnderecoPublicoOuVazio;
   horarios_funcionamento: HorarioFuncionamentoPublico[];
   aberto_agora: boolean;
+  estado_cardapio?: EstadoCardapio;
 }
 
 export interface InformacoesUnidade {
@@ -115,6 +118,7 @@ export interface InformacoesUnidade {
   endereco: EnderecoPublicoOuVazio;
   horarios_funcionamento: HorarioFuncionamentoPublico[];
   aberto_agora: boolean;
+  estado_cardapio?: EstadoCardapio;
   atendimento: {
     aceita_retirada: boolean;
     aceita_entrega: boolean;

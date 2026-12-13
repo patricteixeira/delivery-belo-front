@@ -28,19 +28,21 @@ test.describe("casa fechada", () => {
     );
   });
 
-  test("o cardápio avisa e informa a reabertura", async ({ page }) => {
-    await page.goto("/bh");
+  test("o link do WhatsApp mostra o aviso e o expediente completo", async ({ page }) => {
+    await page.goto(`/bh#cliente=${"a".repeat(43)}`);
 
-    await expect(page.getByText(/Fechada agora, abre/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Estamos fechados agora." })).toBeVisible();
+    await expect(
+      page.getByRole("list", { name: "Horários de funcionamento" }).getByRole("listitem"),
+    ).toHaveCount(7);
   });
 
-  test("adicionar fica bloqueado com a razão em texto", async ({ page }) => {
-    await page.goto("/bh/produto/10");
-
-    await expect(page.getByRole("button", { name: /adicionar/i })).toBeDisabled();
-    await expect(
-      page.getByText(/fechada agora e não aceita novos itens/i),
-    ).toBeVisible();
+  test("as rotas diretas de produto e carrinho mostram o cardápio inativo", async ({ page }) => {
+    for (const rota of ["/bh/produto/10", "/bh/carrinho"]) {
+      await page.goto(rota);
+      await expect(page.getByRole("heading", { name: "Estamos fechados agora." })).toBeVisible();
+      await expect(page.getByRole("button", { name: /adicionar/i })).toHaveCount(0);
+    }
   });
 
   test("não acusa violação de acessibilidade com a casa fechada", async ({ page }) => {

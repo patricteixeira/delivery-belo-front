@@ -5,13 +5,9 @@ import {
   lerInformacoesUnidade,
 } from "@/dominios/cardapio-publico/api-cardapio-publico";
 import { ListaCardapio } from "@/dominios/cardapio-publico/lista-cardapio";
-import type {
-  CardapioPublico,
-  InformacoesUnidade,
-} from "@/dominios/cardapio-publico/tipos";
 import { AtalhoCarrinho } from "@/dominios/carrinho/atalho-carrinho";
 import { ClienteNoCardapio } from "@/dominios/clientes/cliente-no-cardapio";
-import { descreverEstado } from "@/dominios/unidades-publicas/estado-casa";
+import { CardapioInativo } from "@/dominios/unidades-publicas/cardapio-inativo";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 interface PropriedadesPaginaCardapio {
@@ -20,14 +16,11 @@ interface PropriedadesPaginaCardapio {
 
 // A busca fica isolada da renderização: JSX construído dentro de try/catch daria a
 // impressão falsa de que erros de renderização seriam capturados aqui.
-async function carregarCasa(
-  slugUnidade: string,
-): Promise<[CardapioPublico, InformacoesUnidade]> {
+async function carregarCasa(slugUnidade: string) {
   try {
-    return await Promise.all([
-      lerCardapioPublico(slugUnidade),
-      lerInformacoesUnidade(slugUnidade),
-    ]);
+    const informacoes = await lerInformacoesUnidade(slugUnidade);
+    const cardapio = informacoes.aberto_agora ? await lerCardapioPublico(slugUnidade) : null;
+    return { informacoes, cardapio };
   } catch (causa) {
     if (causa instanceof ErroApi && causa.status === 404) {
       notFound();
@@ -39,7 +32,8 @@ async function carregarCasa(
 
 export default async function PaginaCardapio({ params }: PropriedadesPaginaCardapio) {
   const { slug_unidade } = await params;
-  const [cardapio, informacoes] = await carregarCasa(slug_unidade);
+  const { cardapio, informacoes } = await carregarCasa(slug_unidade);
+  if (!cardapio) return <CardapioInativo unidade={informacoes} />;
 
   return (
     <main className="publico-secao publico-secao-cardapio" id="conteudo-principal">
@@ -58,11 +52,6 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
             </div>
           </dl>
 
-          {informacoes.aberto_agora ? null : (
-            <p className="publico-aviso-fechada">
-              {descreverEstado(informacoes, new Date())}
-            </p>
-          )}
         </div>
         <figure className="publico-abertura-enquadramento">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -77,7 +66,7 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
         </figure>
       </header>
 
-      {slug_unidade === "bh" ? <ClienteNoCardapio abertoAgora={informacoes.aberto_agora} /> : null}
+      {slug_unidade === "bh" ? <ClienteNoCardapio abertoAgora /> : null}
 
       <ListaCardapio slugUnidade={slug_unidade} categorias={cardapio.categorias} />
 
