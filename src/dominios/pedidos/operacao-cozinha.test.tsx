@@ -45,3 +45,11 @@ it("a segunda via de pedido cancelado preserva os itens históricos", () => {
   expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent("2 × Café");
   expect(screen.getByText("NÃO INICIAR PREPARO")).toBeInTheDocument();
 });
+
+it("aguarda a saída informada pelo iFood sem oferecer saída manual", () => {
+  render(<CartaoPedido pedido={{ ...pedido, estado: "pronto", tipo_entrega: "entrega",
+    entrega_ifood: { estado: "solicitada", ocorrencia: "" } }} papel="atendente" online
+    emMutacao={false} alterarEstado={vi.fn()} imprimir={vi.fn()} imprimindo={false}
+    impressaoAutomatica reenviarComanda={vi.fn()} />);
+  expect(screen.queryByRole("button", { name: /Marcar saída/ })).toBeNull();
+});

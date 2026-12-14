@@ -24,6 +24,7 @@ interface PropriedadesCartaoPedido {
   impressaoAutomatica: boolean;
   reenviarComanda: () => void;
   ajustes?: React.ReactNode;
+  operacoesIfood?: React.ReactNode;
   desfazer?: () => void;
 }
 
@@ -92,6 +93,7 @@ export function CartaoPedido({
   impressaoAutomatica,
   reenviarComanda,
   ajustes,
+  operacoesIfood,
   desfazer,
 }: PropriedadesCartaoPedido) {
   const [confirmandoConclusao, setConfirmandoConclusao] = useState(false);
@@ -101,7 +103,11 @@ export function CartaoPedido({
   const [confirmandoReenvio, definirConfirmandoReenvio] = useState(false);
   const aguardandoImpressao = pedido.estado === "confirmado" && Boolean(pedido.aceito_em);
   const correcaoPendente = Boolean(pedido.impressao_pendente && (pedido.revisao_comanda ?? 1) > 1);
-  const proximaAcao = aguardandoImpressao || correcaoPendente ? null : obterProximaAcao(pedido.estado, pedido.tipo_entrega);
+  const aguardandoIfood = pedido.entrega_ifood &&
+    !["cancelada", "falhou"].includes(pedido.entrega_ifood.estado) &&
+    ["pronto", "saiu_para_entrega"].includes(pedido.estado);
+  const proximaAcao = aguardandoImpressao || correcaoPendente || aguardandoIfood
+    ? null : obterProximaAcao(pedido.estado, pedido.tipo_entrega);
   const permiteCancelar =
     pedido.estado === "criado" && podeCancelarPedidoCriado(papel);
   const quantidadeItens = pedido.itens.reduce(
@@ -208,9 +214,10 @@ export function CartaoPedido({
       {pedido.entrega_ifood?.ocorrencia ? (
         <p className="nota-pagamento" role="alert">Entrega iFood · {pedido.entrega_ifood.ocorrencia}</p>
       ) : null}
-      {pedido.entrega_ifood?.estado === "solicitada" ? (
+      {pedido.entrega_ifood?.estado === "solicitada" && (!pedido.entrega_ifood.coleta || pedido.entrega_ifood.coleta === "aguardando") ? (
         <p className="nota-pagamento">iFood acionado · aguardando entregador</p>
       ) : null}
+      {operacoesIfood}
       {aguardandoImpressao ? <p className="nota-pagamento">Aceito · aguardando impressão da comanda</p> : null}
       {correcaoPendente && !aguardandoImpressao ? <p className="nota-pagamento">Aguardando impressão da comanda corrigida.</p> : null}
       {(aguardandoImpressao || correcaoPendente) && papel !== "atendente" ? (
@@ -262,7 +269,7 @@ export function CartaoPedido({
         </button>
       ) : null}
 
-      {confirmandoConclusao ? (
+      {proximaAcao && confirmandoConclusao ? (
         <div className="confirmacao-pedido" role="group" aria-label={`Conclusão do pedido ${pedido.numero}`}>
           <p>Retirar {pedido.numero} da fila operacional?</p>
           <div>

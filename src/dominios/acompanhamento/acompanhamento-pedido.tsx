@@ -139,9 +139,12 @@ function ConsultaPedido({ codigoPublico }: { codigoPublico: string }) {
       <p>{pedido.tipo_entrega === "retirada" ? "Retirada na loja" : "Entrega"}</p>
       {pedido.estado === "pronto" && pedido.tipo_entrega === "entrega" ? <p>Seu pedido foi preparado. Aguarde a entrega.</p> : null}
       {pedido.tipo_entrega === "entrega" && pedido.link_rastreio_ifood ? (
-        <p><a className="publico-entrar" href={pedido.link_rastreio_ifood} rel="noreferrer">
-          Acompanhar entrega no iFood
-        </a></p>
+        <>
+          <p><a className="publico-entrar" href={pedido.link_rastreio_ifood} rel="noreferrer">
+            Acompanhar entrega no iFood
+          </a></p>
+          <p>Confira no rastreio se há um código de entrega. Só informe o código ao entregador quando receber o pedido.</p>
+        </>
       ) : null}
 
       {pedido.pagamento ? <p>{pagamentos[pedido.pagamento.estado]}</p> : null}

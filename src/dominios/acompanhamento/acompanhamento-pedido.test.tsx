@@ -34,6 +34,7 @@ describe("acompanhamento do pedido", () => {
     await montar();
     expect(screen.getByRole("link", { name: "Acompanhar entrega no iFood" }))
       .toHaveAttribute("href", link);
+    expect(screen.getByText(/Só informe o código ao entregador quando receber o pedido/)).toBeVisible();
   });
   it("explica o total pago com o cupom de primeira compra", async () => {
     consultar.mockResolvedValue({ ...pedido, desconto: "2.00", cupom_codigo: "BELO10", total: "18.00" });

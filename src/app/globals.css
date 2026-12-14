@@ -1433,6 +1433,25 @@ h3 {
   gap: 0.8rem;
 }
 
+.confirmacao-pedido label {
+  display: grid;
+  min-width: 0;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+}
+
+.confirmacao-pedido :is(input, select) {
+  min-width: 0;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.6rem;
+  border: 1px solid var(--linha-forte);
+  color: inherit;
+  background: var(--papel);
+  font: inherit;
+  font-size: 1rem;
+}
+
 .confirmacao-pedido p,
 .formulario-cancelamento p {
   margin: 0;

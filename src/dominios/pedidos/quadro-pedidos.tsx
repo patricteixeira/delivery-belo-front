@@ -11,6 +11,7 @@ import {
   desfazerTransicao,
 } from "@/dominios/pedidos/api-pedidos";
 import { CartaoPedido } from "@/dominios/pedidos/cartao-pedido";
+import { OperacoesIfood } from "./operacoes-ifood";
 import { AjustesPedidoPago } from "@/dominios/pedidos/ajustes-pedido-pago";
 import { AvisoSonoroPedidos } from "@/dominios/pedidos/aviso-sonoro-pedidos";
 import { useImpressaoPedidos } from "@/dominios/pedidos/usar-impressao-pedidos";
@@ -314,6 +315,17 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
         impressaoAutomatica={impressaoAutomatica}
         reenviarComanda={() => mutacao.mutate({ pedido, alteracao: { estado: pedido.estado }, recuperarImpressao: true })}
         desfazer={() => desfazerPedido(pedido)}
+        operacoesIfood={pedido.entrega_ifood && (
+          <OperacoesIfood
+            key={[pedido.entrega_ifood.estado, pedido.entrega_ifood.operacao_pendente, pedido.entrega_ifood.coleta, pedido.entrega_ifood.mudanca?.evento].join("-")}
+            entrega={pedido.entrega_ifood}
+            pedidoId={pedido.id}
+            slug={unidade.slug}
+            papel={unidade.papel}
+            online={online && !consulta.isError && emMutacao === undefined}
+            aoAtualizar={() => void clienteConsultas.invalidateQueries({ queryKey: ["pedidos", unidade.slug] })}
+          />
+        )}
         ajustes={unidade.papel !== "atendente" && ["confirmado", "em_preparo", "pronto"].includes(pedido.estado) ? <AjustesPedidoPago pedido={pedido} slug={unidade.slug} online={online && !consulta.isError && emMutacao === undefined} aoAtualizar={atualizado => {
           clienteConsultas.setQueryData<RespostaFilaPedidos>(chaveConsulta, anterior => anterior ? { ...anterior, pedidos: substituirPedidoPreservandoFila(anterior.pedidos, atualizado) } : anterior);
           void clienteConsultas.invalidateQueries({ queryKey: ["pedidos", unidade.slug] });
