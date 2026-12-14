@@ -117,6 +117,9 @@ export function OperacoesIfood({ entrega, pedidoId, slug, papel, online, aoAtual
         </form>}
       {entrega.coleta === "indisponivel" && <p role="alert">Confira o código no iFood antes de liberar o pedido.</p>}
       {entrega.coleta === "validada" && <p className="nota-pagamento">Código confirmado pelo iFood.</p>}
+      {entrega.coleta === "conferida" && (
+        <p role="alert">O código confere, mas o iFood não confirmou a retirada. Confira no aplicativo antes de entregar o pedido.</p>
+      )}
       {entrega.coleta === "dispensada" && <p className="nota-pagamento">Entregador designado pelo iFood.</p>}
     </>}
     {gerencia && !enviado && (motivos ? (

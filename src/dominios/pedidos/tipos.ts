@@ -45,7 +45,7 @@ export interface PedidoAdministrativo {
   entrega_ifood?: {
     estado: "pendente" | "enviando" | "solicitada" | "em_transito" | "concluida" | "cancelada" | "falhou" | "incerto";
     ocorrencia: string;
-    coleta?: "aguardando" | "pendente" | "dispensada" | "validada" | "indisponivel";
+    coleta?: "aguardando" | "pendente" | "dispensada" | "validada" | "conferida" | "indisponivel";
     operacao_pendente?: "" | "cancelar" | "validar_coleta" | "aceitar_endereco" | "recusar_endereco";
     mudanca?: { evento: string; vence_em: string; endereco: EnderecoPedido & { referencia?: string } } | null;
   } | null;

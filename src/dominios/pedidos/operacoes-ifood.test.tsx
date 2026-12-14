@@ -53,3 +53,10 @@ it("não oferece um novo cancelamento enquanto o iFood decide", () => {
   expect(screen.queryByText("Cancelar corrida")).toBeNull();
   expect(screen.getByText(/Aguardando confirmação/)).toBeVisible();
 });
+
+it("distingue a conferência local da confirmação de coleta pelo iFood", () => {
+  render(<OperacoesIfood {...dados} entrega={{ ...entrega, coleta: "conferida" }} />);
+  expect(screen.getByRole("alert")).toHaveTextContent(/Confira no aplicativo antes de entregar/);
+  expect(screen.queryByText("Código confirmado pelo iFood.")).toBeNull();
+  expect(screen.queryByText("Validar coleta")).toBeNull();
+});
