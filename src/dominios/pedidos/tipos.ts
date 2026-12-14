@@ -42,6 +42,10 @@ export interface ItemPedido {
 export interface PedidoAdministrativo {
   revisao_comanda?: number;
   impressao_pendente?: boolean;
+  entrega_ifood?: {
+    estado: "pendente" | "enviando" | "solicitada" | "em_transito" | "concluida" | "cancelada" | "falhou" | "incerto";
+    ocorrencia: string;
+  } | null;
   devolucoes?: { id: number; valor: string; estado: "pendente" | "concluida"; dados_simulados: boolean }[];
   id: number;
   numero: string;

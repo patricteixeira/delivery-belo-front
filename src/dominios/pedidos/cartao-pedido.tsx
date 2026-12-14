@@ -205,6 +205,12 @@ export function CartaoPedido({
         <p className="nota-pagamento">A confirmação depende do pagamento online.</p>
       ) : null}
 
+      {pedido.entrega_ifood?.ocorrencia ? (
+        <p className="nota-pagamento" role="alert">Entrega iFood · {pedido.entrega_ifood.ocorrencia}</p>
+      ) : null}
+      {pedido.entrega_ifood?.estado === "solicitada" ? (
+        <p className="nota-pagamento">iFood acionado · aguardando entregador</p>
+      ) : null}
       {aguardandoImpressao ? <p className="nota-pagamento">Aceito · aguardando impressão da comanda</p> : null}
       {correcaoPendente && !aguardandoImpressao ? <p className="nota-pagamento">Aguardando impressão da comanda corrigida.</p> : null}
       {(aguardandoImpressao || correcaoPendente) && papel !== "atendente" ? (

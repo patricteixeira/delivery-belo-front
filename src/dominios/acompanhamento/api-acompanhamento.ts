@@ -26,6 +26,10 @@ const esquemaPedido = z.object({
     return pagamento;
   }).nullable(),
   whatsapp_vinculado: z.boolean().default(false),
+  link_rastreio_ifood: z.string()
+    .regex(/^https:\/\/meupedido\.ifood\.com\.br\/[A-Za-z0-9][^\s]*$/)
+    .max(500)
+    .optional(),
 });
 
 export type PedidoAcompanhado = z.infer<typeof esquemaPedido>;

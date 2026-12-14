@@ -26,6 +26,15 @@ beforeEach(() => {
 afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks(); });
 
 describe("acompanhamento do pedido", () => {
+  it("oferece o rastreio do iFood assim que a corrida é solicitada", async () => {
+    const link = "https://meupedido.ifood.com.br/951c3667-8361-4ff7-bc9b-1349328b4030";
+    consultar.mockResolvedValue({
+      ...pedido, estado: "em_preparo", tipo_entrega: "entrega", link_rastreio_ifood: link,
+    });
+    await montar();
+    expect(screen.getByRole("link", { name: "Acompanhar entrega no iFood" }))
+      .toHaveAttribute("href", link);
+  });
   it("explica o total pago com o cupom de primeira compra", async () => {
     consultar.mockResolvedValue({ ...pedido, desconto: "2.00", cupom_codigo: "BELO10", total: "18.00" });
     await montar();
