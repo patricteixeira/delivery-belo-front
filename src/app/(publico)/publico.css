@@ -175,40 +175,39 @@ body:has(> .publico)::before {
 }
 
 .publico-cardapio-inativo {
+  --recuo-aviso: clamp(1.25rem, 4.5vw, 4rem);
   display: grid;
-  align-items: start;
-  row-gap: clamp(1.65rem, 4vw, 2.3rem);
   width: min(100% - 2 * var(--margem-publica), 69rem);
-  padding-block: clamp(2.3rem, 6vw, 5rem) clamp(3rem, 8vw, 6rem);
+  margin-block: clamp(1.5rem, 5vw, 4.25rem) clamp(2.5rem, 7vw, 5rem);
+  padding-block: 0;
+  border: 1px solid var(--linha);
+  background: var(--papel-claro);
 }
 
 .publico-cardapio-inativo-aviso {
-  align-self: end;
+  padding: var(--recuo-aviso) var(--recuo-aviso) 0;
 }
 
 .publico-cardapio-inativo .publico-titulo {
-  max-width: 16ch;
-  color: var(--barro-escuro);
-  font-size: clamp(2.8rem, 5.8vw, 5rem);
+  color: var(--cafe);
+  font-size: clamp(1.75rem, 5.7vw, 4.25rem);
   text-wrap: balance;
 }
 
 .publico-cardapio-inativo .publico-linha-fina {
   max-width: 38ch;
-  margin-top: clamp(0.65rem, 2.5vw, 1.1rem);
+  margin-top: 0.75rem;
+  font-size: clamp(1rem, 1.6vw, 1.1875rem);
 }
 
 .publico-expediente {
-  padding: clamp(1rem, 3.5vw, 2.25rem);
-  border: 1px solid var(--linha);
-  border-top: 2px solid var(--barro);
-  background: var(--papel-escuro);
+  padding: clamp(1.5rem, 3.2vw, 2.75rem) var(--recuo-aviso) var(--recuo-aviso);
   color: var(--cafe);
 }
 
 .publico-expediente h2 {
-  margin: 0 0 clamp(0.9rem, 2.5vw, 1.6rem);
-  font: 400 clamp(1.45rem, 3vw, 2rem)/1.12 var(--fonte-editorial);
+  margin: 0 0 0.55rem;
+  font: 400 clamp(1.15rem, 2.2vw, 1.5rem)/1.2 var(--fonte-editorial);
 }
 
 .publico-expediente ul {
@@ -221,40 +220,38 @@ body:has(> .publico)::before {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: 0.7rem;
-  padding-block: clamp(0.42rem, 1vw, 0.65rem);
+  gap: 0.45rem;
+  padding-block: 0.48rem;
   border-top: 1px solid var(--linha);
+  font-size: clamp(0.8rem, 1.2vw, 0.9375rem);
 }
 
 .publico-expediente li span:last-child {
   color: var(--cafe-suave);
-  font: 400 clamp(0.76rem, 1.3vw, 0.9rem)/1.45 var(--fonte-tabular);
+  font: 400 clamp(0.72rem, 1.15vw, 0.875rem)/1.45 var(--fonte-tabular);
   font-variant-numeric: tabular-nums;
 }
 
 .publico-cardapio-inativo-foto {
-  align-self: start;
   margin: 0;
-  padding: 0.35rem;
-  border: 1px solid var(--linha);
+  background: var(--papel-escuro);
 }
 
 .publico-cardapio-inativo-foto img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 2 / 1;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
-  object-position: center 54%;
+  object-position: center 55%;
 }
 
-@media (min-width: 48rem) {
+@media (min-width: 52rem) {
   .publico-cardapio-inativo {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
     grid-template-areas:
-      "aviso expediente"
-      "foto expediente";
-    column-gap: clamp(2rem, 6vw, 5rem);
+      "aviso foto"
+      "expediente foto";
   }
 
   .publico-cardapio-inativo-aviso {
@@ -266,7 +263,15 @@ body:has(> .publico)::before {
   }
 
   .publico-cardapio-inativo-foto {
+    position: relative;
     grid-area: foto;
+  }
+
+  .publico-cardapio-inativo-foto img {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    aspect-ratio: auto;
   }
 }
 

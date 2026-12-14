@@ -16,13 +16,13 @@ export function CardapioInativo({ unidade }: { unidade: InformacoesUnidade }) {
       <header className="publico-cardapio-inativo-aviso">
         <p className="publico-abertura-casa">{unidade.nome}</p>
         <h1 className="publico-titulo">
-          {pausado ? "Em manutenção! Voltamos em breve." : "Estamos fechados agora."}
+          {pausado ? "Em manutenção!" : "Estamos fechados agora."}
         </h1>
-        {pausado ? null : (
-          <p className="publico-linha-fina">
-            Você pode fazer seu pedido durante o horário de funcionamento.
-          </p>
-        )}
+        <p className="publico-linha-fina">
+          {pausado
+            ? "Voltamos em breve."
+            : "Você pode fazer seu pedido durante o horário de funcionamento."}
+        </p>
       </header>
       <section className="publico-expediente" aria-labelledby="titulo-expediente">
         <h2 id="titulo-expediente">Horários de funcionamento</h2>

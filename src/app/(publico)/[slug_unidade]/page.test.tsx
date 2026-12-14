@@ -285,7 +285,8 @@ describe("cardápio público da unidade", () => {
     window.history.replaceState(null, "", `/bh#cliente=${"a".repeat(43)}`);
     await renderizarCardapio();
 
-    expect(screen.getByRole("heading", { name: "Em manutenção! Voltamos em breve." })).toBeVisible();
+    expect(screen.getByRole("heading", { level: 1, name: "Em manutenção!" })).toBeVisible();
+    expect(screen.getByText("Voltamos em breve.", { exact: true })).toBeVisible();
     expect(screen.queryByText(/assim que a equipe reativar/)).toBeNull();
     expect(screen.queryByRole("heading", { name: "Espresso" })).toBeNull();
   });
