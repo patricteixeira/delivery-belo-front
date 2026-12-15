@@ -29,7 +29,7 @@ it("atendente valida a coleta preservando zeros e sem acesso ao cancelamento", a
   expect(screen.queryByText("Cancelar corrida")).toBeNull();
   const campo = screen.getByLabelText("Código de coleta");
   fireEvent.change(campo, { target: { value: "0012" } });
-  fireEvent.click(screen.getByText("Validar coleta"));
+  fireEvent.click(screen.getByText("Conferir código"));
   await waitFor(() => expect(campo).toHaveValue(""));
   expect(api).toHaveBeenCalledWith(rota, { metodo: "POST", corpo: { acao: "validar_coleta", codigo: "0012" } });
 });
@@ -56,7 +56,7 @@ it("não oferece um novo cancelamento enquanto o iFood decide", () => {
 
 it("distingue a conferência local da confirmação de coleta pelo iFood", () => {
   render(<OperacoesIfood {...dados} entrega={{ ...entrega, coleta: "conferida" }} />);
-  expect(screen.getByRole("alert")).toHaveTextContent(/Confira no aplicativo antes de entregar/);
+  expect(screen.getByRole("status")).toHaveTextContent(/Código conferido.*saída.*iFood/);
   expect(screen.queryByText("Código confirmado pelo iFood.")).toBeNull();
-  expect(screen.queryByText("Validar coleta")).toBeNull();
+  expect(screen.queryByText("Conferir código")).toBeNull();
 });

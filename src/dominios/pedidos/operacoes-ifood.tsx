@@ -83,9 +83,9 @@ export function OperacoesIfood({ entrega, pedidoId, slug, papel, online, aoAtual
         return;
       }
       const resposta = await clienteApi.solicitar<{ mensagem: string }>(rota, { metodo: "POST", corpo });
-      definirEnviado(true);
+      definirEnviado(corpo.acao !== "validar_coleta");
       definirMotivos(undefined);
-      informar(resposta.mensagem);
+      if (corpo.acao !== "validar_coleta") informar(resposta.mensagem);
     } catch (erro) {
       if (erro instanceof ErroApi && erro.campos?.codigo) informar("Confira o código com o entregador.");
       else informar(erro instanceof ErroApi ? erro.mensagem : "Sem confirmação. Confira a corrida no iFood.");
@@ -108,17 +108,17 @@ export function OperacoesIfood({ entrega, pedidoId, slug, papel, online, aoAtual
           evento.preventDefault();
           if (/^[0-9]{4,8}$/.test(codigo)) void solicitar({ acao: "validar_coleta", codigo });
         }}>
-          <p>Peça o código ao entregador e valide antes de entregar o pedido.</p>
+          <p>Peça o código ao entregador e confira antes de liberar o pedido.</p>
           <label>Código de coleta
             <input autoComplete="off" inputMode="numeric" maxLength={8} pattern="[0-9]{4,8}"
               required disabled={bloqueado} value={codigo} onChange={evento => definirCodigo(evento.target.value)} />
           </label>
-          <button className="acao-pedido" disabled={bloqueado || !/^[0-9]{4,8}$/.test(codigo)}>Validar coleta</button>
+          <button className="acao-pedido" disabled={bloqueado || !/^[0-9]{4,8}$/.test(codigo)}>Conferir código</button>
         </form>}
       {entrega.coleta === "indisponivel" && <p role="alert">Confira o código no iFood antes de liberar o pedido.</p>}
       {entrega.coleta === "validada" && <p className="nota-pagamento">Código confirmado pelo iFood.</p>}
       {entrega.coleta === "conferida" && (
-        <p role="alert">O código confere, mas o iFood não confirmou a retirada. Confira no aplicativo antes de entregar o pedido.</p>
+        <p className="nota-pagamento" role="status">Código conferido. A saída será registrada quando o iFood confirmar a retirada.</p>
       )}
       {entrega.coleta === "dispensada" && <p className="nota-pagamento">Entregador designado pelo iFood.</p>}
     </>}
