@@ -8,8 +8,10 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { MiniaturaItemCardapio } from "@/dominios/cardapio-publico/miniatura-item-cardapio";
+import { precoComDescontoPercentual } from "@/dominios/cardapio-publico/preco-combo";
 import { apiCardapio, type DadosDuplicacaoProduto } from "@/dominios/cardapio/api-cardapio";
 import { BibliotecaAdicionais } from "@/dominios/cardapio/biblioteca-adicionais";
+import { BuscaProdutosCombo, nomeSugerido } from "@/dominios/cardapio/busca-produtos-combo";
 import { CuponsPromocionais } from "@/dominios/cardapio/cupons-promocionais";
 import { FotoProdutoAdministrativa } from "@/dominios/cardapio/foto-produto-administrativa";
 import { HorariosProduto } from "@/dominios/cardapio/horarios-produto";
@@ -58,6 +60,7 @@ interface RascunhoEditor {
   horarios_promocao: HorarioFuncionamento[];
   configuracao_comercial: boolean;
   produto_componente_id: string;
+  produtos_combo_ids: number[];
   era_componente: boolean;
 }
 
@@ -111,6 +114,7 @@ const rascunhoVazio: RascunhoEditor = {
   horarios_promocao: [],
   configuracao_comercial: false,
   produto_componente_id: "",
+  produtos_combo_ids: [],
   era_componente: false,
 };
 
@@ -152,6 +156,7 @@ function dadosDoRascunho(
       ativo: rascunho.ativo,
       disponivel: rascunho.disponivel,
       ...(rascunho.eh_combo ? { eh_combo: true } : {}),
+      ...(rascunho.produtos_combo_ids.length ? { produtos_combo_ids: rascunho.produtos_combo_ids } : {}),
       ...(rascunho.eh_combo ? {
         percentual_desconto_combo: percentualCombo ? Number(rascunho.percentual_desconto_combo) : null,
       } : {}),
@@ -210,6 +215,7 @@ const esquemaEditor = z
     horarios_promocao: z.array(esquemaHorario),
     configuracao_comercial: z.boolean(),
     produto_componente_id: z.string(),
+    produtos_combo_ids: z.array(z.number()),
     era_componente: z.boolean(),
   })
   .and(z.object({ tipo: z.enum(["categoria", "produto", "grupo", "adicional"]).optional() }));
@@ -378,6 +384,7 @@ function EditorCardapio({
   const {
     register,
     control,
+    getValues,
     setValue,
     handleSubmit,
     setError,
@@ -387,7 +394,8 @@ function EditorCardapio({
     defaultValues: editor.valores,
     mode: "onChange",
   });
-  const produtos = cardapio.categorias.flatMap((categoria) => categoria.produtos);
+  const produtos = useMemo(() => cardapio.categorias.flatMap((categoria) => categoria.produtos), [cardapio.categorias]);
+  const produtosPorId = useMemo(() => new Map(produtos.map((item) => [item.id, item])), [produtos]);
   const [grupoId, componenteId, preco, calculoCombo, descontoCombo, precoPromocional] = useWatch({
     control,
     name: ["grupo_id", "produto_componente_id", "preco", "calculo_combo", "percentual_desconto_combo", "preco_promocional"],
@@ -396,13 +404,27 @@ function EditorCardapio({
   const donoDoGrupo = produtos.find((produto) => produto.grupos_adicionais.some((grupo) => grupo.id === grupoSelecionado));
   const componenteSelecionado = Boolean(componenteId);
   const incluidoNoPreco = Boolean(donoDoGrupo?.eh_combo && componenteSelecionado);
+  const novoCombo = editor.valores.eh_combo && editor.modo === "criar";
+  const adicionarAoCombo = editor.tipo === "adicional" && donoDoGrupo?.eh_combo;
+  const ids = useWatch({ control, name: "produtos_combo_ids" });
+  const itens = ids.flatMap((id) => produtosPorId.get(id) ?? []);
+
+  function alterarItens(novos: ProdutoCardapio[]) {
+    const nome = getValues("nome");
+    if (!nome.trim() || nome === nomeSugerido(itens)) {
+      setValue("nome", nomeSugerido(novos), { shouldDirty: true, shouldValidate: true });
+    }
+    setValue("produtos_combo_ids", novos.map((item) => item.id), { shouldDirty: true, shouldValidate: true });
+  }
+
   const [percentual, setPercentual] = useState("");
   const precoNormalizado = normalizarValorMonetario(preco);
   const percentualNormalizado = normalizarValorMonetario(percentual);
   const pontosBase = percentualNormalizado ? paraCentavos(percentualNormalizado) : 0;
   const percentualCombo = editor.valores.eh_combo && calculoCombo === "percentual";
+  const baseCombo = itens.length ? itens.reduce((total, item) => total + paraCentavos(item.preco), 0) : 10000;
   const exemploCombo = /^(?:[1-9]|[1-9][0-9])$/.test(descontoCombo)
-    ? formatarValor(deCentavos(10000 - Number(descontoCombo) * 100)).replace(/\s/g, " ")
+    ? formatarValor(deCentavos(precoComDescontoPercentual(baseCombo, Number(descontoCombo))))
     : "";
 
   useProtecaoRascunhoCardapio(isDirty);
@@ -457,11 +479,23 @@ function EditorCardapio({
         </header>
         <form onSubmit={handleSubmit(enviar)} noValidate>
           <fieldset disabled={salvando}>
+            {novoCombo && <>
+              <BuscaProdutosCombo categorias={cardapio.categorias} selecionados={itens} aoAlterar={alterarItens} />
+              {campoErro("produtos_combo_ids") && <p role="alert" className="erro-campo">{campoErro("produtos_combo_ids")}</p>}
+            </>}
+            {adicionarAoCombo && (
+              <BuscaProdutosCombo unico categorias={cardapio.categorias}
+                selecionados={produtos.filter((item) => item.id === Number(componenteId))}
+                aoAlterar={([item]) => setValue("produto_componente_id", item?.id.toString() ?? "", {
+                  shouldValidate: true, shouldDirty: true,
+                })} />
+            )}
             {editor.tipo !== "adicional" || !componenteSelecionado ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
-              <label htmlFor="cardapio-nome">Nome</label>
+              <label htmlFor="cardapio-nome">{novoCombo ? "Nome do combo" : "Nome"}</label>
               <input
                 id="cardapio-nome"
-                autoFocus
+                autoFocus={!novoCombo && !adicionarAoCombo}
+                maxLength={novoCombo ? 140 : undefined}
                 aria-invalid={Boolean(campoErro("nome"))}
                 {...register("nome")}
               />
@@ -470,7 +504,7 @@ function EditorCardapio({
 
             {editor.tipo === "produto" ? (
               <div className="campo-editor-cardapio campo-editor-cardapio--largo">
-                <label htmlFor="cardapio-categoria">Categoria</label>
+                <label htmlFor="cardapio-categoria">{novoCombo ? "Onde o combo vai aparecer" : "Categoria"}</label>
                 <select id="cardapio-categoria" {...register("categoria_id")}>
                   {cardapio.categorias.map((categoria) => (
                     <option value={categoria.id} key={categoria.id}>
@@ -516,6 +550,7 @@ function EditorCardapio({
                 </select>
               </div>
               <div className="campo-editor-cardapio campo-editor-cardapio--largo">
+                {!adicionarAoCombo && <>
                 <label htmlFor="cardapio-componente">Produto do cardápio</label>
                 <select id="cardapio-componente" {...register("produto_componente_id")}>
                   <option value="">Opção sem vínculo com produto</option>
@@ -523,6 +558,7 @@ function EditorCardapio({
                     <option value={produto.id} key={produto.id}>{produto.nome}</option>
                   ))}
                 </select>
+                </>}
                 {campoErro("produto_componente_id") ? <p className="erro-campo">{campoErro("produto_componente_id")}</p> : null}
               </div>
             </>) : null}
@@ -545,7 +581,10 @@ function EditorCardapio({
                   <input id="cardapio-desconto-combo" inputMode="numeric" maxLength={2}
                     aria-describedby="ajuda-desconto-combo" {...register("percentual_desconto_combo")} />
                   <p id="ajuda-desconto-combo">O sistema soma os preços avulsos dos produtos que o cliente escolher e aplica o desconto ao total. Adicionais com acréscimo são cobrados à parte.</p>
-                  {exemploCombo ? <p role="status">Com esse desconto, R$ 100,00 avulsos saem por {exemploCombo} no combo.</p> : null}
+                  {exemploCombo ? <p role="status">
+                    {itens.length ? "Pelos preços regulares, " : "Com esse desconto, "}
+                    {formatarValor(deCentavos(baseCombo))} avulsos saem por {exemploCombo} no combo.
+                  </p> : null}
                   {campoErro("percentual_desconto_combo") ? <p className="erro-campo">{campoErro("percentual_desconto_combo")}</p> : null}
                 </div> : <>
                 <div className="campo-editor-cardapio">

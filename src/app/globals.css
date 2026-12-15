@@ -2620,6 +2620,55 @@ h3 {
   background: transparent;
 }
 
+.busca-combo ul {
+  max-height: min(17rem, 36vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0;
+  margin: 0;
+  border: 1px solid var(--linha);
+  background: var(--papel-claro);
+}
+
+.busca-combo li,
+.item-escolhido-combo {
+  display: flex;
+  align-items: center;
+  min-height: 3.5rem;
+  gap: clamp(0.35rem, 2vw, 0.85rem);
+  padding: 0.45rem 0.6rem;
+  font-size: 0.91rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.busca-combo li { cursor: pointer; }
+.busca-combo li:last-child { border-bottom: 0; }
+.busca-combo li[aria-selected="true"] { background: var(--papel); }
+.busca-combo li:hover { background: var(--papel-escuro); }
+.busca-combo span { flex: 1; overflow-wrap: anywhere; }
+.busca-combo strong { white-space: nowrap; font-size: 0.81rem; }
+.busca-combo small {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--cafe-suave);
+  font-size: 0.8rem;
+}
+
+.busca-combo b,
+.item-escolhido-combo button {
+  width: 2.5rem;
+  line-height: 2.5rem;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--cafe);
+  text-align: center;
+  background: transparent;
+  border: 0;
+}
+
+.item-escolhido-combo button { cursor: pointer; }
+.item-escolhido-combo button:hover { background: var(--papel); }
+
 .campo-editor-cardapio textarea {
   min-height: 5rem;
   resize: vertical;

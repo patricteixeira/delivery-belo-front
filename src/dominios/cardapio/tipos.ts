@@ -63,6 +63,7 @@ export interface DadosCategoriaCardapio {
 }
 
 export interface DadosProdutoCardapio {
+  produtos_combo_ids?: number[];
   categoria_id: number;
   nome: string;
   descricao: string;
