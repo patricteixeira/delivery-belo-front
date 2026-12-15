@@ -28,7 +28,7 @@ const filtros = {
   numero: "",
   pagina: 1,
 };
-function renderizar(pedidoId?: number, pagina = 1) {
+function renderizar(pedidoId?: number, pagina = 1, papel: "atendente" | "gerente_unidade" | "admin_geral" = "atendente") {
   const cliente = criarClienteConsultas();
   cliente.setDefaultOptions({ queries: { retry: false } });
   const painel = (slug = "bh") => (
@@ -38,7 +38,7 @@ function renderizar(pedidoId?: number, pagina = 1) {
           id: 1,
           nome: `Belô Café ${slug.toUpperCase()}`,
           slug,
-          papel: "atendente",
+          papel,
         }}
       >
         <PainelHistorico filtros={{ ...filtros, pagina }} pedidoId={pedidoId} />
@@ -49,6 +49,18 @@ function renderizar(pedidoId?: number, pagina = 1) {
 }
 
 describe("histórico administrativo", () => {
+  it.each(["atendente", "gerente_unidade", "admin_geral"] as const)(
+    "controla a emissão do link pessoal no histórico para %s", async (papel) => {
+      servidor.use(http.get(`${url}:id/`, () => HttpResponse.json({
+        ...pedidoHistorico, estado: "concluido",
+      })));
+      renderizar(42, 1, papel);
+      await screen.findByRole("region", { name: "Detalhes do pedido BH-042" });
+      const botao = screen.queryByRole("button", { name: /Gerar link pessoal/ });
+      if (papel === "atendente") expect(botao).toBeNull();
+      else expect(botao).toBeInTheDocument();
+    },
+  );
   it("preserva a troca original e distingue Pix pendente da confirmação", async () => {
     servidor.use(http.get(`${url}:id/`, () => HttpResponse.json({
       ...pedidoHistorico,

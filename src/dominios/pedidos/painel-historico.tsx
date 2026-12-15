@@ -450,7 +450,11 @@ function DetalheHistorico({
           </p>
           {impressao.erro ? <p role="alert">{impressao.erro}</p> : null}
           {impressao.comanda}
-          {unidade.slug === "bh" && ["confirmado", "em_preparo", "pronto", "saiu_para_entrega", "concluido"].includes(pedido.estado) ? <LinkCliente key={pedido.id} pedidoId={pedido.id} telefone={pedido.cliente.telefone} /> : null}
+          {unidade.slug === "bh" &&
+          (unidade.papel === "admin_geral" || unidade.papel === "gerente_unidade") &&
+          ["confirmado", "em_preparo", "pronto", "saiu_para_entrega", "concluido"].includes(pedido.estado) ? (
+            <LinkCliente key={pedido.id} pedidoId={pedido.id} telefone={pedido.cliente.telefone} />
+          ) : null}
           <div className={estilos.dadosPedido}>
             <section>
               <h4>Cliente e atendimento</h4>
