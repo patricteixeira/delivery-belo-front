@@ -56,6 +56,21 @@ beforeEach(() => {
 });
 
 describe("finalização do pedido", () => {
+  it("confirma o cupom de frete grátis junto com a primeira compra", async () => {
+    lembrarDoisEnderecos();
+    vi.mocked(cotarPedidoBh).mockResolvedValue({
+      subtotal: "20.00", taxa_entrega: "0.00", desconto: "2.00", total: "18.00",
+      tempo_estimado_min: 25, cupom_codigo: "VEMBELO", cupom_frete_gratis: true, desconto_primeira_compra: true,
+    });
+    montar({ ...informacoes, cupom_promocional_disponivel: true, frete: { ...informacoes.frete, modo: "por_distancia" } });
+    await screen.findByLabelText("Endereço de entrega");
+    await usuario.type(screen.getByLabelText("Código do cupom"), "vembelo");
+    await usuario.click(screen.getByRole("button", { name: "Aplicar cupom" }));
+    expect(await screen.findByText("Frete grátis com o cupom VEMBELO.")).toBeInTheDocument();
+    expect(screen.getByTestId("total-checkout")).toHaveTextContent("18,00");
+    expect(screen.getByText(/Desconto de primeira compra/)).toBeInTheDocument();
+  });
+
   it("confere o frete por trajeto e invalida a cotação ao mudar de endereço", async () => {
     lembrarDoisEnderecos();
     vi.mocked(cotarPedidoBh).mockResolvedValue({

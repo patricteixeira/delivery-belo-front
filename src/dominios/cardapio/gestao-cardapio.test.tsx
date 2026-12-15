@@ -193,6 +193,30 @@ describe("gestão administrativa do cardápio", () => {
     expect(registro).toMatchObject({ nome: "Brunch e bebida", preco: "82.00", preco_promocional: "73.80", eh_combo: true });
   });
 
+  it("permite criar e editar um cupom de frete grátis sem percentual", async () => {
+    let registro: unknown;
+    const rota = `${origemApi}/api/administracao/unidades/bh/cupons/`;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)),
+      http.get(rota, () => HttpResponse.json([])),
+      http.post(rota, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json({ id: 8, codigo: "VEMBELO", frete_gratis: true, percentual: null, ativo: true }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Cupons promocionais" }));
+    await userEvent.selectOptions(await screen.findByLabelText("Benefício do cupom"), "frete");
+    expect(screen.queryByLabelText("Desconto (%)")).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Código do cupom"), "vembelo");
+    await userEvent.click(screen.getByRole("button", { name: "Criar cupom" }));
+    expect(await screen.findByText("Cupom salvo.")).toBeInTheDocument();
+    expect(registro).toEqual({ codigo: "VEMBELO", frete_gratis: true });
+    await userEvent.click(screen.getByRole("button", { name: "Editar VEMBELO" }));
+    expect(screen.getByLabelText("Benefício do cupom")).toHaveValue("frete");
+    expect(screen.getByRole("button", { name: "Pausar VEMBELO" })).toBeEnabled();
+  });
+
   it("permite à equipe criar um cupom com percentual próprio", async () => {
     let registro: unknown;
     const rota = `${origemApi}/api/administracao/unidades/bh/cupons/`;

@@ -278,6 +278,7 @@ export function FinalizarPedido({ informacoes, cardapio }: {
         <button type="button" disabled={!podeCotar || !telefoneValido || !cotacao.codigo.trim() || cotacao.consultando} onClick={() => cotacao.cotar(cotacao.codigo)}>Aplicar cupom</button>
         {cotacao.cupomAplicado ? <button type="button" onClick={cotacao.removerCupom}>Remover cupom</button> : null}
       </div> : null}
+      {cotacao.cotacao?.cupom_frete_gratis ? <p role="status">Frete grátis com o cupom {cotacao.cotacao.cupom_codigo}.</p> : null}
       {cotacao.consultando ? <p role="status">Calculando o pedido…</p> : null}
       {cotacao.erro && descontoAutomatico && !cotacao.cupomAplicado ? <button type="button" onClick={() => cotacao.cotar()}>Recalcular pedido</button> : null}
       {cotacao.erro ? <p role="alert">{cotacao.erro}</p> : null}
