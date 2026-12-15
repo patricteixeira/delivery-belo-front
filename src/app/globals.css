@@ -2620,6 +2620,17 @@ h3 {
   background: transparent;
 }
 
+.filtros-busca-combo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 15rem);
+  align-items: end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 560px) {
+  .filtros-busca-combo { grid-template-columns: minmax(0, 1fr); }
+}
+
 .busca-combo ul {
   max-height: min(17rem, 36vh);
   overflow-y: auto;

@@ -23,20 +23,22 @@ export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar 
   const id = useId();
   const campo = useRef<HTMLInputElement>(null);
   const [texto, definirTexto] = useState("");
+  const [categoriaId, definirCategoriaId] = useState("");
   const [aberta, definirAberta] = useState(false);
   const [indice, definirIndice] = useState(0);
   const produtos = useMemo(() => categorias.flatMap((categoria) =>
     categoria.produtos.filter((item) => !item.eh_combo).map((item) => ({
-      item, categoria: categoria.nome, nome: normalizar(item.nome),
+      item, categoria: categoria.nome, categoriaId: String(categoria.id), nome: normalizar(item.nome),
       pausado: !categoria.ativo || !item.ativo || !item.disponivel,
     }))), [categorias]);
 
   const termo = texto.trim().toLowerCase().normalize("NFC");
   const comAcento = termo !== normalizar(termo);
-  const resultados = produtos.filter(({ item, nome }) =>
-    (comAcento ? item.nome.toLowerCase().normalize("NFC") : nome).includes(termo)
+  const resultados = produtos.filter(({ item, nome, categoriaId: categoriaDoItem }) =>
+    (!categoriaId || categoriaDoItem === categoriaId)
+    && (comAcento ? item.nome.toLowerCase().normalize("NFC") : nome).includes(termo)
     && !selecionados.some((atual) => atual.id === item.id));
-  const mostrar = aberta && termo.length > 0;
+  const mostrar = Boolean(categoriaId || (aberta && termo));
   const ativo = resultados[indice];
   const total = selecionados.reduce((valor, item) => valor + paraCentavos(item.preco), 0);
 
@@ -50,6 +52,8 @@ export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar 
   return (
     <div className="campo-editor-cardapio campo-editor-cardapio--largo busca-combo">
       {(!unico || !selecionados.length) && <>
+        <div className="filtros-busca-combo">
+        <div className="campo-editor-cardapio">
         <label htmlFor={id}>Nome do produto</label>
         <input id={id} ref={campo} autoFocus role="combobox" autoComplete="off"
           aria-autocomplete="list" aria-expanded={mostrar && !!resultados.length}
@@ -67,7 +71,7 @@ export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar 
             if (evento.key === "Enter") {
               evento.preventDefault();
               if (mostrar && ativo) adicionar(ativo.item);
-            } else if (mostrar && evento.key === "Escape") {
+            } else if (termo && evento.key === "Escape") {
               evento.stopPropagation();
               definirTexto("");
             } else if (mostrar && resultados.length && ["ArrowDown", "ArrowUp"].includes(evento.key)) {
@@ -79,6 +83,19 @@ export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar 
             }
           }}
         />
+        </div>
+        <div className="campo-editor-cardapio">
+          <label htmlFor={id + "-categoria"}>Filtrar produtos por categoria</label>
+          <select id={id + "-categoria"} value={categoriaId} onChange={(evento) => {
+            definirCategoriaId(evento.target.value);
+            definirIndice(0);
+          }}>
+            <option value="">Todas as categorias</option>
+            {categorias.filter((categoria) => categoria.produtos.some((item) => !item.eh_combo))
+              .map((categoria) => <option key={categoria.id} value={categoria.id}>{categoria.nome}</option>)}
+          </select>
+        </div>
+        </div>
         {mostrar && (resultados.length ? (
           <ul role="listbox" aria-label="Produtos encontrados" id={id + "-lista"}>
             {resultados.map(({ item, categoria, pausado }, posicao) => (
@@ -91,7 +108,7 @@ export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar 
               </li>
             ))}
           </ul>
-        ) : <small role="status">Nenhum produto encontrado. Tente outra parte do nome.</small>)}
+        ) : <small role="status">Nenhum produto encontrado. {termo ? "Tente outra parte do nome." : "Escolha outra categoria."}</small>)}
       </>}
       {selecionados.length > 0 && (
         <div aria-label="Itens do combo" role="group">

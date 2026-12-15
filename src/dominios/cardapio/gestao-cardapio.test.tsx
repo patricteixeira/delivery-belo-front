@@ -203,6 +203,26 @@ describe("gestão administrativa do cardápio", () => {
     });
   });
 
+  it("lista os produtos pela categoria e permite buscar dentro dela", async () => {
+    const [cafes, arquivo] = cardapio.categorias;
+    const espresso = cafes!.produtos[0]!;
+    const lanches = { ...arquivo, nome: "Lanches", ativo: true,
+      produtos: [{ ...espresso, id: 18, nome: "Pão de queijo" }, { ...espresso, id: 19, nome: "Sanduíche" }] };
+    servidor.use(http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () =>
+      HttpResponse.json({ ...cardapio, categorias: [cafes, lanches] })));
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Novo combo" }));
+    const janela = within(screen.getByRole("dialog"));
+    await userEvent.selectOptions(janela.getByLabelText("Filtrar produtos por categoria"), "2");
+    const resultados = within(janela.getByRole("listbox", { name: "Produtos encontrados" }));
+    expect(resultados.getAllByRole("option")).toHaveLength(2);
+    await userEvent.type(janela.getByRole("combobox", { name: "Nome do produto" }), "pã");
+    expect(resultados.getAllByRole("option")).toHaveLength(1);
+    await userEvent.click(resultados.getByRole("option", { name: /Pão de queijo/ }));
+    expect(janela.getByRole("button", { name: "Remover Pão de queijo" })).toBeVisible();
+    expect(janela.getByLabelText("Onde o combo vai aparecer")).toHaveValue("1");
+  });
+
   it("permite procurar um produto no grupo de um combo existente", async () => {
     const categoria = cardapio.categorias[0]!;
     const espresso = categoria.produtos[0]!;
