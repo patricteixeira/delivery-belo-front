@@ -34,7 +34,16 @@ export function ListaCardapio({ slugUnidade, categorias }: PropriedadesListaCard
               return (
                 <li key={produto.id}>
                   <article aria-label={produto.nome} className="publico-produto">
-                    <FotoProduto chaveFoto={produto.chave_foto} nome={produto.nome} />
+                    {produto.itens_combo?.length ? (
+                      <ul className="publico-fotos-combo" aria-label="Fotos dos pratos do combo">
+                        {produto.itens_combo.map((item) => (
+                          <li key={item.id}>
+                            <FotoProduto chaveFoto={item.chave_foto} nome={item.nome} />
+                            <span>{item.nome}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : <FotoProduto chaveFoto={produto.chave_foto} nome={produto.nome} />}
 
                     <div className="publico-produto-texto">
                       <h3>{produto.nome}</h3>

@@ -2680,6 +2680,20 @@ h3 {
 .item-escolhido-combo button { cursor: pointer; }
 .item-escolhido-combo button:hover { background: var(--papel); }
 
+.adicionar-item-combo {
+  justify-self: start;
+  padding: 0.65rem 0.9rem;
+  min-height: 2.75rem;
+  margin-top: 0.4rem;
+  border: 1px solid var(--cafe);
+  background: transparent;
+  color: var(--cafe);
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.adicionar-item-combo:hover { background: var(--papel); }
+
 .campo-editor-cardapio textarea {
   min-height: 5rem;
   resize: vertical;

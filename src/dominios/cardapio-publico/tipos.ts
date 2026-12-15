@@ -34,6 +34,7 @@ export interface ProdutoResumoPublico {
   preco_regular?: string;
   selos?: string[];
   eh_combo?: boolean;
+  itens_combo?: { id: number; nome: string; chave_foto: string }[];
   percentual_desconto_combo?: number;
   chave_foto: string;
   ordem: number;

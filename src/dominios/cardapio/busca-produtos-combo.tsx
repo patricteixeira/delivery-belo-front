@@ -22,6 +22,8 @@ interface Propriedades {
 export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar }: Propriedades) {
   const id = useId();
   const campo = useRef<HTMLInputElement>(null);
+  const botaoAdicionar = useRef<HTMLButtonElement>(null);
+  const [escolhendo, definirEscolhendo] = useState(selecionados.length === 0);
   const [texto, definirTexto] = useState("");
   const [categoriaId, definirCategoriaId] = useState("");
   const [aberta, definirAberta] = useState(false);
@@ -46,12 +48,15 @@ export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar 
     aoAlterar([...selecionados, item]);
     definirTexto("");
     definirIndice(0);
-    campo.current?.focus();
+    if (!unico) {
+      definirEscolhendo(false);
+      requestAnimationFrame(() => botaoAdicionar.current?.focus());
+    }
   }
 
   return (
     <div className="campo-editor-cardapio campo-editor-cardapio--largo busca-combo">
-      {(!unico || !selecionados.length) && <>
+      {escolhendo && (!unico || !selecionados.length) && <>
         <div className="filtros-busca-combo">
         <div className="campo-editor-cardapio">
         <label htmlFor={id}>Nome do produto</label>
@@ -119,13 +124,20 @@ export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar 
               <strong>{formatarReais(paraCentavos(item.preco))}</strong>
               <button type="button" aria-label={"Remover " + item.nome}
                 onClick={() => {
-                  aoAlterar(selecionados.filter((atual) => atual.id !== item.id));
-                  campo.current?.focus();
+                  const restantes = selecionados.filter((atual) => atual.id !== item.id);
+                  aoAlterar(restantes);
+                  if (!restantes.length) definirEscolhendo(true);
+                  requestAnimationFrame(() => (campo.current ?? botaoAdicionar.current)?.focus());
                 }}>×</button>
             </div>
           ))}
           {!unico && <small>Incluídos no combo · Total sem descontos de {formatarReais(total)}</small>}
         </div>
+      )}
+      {!unico && !escolhendo && (
+        <button ref={botaoAdicionar} type="button" className="adicionar-item-combo" onClick={() => definirEscolhendo(true)}>
+          Adicionar outro produto
+        </button>
       )}
     </div>
   );

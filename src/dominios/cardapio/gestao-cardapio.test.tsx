@@ -178,14 +178,16 @@ describe("gestão administrativa do cardápio", () => {
     expect(janela.getAllByRole("option", { name: /pão/i })).toHaveLength(2);
     expect(janela.queryByRole("option", { name: /Pastel/ })).toBeNull();
     await userEvent.click(janela.getByRole("option", { name: /Pão de queijo/ }));
-    expect(busca).toHaveValue("");
-    await userEvent.type(busca, "pa");
+    expect(janela.queryByRole("combobox", { name: "Nome do produto" })).toBeNull();
+    await userEvent.click(janela.getByRole("button", { name: "Adicionar outro produto" }));
+    await userEvent.type(janela.getByRole("combobox", { name: "Nome do produto" }), "pa");
     expect(janela.getByRole("option", { name: /Mini PÃO/ })).toBeVisible();
     expect(janela.getByRole("option", { name: /Pastel/ })).toBeVisible();
     expect(janela.queryByRole("option", { name: /Pão de queijo/ })).toBeNull();
     await userEvent.keyboard("{ArrowDown}{ArrowUp}{Enter}");
     await userEvent.click(janela.getByRole("button", { name: "Remover Mini PÃO" }));
-    await userEvent.type(busca, "press");
+    await userEvent.click(janela.getByRole("button", { name: "Adicionar outro produto" }));
+    await userEvent.type(janela.getByRole("combobox", { name: "Nome do produto" }), "press");
     await userEvent.keyboard("{Enter}");
     const nome = janela.getByLabelText("Nome do combo");
     expect(nome).toHaveValue("Pão de queijo + Espresso");
@@ -240,6 +242,39 @@ describe("gestão administrativa do cardápio", () => {
     await userEvent.type(busca, "ESP{Enter}");
     expect(janela.getByRole("button", { name: "Remover Espresso" })).toBeVisible();
     expect(janela.queryByLabelText("Acréscimo de preço")).toBeNull();
+  });
+
+  it("edita a composição fixa e troca o desconto para um preço fixo", async () => {
+    const categoria = cardapio.categorias[0]!;
+    const espresso = categoria.produtos[0]!;
+    const pao = { ...espresso, id: 14, nome: "Pão de queijo", grupos_adicionais: [] };
+    const combo = { ...espresso, id: 20, nome: "Café da manhã", eh_combo: true, preco: "0.00", percentual_desconto_combo: 30,
+      grupos_adicionais: [{
+        id: 21, produto_id: 20, nome: "Itens do combo", minimo_selecoes: 1, maximo_selecoes: 1,
+        adicionais: [{ id: 22, grupo_id: 21, nome: espresso.nome, produto_componente_id: espresso.id, disponivel: true, acrescimo_preco: "0.00" }],
+      }] };
+    let registro: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () =>
+        HttpResponse.json({ ...cardapio, categorias: [{ ...categoria, produtos: [espresso, pao, combo] }] })),
+      http.patch(`${origemApi}/api/administracao/unidades/bh/produtos/20/`, async ({ request }) => {
+        registro = await request.json();
+        return HttpResponse.json(combo);
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Editar produto Café da manhã" }));
+    const janela = within(screen.getByRole("dialog"));
+    expect(janela.getByRole("button", { name: "Remover Espresso" })).toBeVisible();
+    await userEvent.click(janela.getByRole("button", { name: "Adicionar outro produto" }));
+    await userEvent.type(janela.getByRole("combobox", { name: "Nome do produto" }), "pã{Enter}");
+    await userEvent.selectOptions(janela.getByLabelText("Cálculo do preço do combo"), "fixo");
+    const preco = janela.getByLabelText("Preço total do combo");
+    await userEvent.clear(preco);
+    await userEvent.type(preco, "16,90");
+    await userEvent.click(janela.getByRole("button", { name: "Salvar combo" }));
+    expect(await screen.findByText("Combo atualizado")).toBeVisible();
+    expect(registro).toMatchObject({ preco: "16.90", percentual_desconto_combo: null, produtos_combo_ids: [10, 14] });
   });
 
   it("salva o percentual calculado sobre os produtos escolhidos no combo", async () => {

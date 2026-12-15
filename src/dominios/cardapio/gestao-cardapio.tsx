@@ -275,9 +275,24 @@ function valoresParaCategoria(categoria: CategoriaCardapio): RascunhoEditor {
   };
 }
 
+function grupoFixoDoCombo(produto: ProdutoCardapio | undefined) {
+  const grupos = produto?.grupos_adicionais ?? [];
+  const principais = grupos.filter((grupo) => /^Item principal(?: \([0-9]+\))?$/.test(grupo.nome));
+  const grupo = grupos.find((atual) => atual.nome === "Itens do combo")
+    ?? (principais.length === 1 ? principais[0] : undefined);
+  if (!grupo) return;
+  const ids = new Set(grupo.adicionais.map((opcao) => opcao.produto_componente_id));
+  if (grupo.minimo_selecoes === grupo.adicionais.length
+    && grupo.maximo_selecoes === grupo.adicionais.length
+    && !ids.has(undefined) && ids.size === grupo.adicionais.length) return grupo;
+}
+
 function valoresParaProduto(produto: ProdutoCardapio): RascunhoEditor {
   return {
     ...rascunhoVazio,
+    produtos_combo_ids: produto.eh_combo
+      ? grupoFixoDoCombo(produto)?.adicionais.flatMap((opcao) => opcao.produto_componente_id ?? []) ?? []
+      : [],
     nome: produto.nome,
     descricao: produto.descricao,
     preco: produto.preco,
@@ -405,6 +420,10 @@ function EditorCardapio({
   const componenteSelecionado = Boolean(componenteId);
   const incluidoNoPreco = Boolean(donoDoGrupo?.eh_combo && componenteSelecionado);
   const novoCombo = editor.valores.eh_combo && editor.modo === "criar";
+  const produtoEditado = editor.id === undefined ? undefined : produtosPorId.get(editor.id);
+  const editarComposicao = editor.valores.eh_combo && Boolean(
+    novoCombo || grupoFixoDoCombo(produtoEditado) || produtoEditado?.grupos_adicionais.length === 0,
+  );
   const adicionarAoCombo = editor.tipo === "adicional" && donoDoGrupo?.eh_combo;
   const ids = useWatch({ control, name: "produtos_combo_ids" });
   const itens = ids.flatMap((id) => produtosPorId.get(id) ?? []);
@@ -446,7 +465,18 @@ function EditorCardapio({
   }
 
   function enviar(rascunho: RascunhoEditor) {
-    aoSalvar(dadosDoRascunho(editor.tipo, incluidoNoPreco ? { ...rascunho, acrescimo_preco: "0.00" } : rascunho));
+    const anteriores = editor.valores.produtos_combo_ids;
+    const alterouItens = anteriores.length !== rascunho.produtos_combo_ids.length
+      || anteriores.some((id, indice) => id !== rascunho.produtos_combo_ids[indice]);
+    if (alterouItens && !rascunho.produtos_combo_ids.length) {
+      setError("produtos_combo_ids", { message: "Adicione ao menos um produto ao combo." });
+      return;
+    }
+    aoSalvar(dadosDoRascunho(editor.tipo, {
+      ...rascunho,
+      produtos_combo_ids: alterouItens ? rascunho.produtos_combo_ids : [],
+      acrescimo_preco: incluidoNoPreco ? "0.00" : rascunho.acrescimo_preco,
+    }));
   }
 
   function calcularPromocao(precoInformado: string, descontoInformado: string) {
@@ -479,7 +509,7 @@ function EditorCardapio({
         </header>
         <form onSubmit={handleSubmit(enviar)} noValidate>
           <fieldset disabled={salvando}>
-            {novoCombo && <>
+            {editarComposicao && <>
               <BuscaProdutosCombo categorias={cardapio.categorias} selecionados={itens} aoAlterar={alterarItens} />
               {campoErro("produtos_combo_ids") && <p role="alert" className="erro-campo">{campoErro("produtos_combo_ids")}</p>}
             </>}
@@ -491,11 +521,11 @@ function EditorCardapio({
                 })} />
             )}
             {editor.tipo !== "adicional" || !componenteSelecionado ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
-              <label htmlFor="cardapio-nome">{novoCombo ? "Nome do combo" : "Nome"}</label>
+              <label htmlFor="cardapio-nome">{editor.valores.eh_combo ? "Nome do combo" : "Nome"}</label>
               <input
                 id="cardapio-nome"
-                autoFocus={!novoCombo && !adicionarAoCombo}
-                maxLength={novoCombo ? 140 : undefined}
+                autoFocus={!editarComposicao && !adicionarAoCombo}
+                maxLength={editor.valores.eh_combo ? 140 : undefined}
                 aria-invalid={Boolean(campoErro("nome"))}
                 {...register("nome")}
               />
