@@ -14,15 +14,15 @@ export function ConfiguracaoProducaoCozinha() {
   const unidade = useUnidadeAtual();
   const consulta = useConfiguracaoProducao(unidade.slug);
   const cliente = useQueryClient();
-  const [rascunho, definirRascunho] = useState<ConfiguracaoProducao>();
+  const [rascunho, definirRascunho] = useState<Partial<ConfiguracaoProducao>>();
   const mutacao = useMutation({
-    mutationFn: (dados: ConfiguracaoProducao) => salvarConfiguracaoProducao(unidade.slug, dados),
+    mutationFn: (alteracoes: Partial<ConfiguracaoProducao>) => salvarConfiguracaoProducao(unidade.slug, alteracoes),
     onSuccess: (dados) => {
       cliente.setQueryData(["configuracao-producao", unidade.slug], dados);
       definirRascunho(undefined);
     },
   });
-  const dados = rascunho ?? consulta.data;
+  const dados = consulta.data ? { ...consulta.data, ...rascunho } : undefined;
   const gestor = unidade.papel !== "atendente";
 
   return <section className="controle-impressao" aria-label="Operação da cozinha">
@@ -32,13 +32,14 @@ export function ConfiguracaoProducaoCozinha() {
       <p>{dados.aceite_automatico
         ? dados.impressao_automatica ? "Pagamento aprovado → aceite automático → impressão automática → preparo." : "Pedidos pagos entram em preparo com a impressão automática desativada."
         : "Pedidos pagos aguardam o aceite da equipe."}</p>
-      {gestor ? <form onSubmit={(evento) => { evento.preventDefault(); mutacao.mutate(dados); }}>
-        <label><input type="checkbox" checked={!dados.aceite_automatico} disabled={mutacao.isPending || consulta.isError} onChange={(evento) => definirRascunho({ ...dados, aceite_automatico: !evento.target.checked })} />Exigir aceite manual</label>
-        <label><input type="checkbox" checked={dados.impressao_automatica} disabled={mutacao.isPending || consulta.isError} onChange={(evento) => definirRascunho({ ...dados, impressao_automatica: evento.target.checked })} />Imprimir automaticamente na cozinha</label>
+      <form onSubmit={(evento) => { evento.preventDefault(); if (rascunho) mutacao.mutate(rascunho); }}>
+        {gestor && <label><input type="checkbox" checked={!dados.aceite_automatico} disabled={mutacao.isPending || consulta.isError} onChange={(evento) => definirRascunho({ ...rascunho, aceite_automatico: !evento.target.checked })} />Exigir aceite manual</label>}
+        <label><input type="checkbox" checked={dados.impressao_automatica} disabled={mutacao.isPending || consulta.isError} onChange={(evento) => definirRascunho({ ...rascunho, impressao_automatica: evento.target.checked })} />Imprimir automaticamente na cozinha</label>
+        {!dados.impressao_automatica && <p>Com a impressão desligada, use Iniciar preparo nos pedidos que aguardavam comanda. Ligue novamente quando a impressora voltar.</p>}
         <button type="submit" disabled={!rascunho || mutacao.isPending || consulta.isError || (typeof navigator !== "undefined" && !navigator.onLine)}>Salvar operação da cozinha</button>
         {mutacao.isSuccess ? <p role="status">Operação da cozinha atualizada.</p> : null}
         {mutacao.isError ? <p role="alert">Não foi possível salvar. Seu ajuste foi preservado.</p> : null}
-      </form> : null}
+      </form>
     </> : null}
     <Link href={`/administracao/${unidade.slug}/cozinha`}>Abrir estação da cozinha</Link>
     <p>Deixe a estação aberta no computador da Epson. Os demais painéis acompanham a fila.</p>

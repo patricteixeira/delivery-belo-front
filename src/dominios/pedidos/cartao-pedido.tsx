@@ -101,8 +101,8 @@ export function CartaoPedido({
   const [motivo, setMotivo] = useState("");
   const [erroMotivo, setErroMotivo] = useState("");
   const [confirmandoReenvio, definirConfirmandoReenvio] = useState(false);
-  const aguardandoImpressao = pedido.estado === "confirmado" && Boolean(pedido.aceito_em);
-  const correcaoPendente = Boolean(pedido.impressao_pendente && (pedido.revisao_comanda ?? 1) > 1);
+  const aguardandoImpressao = impressaoAutomatica && pedido.estado === "confirmado" && Boolean(pedido.aceito_em);
+  const correcaoPendente = impressaoAutomatica && Boolean(pedido.impressao_pendente && (pedido.revisao_comanda ?? 1) > 1);
   const aguardandoIfood = pedido.entrega_ifood &&
     !["cancelada", "falhou"].includes(pedido.entrega_ifood.estado) &&
     ["pronto", "saiu_para_entrega"].includes(pedido.estado);

@@ -20,7 +20,7 @@ export function consultarConfiguracaoProducao(slug: string) {
   return clienteApi.solicitar<ConfiguracaoProducao>(`${caminho(slug)}/configuracao-producao/`);
 }
 
-export function salvarConfiguracaoProducao(slug: string, configuracao: ConfiguracaoProducao) {
+export function salvarConfiguracaoProducao(slug: string, configuracao: Partial<ConfiguracaoProducao>) {
   return clienteApi.solicitar<ConfiguracaoProducao>(`${caminho(slug)}/configuracao-producao/`, { metodo: "PATCH", corpo: configuracao });
 }
 

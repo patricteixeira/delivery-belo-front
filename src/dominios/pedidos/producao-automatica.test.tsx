@@ -37,8 +37,8 @@ it("começa com aceite e impressão automáticos e oferece a estação da cozinh
 it("permite à gestão salvar aceite manual mantendo impressão automática", async () => {
   const salvar = vi.fn(async ({ request }: { request: Request }) => {
     const dados = await request.json();
-    expect(dados).toEqual({ aceite_automatico: false, impressao_automatica: true });
-    return HttpResponse.json(dados);
+    expect(dados).toEqual({ aceite_automatico: false });
+    return HttpResponse.json({ impressao_automatica: true, ...dados });
   });
   servidor.use(http.patch(rota, salvar));
   abrir();
@@ -48,10 +48,22 @@ it("permite à gestão salvar aceite manual mantendo impressão automática", as
   expect(salvar).toHaveBeenCalledTimes(1);
 });
 
-it("informa o modo ao atendente sem oferecer alteração da configuração", async () => {
+it("permite ao atendente desligar a impressão sem alterar o aceite", async () => {
+  const salvar = vi.fn(async ({ request }: { request: Request }) => {
+    const dados = await request.json();
+    expect(dados).toEqual({ impressao_automatica: false });
+    return HttpResponse.json({ aceite_automatico: true, ...dados });
+  });
+  servidor.use(http.patch(rota, salvar));
   abrir("atendente");
   expect(await screen.findByText("Pagamento aprovado → aceite automático → impressão automática → preparo.")).toBeInTheDocument();
   expect(screen.queryByRole("checkbox", { name: "Exigir aceite manual" })).not.toBeInTheDocument();
+  const caixa = screen.getByRole("checkbox", { name: "Imprimir automaticamente na cozinha" });
+  expect(caixa).toBeChecked();
+  await userEvent.click(caixa);
+  await userEvent.click(screen.getByRole("button", { name: "Salvar operação da cozinha" }));
+  expect(await screen.findByText("Operação da cozinha atualizada.")).toBeInTheDocument();
+  expect(salvar).toHaveBeenCalledTimes(1);
 });
 
 it("permite ao atendente desligar e ligar o cardápio diretamente na fila", async () => {

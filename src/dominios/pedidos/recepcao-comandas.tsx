@@ -105,7 +105,7 @@ export function RecepcaoComandas({ slug, habilitada, impressao }: {
   return <section className="controle-impressao" aria-label="Estação da cozinha">
     <h3>Estação da cozinha</h3>
     <p role="status">{configuracao.data?.impressao_automatica === false
-      ? "Impressão automática desativada pela gestão."
+      ? "Impressão automática desativada."
       : ativa ? "Recebendo comandas automaticamente." : "Aguardando acesso à fila da cozinha."}</p>
     <p>Deixe esta página aberta no computador da Epson. A saída sem diálogo usa o perfil de impressão configurado da loja.</p>
     {erro ? <p role="alert">{erro}</p> : null}

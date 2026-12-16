@@ -169,6 +169,20 @@ it("pedido aceito aguarda impressão sem oferecer início manual do preparo", as
   expect(screen.queryByRole("button", { name: /Iniciar preparo|Aceitar pedido|Imprimir pedido/ })).not.toBeInTheDocument();
 });
 
+it("permite iniciar o preparo de um pedido já aceito quando a impressão estiver desligada", async () => {
+  const aceito = { ...pedido, aceito_em: "2026-09-29T12:00:00-03:00", impressao_pendente: true };
+  const preparar = vi.fn(() => HttpResponse.json({ ...aceito, estado: "em_preparo" }));
+  servidor.use(
+    http.get(`${origem}/configuracao-producao/`, () => HttpResponse.json({ aceite_automatico: true, impressao_automatica: false })),
+    http.get(`${origem}/pedidos/`, () => HttpResponse.json({ unidade: { id: 1, nome: "Belô Café BH", slug: "bh" }, pedidos: [aceito] })),
+    http.patch(`${origem}/pedidos/42/estado/`, preparar),
+  );
+  abrir(false);
+  await userEvent.click(await screen.findByRole("button", { name: "Iniciar preparo do pedido BH-042" }));
+  expect(preparar).toHaveBeenCalledTimes(1);
+  expect(imprimir).not.toHaveBeenCalled();
+});
+
 it("aceite manual confirma o pedido e aguarda a impressão automática", async () => {
   let aceito = false;
   const aceitar = vi.fn(() => { aceito = true; return HttpResponse.json({ ...pedido, aceito_em: "2026-09-29T12:00:00-03:00" }); });
@@ -211,10 +225,10 @@ it("os demais painéis acompanham o preparo sem disputar a impressora", async ()
   expect(imprimir).not.toHaveBeenCalled();
 });
 
-it("respeita impressão automática desativada pela gestão", async () => {
+it("respeita impressão automática desativada na unidade", async () => {
   servidor.use(http.get(`${origem}/configuracao-producao/`, () => HttpResponse.json({ aceite_automatico: true, impressao_automatica: false })));
   abrir();
-  expect(await screen.findByText("Impressão automática desativada pela gestão.")).toBeInTheDocument();
+  expect(await screen.findByText("Impressão automática desativada.")).toBeInTheDocument();
   expect(reservar).not.toHaveBeenCalled();
   expect(imprimir).not.toHaveBeenCalled();
 });
