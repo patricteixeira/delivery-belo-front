@@ -20,7 +20,7 @@ import {
   type AtalhoFinanceiro,
 } from "@/dominios/financeiro/atalhos-periodo";
 import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
-import { podeAcessarFinanceiro } from "@/dominios/unidades/rotulos-unidade";
+import { podeAdministrarUnidade } from "@/dominios/unidades/rotulos-unidade";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 import estilos from "./painel-financeiro.module.css";
@@ -39,22 +39,11 @@ export function PainelFinanceiro({
   atalho,
 }: Propriedades) {
   const unidade = useUnidadeAtual();
-  if (!podeAcessarFinanceiro(unidade.papel, unidade.slug)) {
+  if (!podeAdministrarUnidade(unidade.papel)) {
     return (
       <section role="alert">
         <h2>Financeiro reservado à gestão</h2>
-        <p>{unidade.slug === "bh" ? "Este relatório exige vínculo de administrador geral." : "Este relatório exige vínculo de gerente ou administrador."}</p>
-      </section>
-    );
-  }
-  if (comparativo && unidade.papel !== "admin_geral") {
-    return (
-      <section role="alert">
-        <h2>Comparativo restrito</h2>
-        <p>A comparação exige vínculo de administrador geral.</p>
-        <Link href={`/administracao/${unidade.slug}/financeiro`}>
-          Ver financeiro desta unidade
-        </Link>
+        <p>Este relatório exige vínculo de gerente ou administrador.</p>
       </section>
     );
   }
@@ -168,14 +157,12 @@ function ConsultaFinanceira({
         >
           Esta unidade
         </Link>
-        {unidade.papel === "admin_geral" ? (
-          <Link
-            href={`${caminho}?${parametrosPeriodo}&visao=comparativo`}
-            aria-current={comparativo ? "page" : undefined}
-          >
-            Comparar unidades
-          </Link>
-        ) : null}
+        <Link
+          href={`${caminho}?${parametrosPeriodo}&visao=comparativo`}
+          aria-current={comparativo ? "page" : undefined}
+        >
+          Comparar unidades
+        </Link>
       </nav>
       <fieldset
         className={estilos.atalhos}

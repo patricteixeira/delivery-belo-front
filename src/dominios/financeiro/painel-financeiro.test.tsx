@@ -57,12 +57,12 @@ describe("financeiro administrativo", () => {
     expect(await screen.findByText("Devoluções parciais (−)")).toBeInTheDocument();
     expect(screen.getByText("Devoluções parciais (−)").parentElement).toHaveTextContent("8,50");
   });
-  it("bloqueia a gerência de BH antes de consultar o financeiro", () => {
-    const consultar = vi.fn();
+  it("permite à gerência de BH consultar o financeiro da unidade", async () => {
+    const consultar = vi.fn(() => HttpResponse.json(financeiroBh));
     servidor.use(http.get(url, consultar));
     renderizar("gerente_unidade");
-    expect(screen.getByRole("alert")).toHaveTextContent("administrador geral");
-    expect(consultar).not.toHaveBeenCalled();
+    expect(await screen.findByRole("region", { name: "Resumo financeiro" })).toBeInTheDocument();
+    expect(consultar).toHaveBeenCalledOnce();
   });
   beforeEach(() => {
     navegar.mockReset();
@@ -226,14 +226,14 @@ describe("financeiro administrativo", () => {
     expect(consultar).not.toHaveBeenCalled();
   });
 
-  it("mostra comparativo só com os valores retornados pelo servidor", async () => {
+  it.each(["admin_geral", "gerente_unidade"] as const)("mostra a %s o comparativo retornado pelo servidor", async (papel) => {
     servidor.use(
       http.get(
         "http://127.0.0.1:8000/api/administracao/relatorios/financeiro/comparativo/",
         () => HttpResponse.json(financeiroComparativo),
       ),
     );
-    renderizar("admin_geral", true);
+    renderizar(papel, true);
     expect(
       await screen.findByRole("table", { name: "Comparativo entre unidades" }),
     ).toHaveTextContent("Belô Café BH");
@@ -242,9 +242,9 @@ describe("financeiro administrativo", () => {
     ).toHaveAttribute("aria-current", "page");
   });
 
-  it("nega comparativo aberto diretamente pelo gerente", () => {
-    renderizar("gerente_unidade", true);
-    expect(screen.getByRole("alert")).toHaveTextContent("administrador geral");
+  it("nega comparativo aberto diretamente pelo atendente", () => {
+    renderizar("atendente", true);
+    expect(screen.getByRole("alert")).toHaveTextContent("Financeiro reservado à gestão");
   });
 
   it("explica ausência de vendas confirmadas sem esconder os estornos", async () => {

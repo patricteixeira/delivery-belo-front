@@ -14,7 +14,6 @@ import { ProvedorUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import {
   nomesPapeis,
   podeAdministrarUnidade,
-  podeAcessarFinanceiro,
 } from "@/dominios/unidades/rotulos-unidade";
 
 interface PropriedadesShellAdministrativo {
@@ -141,10 +140,10 @@ export function ShellAdministrativo({
                 <span aria-hidden="true">04</span>
                 Perfil público
               </Link>
-              {podeAcessarFinanceiro(unidade.papel, unidade.slug) ? <Link href={caminhoFinanceiro} aria-current={caminhoAtual === caminhoFinanceiro ? "page" : undefined}>
+              <Link href={caminhoFinanceiro} aria-current={caminhoAtual === caminhoFinanceiro ? "page" : undefined}>
                 <span aria-hidden="true">05</span>
                 Financeiro
-              </Link> : null}
+              </Link>
             </>
           ) : null}
           {!permiteAdministracao ? <Link href={`/administracao/${unidade.slug}/disponibilidade-cardapio`} aria-current={caminhoAtual.endsWith("/disponibilidade-cardapio") ? "page" : undefined}><span aria-hidden="true">03</span>Cardápio disponível</Link> : null}

@@ -9,7 +9,3 @@ export const nomesPapeis: Record<PapelUnidade, string> = {
 export function podeAdministrarUnidade(papel: PapelUnidade): boolean {
   return papel === "admin_geral" || papel === "gerente_unidade";
 }
-
-export function podeAcessarFinanceiro(papel: PapelUnidade, slugUnidade: string): boolean {
-  return slugUnidade === "bh" ? papel === "admin_geral" : podeAdministrarUnidade(papel);
-}
