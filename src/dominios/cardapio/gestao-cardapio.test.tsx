@@ -378,7 +378,7 @@ describe("gestão administrativa do cardápio", () => {
     await userEvent.click(await screen.findByRole("button", { name: "Complementos reutilizáveis" }));
     await userEvent.click(screen.getByRole("button", { name: "Aplicar Deseja talheres? a produtos" }));
     await userEvent.click(screen.getByRole("checkbox", { name: "Espresso" }));
-    await userEvent.click(screen.getByRole("button", { name: "Aplicar aos selecionados" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar a 1 produto" }));
     expect(await screen.findByText("Grupo aplicado a 1 produto.")).toBeInTheDocument();
     expect(registro).toEqual({ produtos_ids: [10] });
   });
@@ -404,8 +404,8 @@ describe("gestão administrativa do cardápio", () => {
     const resultados = within(janela.getByRole("listbox", { name: "Produtos encontrados" }));
     await userEvent.click(resultados.getByRole("option", { name: /Espresso/ }));
     expect(janela.getByLabelText("Acréscimo de preço")).toHaveValue("8.50");
-    await userEvent.click(janela.getByRole("button", { name: "Criar adicional" }));
-    expect(await screen.findByText("Adicional criado")).toBeVisible();
+    await userEvent.click(janela.getByRole("button", { name: "Salvar opção" }));
+    expect(await screen.findByText("Opção salva")).toBeVisible();
     expect(dados).toEqual({ grupo_id: 40, produto_componente_id: 10, acrescimo_preco: "8.50", disponivel: true });
   });
 
@@ -434,7 +434,7 @@ describe("gestão administrativa do cardápio", () => {
     await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar todos os 2 produtos elegíveis" }));
     expect(screen.getByRole("checkbox", { name: "Bolo" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Coado antigo" })).toBeChecked();
-    await userEvent.click(screen.getByRole("button", { name: "Aplicar aos selecionados" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar a 2 produtos" }));
     expect(await screen.findByText("Grupo aplicado a 2 produtos.")).toBeVisible();
     expect(dados).toEqual({ produtos_ids: [12, 11] });
   });

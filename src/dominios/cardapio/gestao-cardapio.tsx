@@ -379,6 +379,7 @@ function controlarTecladoDialogo(
 function EditorCardapio({
   editor,
   cardapio,
+  naBiblioteca,
   aoFechar,
   aoSalvar,
   salvando,
@@ -386,16 +387,21 @@ function EditorCardapio({
 }: {
   editor: EditorAberto;
   cardapio: CardapioAdministrativo;
+  naBiblioteca: boolean;
   aoFechar: () => void;
   aoSalvar: (dados: DadosPorTipoCardapio[TipoRecursoCardapio]) => void;
   salvando: boolean;
   erroServidor?: ErroApi;
 }) {
-  const titulo = editor.valores.eh_combo
+  const criandoGrupoNaBiblioteca = naBiblioteca && editor.tipo === "grupo" && editor.modo === "criar";
+  const opcaoDaBiblioteca = naBiblioteca && editor.tipo === "adicional";
+  const tituloPadrao = editor.valores.eh_combo
     ? editor.modo === "criar" ? "Novo combo" : "Editar combo"
     : editor.modo === "criar"
       ? ROTULOS_NOVO[editor.tipo]
       : `Editar ${ROTULOS_TIPO[editor.tipo]}`;
+  const titulo = criandoGrupoNaBiblioteca ? "Criar grupo de complementos"
+    : opcaoDaBiblioteca ? (editor.modo === "criar" ? "Adicionar opção" : "Editar opção") : tituloPadrao;
   const {
     register,
     control,
@@ -533,7 +539,7 @@ function EditorCardapio({
                 }} />
             )}
             {editor.tipo !== "adicional" || !componenteSelecionado ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
-              <label htmlFor="cardapio-nome">{editor.valores.eh_combo ? "Nome do combo" : "Nome"}</label>
+              <label htmlFor="cardapio-nome">{criandoGrupoNaBiblioteca ? "Nome do grupo" : editor.valores.eh_combo ? "Nome do combo" : "Nome"}</label>
               <input
                 id="cardapio-nome"
                 autoFocus={!editarComposicao && !usarBuscaDeProduto}
@@ -557,7 +563,7 @@ function EditorCardapio({
               </div>
             ) : null}
 
-            {editor.tipo === "grupo" ? (
+            {editor.tipo === "grupo" && !criandoGrupoNaBiblioteca ? (
               <div className="campo-editor-cardapio campo-editor-cardapio--largo">
                 <label htmlFor="cardapio-produto">Vínculo do grupo</label>
                 <select id="cardapio-produto" {...register("produto_id")}>
@@ -768,6 +774,7 @@ function EditorCardapio({
             <button type="submit" className="acao-principal-cardapio" disabled={salvando}>
               {salvando
                 ? "Salvando…"
+                : opcaoDaBiblioteca ? "Salvar opção"
                 : `${editor.modo === "criar" ? "Criar" : "Salvar"} ${editor.valores.eh_combo ? "combo" : ROTULOS_TIPO[editor.tipo]}`}
             </button>
           </footer>
@@ -953,7 +960,9 @@ export function GestaoCardapio() {
       setEditor(undefined);
       setMensagem({
         tipo: "sucesso",
-        texto: `${rotulo.charAt(0).toUpperCase()}${rotulo.slice(1)} ${variaveis.configuracao.modo === "criar" ? "criado" : "atualizado"}`,
+        texto: secao === "biblioteca" && variaveis.configuracao.tipo === "adicional"
+          ? "Opção salva"
+          : `${rotulo.charAt(0).toUpperCase()}${rotulo.slice(1)} ${variaveis.configuracao.modo === "criar" ? "criado" : "atualizado"}`,
       });
     },
     onError: (erro) => {
@@ -1430,6 +1439,7 @@ export function GestaoCardapio() {
           key={`${editor.modo}-${editor.tipo}-${editor.id ?? "novo"}`}
           editor={editor}
           cardapio={cardapioAtual}
+          naBiblioteca={secao === "biblioteca"}
           salvando={mutacaoEditor.isPending}
           erroServidor={mutacaoEditor.error instanceof ErroApi ? mutacaoEditor.error : undefined}
           aoFechar={() => {

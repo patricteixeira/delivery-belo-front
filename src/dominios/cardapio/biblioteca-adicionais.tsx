@@ -42,8 +42,8 @@ export function BibliotecaAdicionais({ modelos, produtos, slug, acoes }: {
   return (
     <section className="biblioteca-cardapio" aria-labelledby="titulo-biblioteca-adicionais">
       <header className="barra-cardapio">
-        <h3 id="titulo-biblioteca-adicionais">Modelos de adicionais</h3>
-        <button type="button" className="acao-principal-cardapio" onClick={acoes.aoCriar}>Novo modelo</button>
+        <h3 id="titulo-biblioteca-adicionais">Grupos de complementos</h3>
+        <button type="button" className="acao-principal-cardapio" onClick={acoes.aoCriar}>Criar grupo de complementos</button>
       </header>
       {replicacao.data ? <p role="status" className="mensagem-cardapio mensagem-cardapio--sucesso">
         Grupo aplicado a {replicacao.data.criados} {replicacao.data.criados === 1 ? "produto" : "produtos"}.
@@ -52,7 +52,7 @@ export function BibliotecaAdicionais({ modelos, produtos, slug, acoes }: {
       {replicacao.error ? <p role="alert" className="mensagem-cardapio mensagem-cardapio--erro">
         {replicacao.error instanceof ErroApi ? replicacao.error.message : "Não foi possível aplicar o grupo."}
       </p> : null}
-      {modelos.length === 0 ? <p>Crie um modelo para aplicar as mesmas opções a vários produtos.</p> : null}
+      {modelos.length === 0 ? <p>Crie um grupo, adicione as opções e escolha os produtos que vão oferecê-las.</p> : null}
       {modelos.map((grupo) => {
         const idsVinculados = new Set(grupo.adicionais.map((opcao) => opcao.produto_componente_id));
         const temOpcaoVinculadaPaga = grupo.adicionais.some(
@@ -68,10 +68,12 @@ export function BibliotecaAdicionais({ modelos, produtos, slug, acoes }: {
           <header className="barra-cardapio">
             <div><h4>{grupo.nome}</h4><p>{grupo.minimo_selecoes} a {grupo.maximo_selecoes} escolhas</p></div>
             <div className="acoes-produto-cardapio">
-              <button type="button" onClick={() => acoes.aoEditar(grupo)}>Editar modelo</button>
-              <button type="button" onClick={() => acoes.aoExcluir(grupo)}>Excluir modelo</button>
-              <button type="button" onClick={() => acoes.aoAdicionarOpcao(grupo)}>Adicionar opção</button>
-              <button type="button" aria-label={`Aplicar ${grupo.nome} a produtos`} disabled={!grupo.adicionais.length || !elegiveis.length || replicacao.isPending} onClick={() => {
+              <button type="button" onClick={() => acoes.aoEditar(grupo)}>Editar grupo</button>
+              <button type="button" onClick={() => acoes.aoExcluir(grupo)}>Excluir grupo</button>
+              <button type="button" className={!grupo.adicionais.length ? "acao-principal-cardapio" : undefined}
+                onClick={() => acoes.aoAdicionarOpcao(grupo)}>Adicionar opção</button>
+              <button type="button" aria-label={`Aplicar ${grupo.nome} a produtos`}
+                className={grupo.adicionais.length && elegiveis.length ? "acao-principal-cardapio" : undefined} disabled={!grupo.adicionais.length || !elegiveis.length || replicacao.isPending} onClick={() => {
                 replicacao.reset(); setSelecionados([]); setModelo(grupo.id);
               }}>Aplicar a produtos</button>
             </div>
@@ -84,18 +86,21 @@ export function BibliotecaAdicionais({ modelos, produtos, slug, acoes }: {
                 <button type="button" aria-label={`Excluir ${opcao.nome}`} onClick={() => acoes.aoExcluirOpcao(opcao)}>Excluir</button>
               </div>
             </li>)}
-          </ul> : null}
+          </ul> : <p>Adicione a primeira opção para liberar a aplicação aos produtos.</p>}
           {modelo === grupo.id ? <form onSubmit={(evento) => aplicar(evento, grupo.id, destinos)}>
             {elegiveis.length < produtos.length && <p>
               A lista omite os produtos usados como opções e os combos incompatíveis com opções pagas.
             </p>}
             <fieldset className="produtos-biblioteca-cardapio" disabled={replicacao.isPending}>
               <legend>Produtos que receberão uma cópia do grupo</legend>
-              {idsElegiveis.length <= limiteProdutosPorAplicacao ? <label>
+              {idsElegiveis.length > 1 && idsElegiveis.length <= limiteProdutosPorAplicacao ? <label>
                 <input type="checkbox" checked={todosSelecionados}
                   onChange={(evento) => setSelecionados(evento.target.checked ? idsElegiveis : [])} />
                 Selecionar todos os {idsElegiveis.length} produtos elegíveis
-              </label> : <p>Selecione até {limiteProdutosPorAplicacao} produtos por aplicação.</p>}
+              </label> : null}
+              {idsElegiveis.length > limiteProdutosPorAplicacao && <p>
+                Selecione até {limiteProdutosPorAplicacao} produtos por aplicação.
+              </p>}
               {elegiveis.map((produto) => <label key={produto.id}>
                 <input type="checkbox" checked={selecionados.includes(produto.id)} onChange={(evento) => {
                   setSelecionados(evento.target.checked ? [...selecionados, produto.id] : selecionados.filter((id) => id !== produto.id));
@@ -103,7 +108,12 @@ export function BibliotecaAdicionais({ modelos, produtos, slug, acoes }: {
               </label>)}
             </fieldset>
             <button type="button" onClick={() => setModelo(undefined)} disabled={replicacao.isPending}>Cancelar</button>
-            <button type="submit" className="acao-principal-cardapio" disabled={replicacao.isPending || !destinos.length || destinos.length > limiteProdutosPorAplicacao}>Aplicar aos selecionados</button>
+            <button type="submit" className="acao-principal-cardapio"
+              disabled={replicacao.isPending || !destinos.length || destinos.length > limiteProdutosPorAplicacao}>
+              {replicacao.isPending ? "Aplicando…" : destinos.length
+                ? `Aplicar a ${destinos.length} ${destinos.length === 1 ? "produto" : "produtos"}`
+                : "Selecione os produtos"}
+            </button>
           </form> : null}
         </article>;
       })}
