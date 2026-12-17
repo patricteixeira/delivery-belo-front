@@ -383,6 +383,62 @@ describe("gestão administrativa do cardápio", () => {
     expect(registro).toEqual({ produtos_ids: [10] });
   });
 
+
+  it("vincula um produto existente a um modelo de complementos pela busca", async () => {
+    let dados: unknown;
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json({
+        ...cardapio,
+        modelos_adicionais: [{ id: 40, produto_id: null, nome: "Bebidas", minimo_selecoes: 0, maximo_selecoes: 1, adicionais: [] }],
+      })),
+      http.post(`${origemApi}/api/administracao/unidades/bh/adicionais/`, async ({ request }) => {
+        dados = await request.json();
+        return HttpResponse.json({ id: 41 }, { status: 201 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Complementos reutilizáveis" }));
+    await userEvent.click(screen.getByRole("button", { name: "Adicionar opção" }));
+    const janela = within(screen.getByRole("dialog"));
+    await userEvent.type(janela.getByRole("combobox", { name: "Nome do produto" }), "esp");
+    const resultados = within(janela.getByRole("listbox", { name: "Produtos encontrados" }));
+    await userEvent.click(resultados.getByRole("option", { name: /Espresso/ }));
+    expect(janela.getByLabelText("Acréscimo de preço")).toHaveValue("8.50");
+    await userEvent.click(janela.getByRole("button", { name: "Criar adicional" }));
+    expect(await screen.findByText("Adicional criado")).toBeVisible();
+    expect(dados).toEqual({ grupo_id: 40, produto_componente_id: 10, acrescimo_preco: "8.50", disponivel: true });
+  });
+
+  it("aplica o modelo a todos os destinos elegíveis com uma seleção", async () => {
+    let dados: unknown;
+    const espresso = cardapio.categorias[0]!.produtos[0]!;
+    const bolo = { ...espresso, id: 12, nome: "Bolo" };
+    const combo = { ...espresso, id: 13, nome: "Combo do café", eh_combo: true };
+    servidor.use(
+      http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json({
+        ...cardapio,
+        categorias: [{ ...cardapio.categorias[0]!, produtos: [espresso, bolo, combo] }, cardapio.categorias[1]],
+        modelos_adicionais: [{ id: 40, produto_id: null, nome: "Bebidas", minimo_selecoes: 0, maximo_selecoes: 1,
+          adicionais: [{ id: 41, grupo_id: 40, nome: "Espresso", produto_componente_id: 10, acrescimo_preco: "8.50", disponivel: true }] }],
+      })),
+      http.post(`${origemApi}/api/administracao/unidades/bh/grupos-adicionais/40/replicar/`, async ({ request }) => {
+        dados = await request.json();
+        return HttpResponse.json({ criados: 2, existentes: 0 });
+      }),
+    );
+    renderizarGestao();
+    await userEvent.click(await screen.findByRole("button", { name: "Complementos reutilizáveis" }));
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar Bebidas a produtos" }));
+    expect(screen.queryByRole("checkbox", { name: "Espresso" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Combo do café" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("checkbox", { name: "Selecionar todos os 2 produtos elegíveis" }));
+    expect(screen.getByRole("checkbox", { name: "Bolo" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Coado antigo" })).toBeChecked();
+    await userEvent.click(screen.getByRole("button", { name: "Aplicar aos selecionados" }));
+    expect(await screen.findByText("Grupo aplicado a 2 produtos.")).toBeVisible();
+    expect(dados).toEqual({ produtos_ids: [12, 11] });
+  });
+
   it("oferece edição de foto por produto na gestão de BH", async () => {
     servidor.use(http.get(`${origemApi}/api/administracao/unidades/bh/cardapio/`, () => HttpResponse.json(cardapio)));
     renderizarGestao();

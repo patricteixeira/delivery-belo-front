@@ -16,10 +16,13 @@ interface Propriedades {
   categorias: CategoriaCardapio[];
   selecionados: ProdutoCardapio[];
   unico?: boolean;
+  rotuloSelecionados?: string;
   aoAlterar: (itens: ProdutoCardapio[]) => void;
 }
 
-export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar }: Propriedades) {
+export function BuscaProdutosCombo({
+  categorias, selecionados, unico, rotuloSelecionados = "Itens do combo", aoAlterar,
+}: Propriedades) {
   const id = useId();
   const campo = useRef<HTMLInputElement>(null);
   const botaoAdicionar = useRef<HTMLButtonElement>(null);
@@ -116,7 +119,7 @@ export function BuscaProdutosCombo({ categorias, selecionados, unico, aoAlterar 
         ) : <small role="status">Nenhum produto encontrado. {termo ? "Tente outra parte do nome." : "Escolha outra categoria."}</small>)}
       </>}
       {selecionados.length > 0 && (
-        <div aria-label="Itens do combo" role="group">
+        <div aria-label={rotuloSelecionados} role="group">
           {selecionados.map((item) => (
             <div className="item-escolhido-combo" key={item.id}>
               <MiniaturaItemCardapio chaveFoto={item.chave_foto} nome={item.nome} />

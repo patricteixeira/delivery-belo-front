@@ -425,6 +425,9 @@ function EditorCardapio({
     novoCombo || grupoFixoDoCombo(produtoEditado) || produtoEditado?.grupos_adicionais.length === 0,
   );
   const adicionarAoCombo = editor.tipo === "adicional" && donoDoGrupo?.eh_combo;
+  const adicionarAoModelo = editor.tipo === "adicional"
+    && (cardapio.modelos_adicionais ?? []).some((grupo) => grupo.id === grupoSelecionado);
+  const usarBuscaDeProduto = adicionarAoCombo || adicionarAoModelo;
   const ids = useWatch({ control, name: "produtos_combo_ids" });
   const itens = ids.flatMap((id) => produtosPorId.get(id) ?? []);
 
@@ -513,18 +516,27 @@ function EditorCardapio({
               <BuscaProdutosCombo categorias={cardapio.categorias} selecionados={itens} aoAlterar={alterarItens} />
               {campoErro("produtos_combo_ids") && <p role="alert" className="erro-campo">{campoErro("produtos_combo_ids")}</p>}
             </>}
-            {adicionarAoCombo && (
+            {adicionarAoModelo && <p className="campo-editor-cardapio--largo">
+              Busque um produto do cardápio ou preencha o nome de uma opção avulsa.
+            </p>}
+            {usarBuscaDeProduto && (
               <BuscaProdutosCombo unico categorias={cardapio.categorias}
+                rotuloSelecionados={adicionarAoModelo ? "Produto vinculado ao complemento" : undefined}
                 selecionados={produtos.filter((item) => item.id === Number(componenteId))}
-                aoAlterar={([item]) => setValue("produto_componente_id", item?.id.toString() ?? "", {
-                  shouldValidate: true, shouldDirty: true,
-                })} />
+                aoAlterar={([item]) => {
+                  setValue("produto_componente_id", item?.id.toString() ?? "", {
+                    shouldValidate: true, shouldDirty: true,
+                  });
+                  if (adicionarAoModelo && item && !getValues("acrescimo_preco").trim()) {
+                    setValue("acrescimo_preco", item.preco, { shouldValidate: true, shouldDirty: true });
+                  }
+                }} />
             )}
             {editor.tipo !== "adicional" || !componenteSelecionado ? <div className="campo-editor-cardapio campo-editor-cardapio--largo">
               <label htmlFor="cardapio-nome">{editor.valores.eh_combo ? "Nome do combo" : "Nome"}</label>
               <input
                 id="cardapio-nome"
-                autoFocus={!editarComposicao && !adicionarAoCombo}
+                autoFocus={!editarComposicao && !usarBuscaDeProduto}
                 maxLength={editor.valores.eh_combo ? 140 : undefined}
                 aria-invalid={Boolean(campoErro("nome"))}
                 {...register("nome")}
@@ -580,7 +592,7 @@ function EditorCardapio({
                 </select>
               </div>
               <div className="campo-editor-cardapio campo-editor-cardapio--largo">
-                {!adicionarAoCombo && <>
+                {!usarBuscaDeProduto && <>
                 <label htmlFor="cardapio-componente">Produto do cardápio</label>
                 <select id="cardapio-componente" {...register("produto_componente_id")}>
                   <option value="">Opção sem vínculo com produto</option>
@@ -672,6 +684,7 @@ function EditorCardapio({
                   aria-invalid={Boolean(campoErro("acrescimo_preco"))}
                   {...register("acrescimo_preco")}
                 />
+                {adicionarAoModelo && <small>Valor cobrado ao escolher esta opção. Use zero se for gratuita.</small>}
                 {campoErro("acrescimo_preco") ? (
                   <p className="erro-campo">{campoErro("acrescimo_preco")}</p>
                 ) : null}
