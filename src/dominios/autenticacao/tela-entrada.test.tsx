@@ -70,12 +70,20 @@ describe("tela de entrada", () => {
     renderizarEntrada();
 
     const botaoEntrar = screen.getByRole("button", { name: "Entrar" });
+    const identificador = screen.getByRole("textbox", { name: "Identificador" });
+    const senha = screen.getByLabelText("Senha");
     expect(botaoEntrar).toBeDisabled();
+    expect(identificador).toBeDisabled();
+    expect(senha).toBeDisabled();
     expect(screen.getByText("Protegendo sua entrada…")).toBeInTheDocument();
 
     concluirPreparacao();
 
-    await waitFor(() => expect(botaoEntrar).toBeEnabled());
+    await waitFor(() => {
+      expect(botaoEntrar).toBeEnabled();
+      expect(identificador).toBeEnabled();
+      expect(senha).toBeEnabled();
+    });
   });
 
   it("oferece recuperação quando não consegue preparar o CSRF", async () => {
@@ -108,6 +116,9 @@ describe("tela de entrada", () => {
       "/administracao/bh/pedidos",
     );
 
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled(),
+    );
     await pessoa.type(
       screen.getByRole("textbox", { name: "Identificador" }),
       "maria",
@@ -144,6 +155,7 @@ describe("tela de entrada", () => {
       name: "Identificador",
     });
     const senha = screen.getByLabelText("Senha");
+    await waitFor(() => expect(identificador).toBeEnabled());
     await pessoa.type(identificador, "maria");
     await pessoa.type(senha, "incorreta");
     await pessoa.click(screen.getByRole("button", { name: "Entrar" }));
@@ -170,6 +182,9 @@ describe("tela de entrada", () => {
     );
     renderizarEntrada();
 
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled(),
+    );
     await pessoa.type(
       screen.getByRole("textbox", { name: "Identificador" }),
       "maria",
@@ -200,6 +215,9 @@ describe("tela de entrada", () => {
     );
     renderizarEntrada();
 
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Entrar" })).toBeEnabled(),
+    );
     await pessoa.type(
       screen.getByRole("textbox", { name: "Identificador" }),
       "maria",

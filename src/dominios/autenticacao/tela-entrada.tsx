@@ -209,6 +209,10 @@ export function TelaEntrada({
               id="identificador"
               type="text"
               autoComplete="username"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              disabled={estadoPreparacao !== "pronto"}
               aria-describedby={
                 errors.identificador ? "erro-identificador" : undefined
               }
@@ -228,6 +232,7 @@ export function TelaEntrada({
               id="senha"
               type="password"
               autoComplete="current-password"
+              disabled={estadoPreparacao !== "pronto"}
               aria-describedby={errors.senha ? "erro-senha" : undefined}
               aria-invalid={Boolean(errors.senha)}
               {...register("senha")}
