@@ -181,8 +181,47 @@ it("a agência pode guardar um convite incompleto antes de configurar o envio e 
   ).toBeDisabled();
 });
 
-it("a agência conecta e confirma o remetente com um código, sem expor a chave", async () => {
+it("o marketing prepara uma campanha sem ter que configurar o envio", async () => {
   abrir(false, "marketing");
+  await screen.findByRole("button", { name: "Nova campanha" });
+  expect(
+    screen.queryByRole("button", { name: "Envio de e-mail" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Configurar envio" }),
+  ).not.toBeInTheDocument();
+  expect(screen.getByText(/salvar um rascunho/i)).toBeVisible();
+  clicar("Nova campanha");
+  preencher("Assunto do e-mail", "Brunch no sábado");
+  expect(screen.getByRole("button", { name: "Salvar rascunho" })).toBeEnabled();
+});
+
+it("o marketing revisa e envia sem passar por opções do provedor", async () => {
+  abrir(true, "marketing");
+  const disparos: unknown[] = [];
+  servidor.use(
+    http.post(painel, async ({ request }) => {
+      disparos.push(await request.json());
+      return HttpResponse.json({ id: 1 }, { status: 201 });
+    }),
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Nova campanha" }));
+  expect(
+    screen.queryByRole("button", { name: "Envio de e-mail" }),
+  ).not.toBeInTheDocument();
+  preencher("Assunto do e-mail", "Brunch no sábado");
+  preencher("Mensagem", "Um convite para o fim de semana.");
+  clicar("Revisar campanha");
+  expect(disparos).toHaveLength(0);
+  clicar("Enviar para 3 pessoas");
+  expect(await screen.findByText(/Campanha na fila/)).toBeVisible();
+  expect(disparos).toEqual([
+    expect.objectContaining({ total_revisado: 3, segmento: "todos" }),
+  ]);
+});
+
+it("a gerência conecta e confirma o remetente com um código, sem expor a chave", async () => {
+  abrir(false, "gerente_unidade");
   const acoes: unknown[] = [];
   servidor.use(
     http.post(painel + "remetente/", async ({ request }) => {

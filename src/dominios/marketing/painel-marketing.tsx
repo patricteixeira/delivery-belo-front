@@ -3,7 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
-import { podeAcessarMarketing } from "@/dominios/unidades/rotulos-unidade";
+import {
+  podeAcessarMarketing,
+  podeAdministrarUnidade,
+} from "@/dominios/unidades/rotulos-unidade";
 import { clienteApi, ErroApi } from "@/infraestrutura/api/cliente-api";
 import { EnvioEmail, processando, type Remetente } from "./envio-email";
 import estilos from "./marketing.module.css";
@@ -84,10 +87,15 @@ export function PainelMarketing() {
     return (
       <p role="alert">Seu perfil não tem acesso ao Marketing desta unidade.</p>
     );
-  return <Gestao slug={unidade.slug} />;
+  return (
+    <Gestao
+      slug={unidade.slug}
+      administra={podeAdministrarUnidade(unidade.papel)}
+    />
+  );
 }
 
-function Gestao({ slug }: { slug: string }) {
+function Gestao({ slug, administra }: { slug: string; administra: boolean }) {
   const rota =
     "/api/administracao/unidades/" + encodeURIComponent(slug) + "/marketing/";
   const [secao, abrir] = useState<Secao>("Campanhas");
@@ -116,6 +124,12 @@ function Gestao({ slug }: { slug: string }) {
     },
   });
   const dados = consulta.data;
+  const podeConfigurar = administra && !!dados?.remetente?.configuravel;
+  const visiveis = secoes.filter(
+    (item) => item !== "Envio de e-mail" || podeConfigurar,
+  );
+  const aberta =
+    secao === "Envio de e-mail" && !podeConfigurar ? "Campanhas" : secao;
   function concluir(texto: string, destino: Secao = "Resultados") {
     avisar(texto);
     editar(null);
@@ -139,10 +153,10 @@ function Gestao({ slug }: { slug: string }) {
         </a>
       </header>
       <nav className={estilos.abas} aria-label="Marketing">
-        {secoes.map((item) => (
+        {visiveis.map((item) => (
           <button
             key={item}
-            aria-pressed={secao === item}
+            aria-pressed={aberta === item}
             onClick={() => {
               abrir(item);
               avisar("");
@@ -168,23 +182,27 @@ function Gestao({ slug }: { slug: string }) {
         </p>
       ) : (
         <>
-          {secao === "Envio de e-mail" && (
+          {aberta === "Envio de e-mail" && (
             <EnvioEmail dados={dados.remetente} rota={rota} />
           )}
-          {!dados.email_pronto && secao !== "Envio de e-mail" && (
+          {!dados.email_pronto && aberta !== "Envio de e-mail" && (
             <div className={estilos.aviso} role="status">
-              <strong>Envio de e-mail indisponível.</strong> Você já pode
-              preparar e salvar campanhas. Para enviar e confirmar novas
-              inscrições, conecte o e-mail da Belô.{" "}
-              <button
-                className={estilos.link}
-                onClick={() => abrir("Envio de e-mail")}
-              >
-                Configurar envio
-              </button>
+              <strong>Envio de e-mail indisponível.</strong> Você pode criar a
+              campanha e salvar um rascunho para enviar depois.
+              {podeConfigurar && (
+                <>
+                  {" "}
+                  <button
+                    className={estilos.link}
+                    onClick={() => abrir("Envio de e-mail")}
+                  >
+                    Configurar envio
+                  </button>
+                </>
+              )}
             </div>
           )}
-          {secao === "Campanhas" && !origem && (
+          {aberta === "Campanhas" && !origem && (
             <div className={estilos.chamada}>
               <div>
                 <p className={estilos.marca}>Campanhas por e-mail</p>
@@ -231,10 +249,10 @@ function Gestao({ slug }: { slug: string }) {
               </aside>
             </div>
           )}
-          {secao === "Campanhas" && !origem && !!dados.rascunhos?.length && (
+          {aberta === "Campanhas" && !origem && !!dados.rascunhos?.length && (
             <Rascunhos itens={dados.rascunhos} rota={rota} iniciar={iniciar} />
           )}
-          <div hidden={secao !== "Campanhas"}>
+          <div hidden={aberta !== "Campanhas"}>
             {origem && (
               <Editor
                 key={origem.rascunho ?? origem.assunto ?? "nova"}
@@ -530,7 +548,7 @@ function Editor({
               <p role="alert">
                 {previa.error instanceof ErroApi && previa.error.status === 429
                   ? "Aguarde 30 segundos antes de repetir o teste."
-                  : "Não foi possível enviar o teste. Confira a campanha e o remetente."}
+                  : "Não foi possível enviar o teste. Revise a campanha e tente de novo."}
               </p>
             )}
             {previa.isSuccess && (
@@ -538,7 +556,7 @@ function Editor({
                 {dados.remetente.previa === "enviado"
                   ? "Teste aceito pelo serviço de envio. Confira a caixa do remetente."
                   : dados.remetente.previa === "falha"
-                    ? "O serviço recusou o teste. Confira a conexão em Envio de e-mail."
+                    ? "O teste falhou. Avise a administração antes de disparar a campanha."
                     : "Teste na fila. Aguarde a confirmação."}
               </p>
             )}
