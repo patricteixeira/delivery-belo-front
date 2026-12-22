@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 import {
   BotaoSaidaSessao,
@@ -12,6 +13,7 @@ import {
 import { useSessaoAdministrativa } from "@/dominios/autenticacao/usar-sessao-administrativa";
 import { ProvedorUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import {
+  inicioDaUnidade,
   nomesPapeis,
   podeAdministrarUnidade,
 } from "@/dominios/unidades/rotulos-unidade";
@@ -19,6 +21,14 @@ import {
 interface PropriedadesShellAdministrativo {
   slugUnidade: string;
   children: React.ReactNode;
+}
+
+function VoltarAoMarketing({ destino }: { destino: string }) {
+  const roteador = useRouter();
+  useEffect(() => {
+    roteador.replace(destino);
+  }, [roteador, destino]);
+  return <EstadoRetomadaSessao />;
 }
 
 export function ShellAdministrativo({
@@ -62,7 +72,7 @@ export function ShellAdministrativo({
             {sessao.unidades.map((unidadePermitida) => (
               <Link
                 key={unidadePermitida.slug}
-                href={`/administracao/${unidadePermitida.slug}/pedidos`}
+                href={inicioDaUnidade(unidadePermitida)}
               >
                 Ir para {unidadePermitida.nome}
               </Link>
@@ -76,6 +86,11 @@ export function ShellAdministrativo({
         </section>
       </main>
     );
+  }
+
+  const somenteMarketing = unidade.papel === "marketing";
+  if (somenteMarketing && caminhoAtual !== inicioDaUnidade(unidade)) {
+    return <VoltarAoMarketing destino={inicioDaUnidade(unidade)} />;
   }
 
   const permiteAdministracao = podeAdministrarUnidade(unidade.papel);
@@ -108,52 +123,60 @@ export function ShellAdministrativo({
           Sistema de operação
         </p>
         <nav aria-label="Navegação da unidade">
-          <Link
-            href={caminhoPedidos}
-            aria-current={caminhoAtual === caminhoPedidos ? "page" : undefined}
-          >
-            <span aria-hidden="true">01</span>
-            Pedidos
-          </Link>
-          {permiteAdministracao ? (
+          {somenteMarketing ? (
+            <Link href={inicioDaUnidade(unidade)} aria-current="page">
+              <span aria-hidden="true">01</span>Marketing
+            </Link>
+          ) : (
             <>
               <Link
-                href={caminhoEntrega}
-                aria-current={caminhoAtual === caminhoEntrega ? "page" : undefined}
+                href={caminhoPedidos}
+                aria-current={caminhoAtual === caminhoPedidos ? "page" : undefined}
               >
-                <span aria-hidden="true">02</span>
-                Entrega
+                <span aria-hidden="true">01</span>
+                Pedidos
               </Link>
-              <Link
-                href={caminhoCardapio}
-                aria-current={caminhoAtual === caminhoCardapio ? "page" : undefined}
-              >
-                <span aria-hidden="true">03</span>
-                Cardápio
+              {permiteAdministracao ? (
+                <>
+                  <Link
+                    href={caminhoEntrega}
+                    aria-current={caminhoAtual === caminhoEntrega ? "page" : undefined}
+                  >
+                    <span aria-hidden="true">02</span>
+                    Entrega
+                  </Link>
+                  <Link
+                    href={caminhoCardapio}
+                    aria-current={caminhoAtual === caminhoCardapio ? "page" : undefined}
+                  >
+                    <span aria-hidden="true">03</span>
+                    Cardápio
+                  </Link>
+                  <Link
+                    href={caminhoPerfilPublico}
+                    aria-current={
+                      caminhoAtual === caminhoPerfilPublico ? "page" : undefined
+                    }
+                  >
+                    <span aria-hidden="true">04</span>
+                    Perfil público
+                  </Link>
+                  <Link href={caminhoFinanceiro} aria-current={caminhoAtual === caminhoFinanceiro ? "page" : undefined}>
+                    <span aria-hidden="true">05</span>
+                    Financeiro
+                  </Link>
+                </>
+              ) : null}
+              {!permiteAdministracao ? <Link href={`/administracao/${unidade.slug}/disponibilidade-cardapio`} aria-current={caminhoAtual.endsWith("/disponibilidade-cardapio") ? "page" : undefined}><span aria-hidden="true">03</span>Cardápio disponível</Link> : null}
+              <Link href={`/administracao/${unidade.slug}/historico`} aria-current={caminhoAtual === `/administracao/${unidade.slug}/historico` ? "page" : undefined}>
+                <span aria-hidden="true">06</span>
+                Histórico
               </Link>
-              <Link
-                href={caminhoPerfilPublico}
-                aria-current={
-                  caminhoAtual === caminhoPerfilPublico ? "page" : undefined
-                }
-              >
-                <span aria-hidden="true">04</span>
-                Perfil público
-              </Link>
-              <Link href={caminhoFinanceiro} aria-current={caminhoAtual === caminhoFinanceiro ? "page" : undefined}>
-                <span aria-hidden="true">05</span>
-                Financeiro
-              </Link>
+              {permiteAdministracao ? <Link href={`/administracao/${unidade.slug}/marketing`} aria-current={caminhoAtual.endsWith("/marketing") ? "page" : undefined}><span aria-hidden="true">07</span>Marketing</Link> : null}
+              {unidade.slug === "bh" && unidade.papel === "admin_geral" ? <Link href="/administracao/bh/auditoria" aria-current={caminhoAtual === "/administracao/bh/auditoria" ? "page" : undefined}><span aria-hidden="true">08</span>Auditoria</Link> : null}
+              {unidade.slug === "bh" && permiteAdministracao && simuladorDisponivel ? <Link href="/administracao/bh/simulador-whatsapp" aria-current={caminhoAtual === "/administracao/bh/simulador-whatsapp" ? "page" : undefined}><span aria-hidden="true">09</span>Simulador do WhatsApp</Link> : null}
             </>
-          ) : null}
-          {!permiteAdministracao ? <Link href={`/administracao/${unidade.slug}/disponibilidade-cardapio`} aria-current={caminhoAtual.endsWith("/disponibilidade-cardapio") ? "page" : undefined}><span aria-hidden="true">03</span>Cardápio disponível</Link> : null}
-          <Link href={`/administracao/${unidade.slug}/historico`} aria-current={caminhoAtual === `/administracao/${unidade.slug}/historico` ? "page" : undefined}>
-            <span aria-hidden="true">06</span>
-            Histórico
-          </Link>
-          {permiteAdministracao ? <Link href={`/administracao/${unidade.slug}/marketing`} aria-current={caminhoAtual.endsWith("/marketing") ? "page" : undefined}><span aria-hidden="true">07</span>Marketing</Link> : null}
-          {unidade.slug === "bh" && unidade.papel === "admin_geral" ? <Link href="/administracao/bh/auditoria" aria-current={caminhoAtual === "/administracao/bh/auditoria" ? "page" : undefined}><span aria-hidden="true">08</span>Auditoria</Link> : null}
-          {unidade.slug === "bh" && permiteAdministracao && simuladorDisponivel ? <Link href="/administracao/bh/simulador-whatsapp" aria-current={caminhoAtual === "/administracao/bh/simulador-whatsapp" ? "page" : undefined}><span aria-hidden="true">09</span>Simulador do WhatsApp</Link> : null}
+          )}
         </nav>
         {sessao.unidades.length > 1 ? (
           <Link className="troca-unidade" href="/administracao">

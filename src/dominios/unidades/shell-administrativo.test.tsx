@@ -66,6 +66,29 @@ describe("shell administrativo por unidade", () => {
     substitutos.caminhoAtual = "/administracao/bh/pedidos";
   });
 
+  it("mostra somente Marketing na navegação do perfil exclusivo", async () => {
+    substitutos.caminhoAtual = "/administracao/bh/marketing";
+    renderizarShell({ usuario, unidades: [{ ...unidadeBh, papel: "marketing" }] }, "bh");
+    const menu = await screen.findByRole("navigation", { name: "Navegação da unidade" });
+    expect(menu.querySelectorAll("a")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Marketing" })).toHaveAttribute(
+      "aria-current", "page",
+    );
+    expect(screen.getByText("Conteúdo isolado da unidade")).toBeInTheDocument();
+  });
+
+  it.each(["pedidos", "cozinha", "financeiro", "auditoria", "cardapio", "historico"])(
+    "impede abrir %s pelo endereço direto com o perfil de marketing",
+    async (pagina) => {
+      substitutos.caminhoAtual = "/administracao/bh/" + pagina;
+      renderizarShell({ usuario, unidades: [{ ...unidadeBh, papel: "marketing" }] }, "bh");
+      await waitFor(() => expect(substitutos.substituirRota).toHaveBeenCalledWith(
+        "/administracao/bh/marketing",
+      ));
+      expect(screen.queryByText("Conteúdo isolado da unidade")).not.toBeInTheDocument();
+    },
+  );
+
   it("mantém a unidade atual visível e oferece a navegação administrativa ao gerente", async () => {
     renderizarShell(
       { usuario, unidades: [unidadeBh, unidadeSavassi] },

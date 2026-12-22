@@ -1,7 +1,8 @@
 export type PapelUnidade =
   | "admin_geral"
   | "gerente_unidade"
-  | "atendente";
+  | "atendente"
+  | "marketing";
 
 export interface UsuarioSessao {
   id: number;

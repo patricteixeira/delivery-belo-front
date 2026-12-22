@@ -139,6 +139,26 @@ describe("tela de entrada", () => {
     expect(clienteConsultas.getQueryData(["sessao"])).toEqual(contextoSessao);
   });
 
+  it("leva o perfil marketing à sua aba mesmo com retorno antigo da cozinha", async () => {
+    const pessoa = userEvent.setup();
+    const sessao = {
+      ...contextoSessao,
+      unidades: [{ ...contextoSessao.unidades[0], papel: "marketing" }],
+    };
+    substitutos.prepararCsrf.mockResolvedValue(undefined);
+    substitutos.entrar.mockResolvedValue(sessao);
+    substitutos.consultarSessao.mockResolvedValue(sessao);
+    renderizarEntrada("/administracao/bh/cozinha");
+    const entrar = screen.getByRole("button", { name: "Entrar" });
+    await waitFor(() => expect(entrar).toBeEnabled());
+    await pessoa.type(screen.getByRole("textbox", { name: "Identificador" }), "marketing");
+    await pessoa.type(screen.getByLabelText("Senha"), "teste");
+    await pessoa.click(entrar);
+    await waitFor(() => expect(substitutos.substituirRota).toHaveBeenCalledWith(
+      "/administracao/bh/marketing",
+    ));
+  });
+
   it("não enumera conta quando as credenciais são recusadas", async () => {
     const pessoa = userEvent.setup();
     substitutos.prepararCsrf.mockResolvedValue(undefined);

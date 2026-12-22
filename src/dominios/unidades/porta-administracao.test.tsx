@@ -60,6 +60,13 @@ describe("entrada no contexto de unidade", () => {
     substitutos.substituirRota.mockReset();
   });
 
+  it("abre Marketing como única área do perfil de marketing", async () => {
+    renderizarPorta({ usuario, unidades: [{ ...unidadeBh, papel: "marketing" }] });
+    await waitFor(() => expect(substitutos.substituirRota).toHaveBeenCalledWith(
+      "/administracao/bh/marketing",
+    ));
+  });
+
   it("encaminha diretamente para os pedidos quando existe uma única unidade", async () => {
     renderizarPorta({ usuario, unidades: [unidadeBh] });
 

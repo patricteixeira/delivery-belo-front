@@ -24,7 +24,7 @@ const dados = {
   campanhas: [],
   publicos: { todos: 3, "30": 2, "60": 1, "90": 0, aniversario: 0 },
 };
-function abrir(pronto = true) {
+function abrir(pronto = true, papel: "gerente_unidade" | "marketing" = "gerente_unidade") {
   servidor.use(
     http.get(painel, () =>
       HttpResponse.json({ ...dados, email_pronto: pronto }),
@@ -34,7 +34,7 @@ function abrir(pronto = true) {
   render(
     <QueryClientProvider client={criarClienteConsultas()}>
       <ProvedorUnidadeAtual
-        unidade={{ id: 1, nome: "Belô", slug: "bh", papel: "gerente_unidade" }}
+        unidade={{ id: 1, nome: "Belô", slug: "bh", papel }}
       >
         <PainelMarketing />
       </ProvedorUnidadeAtual>
@@ -87,6 +87,14 @@ it("revisa o público e o desconto antes de confirmar o envio", async () => {
     ]),
   );
 });
+it("permite ao perfil marketing acessar campanhas, contatos e o manual", async () => {
+  abrir(true, "marketing");
+  expect(await screen.findByRole("button", { name: "Nova campanha" })).toBeEnabled();
+  fireEvent.click(screen.getByRole("button", { name: "Contatos" }));
+  expect(screen.getByText("ana@example.org")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /manual/i })).toBeInTheDocument();
+});
+
 it("orienta quando falta o remetente e permite consultar contatos e manual", async () => {
   abrir(false);
   expect(

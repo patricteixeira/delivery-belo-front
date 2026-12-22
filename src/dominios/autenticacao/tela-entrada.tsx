@@ -14,6 +14,7 @@ import {
 } from "@/dominios/autenticacao/api-autenticacao";
 import { obterRetornoSeguro } from "@/dominios/autenticacao/retorno-seguro";
 import type { CredenciaisEntrada } from "@/dominios/autenticacao/tipos";
+import { inicioDaUnidade } from "@/dominios/unidades/rotulos-unidade";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
 const esquemaEntrada = z.object({
@@ -143,7 +144,12 @@ export function TelaEntrada({
       await entrar(credenciais);
       const sessaoAtual = await consultarSessao();
       clienteConsultas.setQueryData(["sessao"], sessaoAtual);
-      roteador.replace(obterRetornoSeguro(retorno));
+      const [unidade] = sessaoAtual.unidades;
+      roteador.replace(
+        sessaoAtual.unidades.length === 1 && unidade?.papel === "marketing"
+          ? inicioDaUnidade(unidade)
+          : obterRetornoSeguro(retorno),
+      );
     } catch (erro) {
       const mensagemAtual = traduzirErroEntrada(erro);
       setMensagem(mensagemAtual);

@@ -11,7 +11,7 @@ import {
   EstadoRetomadaSessao,
 } from "@/dominios/autenticacao/estados-sessao";
 import { useSessaoAdministrativa } from "@/dominios/autenticacao/usar-sessao-administrativa";
-import { nomesPapeis } from "@/dominios/unidades/rotulos-unidade";
+import { inicioDaUnidade, nomesPapeis } from "@/dominios/unidades/rotulos-unidade";
 
 export function PortaAdministracao() {
   const roteador = useRouter();
@@ -26,7 +26,7 @@ export function PortaAdministracao() {
   useEffect(() => {
     if (unidadeUnica && !destinoIniciado.current) {
       destinoIniciado.current = true;
-      roteador.replace(`/administracao/${unidadeUnica.slug}/pedidos`);
+      roteador.replace(inicioDaUnidade(unidadeUnica));
     }
   }, [roteador, unidadeUnica]);
 
@@ -102,7 +102,7 @@ export function PortaAdministracao() {
           {sessao.unidades.map((unidade, indice) => (
             <li key={unidade.slug}>
               <Link
-                href={`/administracao/${unidade.slug}/pedidos`}
+                href={inicioDaUnidade(unidade)}
                 aria-label={`${unidade.nome}. ${nomesPapeis[unidade.papel]}`}
               >
                 <span className="indice-unidade">

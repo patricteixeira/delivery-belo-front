@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
-import { podeAdministrarUnidade } from "@/dominios/unidades/rotulos-unidade";
+import { podeAcessarMarketing } from "@/dominios/unidades/rotulos-unidade";
 import { clienteApi, ErroApi } from "@/infraestrutura/api/cliente-api";
 import estilos from "./marketing.module.css";
 
@@ -58,10 +58,10 @@ const pessoas = (numero: number) =>
 
 export function PainelMarketing() {
   const unidade = useUnidadeAtual();
-  if (!podeAdministrarUnidade(unidade.papel))
+  if (!podeAcessarMarketing(unidade.papel))
     return (
       <p role="alert">
-        Marketing está disponível para a administração da unidade.
+        Seu perfil não tem acesso ao Marketing desta unidade.
       </p>
     );
   return <Gestao slug={unidade.slug} />;
