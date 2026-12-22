@@ -232,12 +232,14 @@ function Editor({
   const duplicada =
     aniversario &&
     dados.campanhas.some((c) => c.ativa && c.segmento === "aniversario");
+  const consultas = useQueryClient();
   const envio = useMutation({
     mutationFn: async (chave: string) =>
       clienteApi.solicitar(rota, {
         metodo: "POST",
         corpo: {
           chave,
+          total_revisado: total,
           assunto: assunto.trim(),
           mensagem: mensagem.trim(),
           segmento,
@@ -248,6 +250,7 @@ function Editor({
         },
       }),
     retry: false,
+    onError: () => consultas.invalidateQueries({ queryKey: [rota] }),
     onSuccess: () =>
       concluir(
         aniversario
@@ -295,7 +298,7 @@ function Editor({
         {total !== revisao.total && (
           <p role="alert">O público mudou. Volte e revise a quantidade.</p>
         )}
-        {envio.isError && (
+        {envio.isError && total === revisao.total && (
           <p role="alert">
             {envio.error instanceof ErroApi && envio.error.status === 400
               ? "Confira o público, a mensagem e se já existe uma campanha de aniversário ativa."

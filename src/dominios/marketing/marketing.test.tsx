@@ -81,6 +81,7 @@ it("revisa o público e o desconto antes de confirmar o envio", async () => {
         assunto: "Café",
         segmento: "60",
         percentual: 17,
+        total_revisado: 1,
         chave: expect.any(String),
       }),
     ]),
@@ -188,4 +189,45 @@ it("informa como os dados são usados antes de autorizar", async () => {
   expect(
     await screen.findByRole("link", { name: "Privacidade e uso dos dados" }),
   ).toHaveAttribute("href", "/privacidade/");
+});
+
+it("atualiza o total após uma mudança detectada pelo servidor", async () => {
+  abrir();
+  servidor.use(
+    http.post(painel, () => {
+      servidor.use(
+        http.get(painel, () =>
+          HttpResponse.json({
+            ...dados,
+            publicos: { ...dados.publicos, todos: 1 },
+          }),
+        ),
+      );
+      return HttpResponse.json(
+        {
+          erro: {
+            mensagem: "Dados inválidos.",
+            codigo: "VALIDACAO",
+            campos: { total_revisado: "O público mudou." },
+          },
+        },
+        { status: 400 },
+      );
+    }),
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Nova campanha" }));
+  fireEvent.change(screen.getByLabelText("Assunto do e-mail"), {
+    target: { value: "Café" },
+  });
+  fireEvent.change(screen.getByLabelText("Mensagem"), {
+    target: { value: "Venha!" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Revisar campanha" }));
+  fireEvent.click(
+    screen.getByRole("button", { name: "Enviar para 3 pessoas" }),
+  );
+  expect(await screen.findByText(/O público mudou/)).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Enviar para 1 pessoa" }),
+  ).toBeDisabled();
 });
