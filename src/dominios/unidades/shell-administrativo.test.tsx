@@ -95,6 +95,7 @@ describe("shell administrativo por unidade", () => {
       "href",
       "/administracao",
     );
+    expect(screen.getByRole("link", { name: "Marketing" })).toHaveAttribute("href","/administracao/bh/marketing");
     expect(screen.getByRole("link", { name: "Financeiro" })).toHaveAttribute(
       "href",
       "/administracao/bh/financeiro",
@@ -117,6 +118,7 @@ describe("shell administrativo por unidade", () => {
     expect(screen.getByRole("link", { name: "Histórico" })).toHaveAttribute(
       "href", "/administracao/savassi/historico",
     );
+    expect(screen.queryByRole("link", { name: "Marketing" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Entrega" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Cardápio" })).not.toBeInTheDocument();
     expect(
@@ -221,6 +223,7 @@ describe("shell administrativo por unidade", () => {
 
     await waitFor(() => {
       expect(screen.queryByRole("link", { name: "Cardápio" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Marketing" })).not.toBeInTheDocument();
       expect(screen.queryByRole("link", { name: "Entrega" })).not.toBeInTheDocument();
     });
     expect(screen.getByText("Conteúdo isolado da unidade")).toBeInTheDocument();

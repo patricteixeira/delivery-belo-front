@@ -1,0 +1,251 @@
+.area,
+.pagina {
+  color: var(--cafe);
+  font-family: var(--fonte-operacional);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.area {
+  max-width: 70rem;
+  margin: auto;
+}
+.cabecalho,
+.acoes,
+.abas,
+.linha {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+}
+.cabecalho,
+.linha {
+  justify-content: space-between;
+}
+.marca {
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--barro-escuro);
+}
+.cabecalho h2,
+.pagina h1,
+.area h3,
+.area h4 {
+  font-family: var(--fonte-editorial);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.045em;
+}
+.cabecalho h2 {
+  font-size: clamp(2.9rem, 5vw, 5.5rem);
+  margin-top: 0.6rem;
+}
+.area h3 {
+  font-size: clamp(1.9rem, 3vw, 3rem);
+}
+.area h4 {
+  font-size: 1.45rem;
+  letter-spacing: -0.02em;
+}
+.abas {
+  border-block: 1px solid var(--linha-forte);
+  gap: 0;
+  margin: 2rem 0;
+}
+.abas button,
+.principal,
+.link {
+  font: inherit;
+  font-size: 0.94rem;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.85rem 1.05rem;
+}
+.abas button[aria-pressed="true"],
+.principal {
+  background: var(--cafe);
+  color: var(--papel-claro);
+}
+.abas button:hover,
+.principal:hover:not(:disabled) {
+  background: var(--barro-escuro);
+  color: var(--papel-claro);
+}
+.principal:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+}
+.link {
+  color: var(--barro-escuro);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding-inline: 0;
+  text-align: left;
+  display: inline-block;
+}
+.link:hover {
+  color: var(--cafe);
+}
+.chamada {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(14rem, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+.chamada > div,
+.chamada aside,
+.bloco,
+.registro,
+.carta {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.chamada aside,
+.carta,
+.aviso {
+  background: var(--papel-escuro);
+  padding: clamp(1rem, 2vw, 1.8rem);
+  border-top: 2px solid var(--barro-escuro);
+}
+.chamada p,
+.bloco p {
+  max-width: 65ch;
+}
+.aviso {
+  margin-block: 1.2rem;
+  width: 100%;
+}
+.bloco {
+  width: 100%;
+  max-width: 48rem;
+}
+.bloco label:not(.opcao) {
+  display: grid;
+  gap: 0.45rem;
+  font-weight: 600;
+  width: 100%;
+}
+.bloco input:not([type="checkbox"]),
+.bloco select,
+.bloco textarea {
+  border: 1px solid var(--linha-forte);
+  width: 100%;
+  min-width: 0;
+  background: var(--papel-claro);
+  padding: 0.75rem;
+  font: inherit;
+  font-weight: 400;
+  color: var(--cafe);
+}
+.bloco textarea {
+  resize: vertical;
+}
+.bloco :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--barro-escuro);
+  outline-offset: 2px;
+}
+.opcao {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  cursor: pointer;
+}
+.opcao input {
+  accent-color: var(--cafe);
+  flex: 0 0 1.1rem;
+  height: 1.1rem;
+  transform: translateY(3px);
+}
+.carta {
+  white-space: pre-wrap;
+  width: 100%;
+}
+.registro,
+.linha,
+.canal {
+  width: 100%;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linha);
+}
+.registro dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+.registro dt,
+.linha span,
+.pagina .bloco p,
+.opcao {
+  font-size: 0.92rem;
+  color: var(--cafe-suave);
+}
+.registro dd {
+  font-size: 1.65rem;
+  font-variant-numeric: tabular-nums;
+}
+.pagina {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  max-width: 72rem;
+  margin: auto;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+.foto {
+  background: center center/cover url("/cardapio/identidade/cafe-e-bolo.webp");
+  height: clamp(25rem, 66vh, 45rem);
+}
+.pagina h1 {
+  font-weight: 400;
+  font-style: italic;
+  font-size: clamp(2.6rem, 4vw, 4rem);
+}
+.pagina .marca {
+  font-family: var(--fonte-mono);
+  font-size: 0.75rem;
+}
+.pagina .principal {
+  width: 100%;
+  border-radius: 2rem;
+}
+.dupla {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%;
+}
+@media (max-width: 820px) {
+  .chamada,
+  .pagina {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .chamada aside {
+    width: 100%;
+  }
+  .foto {
+    height: 10rem;
+  }
+  .pagina {
+    max-width: 38rem;
+  }
+  .abas {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .abas button {
+    font-size: 0.88rem;
+    padding-inline: 0.25rem;
+  }
+  .dupla {
+    grid-template-columns: 1fr;
+  }
+}

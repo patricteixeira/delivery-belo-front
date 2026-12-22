@@ -151,8 +151,9 @@ export function ShellAdministrativo({
             <span aria-hidden="true">06</span>
             Histórico
           </Link>
-          {unidade.slug === "bh" && unidade.papel === "admin_geral" ? <Link href="/administracao/bh/auditoria" aria-current={caminhoAtual === "/administracao/bh/auditoria" ? "page" : undefined}><span aria-hidden="true">07</span>Auditoria</Link> : null}
-          {unidade.slug === "bh" && permiteAdministracao && simuladorDisponivel ? <Link href="/administracao/bh/simulador-whatsapp" aria-current={caminhoAtual === "/administracao/bh/simulador-whatsapp" ? "page" : undefined}><span aria-hidden="true">08</span>Simulador do WhatsApp</Link> : null}
+          {permiteAdministracao ? <Link href={`/administracao/${unidade.slug}/marketing`} aria-current={caminhoAtual.endsWith("/marketing") ? "page" : undefined}><span aria-hidden="true">07</span>Marketing</Link> : null}
+          {unidade.slug === "bh" && unidade.papel === "admin_geral" ? <Link href="/administracao/bh/auditoria" aria-current={caminhoAtual === "/administracao/bh/auditoria" ? "page" : undefined}><span aria-hidden="true">08</span>Auditoria</Link> : null}
+          {unidade.slug === "bh" && permiteAdministracao && simuladorDisponivel ? <Link href="/administracao/bh/simulador-whatsapp" aria-current={caminhoAtual === "/administracao/bh/simulador-whatsapp" ? "page" : undefined}><span aria-hidden="true">09</span>Simulador do WhatsApp</Link> : null}
         </nav>
         {sessao.unidades.length > 1 ? (
           <Link className="troca-unidade" href="/administracao">

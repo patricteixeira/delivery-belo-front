@@ -106,6 +106,7 @@ describe("cardápio público da unidade", () => {
       screen.getByRole("heading", { name: "Cardápio.", level: 1 }),
     ).toBeInTheDocument();
     expect(screen.getByText("Belô Café Savassi")).toBeInTheDocument();
+    expect(screen.getByRole("link", {name:"Receber ofertas da Belô"})).toHaveAttribute("href","/bh/novidades");
   });
 
   it("abre o cardápio e reconhece quem já tem cadastro neste dispositivo", async () => {

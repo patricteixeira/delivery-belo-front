@@ -314,5 +314,6 @@ export function FinalizarPedido({ informacoes, cardapio }: {
       {enviando ? "Criando pedido…" : problema && tentativaPendente ? "Tentar novamente" : pagbank ? "Pagar pedido" : "Criar pedido de teste"}
     </button>
     <Link href="/bh/carrinho">Voltar ao carrinho</Link>
+    <a href="/bh/novidades" target="_blank" rel="noopener">Receber ofertas da Belô em outra aba (opcional)</a>
   </form>;
 }

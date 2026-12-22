@@ -371,3 +371,10 @@ describe("finalização do pedido", () => {
     expect(screen.getByText(/confira os itens no carrinho/i)).toBeInTheDocument();
   });
 });
+
+it("mantém a inscrição em ofertas opcional e fora do pagamento", async () => {
+  montar();
+  const cadastro = await screen.findByRole("link", {name:/Receber ofertas da Belô/});
+  expect(cadastro).toHaveAttribute("href","/bh/novidades");
+  expect(cadastro).toHaveAttribute("target","_blank");
+});
