@@ -5,10 +5,13 @@ import { useState, type FormEvent } from "react";
 import { useUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import { podeAcessarMarketing } from "@/dominios/unidades/rotulos-unidade";
 import { clienteApi, ErroApi } from "@/infraestrutura/api/cliente-api";
+import { EnvioEmail, processando, type Remetente } from "./envio-email";
 import estilos from "./marketing.module.css";
 
 const segmentos = {
   todos: "Todos que autorizaram e-mail",
+  novos: "Inscritos sem pedido confirmado",
+  recentes: "Compraram nos últimos 30 dias",
   "30": "Sem comprar há 30 dias ou mais",
   "60": "Sem comprar há 60 dias ou mais",
   "90": "Sem comprar há 90 dias ou mais",
@@ -21,14 +24,23 @@ type Contato = {
   destino: string;
   confirmada_em: string;
 };
-type Campanha = {
-  id: number;
+type Conteudo = {
   assunto: string;
+  mensagem: string;
   segmento: Segmento;
-  ativa: boolean;
-  criado_em: string;
   percentual: number | null;
   frete_gratis: boolean;
+  arte: string | null;
+  botao: string;
+  link_destino: string;
+};
+type Rascunho = Partial<Conteudo> & { id: number; atualizado_em: string };
+type Origem = Partial<Conteudo> & { rascunho?: number };
+type Campanha = Conteudo & {
+  agendada_para: string | null;
+  id: number;
+  ativa: boolean;
+  criado_em: string;
   enviados: number;
   pendentes: number;
   cancelados: number;
@@ -37,6 +49,8 @@ type Campanha = {
   resgates: number;
 };
 type Painel = {
+  remetente?: Remetente;
+  rascunhos?: Rascunho[];
   contatos: Contato[];
   email_pronto: boolean;
   campanhas: Campanha[];
@@ -47,12 +61,20 @@ const secoes = [
   "Contatos",
   "Resultados",
   "Divulgar cadastro",
+  "Envio de e-mail",
 ] as const;
 type Secao = (typeof secoes)[number];
 const data = (valor: string) =>
   new Date(valor).toLocaleDateString("pt-BR", {
     timeZone: "America/Sao_Paulo",
   });
+function horario(valor: string) {
+  return new Date(valor).toLocaleString("pt-BR", {
+    timeZone: "America/Sao_Paulo",
+    dateStyle: "short",
+    timeStyle: "short",
+  });
+}
 const pessoas = (numero: number) =>
   numero === 1 ? "1 pessoa" : numero + " pessoas";
 
@@ -60,9 +82,7 @@ export function PainelMarketing() {
   const unidade = useUnidadeAtual();
   if (!podeAcessarMarketing(unidade.papel))
     return (
-      <p role="alert">
-        Seu perfil não tem acesso ao Marketing desta unidade.
-      </p>
+      <p role="alert">Seu perfil não tem acesso ao Marketing desta unidade.</p>
     );
   return <Gestao slug={unidade.slug} />;
 }
@@ -72,18 +92,34 @@ function Gestao({ slug }: { slug: string }) {
     "/api/administracao/unidades/" + encodeURIComponent(slug) + "/marketing/";
   const [secao, abrir] = useState<Secao>("Campanhas");
   const [aviso, avisar] = useState("");
-  const [criando, criar] = useState(false);
+  const [origem, editar] = useState<Origem | null>(null);
+  function iniciar(item: Origem) {
+    if (
+      origem &&
+      !window.confirm(
+        "Abrir outra campanha? As alterações sem salvar serão perdidas.",
+      )
+    )
+      return;
+    avisar("");
+    editar(item);
+    abrir("Campanhas");
+  }
   const consulta = useQuery({
     queryKey: [rota],
     queryFn: () => clienteApi.solicitar<Painel>(rota),
     retry: false,
-    refetchInterval: secao === "Resultados" ? 30000 : false,
+    refetchInterval: ({ state }) => {
+      const dados = state.data?.remetente;
+      if (processando(dados?.estado) || processando(dados?.previa)) return 5000;
+      return secao === "Resultados" ? 30000 : false;
+    },
   });
   const dados = consulta.data;
-  function concluir(texto: string) {
+  function concluir(texto: string, destino: Secao = "Resultados") {
     avisar(texto);
-    criar(false);
-    abrir("Resultados");
+    editar(null);
+    abrir(destino);
     void consulta.refetch();
   }
   return (
@@ -123,7 +159,7 @@ function Gestao({ slug }: { slug: string }) {
       )}
       {consulta.isPending ? (
         <p role="status">Carregando…</p>
-      ) : consulta.isError || !dados ? (
+      ) : !dados ? (
         <p role="alert">
           Não foi possível carregar os dados.{" "}
           <button onClick={() => void consulta.refetch()}>
@@ -132,14 +168,23 @@ function Gestao({ slug }: { slug: string }) {
         </p>
       ) : (
         <>
-          {!dados.email_pronto && (
-            <p className={estilos.aviso} role="status">
-              <strong>Envio de e-mail indisponível.</strong> Falta configurar o
-              remetente da Belô. Nenhuma campanha será enviada até a
-              configuração.
-            </p>
+          {secao === "Envio de e-mail" && (
+            <EnvioEmail dados={dados.remetente} rota={rota} />
           )}
-          {secao === "Campanhas" && !criando && (
+          {!dados.email_pronto && secao !== "Envio de e-mail" && (
+            <div className={estilos.aviso} role="status">
+              <strong>Envio de e-mail indisponível.</strong> Você já pode
+              preparar e salvar campanhas. Para enviar e confirmar novas
+              inscrições, conecte o e-mail da Belô.{" "}
+              <button
+                className={estilos.link}
+                onClick={() => abrir("Envio de e-mail")}
+              >
+                Configurar envio
+              </button>
+            </div>
+          )}
+          {secao === "Campanhas" && !origem && (
             <div className={estilos.chamada}>
               <div>
                 <p className={estilos.marca}>Campanhas por e-mail</p>
@@ -157,8 +202,7 @@ function Gestao({ slug }: { slug: string }) {
                 <div className={estilos.acoes}>
                   <button
                     className={estilos.principal}
-                    disabled={!dados.email_pronto}
-                    onClick={() => criar(true)}
+                    onClick={() => iniciar({})}
                   >
                     Nova campanha
                   </button>
@@ -187,19 +231,35 @@ function Gestao({ slug }: { slug: string }) {
               </aside>
             </div>
           )}
+          {secao === "Campanhas" && !origem && !!dados.rascunhos?.length && (
+            <Rascunhos itens={dados.rascunhos} rota={rota} iniciar={iniciar} />
+          )}
           <div hidden={secao !== "Campanhas"}>
-            {criando && (
+            {origem && (
               <Editor
+                key={origem.rascunho ?? origem.assunto ?? "nova"}
+                origem={origem}
+                slug={slug}
+                salvo={() =>
+                  concluir(
+                    "Rascunho salvo. Nenhum e-mail foi enviado.",
+                    "Campanhas",
+                  )
+                }
                 dados={dados}
                 rota={rota}
                 concluir={concluir}
-                cancelar={() => criar(false)}
+                cancelar={() => editar(null)}
               />
             )}
           </div>
           {secao === "Contatos" && <Contatos contatos={dados.contatos} />}
           {secao === "Resultados" && (
-            <Resultados campanhas={dados.campanhas} rota={rota} />
+            <Resultados
+              iniciar={iniciar}
+              campanhas={dados.campanhas}
+              rota={rota}
+            />
           )}
           {secao === "Divulgar cadastro" && <Divulgar slug={slug} />}
         </>
@@ -208,22 +268,94 @@ function Gestao({ slug }: { slug: string }) {
   );
 }
 
+function Rascunhos({
+  itens,
+  rota,
+  iniciar,
+}: {
+  itens: Rascunho[];
+  rota: string;
+  iniciar: (item: Origem) => void;
+}) {
+  const consultas = useQueryClient();
+  const excluir = useMutation({
+    mutationFn: (id: number) =>
+      clienteApi.solicitar(rota + "rascunhos/" + id + "/", {
+        metodo: "DELETE",
+      }),
+    onSuccess: () => consultas.invalidateQueries({ queryKey: [rota] }),
+  });
+  return (
+    <section className={estilos.rascunhos}>
+      <h3>Rascunhos da equipe</h3>
+      <p>
+        Os rascunhos ficam disponíveis para reutilizar, mesmo depois do envio.
+      </p>
+      {excluir.isError && (
+        <p role="alert">
+          Não foi possível excluir. Atualize a página e tente de novo.
+        </p>
+      )}
+      {itens.map((item) => (
+        <article key={item.id} className={estilos.linha}>
+          <div>
+            <h4>{item.assunto || "Sem assunto"}</h4>
+            <small>Salvo em {horario(item.atualizado_em)}</small>
+          </div>
+          <div className={estilos.acoes}>
+            <button
+              className={estilos.principal}
+              onClick={() => iniciar({ ...item, rascunho: item.id })}
+            >
+              Continuar editando
+            </button>
+            <button
+              className={estilos.link}
+              disabled={excluir.isPending}
+              onClick={() => {
+                if (window.confirm("Excluir este rascunho da equipe?"))
+                  excluir.mutate(item.id);
+              }}
+            >
+              Excluir
+            </button>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
+
 function Editor({
+  origem,
+  slug,
+  salvo,
   dados,
   rota,
   concluir,
   cancelar,
 }: {
+  origem: Origem;
+  slug: string;
+  salvo: () => void;
   dados: Painel;
   rota: string;
   concluir: (aviso: string) => void;
   cancelar: () => void;
 }) {
-  const [segmento, selecionar] = useState<Segmento>("todos");
-  const [assunto, definirAssunto] = useState("");
-  const [mensagem, definirMensagem] = useState("");
-  const [beneficio, definirBeneficio] = useState("nenhum");
-  const [desconto, definirDesconto] = useState("");
+  const [segmento, selecionar] = useState<Segmento>(origem.segmento ?? "todos");
+  const [assunto, definirAssunto] = useState(origem.assunto ?? "");
+  const [mensagem, definirMensagem] = useState(origem.mensagem ?? "");
+  const [beneficio, definirBeneficio] = useState(
+    origem.frete_gratis ? "frete" : origem.percentual ? "percentual" : "nenhum",
+  );
+  const [desconto, definirDesconto] = useState(String(origem.percentual ?? ""));
+  const [botao, definirBotao] = useState(origem.botao ?? "");
+  const [link, definirLink] = useState(origem.link_destino ?? "");
+  const [arte, definirArte] = useState(origem.arte ?? "");
+  const [quando, definirQuando] = useState("agora");
+  const [agenda, agendar] = useState("");
+  const [erroData, avisarData] = useState(false);
   const [revisao, revisar] = useState<{ chave: string; total: number } | null>(
     null,
   );
@@ -233,6 +365,63 @@ function Editor({
     aniversario &&
     dados.campanhas.some((c) => c.ativa && c.segmento === "aniversario");
   const consultas = useQueryClient();
+  const agendada = !aniversario && quando === "agendar";
+  const instante = agendada && agenda ? agenda + ":00-03:00" : undefined;
+  const conteudo = {
+    ...(assunto.trim() ? { assunto: assunto.trim() } : {}),
+    ...(mensagem.trim() ? { mensagem: mensagem.trim() } : {}),
+    segmento,
+    ...(beneficio === "percentual" && desconto
+      ? { percentual: Number(desconto) }
+      : {}),
+    frete_gratis: beneficio === "frete",
+    botao: botao.trim(),
+    link_destino: link.trim(),
+    arte: arte || null,
+  };
+  const imagem = useMutation({
+    mutationFn: (arquivo: File) => {
+      const corpo = new FormData();
+      corpo.append("arquivo", arquivo);
+      return clienteApi.solicitar<{ arte: string }>(rota + "artes/", {
+        metodo: "POST",
+        corpo,
+      });
+    },
+    onSuccess: ({ arte }) => definirArte(arte),
+  });
+  const figura = arte && (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      alt="Imagem da campanha"
+      src={
+        "/api/unidades/" +
+        encodeURIComponent(slug) +
+        "/marketing/artes/" +
+        arte +
+        "/"
+      }
+      className={estilos.arte}
+    />
+  );
+  const rascunho = useMutation({
+    mutationFn: () =>
+      clienteApi.solicitar(
+        rota + "rascunhos/" + (origem.rascunho ? origem.rascunho + "/" : ""),
+        { metodo: "POST", corpo: conteudo },
+      ),
+    onSuccess: salvo,
+    retry: false,
+  });
+  const previa = useMutation({
+    mutationFn: () =>
+      clienteApi.solicitar(rota + "previa/", {
+        metodo: "POST",
+        corpo: conteudo,
+      }),
+    onSuccess: () => consultas.invalidateQueries({ queryKey: [rota] }),
+    retry: false,
+  });
   const envio = useMutation({
     mutationFn: async (chave: string) =>
       clienteApi.solicitar(rota, {
@@ -240,13 +429,8 @@ function Editor({
         corpo: {
           chave,
           total_revisado: total,
-          assunto: assunto.trim(),
-          mensagem: mensagem.trim(),
-          segmento,
-          ...(beneficio === "percentual"
-            ? { percentual: Number(desconto) }
-            : {}),
-          frete_gratis: beneficio === "frete",
+          ...conteudo,
+          agendada_para: instante,
         },
       }),
     retry: false,
@@ -255,12 +439,24 @@ function Editor({
       concluir(
         aniversario
           ? "Aniversários ativados. O envio será automático a cada dia."
-          : "Campanha na fila. Acompanhe os envios abaixo.",
+          : instante
+            ? "Campanha agendada para " + horario(instante) + " (Brasília)."
+            : "Campanha na fila. Acompanhe os envios abaixo.",
       ),
   });
   function preparar(evento: FormEvent) {
     evento.preventDefault();
-    if (!revisao && assunto.trim() && mensagem.trim())
+    if (instante && !(Date.parse(instante) > Date.now())) {
+      avisarData(true);
+      return;
+    }
+    if (
+      !revisao &&
+      !imagem.isPending &&
+      !rascunho.isPending &&
+      assunto.trim() &&
+      mensagem.trim()
+    )
       revisar({ chave: crypto.randomUUID(), total });
   }
   if (revisao)
@@ -272,9 +468,17 @@ function Editor({
           {segmentos[segmento]} · {pessoas(revisao.total)}{" "}
           {aniversario ? "hoje" : ""}
         </p>
+        {instante && (
+          <p>
+            <strong>Envio em {horario(instante)} (Brasília)</strong>. O público
+            é escolhido agora. Quem sair da lista antes do envio não receberá o
+            e-mail.
+          </p>
+        )}
         <div className={estilos.carta}>
           <h4>{assunto}</h4>
-          <p>{mensagem}</p>
+          {figura}
+          <p className={estilos.texto}>{mensagem}</p>
           {beneficio !== "nenhum" && (
             <p>
               <strong>
@@ -284,6 +488,16 @@ function Editor({
               </strong>{" "}
               · Código individual gerado pela Belô
             </p>
+          )}
+          {link && (
+            <a
+              className={estilos.link}
+              href={link}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {botao || "Ver oferta"} · {link}
+            </a>
           )}
           <small>
             O sistema inclui os links do cardápio e de cancelamento da
@@ -295,13 +509,53 @@ function Editor({
             ? "A campanha ficará ativa para os próximos aniversários, inclusive os de hoje."
             : "Cada pessoa receberá um e-mail separado. Não é possível recolher mensagens já enviadas."}
         </p>
+        {dados.email_pronto && dados.remetente?.ativo && (
+          <div className={estilos.teste}>
+            <button
+              className={estilos.link}
+              disabled={
+                previa.isPending ||
+                envio.isPending ||
+                processando(dados.remetente.previa)
+              }
+              onClick={() => previa.mutate()}
+            >
+              Enviar teste para {dados.remetente.ativo}
+            </button>
+            <p>
+              Só a equipe recebe a prévia. O cupom de exemplo não vale em
+              pedidos.
+            </p>
+            {previa.isError && (
+              <p role="alert">
+                {previa.error instanceof ErroApi && previa.error.status === 429
+                  ? "Aguarde 30 segundos antes de repetir o teste."
+                  : "Não foi possível enviar o teste. Confira a campanha e o remetente."}
+              </p>
+            )}
+            {previa.isSuccess && (
+              <p role="status">
+                {dados.remetente.previa === "enviado"
+                  ? "Teste aceito pelo serviço de envio. Confira a caixa do remetente."
+                  : dados.remetente.previa === "falha"
+                    ? "O serviço recusou o teste. Confira a conexão em Envio de e-mail."
+                    : "Teste na fila. Aguarde a confirmação."}
+              </p>
+            )}
+          </div>
+        )}
+        {!aniversario && !total && (
+          <p role="status">
+            Sem destinatários. Escolha outro público ou salve um rascunho.
+          </p>
+        )}
         {total !== revisao.total && (
           <p role="alert">O público mudou. Volte e revise a quantidade.</p>
         )}
         {envio.isError && total === revisao.total && (
           <p role="alert">
             {envio.error instanceof ErroApi && envio.error.status === 400
-              ? "Confira o público, a mensagem e se já existe uma campanha de aniversário ativa."
+              ? "Confira o horário, o link, o público e se já existe uma campanha de aniversário ativa."
               : "Não foi possível confirmar o envio. Confira Resultados antes de tentar novamente."}
           </p>
         )}
@@ -309,7 +563,12 @@ function Editor({
           <button
             className={estilos.principal}
             disabled={
-              !dados.email_pronto || envio.isPending || total !== revisao.total
+              !dados.email_pronto ||
+              envio.isPending ||
+              previa.isPending ||
+              duplicada ||
+              (!aniversario && !total) ||
+              total !== revisao.total
             }
             onClick={() => envio.mutate(revisao.chave)}
           >
@@ -317,13 +576,15 @@ function Editor({
               ? "Confirmando…"
               : aniversario
                 ? "Ativar aniversários"
-                : "Enviar para " + pessoas(total)}
+                : (instante ? "Agendar para " : "Enviar para ") +
+                  pessoas(total)}
           </button>
           <button
             className={estilos.link}
             disabled={envio.isPending}
             onClick={() => {
               envio.reset();
+              previa.reset();
               revisar(null);
             }}
           >
@@ -334,20 +595,28 @@ function Editor({
     );
   return (
     <form className={estilos.bloco} onSubmit={preparar}>
-      <h3>Nova campanha</h3>
+      <h3>{origem.rascunho ? "Editar rascunho" : "Nova campanha"}</h3>
       <label>
         Quem vai receber?
         <select
           value={segmento}
           onChange={(evento) => selecionar(evento.target.value as Segmento)}
         >
-          {(["todos", "30", "60", "90", "aniversario"] as const).map(
-            (chave) => (
-              <option key={chave} value={chave}>
-                {segmentos[chave]}
-              </option>
-            ),
-          )}
+          {(
+            [
+              "todos",
+              "novos",
+              "recentes",
+              "30",
+              "60",
+              "90",
+              "aniversario",
+            ] as const
+          ).map((chave) => (
+            <option key={chave} value={chave}>
+              {segmentos[chave]}
+            </option>
+          ))}
         </select>
       </label>
       <p>
@@ -359,7 +628,9 @@ function Editor({
           ? "O sistema envia automaticamente no dia de cada aniversário, enquanto a campanha estiver ativa."
           : segmento === "todos"
             ? "Só entram os e-mails confirmados."
-            : "Consideramos o último pedido confirmado pelo telefone cadastrado, nesta unidade. Quem nunca comprou fica fora."}
+            : segmento === "novos"
+              ? "Inscritos sem compra confirmada com o telefone cadastrado nesta unidade."
+              : "Consideramos o último pedido confirmado pelo telefone cadastrado, nesta unidade. Quem nunca comprou fica fora."}
       </p>
       {duplicada && (
         <p role="alert">
@@ -387,6 +658,68 @@ function Editor({
           onChange={(evento) => definirMensagem(evento.target.value)}
         />
       </label>
+      <fieldset className={estilos.campo}>
+        <legend>Arte e botão · opcionais</legend>
+        <p>
+          Use uma imagem pública da campanha, sem dados pessoais. JPG, PNG ou
+          WebP de até 5 MB.
+        </p>
+        <label>
+          Imagem da campanha
+          <input
+            type="file"
+            accept="image/jpeg,image/webp,image/png"
+            disabled={imagem.isPending || rascunho.isPending}
+            onChange={(evento) => {
+              const arquivo = evento.currentTarget.files?.[0];
+              if (arquivo) imagem.mutate(arquivo);
+              evento.currentTarget.value = "";
+            }}
+          />
+        </label>
+        {imagem.isPending && <p role="status">Carregando imagem…</p>}
+        {imagem.isError && (
+          <p role="alert">
+            Não foi possível incluir a imagem. Confira o formato, o tamanho e
+            tente de novo.
+          </p>
+        )}
+        {figura}
+        {arte && (
+          <button
+            type="button"
+            className={estilos.link}
+            onClick={() => {
+              definirArte("");
+              imagem.reset();
+            }}
+          >
+            Remover imagem
+          </button>
+        )}
+        <p>Sem um link personalizado, o botão abre o cardápio da Belô.</p>
+        <label>
+          Texto do botão
+          <input
+            maxLength={55}
+            placeholder="Ex. Reservar uma mesa"
+            value={botao}
+            onChange={(e) => definirBotao(e.target.value)}
+          />
+        </label>
+        <label>
+          Link do botão
+          <input
+            type="url"
+            required={!!botao.trim()}
+            pattern="https://.*"
+            maxLength={500}
+            placeholder="https://"
+            value={link}
+            onChange={(e) => definirLink(e.target.value)}
+          />
+        </label>
+      </fieldset>
       <label>
         Cupom individual
         <select
@@ -421,22 +754,80 @@ function Editor({
             : "Vale o maior desconto entre o cupom e a primeira compra."}
         </p>
       )}
+      {!aniversario && (
+        <>
+          <label>
+            Quando enviar?
+            <select
+              value={quando}
+              onChange={(e) => {
+                definirQuando(e.target.value);
+                avisarData(false);
+              }}
+            >
+              <option value="agora">Assim que eu confirmar</option>
+              <option value="agendar">Agendar para outra data ou hora</option>
+            </select>
+          </label>
+          {agendada && (
+            <label>
+              Data e hora de Brasília
+              <input
+                required
+                type="datetime-local"
+                value={agenda}
+                onChange={(e) => {
+                  agendar(e.target.value);
+                  avisarData(false);
+                }}
+              />
+            </label>
+          )}
+          {agendada && erroData && (
+            <p role="alert">Escolha uma data e hora futuras.</p>
+          )}
+        </>
+      )}
+      <p>
+        O rascunho guarda o conteúdo. Para enviar ou agendar, revise e confirme.
+      </p>
+      {rascunho.isError && (
+        <p role="alert">
+          Não foi possível salvar. Confira o link, o desconto e a conexão.
+        </p>
+      )}
       <div className={estilos.acoes}>
         <button
           type="submit"
           className={estilos.principal}
           disabled={
-            !dados.email_pronto ||
-            duplicada ||
-            (!aniversario && !total) ||
+            imagem.isPending ||
+            rascunho.isPending ||
             !assunto.trim() ||
             !mensagem.trim()
           }
         >
           Revisar campanha
         </button>
-        <button type="button" className={estilos.link} onClick={cancelar}>
-          Descartar
+        <button
+          type="button"
+          className={estilos.link}
+          disabled={
+            imagem.isPending ||
+            rascunho.isPending ||
+            (!assunto.trim() && !mensagem.trim())
+          }
+          onClick={() => rascunho.mutate()}
+        >
+          {rascunho.isPending ? "Salvando…" : "Salvar rascunho"}
+        </button>
+        <button
+          type="button"
+          disabled={rascunho.isPending}
+          className={estilos.link}
+          onClick={cancelar}
+        >
+          Sair sem salvar
         </button>
       </div>
     </form>
@@ -484,9 +875,11 @@ function Contatos({ contatos }: { contatos: Contato[] }) {
 }
 
 function Resultados({
+  iniciar,
   campanhas,
   rota,
 }: {
+  iniciar: (item: Origem) => void;
   campanhas: Campanha[];
   rota: string;
 }) {
@@ -519,7 +912,11 @@ function Resultados({
               ? item.segmento === "aniversario"
                 ? "Automática"
                 : item.pendentes
-                  ? "Em fila"
+                  ? item.agendada_para && !item.enviados
+                    ? "Programada para " +
+                      horario(item.agendada_para) +
+                      " · Brasília"
+                    : "Em fila"
                   : "Envio finalizado"
               : "Encerrada"}
           </p>
@@ -552,6 +949,9 @@ function Resultados({
               de reenviar.
             </p>
           )}
+          <button className={estilos.link} onClick={() => iniciar(item)}>
+            Reutilizar campanha
+          </button>
           {item.ativa &&
             (encerrando === item.id ? (
               <>

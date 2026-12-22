@@ -1,3 +1,33 @@
+.rascunhos {
+  border-top: 1px solid var(--linha-forte);
+  margin-block: 2rem;
+  padding-top: 1.75rem;
+  display: grid;
+  gap: 0.75rem;
+}
+.campo,
+.teste {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 0.85rem;
+  border: 1px solid var(--linha-forte);
+  padding: 1.25rem;
+}
+.campo legend {
+  font-weight: 650;
+  padding-inline: 0.4rem;
+}
+.arte {
+  max-width: 100%;
+  height: auto;
+  max-height: 24rem;
+  object-fit: contain;
+  justify-self: start;
+}
+.texto {
+  white-space: pre-wrap;
+}
 .area,
 .pagina {
   color: var(--cafe);

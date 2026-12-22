@@ -13,6 +13,16 @@ const painel = api + "administracao/unidades/bh/marketing/";
 const cadastro = api + "unidades/bh/marketing/";
 const dados = {
   email_pronto: true,
+  remetente: {
+    configuravel: true,
+    provedores: { brevo: "Brevo", sendgrid: "Twilio SendGrid" },
+    ativo: "equipe@example.org",
+    provedor: "brevo",
+    estado: "",
+    pendente: "",
+    previa: "",
+  },
+  rascunhos: [],
   contatos: [
     {
       canal: "email",
@@ -22,12 +32,30 @@ const dados = {
     },
   ],
   campanhas: [],
-  publicos: { todos: 3, "30": 2, "60": 1, "90": 0, aniversario: 0 },
+  publicos: {
+    todos: 3,
+    novos: 2,
+    recentes: 1,
+    "30": 2,
+    "60": 1,
+    "90": 0,
+    aniversario: 0,
+  },
 };
-function abrir(pronto = true, papel: "gerente_unidade" | "marketing" = "gerente_unidade") {
+function abrir(
+  pronto = true,
+  papel: "gerente_unidade" | "marketing" = "gerente_unidade",
+) {
   servidor.use(
     http.get(painel, () =>
-      HttpResponse.json({ ...dados, email_pronto: pronto }),
+      HttpResponse.json({
+        ...dados,
+        email_pronto: pronto,
+        remetente: {
+          ...dados.remetente,
+          ativo: pronto ? dados.remetente.ativo : "",
+        },
+      }),
     ),
   );
   document.cookie = "csrftoken=teste";
@@ -89,7 +117,9 @@ it("revisa o público e o desconto antes de confirmar o envio", async () => {
 });
 it("permite ao perfil marketing acessar campanhas, contatos e o manual", async () => {
   abrir(true, "marketing");
-  expect(await screen.findByRole("button", { name: "Nova campanha" })).toBeEnabled();
+  expect(
+    await screen.findByRole("button", { name: "Nova campanha" }),
+  ).toBeEnabled();
   fireEvent.click(screen.getByRole("button", { name: "Contatos" }));
   expect(screen.getByText("ana@example.org")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /manual/i })).toBeInTheDocument();
@@ -100,7 +130,7 @@ it("orienta quando falta o remetente e permite consultar contatos e manual", asy
   expect(
     await screen.findByText(/envio de e-mail indisponível/i),
   ).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "Nova campanha" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Nova campanha" })).toBeEnabled();
   fireEvent.click(screen.getByRole("button", { name: "Contatos" }));
   expect(screen.getByText("ana@example.org")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /manual/i })).toHaveAttribute(
@@ -108,6 +138,151 @@ it("orienta quando falta o remetente e permite consultar contatos e manual", asy
     "/marketing/manual-belo.pdf",
   );
 });
+function preencher(rotulo: string, value: string) {
+  fireEvent.change(screen.getByLabelText(rotulo), { target: { value } });
+}
+function clicar(nome: string) {
+  fireEvent.click(screen.getByRole("button", { name: nome }));
+}
+
+it("a agência pode guardar um convite incompleto antes de configurar o envio e retomá-lo", async () => {
+  abrir(false, "marketing");
+  let salvo: Record<string, unknown> = {};
+  servidor.use(
+    http.post(painel + "rascunhos/", async ({ request }) => {
+      salvo = (await request.json()) as Record<string, unknown>;
+      servidor.use(
+        http.get(painel, () =>
+          HttpResponse.json({
+            ...dados,
+            email_pronto: false,
+            rascunhos: [
+              { ...salvo, id: 7, atualizado_em: "2026-01-01T12:00:00Z" },
+            ],
+          }),
+        ),
+      );
+      return HttpResponse.json({ id: 7 }, { status: 201 });
+    }),
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Nova campanha" }));
+  preencher("Assunto do e-mail", "Brunch de domingo");
+  clicar("Salvar rascunho");
+  await screen.findByText("Brunch de domingo");
+  expect(salvo).not.toHaveProperty("mensagem");
+  clicar("Continuar editando");
+  expect(screen.getByLabelText("Assunto do e-mail")).toHaveValue(
+    "Brunch de domingo",
+  );
+  preencher("Mensagem", "Um convite especial.");
+  clicar("Revisar campanha");
+  expect(
+    screen.getByRole("button", { name: "Enviar para 3 pessoas" }),
+  ).toBeDisabled();
+});
+
+it("a agência conecta e confirma o remetente com um código, sem expor a chave", async () => {
+  abrir(false, "marketing");
+  const acoes: unknown[] = [];
+  servidor.use(
+    http.post(painel + "remetente/", async ({ request }) => {
+      acoes.push(await request.json());
+      if (acoes.length === 1) {
+        servidor.use(
+          http.get(painel, () =>
+            HttpResponse.json({
+              ...dados,
+              email_pronto: false,
+              remetente: {
+                ...dados.remetente,
+                ativo: "",
+                estado: "enviado",
+                pendente: "equipe@example.org",
+              },
+            }),
+          ),
+        );
+        return HttpResponse.json({ estado: "pendente" }, { status: 202 });
+      }
+      servidor.use(http.get(painel, () => HttpResponse.json(dados)));
+      return HttpResponse.json({ confirmado: true });
+    }),
+  );
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Envio de e-mail" }),
+  );
+  preencher("Serviço de envio", "sendgrid");
+  preencher("E-mail remetente", "equipe@example.org");
+  preencher("Chave de API", "teste-local");
+  clicar("Enviar código de verificação");
+  await screen.findByLabelText("Código de 8 dígitos");
+  expect(screen.queryByDisplayValue("teste-local")).toBeNull();
+  preencher("Código de 8 dígitos", "01234567");
+  clicar("Ativar remetente");
+  expect(await screen.findByText("Remetente ativo")).toBeVisible();
+  expect(acoes).toEqual([
+    {
+      acao: "testar",
+      provedor: "sendgrid",
+      email: "equipe@example.org",
+      segredo: "teste-local",
+    },
+    { acao: "ativar", codigo: "01234567" },
+  ]);
+});
+
+it("testa com a equipe antes de agendar com link e imagem no horário de BH", async () => {
+  abrir(true, "marketing");
+  const acoes: unknown[] = [];
+  const arte = "3c913ab6-d475-4c12-ad68-17d89568fdb8";
+  servidor.use(
+    http.post(painel + "artes/", () =>
+      HttpResponse.json({ arte }, { status: 201 }),
+    ),
+    http.post(painel + "previa/", async ({ request }) => {
+      acoes.push(await request.json());
+      return HttpResponse.json({ estado: "pendente" }, { status: 202 });
+    }),
+    http.post(painel, async ({ request }) => {
+      acoes.push(await request.json());
+      return HttpResponse.json({ id: 1 }, { status: 201 });
+    }),
+  );
+  fireEvent.click(await screen.findByRole("button", { name: "Nova campanha" }));
+  preencher("Quem vai receber?", "novos");
+  preencher("Assunto do e-mail", "Novidades");
+  preencher("Mensagem", "Convite para o brunch");
+  preencher("Texto do botão", "Conferir");
+  preencher("Link do botão", "https://belocafeteria.com.br/");
+  fireEvent.change(screen.getByLabelText("Imagem da campanha"), {
+    target: { files: [new File(["arte"], "arte.jpg", { type: "image/jpeg" })] },
+  });
+  await screen.findByAltText("Imagem da campanha");
+  preencher("Quando enviar?", "agendar");
+  preencher("Data e hora de Brasília", "2035-12-20T14:30");
+  clicar("Revisar campanha");
+  clicar("Enviar teste para equipe@example.org");
+  await waitFor(() => expect(acoes).toHaveLength(1));
+  expect(acoes[0]).not.toHaveProperty("agendada_para");
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Agendar para 2 pessoas" }),
+    ).toBeEnabled(),
+  );
+  clicar("Agendar para 2 pessoas");
+  await waitFor(() => expect(acoes).toHaveLength(2));
+  for (const envio of acoes)
+    expect(envio).toMatchObject({
+      arte,
+      segmento: "novos",
+      botao: "Conferir",
+      link_destino: "https://belocafeteria.com.br/",
+    });
+  expect(acoes[1]).toMatchObject({
+    agendada_para: "2035-12-20T14:30:00-03:00",
+  });
+});
+
 it("só envia o cadastro mediante autorização explícita", async () => {
   document.cookie = "csrftoken=teste";
   const registros: unknown[] = [];
