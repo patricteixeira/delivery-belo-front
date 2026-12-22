@@ -1,0 +1,53 @@
+.visitas,
+.ajuste {
+  grid-column: 1/-1;
+  font: inherit;
+  font-size: 0.88rem;
+  color: inherit;
+}
+.visitas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  line-height: 1.55;
+  margin: 1.25rem 0;
+  padding: 1rem 0;
+  border-block: 1px solid currentColor;
+}
+.visitas > div:first-child {
+  flex: 1 1 35rem;
+}
+.visitas p {
+  margin-top: 0.35rem;
+  max-width: 88ch;
+}
+.ajuste {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  min-height: 44px;
+  cursor: pointer;
+  justify-self: start;
+  background: none;
+  border: 0;
+}
+.escolhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.escolhas button {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  border: 1px solid currentColor;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  background: transparent;
+}
+.escolhas button:hover,
+.escolhas button:focus-visible {
+  background: #4a2e22;
+  color: #fff8ed;
+}

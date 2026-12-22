@@ -1,7 +1,7 @@
 import { QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { criarClienteConsultas } from "@/infraestrutura/consultas/cliente-consultas";
 import { ProvedorUnidadeAtual } from "@/dominios/unidades/contexto-unidade";
 import { servidor } from "@/testes/msw/servidor";
@@ -45,11 +45,13 @@ const dados = {
 function abrir(
   pronto = true,
   papel: "gerente_unidade" | "marketing" = "gerente_unidade",
+  somente_meta = false,
 ) {
   servidor.use(
     http.get(painel, () =>
       HttpResponse.json({
         ...dados,
+        somente_meta,
         email_pronto: pronto,
         remetente: {
           ...dados.remetente,
@@ -452,4 +454,116 @@ it("atualiza o total após uma mudança detectada pelo servidor", async () => {
   expect(
     screen.getByRole("button", { name: "Enviar para 1 pessoa" }),
   ).toBeDisabled();
+});
+
+it("prepara uma publicação e copia a legenda sem transmitir a clientes ou à Meta", async () => {
+  const salvar: unknown[] = [];
+  const copiar = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText: copiar },
+  });
+  servidor.use(
+    http.post(painel + "rascunhos/", async ({ request }) => {
+      salvar.push(await request.json());
+      return HttpResponse.json({ id: 18 }, { status: 201 });
+    }),
+  );
+  abrir(false, "marketing", true);
+  expect(screen.queryByRole("link", { name: /manual da equipe/i })).toBeNull();
+  expect(
+    await screen.findByRole("link", { name: /Abrir guia da equipe/ }),
+  ).toHaveAttribute("href", "/marketing/manual-meta.pdf");
+  fireEvent.click(await screen.findByRole("button", { name: "Nova campanha" }));
+  expect(screen.queryByText(/envio de e-mail/i)).not.toBeInTheDocument();
+  preencher("Nome da campanha", "Brunch");
+  preencher("Texto da publicação", "Vem pra Belô!");
+  preencher("Link opcional", "https://belocafeteria.com.br/");
+  clicar("Salvar como pronta");
+  expect(
+    await screen.findByText("Campanha pronta para publicar na Meta."),
+  ).toBeVisible();
+  expect(salvar).toEqual([
+    expect.objectContaining({
+      fase: "pronta",
+      assunto: "Brunch",
+      canal_meta: "ambos",
+      mensagem: "Vem pra Belô!",
+    }),
+  ]);
+  clicar("Copiar texto e link");
+  expect(copiar).toHaveBeenCalledWith(
+    "Vem pra Belô!\n\nhttps://belocafeteria.com.br/",
+  );
+  expect(
+    screen.getByRole("link", { name: /Abrir Meta Business Suite/ }),
+  ).toHaveAttribute("href", "https://business.facebook.com/");
+  expect(screen.queryByText("Enviar agora")).not.toBeInTheDocument();
+  await screen.findByText("Texto copiado.");
+  Reflect.deleteProperty(navigator, "clipboard");
+});
+
+it("mostra históricos sem autorização de oferta, com filtro para o produto visto sem compra", async () => {
+  servidor.use(
+    http.post(painel + "clientes/", async ({ request }) => {
+      const { pessoa, filtro, busca } = (await request.json()) as {
+        pessoa: string;
+        filtro: string;
+        busca: string;
+      };
+      const data = "2026-12-20T12:00:00Z";
+      if (pessoa === "123")
+        return HttpResponse.json({
+          historico: [
+            { tipo: "visita", data, produto: "Pão de queijo", comprou: false },
+            {
+              tipo: "pedido",
+              data,
+              numero: "BH-002",
+              estado: "Cancelado",
+              total: "25.00",
+              itens: ["2 x Café"],
+            },
+          ],
+          pagina: 1,
+          paginas: 1,
+        });
+      const clientes =
+        filtro === "viu_sem_comprar" && busca === "pão"
+          ? [
+              {
+                id: "123",
+                telefone: "+5531999999999",
+                nome: "Carla",
+                ultimo_contato: data,
+                canais: [],
+                ultima_atividade: data,
+                compras: 0,
+                visitas: 1,
+                sem_compra: 1,
+              },
+            ]
+          : [];
+      return HttpResponse.json({
+        clientes,
+        pagina: 1,
+        paginas: 1,
+        total: clientes.length,
+      });
+    }),
+  );
+  abrir(false, "marketing", true);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Clientes e visitas" }),
+  );
+  preencher("Filtrar clientes", "viu_sem_comprar");
+  preencher("Nome, telefone ou produto", "pão");
+  clicar("Buscar");
+  expect(await screen.findByText("Carla")).toBeVisible();
+  expect(screen.getByText(/Último contato no WhatsApp/)).toBeVisible();
+  expect(screen.getByText("Sem autorização para ofertas")).toBeVisible();
+  clicar("Ver histórico");
+  expect(await screen.findByText("Pão de queijo")).toBeVisible();
+  expect(screen.getByText("2 x Café")).toBeVisible();
+  expect(screen.getByText(/Cancelado/)).toBeVisible();
 });

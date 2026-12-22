@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PrivacidadeVisitas } from "@/dominios/marketing/privacidade-visitas";
 
 import {
   lerInformacoesUnidade,
@@ -53,6 +54,7 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
         Voltar ao cardápio
       </Link>
 
+      {slug_unidade === "bh" && <PrivacidadeVisitas produto={identificador} />}
       <article className="publico-detalhe">
         <header className="publico-detalhe-identidade">
           <p className="publico-categoria-etiqueta">{produto.categoria.nome}</p>

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -158,4 +158,44 @@ describe("página de produto", () => {
 
     await expect(renderizarProduto("99")).rejects.toThrow();
   });
+});
+
+it.each([true,false])("respeita a escolha de registrar visitas (%s) sem enviar dados pessoais", async (aceitar)=>{
+  prepararProduto();
+  const rota=ORIGEM+"/api/unidades/bh/marketing/visitas/";
+  const enviados:unknown[]=[];
+  document.cookie="csrftoken=teste";
+  servidor.use(
+    http.get(rota,()=>HttpResponse.json({escolha:null})),
+    http.post(rota,async ({request})=>{
+      enviados.push(await request.json());
+      return HttpResponse.json({escolha:aceitar});
+    }),
+  );
+  await renderizarProduto();
+  const usuario=userEvent.setup();
+  const botao=await screen.findByRole("button",{name:aceitar?"Permitir":"Recusar"});
+  expect(enviados).toEqual([]);
+  await usuario.click(botao);
+  await screen.findByRole("button",{name:"Privacidade das visitas"});
+  await waitFor(()=>expect(enviados).toEqual(aceitar?[{permitir:true},{produto_id:20}]:[{permitir:false}]));
+  if(aceitar){
+    await usuario.click(screen.getByRole("button",{name:"Privacidade das visitas"}));
+    await usuario.click(screen.getByRole("button",{name:"Apagar visitas e recusar"}));
+    await waitFor(()=>expect(enviados.at(-1)).toEqual({permitir:false}));
+  }
+  document.cookie="csrftoken=;max-age=0";
+});
+
+it("registra a abertura real de produto quando já existe permissão", async ()=>{
+  prepararProduto();
+  const rota=ORIGEM+"/api/unidades/bh/marketing/visitas/";
+  const enviados:unknown[]=[];
+  document.cookie="csrftoken=teste";
+  servidor.use(http.get(rota,()=>HttpResponse.json({escolha:true})),http.post(rota,async ({request})=>{
+    enviados.push(await request.json());return HttpResponse.json({ok:true});
+  }));
+  await renderizarProduto();
+  await waitFor(()=>expect(enviados).toEqual([{produto_id:20}]));
+  document.cookie="csrftoken=;max-age=0";
 });

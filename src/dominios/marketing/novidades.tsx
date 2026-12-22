@@ -8,6 +8,7 @@ import estilos from "./marketing.module.css";
 type Configuracao = {
   nome: string;
   email_pronto: boolean;
+  somente_meta?: boolean;
   whatsapp: string;
   aceite: string;
 };
@@ -198,6 +199,12 @@ export function Novidades({ slug }: { slug: string }) {
               {enviando ? "Aguarde…" : "Receber e-mail de confirmação"}
             </button>
           </form>
+        ) : loja.somente_meta ? (
+          <p>
+            {loja.whatsapp
+              ? "Escolha receber as novidades da Belô pelo WhatsApp."
+              : "Em breve você poderá receber as novidades da Belô."}
+          </p>
         ) : (
           <p>O cadastro por e-mail está temporariamente indisponível.</p>
         )}

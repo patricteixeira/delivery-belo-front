@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { PrivacidadeVisitas } from "@/dominios/marketing/privacidade-visitas";
 
 import {
   lerCardapioPublico,
@@ -68,6 +69,7 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
 
       {slug_unidade === "bh" ? <ClienteNoCardapio abertoAgora /> : null}
 
+      {slug_unidade === "bh" && <PrivacidadeVisitas />}
       <ListaCardapio slugUnidade={slug_unidade} categorias={cardapio.categorias} />
 
       <a className="publico-entrar" href={`/${slug_unidade}/novidades`}>Receber ofertas da Belô</a>

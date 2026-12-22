@@ -9,6 +9,7 @@ import {
 } from "@/dominios/unidades/rotulos-unidade";
 import { clienteApi, ErroApi } from "@/infraestrutura/api/cliente-api";
 import { EnvioEmail, processando, type Remetente } from "./envio-email";
+import { PainelMeta, type Publicacao } from "./painel-meta";
 import estilos from "./marketing.module.css";
 
 const segmentos = {
@@ -52,12 +53,18 @@ type Campanha = Conteudo & {
   resgates: number;
 };
 type Painel = {
+  somente_meta?: false;
   remetente?: Remetente;
   rascunhos?: Rascunho[];
   contatos: Contato[];
   email_pronto: boolean;
   campanhas: Campanha[];
   publicos: Record<Segmento, number>;
+};
+type PainelDaAgencia = {
+  somente_meta: true;
+  rascunhos: Publicacao[];
+  remetente?: Remetente;
 };
 const secoes = [
   "Campanhas",
@@ -115,7 +122,7 @@ function Gestao({ slug, administra }: { slug: string; administra: boolean }) {
   }
   const consulta = useQuery({
     queryKey: [rota],
-    queryFn: () => clienteApi.solicitar<Painel>(rota),
+    queryFn: () => clienteApi.solicitar<Painel | PainelDaAgencia>(rota),
     retry: false,
     refetchInterval: ({ state }) => {
       const dados = state.data?.remetente;
@@ -136,6 +143,27 @@ function Gestao({ slug, administra }: { slug: string; administra: boolean }) {
     abrir(destino);
     void consulta.refetch();
   }
+  if (consulta.isPending) return <p role="status">Carregando…</p>;
+  if (!dados)
+    return (
+      <p role="alert">
+        Não foi possível carregar os dados.{" "}
+        <button onClick={() => void consulta.refetch()}>
+          Tentar novamente
+        </button>
+      </p>
+    );
+  if (dados.somente_meta)
+    return (
+      <PainelMeta
+        key={slug}
+        slug={slug}
+        rota={rota}
+        publicacoes={dados.rascunhos}
+        atualizar={() => void consulta.refetch()}
+        divulgar={<Divulgar slug={slug} />}
+      />
+    );
   return (
     <section className={estilos.area}>
       <header className={estilos.cabecalho}>
@@ -171,117 +199,97 @@ function Gestao({ slug, administra }: { slug: string; administra: boolean }) {
           {aviso}
         </p>
       )}
-      {consulta.isPending ? (
-        <p role="status">Carregando…</p>
-      ) : !dados ? (
-        <p role="alert">
-          Não foi possível carregar os dados.{" "}
-          <button onClick={() => void consulta.refetch()}>
-            Tentar novamente
-          </button>
-        </p>
-      ) : (
-        <>
-          {aberta === "Envio de e-mail" && (
-            <EnvioEmail dados={dados.remetente} rota={rota} />
-          )}
-          {!dados.email_pronto && aberta !== "Envio de e-mail" && (
-            <div className={estilos.aviso} role="status">
-              <strong>Envio de e-mail indisponível.</strong> Você pode criar a
-              campanha e salvar um rascunho para enviar depois.
-              {podeConfigurar && (
-                <>
-                  {" "}
-                  <button
-                    className={estilos.link}
-                    onClick={() => abrir("Envio de e-mail")}
-                  >
-                    Configurar envio
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-          {aberta === "Campanhas" && !origem && (
-            <div className={estilos.chamada}>
-              <div>
-                <p className={estilos.marca}>Campanhas por e-mail</p>
-                <h3>
-                  {dados.publicos.todos === 1
-                    ? "1 pessoa autorizou"
-                    : dados.publicos.todos + " pessoas autorizaram"}{" "}
-                  o envio
-                </h3>
-                <p>
-                  {dados.publicos.todos
-                    ? "Escolha o público, escreva a mensagem e confira tudo antes de enviar."
-                    : "Divulgue o cadastro para começar a sua lista. Só entra quem confirmar o e-mail."}
-                </p>
-                <div className={estilos.acoes}>
-                  <button
-                    className={estilos.principal}
-                    onClick={() => iniciar({})}
-                  >
-                    Nova campanha
-                  </button>
-                  <button
-                    className={estilos.link}
-                    onClick={() => abrir("Divulgar cadastro")}
-                  >
-                    Ver link e QR Code
-                  </button>
-                </div>
-              </div>
-              <aside>
-                <strong>Aniversários</strong>
-                <p>
-                  {dados.campanhas.find(
-                    (item) => item.segmento === "aniversario" && item.ativa,
-                  )?.assunto ??
-                    "Crie uma campanha e escolha “Aniversariantes do dia” para automatizar os parabéns."}
-                </p>
-                <button
-                  className={estilos.link}
-                  onClick={() => abrir("Resultados")}
-                >
-                  Ver campanhas e encerrar
-                </button>
-              </aside>
-            </div>
-          )}
-          {aberta === "Campanhas" && !origem && !!dados.rascunhos?.length && (
-            <Rascunhos itens={dados.rascunhos} rota={rota} iniciar={iniciar} />
-          )}
-          <div hidden={aberta !== "Campanhas"}>
-            {origem && (
-              <Editor
-                key={origem.rascunho ?? origem.assunto ?? "nova"}
-                origem={origem}
-                slug={slug}
-                salvo={() =>
-                  concluir(
-                    "Rascunho salvo. Nenhum e-mail foi enviado.",
-                    "Campanhas",
-                  )
-                }
-                dados={dados}
-                rota={rota}
-                concluir={concluir}
-                cancelar={() => editar(null)}
-              />
-            )}
-          </div>
-          {secao === "Contatos" && <Contatos contatos={dados.contatos} />}
-          {secao === "Resultados" && (
-            <Resultados
-              iniciar={iniciar}
-              campanhas={dados.campanhas}
-              rota={rota}
-            />
-          )}
-          {secao === "Divulgar cadastro" && <Divulgar slug={slug} />}
-        </>
+      {aberta === "Envio de e-mail" && (
+        <EnvioEmail dados={dados.remetente} rota={rota} />
       )}
+      {!dados.email_pronto && aberta !== "Envio de e-mail" && (
+        <div className={estilos.aviso} role="status">
+          <strong>Envio de e-mail indisponível.</strong> Você pode criar a
+          campanha e salvar um rascunho para enviar depois.
+          {podeConfigurar && (
+            <>
+              {" "}
+              <button
+                className={estilos.link}
+                onClick={() => abrir("Envio de e-mail")}
+              >
+                Configurar envio
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {aberta === "Campanhas" && !origem && (
+        <div className={estilos.chamada}>
+          <div>
+            <p className={estilos.marca}>Campanhas por e-mail</p>
+            <h3>
+              {dados.publicos.todos === 1
+                ? "1 pessoa autorizou"
+                : dados.publicos.todos + " pessoas autorizaram"}{" "}
+              o envio
+            </h3>
+            <p>
+              {dados.publicos.todos
+                ? "Escolha o público, escreva a mensagem e confira tudo antes de enviar."
+                : "Divulgue o cadastro para começar a sua lista. Só entra quem confirmar o e-mail."}
+            </p>
+            <div className={estilos.acoes}>
+              <button className={estilos.principal} onClick={() => iniciar({})}>
+                Nova campanha
+              </button>
+              <button
+                className={estilos.link}
+                onClick={() => abrir("Divulgar cadastro")}
+              >
+                Ver link e QR Code
+              </button>
+            </div>
+          </div>
+          <aside>
+            <strong>Aniversários</strong>
+            <p>
+              {dados.campanhas.find(
+                (item) => item.segmento === "aniversario" && item.ativa,
+              )?.assunto ??
+                "Crie uma campanha e escolha “Aniversariantes do dia” para automatizar os parabéns."}
+            </p>
+            <button
+              className={estilos.link}
+              onClick={() => abrir("Resultados")}
+            >
+              Ver campanhas e encerrar
+            </button>
+          </aside>
+        </div>
+      )}
+      {aberta === "Campanhas" && !origem && !!dados.rascunhos?.length && (
+        <Rascunhos itens={dados.rascunhos} rota={rota} iniciar={iniciar} />
+      )}
+      <div hidden={aberta !== "Campanhas"}>
+        {origem && (
+          <Editor
+            key={origem.rascunho ?? origem.assunto ?? "nova"}
+            origem={origem}
+            slug={slug}
+            salvo={() =>
+              concluir(
+                "Rascunho salvo. Nenhum e-mail foi enviado.",
+                "Campanhas",
+              )
+            }
+            dados={dados}
+            rota={rota}
+            concluir={concluir}
+            cancelar={() => editar(null)}
+          />
+        )}
+      </div>
+      {secao === "Contatos" && <Contatos contatos={dados.contatos} />}
+      {secao === "Resultados" && (
+        <Resultados iniciar={iniciar} campanhas={dados.campanhas} rota={rota} />
+      )}
+      {secao === "Divulgar cadastro" && <Divulgar slug={slug} />}
     </section>
   );
 }
