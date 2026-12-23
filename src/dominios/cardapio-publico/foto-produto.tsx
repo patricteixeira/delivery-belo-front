@@ -35,7 +35,7 @@ export function FotoProduto({ chaveFoto, nome }: PropriedadesFotoProduto) {
       <button
         aria-haspopup="dialog"
         aria-label={`Ampliar foto de ${nome}`}
-        className="publico-foto-ampliar"
+        data-acao-visita="ampliar_foto" className="publico-foto-ampliar"
         onClick={ampliar}
         type="button"
       >
@@ -57,7 +57,7 @@ export function FotoProduto({ chaveFoto, nome }: PropriedadesFotoProduto) {
         <figure className="publico-foto-figura">
           <figcaption className="publico-foto-legenda" id={titulo}>{nome}</figcaption>
           <button
-            className="publico-foto-fechar"
+            data-acao-visita="fechar_foto" className="publico-foto-fechar"
             onClick={() => dialogo.current?.close()}
             type="button"
           >

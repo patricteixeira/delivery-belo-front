@@ -17,7 +17,7 @@ export function AtalhoCarrinho() {
   }
 
   return (
-    <Link className="publico-atalho-carrinho" href={`/${slugUnidade}/carrinho`}>
+    <Link data-acao-visita="abrir_sacola" className="publico-atalho-carrinho" href={`/${slugUnidade}/carrinho`}>
       Ver o pedido · {quantidadeTotal} {quantidadeTotal === 1 ? "item" : "itens"} ·{" "}
       {formatarReais(subtotalEmCentavos)}
       <span className="publico-seta" aria-hidden="true">→</span>

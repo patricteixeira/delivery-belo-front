@@ -124,7 +124,7 @@ export function MontagemProduto({
         <div className="publico-campo-quantidade">
           <label htmlFor={identificadorQuantidade}>Quantidade</label>
           <input
-            id={identificadorQuantidade}
+            data-acao-visita="quantidade" id={identificadorQuantidade}
             min={1}
             max={QUANTIDADE_MAXIMA}
             step={1}
@@ -164,6 +164,7 @@ export function MontagemProduto({
       </div>
 
       <button
+        data-acao-visita={aoConfirmar ? "salvar" : "incluir"}
         className="publico-adicionar"
         disabled={!restaurado || impedimentos.length > 0}
         onClick={confirmar}

@@ -71,7 +71,7 @@ export function PedidosRecentes({ pedidos, abertoAgora }: {
               <strong>{pedido.numero} · <time dateTime={pedido.criado_em}>{formatarData.format(new Date(pedido.criado_em))}</time></strong>
               <p>{pedido.itens.map((item) => `${item.quantidade}× ${item.nome}`).join(", ")}</p>
             </div>
-            <button type="button" className="publico-adicionar" disabled={!abertoAgora}
+            <button type="button" data-acao-visita="repetir" className="publico-adicionar" disabled={!abertoAgora}
               aria-label={`Pedir de novo o pedido ${pedido.numero}`}
               onClick={() => pedirDeNovo(pedido)}>
               Pedir de novo

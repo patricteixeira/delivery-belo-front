@@ -49,7 +49,7 @@ export default async function PaginaProduto({ params }: PropriedadesPaginaProdut
 
   return (
     <main className="publico-secao publico-secao-produto" id="conteudo-principal">
-      <Link className="publico-voltar" href={`/${slug_unidade}`}>
+      <Link data-acao-visita="voltar" className="publico-voltar" href={`/${slug_unidade}`}>
         <span className="publico-seta" aria-hidden="true">←</span>
         Voltar ao cardápio
       </Link>

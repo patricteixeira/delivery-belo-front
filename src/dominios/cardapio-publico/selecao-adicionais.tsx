@@ -63,7 +63,7 @@ export function SelecaoAdicionais({
                         checked={marcado}
                         disabled={noLimite && !marcado}
                         onChange={() => aoAlternar(adicional.id)}
-                        type="checkbox"
+                        data-acao-visita="adicional" type="checkbox"
                       />
                       <span className="nome-item-cardapio">
                         <MiniaturaItemCardapio chaveFoto={adicional.chave_foto} nome={adicional.nome} />

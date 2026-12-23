@@ -72,7 +72,7 @@ export default async function PaginaCardapio({ params }: PropriedadesPaginaCarda
       {slug_unidade === "bh" && <PrivacidadeVisitas />}
       <ListaCardapio slugUnidade={slug_unidade} categorias={cardapio.categorias} />
 
-      <a className="publico-entrar" href={`/${slug_unidade}/novidades`}>Receber ofertas da Belô</a>
+      <a data-acao-visita="ofertas" className="publico-entrar" href={`/${slug_unidade}/novidades`}>Receber ofertas da Belô</a>
       <AtalhoCarrinho />
     </main>
   );

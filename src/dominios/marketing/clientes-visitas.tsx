@@ -11,11 +11,21 @@ type Pessoa = {
   compras: number;
   visitas: number;
   sem_compra: number;
+  cliques: number;
+  adicionados: number;
+  retirados: number;
   ultimo_contato?: string;
   ultima_atividade: string;
 };
 type Evento = { data: string } & (
-  | { tipo: "visita"; produto: string; comprou: boolean }
+  | {
+      tipo: "visita";
+      produto: string;
+      comprou: boolean;
+      tempo_ms?: number | null;
+    }
+  | { tipo: "clique"; produto: string; acao: string }
+  | { tipo: "adicionar" | "retirar"; produto: string; quantidade: number }
   | {
       tipo: "pedido";
       numero: string;
@@ -27,7 +37,7 @@ type Evento = { data: string } & (
 type Pagina = { pagina: number; paginas: number };
 const data = new Intl.DateTimeFormat("pt-BR", {
   dateStyle: "short",
-  timeStyle: "short",
+  timeStyle: "medium",
   timeZone: "America/Sao_Paulo",
 });
 const reais = new Intl.NumberFormat("pt-BR", {
@@ -37,7 +47,7 @@ const reais = new Intl.NumberFormat("pt-BR", {
 
 function useConsulta<T>(
   rota: string,
-  filtros: Record<string, string | number>,
+  filtros: Record<string, string | number | boolean>,
 ) {
   return useQuery({
     queryKey: [rota, filtros],
@@ -84,10 +94,18 @@ function Paginacao({
   );
 }
 
+function duracao(ms: number) {
+  if (ms < 1000) return "menos de 1 s";
+  const segundos = Math.floor(ms / 1000);
+  const minutos = Math.floor(segundos / 60);
+  return minutos ? `${minutos} min ${segundos % 60} s` : `${segundos} s`;
+}
+
 function Historico({ rota, id }: { rota: string; id: string }) {
   const [pagina, ir] = useState(1);
   const consulta = useConsulta<{ historico: Evento[] }>(rota, {
     pessoa: id,
+    incluir_interacoes: true,
     pagina,
   });
   if (consulta.isError)
@@ -107,11 +125,31 @@ function Historico({ rota, id }: { rota: string; id: string }) {
             <div>
               <p className={estilos.marca}>Abriu o produto</p>
               <strong>{item.produto}</strong>
+              {item.tempo_ms != null && (
+                <p>Tempo com a página visível · {duracao(item.tempo_ms)}</p>
+              )}
               <p>
                 {item.comprou
                   ? "Comprou depois"
                   : "Sem compra posterior deste produto"}
               </p>
+            </div>
+          ) : item.tipo === "clique" ? (
+            <div>
+              <p className={estilos.marca}>Clique</p>
+              <strong>{item.acao}</strong>
+              {item.produto && <p>{item.produto}</p>}
+            </div>
+          ) : item.tipo !== "pedido" ? (
+            <div>
+              <p className={estilos.marca}>
+                {item.tipo === "adicionar"
+                  ? "Adicionou à sacola"
+                  : "Retirou da sacola"}
+              </p>
+              <strong>
+                {item.quantidade} × {item.produto}
+              </strong>
             </div>
           ) : (
             <div>
@@ -160,9 +198,9 @@ export function ClientesVisitas({ rota }: { rota: string }) {
     <section className={estilos.bloco}>
       <h3>Clientes e visitas</h3>
       <p>
-        Veja os pedidos feitos no delivery da Belô e as visitas permitidas dos
-        últimos 90 dias. Quem abriu um produto sem se identificar aparece como
-        visitante.
+        Em Ver histórico, confira os pedidos e as atividades autorizadas dos
+        últimos 90 dias. O tempo indica por quanto tempo a página do produto
+        ficou visível. Quem não se identificou aparece como visitante.
       </p>
       <form
         className={estilos.pesquisa}
@@ -192,6 +230,9 @@ export function ClientesVisitas({ rota }: { rota: string }) {
           >
             <option value="todos">Todos</option>
             <option value="viu_sem_comprar">Viu e não comprou</option>
+            <option value="adicionou">Adicionou à sacola</option>
+            <option value="retirou">Retirou da sacola</option>
+            <option value="clicou">Clicou em um botão</option>
             <option value="sem_compra">Nunca comprou</option>
             <option value="comprou">Já comprou</option>
             <option value="autorizou">Autorizou ofertas</option>
@@ -258,6 +299,10 @@ export function ClientesVisitas({ rota }: { rota: string }) {
                     <dt>Visitas</dt>
                     <dd>{pessoa.visitas}</dd>
                   </div>
+                  <div>
+                    <dt>Cliques</dt>
+                    <dd>{pessoa.cliques ?? 0}</dd>
+                  </div>
                 </dl>
                 <button
                   className={estilos.link}
@@ -267,6 +312,13 @@ export function ClientesVisitas({ rota }: { rota: string }) {
                   {aberto === pessoa.id ? "Fechar histórico" : "Ver histórico"}
                 </button>
               </div>
+              {(pessoa.adicionados > 0 || pessoa.retirados > 0) && (
+                <p>
+                  Sacola · Unidades adicionadas{" "}
+                  <strong>{pessoa.adicionados}</strong> · Unidades retiradas{" "}
+                  <strong>{pessoa.retirados}</strong>
+                </p>
+              )}
               <small>
                 Última atividade em{" "}
                 {data.format(new Date(pessoa.ultima_atividade))}

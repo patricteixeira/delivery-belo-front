@@ -65,7 +65,7 @@ export function PainelCarrinho({ cardapio, abertoAgora, pagbankReal = false }: P
     return (
       <div className="publico-vazio">
         <p>Seu carrinho está vazio.</p>
-        <Link href={`/${slugUnidade}`}>Voltar ao cardápio</Link>
+        <Link data-acao-visita="voltar" href={`/${slugUnidade}`}>Voltar ao cardápio</Link>
       </div>
     );
   }
@@ -81,7 +81,7 @@ export function PainelCarrinho({ cardapio, abertoAgora, pagbankReal = false }: P
       <p role="status" ref={aviso} tabIndex={-1}>{mensagem}</p>
       <ul className="publico-linhas">
         {conferidas.map(({ linha, divergencias, precoAtual }) => (
-          <li key={linha.linha_id} className="publico-linha">
+          <li key={linha.linha_id} className="publico-linha" data-produto-visita={linha.produto_id}>
             <div>
               <h2>{linha.exibicao.nome}</h2>
 
@@ -109,7 +109,7 @@ export function PainelCarrinho({ cardapio, abertoAgora, pagbankReal = false }: P
 
             <div className="publico-linha-controles">
               <button
-                aria-label={`Diminuir quantidade de ${linha.exibicao.nome}`}
+                data-acao-visita="diminuir" aria-label={`Diminuir quantidade de ${linha.exibicao.nome}`}
                 disabled={linhaEmEdicao !== null}
                 onClick={() => alterarQuantidade(linha.linha_id, linha.quantidade - 1)}
                 type="button"
@@ -118,7 +118,7 @@ export function PainelCarrinho({ cardapio, abertoAgora, pagbankReal = false }: P
               </button>
               <span aria-live="polite">{linha.quantidade}</span>
               <button
-                aria-label={`Aumentar quantidade de ${linha.exibicao.nome}`}
+                data-acao-visita="aumentar" aria-label={`Aumentar quantidade de ${linha.exibicao.nome}`}
                 disabled={linhaEmEdicao !== null || linha.quantidade >= QUANTIDADE_MAXIMA}
                 onClick={() => alterarQuantidade(linha.linha_id, linha.quantidade + 1)}
                 type="button"
@@ -126,14 +126,14 @@ export function PainelCarrinho({ cardapio, abertoAgora, pagbankReal = false }: P
                 +
               </button>
               <button
-                aria-label={`Remover ${linha.exibicao.nome}`}
+                data-acao-visita="remover" aria-label={`Remover ${linha.exibicao.nome}`}
                 disabled={linhaEmEdicao !== null}
                 onClick={() => remover(linha.linha_id)}
                 type="button"
               >
                 Remover
               </button>
-              {slugUnidade === "bh" ? <button type="button" aria-label={`Editar ${linha.exibicao.nome}`}
+              {slugUnidade === "bh" ? <button type="button" data-acao-visita="editar" aria-label={`Editar ${linha.exibicao.nome}`}
                 disabled={linhaEmEdicao !== null || !abertoAgora}
                 onClick={(evento) => {
                   botaoEdicao.current = evento.currentTarget;
@@ -175,7 +175,7 @@ export function PainelCarrinho({ cardapio, abertoAgora, pagbankReal = false }: P
 
       {checkoutDisponivel ? (
         abertoAgora && linhaEmEdicao === null && conferidas.every((linha) => linha.divergencias.length === 0) ? (
-          <Link className="publico-entrar" href="/bh/finalizar">Finalizar pedido</Link>
+          <Link className="publico-entrar" data-acao-visita="finalizar" href="/bh/finalizar">Finalizar pedido</Link>
         ) : <p className="publico-nota">Confira os itens e o funcionamento da casa para finalizar.</p>
       ) : <p className="publico-nota">
         Retirada ou entrega, frete e prazo são definidos na finalização, que ainda não

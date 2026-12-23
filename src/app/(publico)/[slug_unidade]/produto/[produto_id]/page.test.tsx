@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import PaginaProduto from "@/app/(publico)/[slug_unidade]/produto/[produto_id]/page";
 import { ProvedorCarrinho } from "@/dominios/carrinho/provedor-carrinho";
@@ -169,7 +169,7 @@ it.each([true,false])("respeita a escolha de registrar visitas (%s) sem enviar d
     http.get(rota,()=>HttpResponse.json({escolha:null})),
     http.post(rota,async ({request})=>{
       enviados.push(await request.json());
-      return HttpResponse.json({escolha:aceitar});
+      return HttpResponse.json({escolha:aceitar,detalhada:aceitar});
     }),
   );
   await renderizarProduto();
@@ -178,7 +178,7 @@ it.each([true,false])("respeita a escolha de registrar visitas (%s) sem enviar d
   expect(enviados).toEqual([]);
   await usuario.click(botao);
   await screen.findByRole("button",{name:"Privacidade das visitas"});
-  await waitFor(()=>expect(enviados).toEqual(aceitar?[{permitir:true},{produto_id:20}]:[{permitir:false}]));
+  await waitFor(()=>expect(enviados).toEqual(aceitar?[{permitir:true,versao:"interacoes-v2"},{eventos:[expect.objectContaining({tipo:"visita",produto_id:20})]}]:[{permitir:false}]));
   if(aceitar){
     await usuario.click(screen.getByRole("button",{name:"Privacidade das visitas"}));
     await usuario.click(screen.getByRole("button",{name:"Apagar visitas e recusar"}));
@@ -192,10 +192,61 @@ it("registra a abertura real de produto quando já existe permissão", async ()=
   const rota=ORIGEM+"/api/unidades/bh/marketing/visitas/";
   const enviados:unknown[]=[];
   document.cookie="csrftoken=teste";
-  servidor.use(http.get(rota,()=>HttpResponse.json({escolha:true})),http.post(rota,async ({request})=>{
+  servidor.use(http.get(rota,()=>HttpResponse.json({escolha:true,detalhada:true})),http.post(rota,async ({request})=>{
     enviados.push(await request.json());return HttpResponse.json({ok:true});
   }));
   await renderizarProduto();
-  await waitFor(()=>expect(enviados).toEqual([{produto_id:20}]));
+  await waitFor(()=>expect(enviados).toEqual([{eventos:[expect.objectContaining({tipo:"visita",produto_id:20})]}]));
   document.cookie="csrftoken=;max-age=0";
+});
+
+it("a permissão antiga exige nova escolha antes de medir a navegação",async()=>{
+  prepararProduto();
+  const rota=ORIGEM+"/api/unidades/bh/marketing/visitas/";
+  const envios:unknown[]=[];
+  servidor.use(http.get(rota,()=>HttpResponse.json({escolha:true,detalhada:false})),
+    http.post(rota,async({request})=>{envios.push(await request.json());return HttpResponse.json({ok:true});}));
+  await renderizarProduto();
+  await screen.findByRole("button",{name:"Permitir"});
+  expect(screen.getByText(/tempo.*cliques.*sacola/i)).toBeVisible();
+  expect(envios).toHaveLength(0);
+});
+
+it("soma só o tempo visível e envia cliques e quantidades sem a observação",async()=>{
+  prepararProduto();
+  localStorage.clear();
+  document.cookie="csrftoken=teste";
+  const rota=ORIGEM+"/api/unidades/bh/marketing/visitas/";
+  const eventos:{tipo:string;codigo:string;tempo_ms?:number}[]=[];
+  servidor.use(http.get(rota,()=>HttpResponse.json({escolha:true,detalhada:true})),
+    http.post(rota,async({request})=>{
+      const dados=await request.json() as {eventos:typeof eventos};
+      eventos.push(...(dados.eventos||[]));
+      return HttpResponse.json({ok:true});
+    }));
+  let agora=100;
+  const relogio=vi.spyOn(performance,"now").mockImplementation(()=>agora);
+  const visibilidade=vi.spyOn(document,"visibilityState","get").mockReturnValue("visible");
+  try{
+    const tela=await renderizarProduto();
+    await waitFor(()=>expect(eventos[0]?.tipo).toBe("visita"));
+    const usuario=userEvent.setup();
+    await usuario.type(screen.getByRole("textbox",{name:"Observação"}),"segredo");
+    await usuario.click(screen.getByRole("checkbox",{name:/Frango/}));
+    await usuario.click(screen.getByRole("button",{name:/Adicionar ao pedido/}));
+    agora+=1200;
+    visibilidade.mockReturnValue("hidden");
+    document.dispatchEvent(new Event("visibilitychange"));
+    await waitFor(()=>expect(eventos.some(e=>e.tempo_ms===1200)).toBe(true));
+    agora+=16000;
+    visibilidade.mockReturnValue("visible");
+    document.dispatchEvent(new Event("visibilitychange"));
+    agora+=3000;
+    tela.unmount();
+    await waitFor(()=>expect(eventos.some(e=>e.tempo_ms===4200 && e.codigo===eventos[0]?.codigo)).toBe(true));
+    expect(eventos).toContainEqual(expect.objectContaining({tipo:"adicional",produto_id:20}));
+    expect(eventos).toContainEqual(expect.objectContaining({tipo:"incluir",produto_id:20}));
+    expect(eventos.filter(e=>e.tipo==="adicionar")).toEqual([{tipo:"adicionar",produto_id:20,quantidade:1,codigo:expect.any(String)}]);
+    expect(JSON.stringify(eventos)).not.toContain("segredo");
+  }finally{relogio.mockRestore();visibilidade.mockRestore();document.cookie="csrftoken=;max-age=0";}
 });

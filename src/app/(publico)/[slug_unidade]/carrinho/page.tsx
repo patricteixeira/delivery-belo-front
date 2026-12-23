@@ -6,6 +6,7 @@ import {
   lerInformacoesUnidade,
 } from "@/dominios/cardapio-publico/api-cardapio-publico";
 import { CardapioInativo } from "@/dominios/unidades-publicas/cardapio-inativo";
+import { PrivacidadeVisitas } from "@/dominios/marketing/privacidade-visitas";
 import { PainelCarrinho } from "@/dominios/carrinho/painel-carrinho";
 import { ErroApi } from "@/infraestrutura/api/cliente-api";
 
@@ -36,12 +37,13 @@ export default async function PaginaCarrinho({ params }: PropriedadesPaginaCarri
 
   return (
     <main className="publico-secao" id="conteudo-principal">
-      <Link className="publico-voltar" href={`/${slug_unidade}`}>
+      <Link data-acao-visita="voltar" className="publico-voltar" href={`/${slug_unidade}`}>
         Voltar ao cardápio
       </Link>
 
       <h1 className="publico-titulo publico-titulo-produto">Seu pedido</h1>
 
+      {slug_unidade === "bh" && <PrivacidadeVisitas />}
       <PainelCarrinho
         key={slug_unidade}
         cardapio={cardapio}

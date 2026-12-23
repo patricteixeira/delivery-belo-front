@@ -1,4 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { http, HttpResponse } from "msw";
+import {servidor} from "@/testes/msw/servidor";
+import { PrivacidadeVisitas } from "@/dominios/marketing/privacidade-visitas";
+import { render, screen, waitFor } from "@testing-library/react";
 import usuario from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -149,4 +152,31 @@ describe("painel do carrinho", () => {
     expect(screen.queryByRole("button", { name: /finalizar/i })).toBeNull();
     expect(screen.queryByRole("link", { name: /checkout|pagamento/i })).toBeNull();
   });
+});
+
+it("separa cliques de movimentos e ignora a restauração da sacola", async()=>{
+  localStorage.clear();
+  gravarCarrinhoArmazenado("bh",[ESPRESSO]);
+  document.cookie="csrftoken=teste";
+  const rota="http://127.0.0.1:8000/api/unidades/bh/marketing/visitas/";
+  const eventos:{tipo:string;quantidade?:number;produto_id:number}[]=[];
+  servidor.use(http.get(rota,()=>HttpResponse.json({escolha:true,detalhada:true})),
+    http.post(rota,async({request})=>{
+      const dados=await request.json() as {eventos:typeof eventos};
+      eventos.push(...dados.eventos);
+      return HttpResponse.json({ok:true});
+    }));
+  const tela=render(<ProvedorCarrinho slugUnidade="bh">
+    <PrivacidadeVisitas/><PainelCarrinho cardapio={CARDAPIO} abertoAgora/>
+  </ProvedorCarrinho>);
+  const pessoa=usuario.setup();
+  await screen.findByRole("button",{name:"Privacidade das visitas"});
+  await pessoa.click(screen.getByRole("button",{name:/Aumentar quantidade/}));
+  await pessoa.click(screen.getByRole("button",{name:/Diminuir quantidade/}));
+  await pessoa.click(screen.getByRole("button",{name:/Remover Espresso/}));
+  tela.unmount();
+  await waitFor(()=>expect(eventos.map(e=>e.tipo)).toEqual(["aumentar","adicionar","diminuir","retirar","remover","retirar"]));
+  expect(eventos.every(e=>e.produto_id===10)).toBe(true);
+  expect(eventos.filter(e=>e.quantidade).map(e=>e.quantidade)).toEqual([1,1,2]);
+  document.cookie="csrftoken=;max-age=0";
 });

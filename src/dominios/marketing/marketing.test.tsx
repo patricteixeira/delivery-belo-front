@@ -515,7 +515,26 @@ it("mostra históricos sem autorização de oferta, com filtro para o produto vi
       if (pessoa === "123")
         return HttpResponse.json({
           historico: [
-            { tipo: "visita", data, produto: "Pão de queijo", comprou: false },
+            {
+              tipo: "visita",
+              data,
+              produto: "Pão de queijo",
+              comprou: false,
+              tempo_ms: 72340,
+            },
+            {
+              tipo: "clique",
+              data,
+              acao: "Ampliar foto",
+              produto: "Pão de queijo",
+            },
+            {
+              tipo: "adicionar",
+              data,
+              produto: "Pão de queijo",
+              quantidade: 3,
+            },
+            { tipo: "retirar", data, produto: "Pão de queijo", quantidade: 2 },
             {
               tipo: "pedido",
               data,
@@ -563,7 +582,19 @@ it("mostra históricos sem autorização de oferta, com filtro para o produto vi
   expect(screen.getByText(/Último contato no WhatsApp/)).toBeVisible();
   expect(screen.getByText("Sem autorização para ofertas")).toBeVisible();
   clicar("Ver histórico");
-  expect(await screen.findByText("Pão de queijo")).toBeVisible();
+  expect(await screen.findByText(/1 min 12 s/)).toBeVisible();
+  expect(screen.getByText("Ampliar foto")).toBeVisible();
+  expect(
+    screen.getByText("Adicionou à sacola", { selector: "p" }),
+  ).toBeVisible();
+  expect(
+    screen.getByText("Retirou da sacola", { selector: "p" }),
+  ).toBeVisible();
+  expect(screen.getByText("3 × Pão de queijo")).toBeVisible();
+  expect(screen.getByText("2 × Pão de queijo")).toBeVisible();
+  expect(
+    screen.getByRole("option", { name: "Retirou da sacola" }),
+  ).toBeInTheDocument();
   expect(screen.getByText("2 x Café")).toBeVisible();
   expect(screen.getByText(/Cancelado/)).toBeVisible();
 });

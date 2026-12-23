@@ -124,24 +124,24 @@ export function SugestoesCarrinho({
           const temOpcoes = comOpcoes.includes(produto.id);
           const indisponivel = indisponiveis.includes(produto.id);
           return (
-            <li key={produto.id}>
+            <li key={produto.id} data-produto-visita={produto.id}>
               <article className="publico-sugestao" aria-label={produto.nome}>
                 <FotoProduto chaveFoto={produto.chave_foto} nome={produto.nome} />
                 <div className="publico-sugestao-conteudo">
                   <h3>
-                    <Link href={`/${slugUnidade}/produto/${produto.id}`}>{produto.nome}</Link>
+                    <Link data-acao-visita="abrir_produto" href={`/${slugUnidade}/produto/${produto.id}`}>{produto.nome}</Link>
                   </h3>
                   <p className="publico-sugestao-preco">
                     {descreverPrecoProduto(produto)}
                   </p>
                   {temOpcoes ? (
-                    <Link className="publico-sugestao-acao"
+                    <Link data-acao-visita="abrir_produto" className="publico-sugestao-acao"
                       href={`/${slugUnidade}/produto/${produto.id}`}
                       aria-label={`Escolher opções de ${produto.nome}`}>
                       Escolher opções
                     </Link>
                   ) : (
-                    <button className="publico-sugestao-acao" type="button" aria-label={`Adicionar ${produto.nome}`}
+                    <button data-acao-visita="sugestao" className="publico-sugestao-acao" type="button" aria-label={`Adicionar ${produto.nome}`}
                       disabled={consultando !== null || casaFechou || indisponivel} onClick={() => void incluir(produto)}>
                       {consultando === produto.id ? "Conferindo…" : indisponivel ? "Indisponível" : "Adicionar"}
                     </button>

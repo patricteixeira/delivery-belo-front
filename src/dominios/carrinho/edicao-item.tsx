@@ -107,7 +107,7 @@ export function EdicaoItem({ linha, aoCancelar, aoSalvar }: PropriedadesEdicaoIt
     {!produto && !conferindo ? <button type="button" onClick={() => {
       definirMensagem(""); definirConferindo(true); definirTentativa((valor) => valor + 1);
     }}>Tentar novamente</button> : null}
-    <button type="button" className="publico-cancelar-edicao" onClick={() => {
+    <button type="button" data-acao-visita="cancelar_edicao" className="publico-cancelar-edicao" onClick={() => {
       consulta.current?.abort(); aoCancelar();
     }}>Cancelar edição</button>
   </section>;

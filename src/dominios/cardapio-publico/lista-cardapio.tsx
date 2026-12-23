@@ -32,7 +32,7 @@ export function ListaCardapio({ slugUnidade, categorias }: PropriedadesListaCard
             {categoria.produtos.map((produto) => {
               const acao = produto.venda_avulsa === false ? "Ver" : "Montar";
               return (
-                <li key={produto.id}>
+                <li key={produto.id} data-produto-visita={produto.id}>
                   <article aria-label={produto.nome} className="publico-produto">
                     {produto.itens_combo?.length ? (
                       <ul className="publico-fotos-combo" aria-label="Fotos dos pratos do combo">
@@ -53,7 +53,7 @@ export function ListaCardapio({ slugUnidade, categorias }: PropriedadesListaCard
                       <div className="publico-produto-rodape">
                         <PrecoProduto produto={produto} classe="publico-preco" />
                         <Link
-                          className="publico-abrir-produto"
+                          data-acao-visita="abrir_produto" className="publico-abrir-produto"
                           href={`/${slugUnidade}/produto/${produto.id}`}
                           aria-label={`${acao} ${produto.nome}`}
                         >

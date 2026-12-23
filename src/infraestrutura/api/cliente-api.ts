@@ -35,6 +35,7 @@ interface OpcoesSolicitacao {
   metodo?: MetodoHttp;
   corpo?: unknown;
   sinal?: AbortSignal;
+  manterAoSair?: boolean;
 }
 
 export interface ClienteApi {
@@ -135,6 +136,7 @@ export function criarClienteApi({
           multipart ? opcoes.corpo as FormData : opcoes.corpo === undefined ? undefined : JSON.stringify(opcoes.corpo),
         credentials: "include",
         signal: opcoes.sinal,
+        ...(opcoes.manterAoSair ? { keepalive: true } : {}),
       });
 
       if (!resposta.ok) {
