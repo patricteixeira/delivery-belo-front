@@ -31,6 +31,7 @@ export interface DiaRascunho {
 export interface RascunhoPerfilPublico {
   endereco: EnderecoUnidade;
   dias: DiaRascunho[];
+  especiais?: { data: string; aberto: boolean; abre: string; fecha: string }[];
 }
 
 export function criarRascunhoPerfil(perfil: PerfilPublico): RascunhoPerfilPublico {
@@ -45,6 +46,9 @@ export function criarRascunhoPerfil(perfil: PerfilPublico): RascunhoPerfilPublic
       cidade: enderecoRecebido.cidade ?? "",
       complemento: enderecoRecebido.complemento ?? "",
     },
+    especiais: (perfil.horarios_especiais ?? []).map(({ data, abre, fecha }) => ({
+      data, aberto: Boolean(abre), abre: abre ?? "08:00", fecha: fecha ?? "20:30",
+    })),
     dias: Array.from({ length: 7 }, (_, dia_semana) => {
       const existente = perfil.horarios_funcionamento.find(
         (horario) => horario.dia_semana === dia_semana,

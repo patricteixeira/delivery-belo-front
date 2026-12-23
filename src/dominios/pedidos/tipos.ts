@@ -80,6 +80,7 @@ export interface PedidoAdministrativo {
 }
 
 export interface RespostaFilaPedidos {
+  alertas?: { codigo: string; mensagem: string }[];
   unidade: {
     id: number;
     nome: string;

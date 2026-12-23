@@ -95,6 +95,17 @@ describe("formulário do perfil público", () => {
     ).toBeEnabled();
   });
 
+  it("salva uma data fechada sem alterar a semana", async () => {
+    substitutos.consultar.mockResolvedValue(PERFIL_COMPLETO);
+    substitutos.alterar.mockResolvedValue(PERFIL_COMPLETO);
+    renderizarFormulario();
+    await waitFor(() => expect(screen.getByLabelText(/Aberta na segunda/i)).toBeChecked());
+    fireEvent.click(screen.getByRole("button",{name:"Adicionar data"}));
+    fireEvent.change(screen.getByLabelText("Data especial"),{target:{value:"2026-12-25"}});
+    fireEvent.click(screen.getByRole("button",{name:/Salvar perfil público/i}));
+    await waitFor(()=>expect(substitutos.alterar).toHaveBeenCalledWith("bh",{...PERFIL_COMPLETO,horarios_especiais:[{data:"2026-12-25"}]}));
+  });
+
   it("avisa que a casa não aceita pedidos quando não há expediente", async () => {
     substitutos.consultar.mockResolvedValue(PERFIL_VAZIO);
     renderizarFormulario();

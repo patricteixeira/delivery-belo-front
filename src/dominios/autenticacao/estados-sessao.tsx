@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaBelo } from "@/dominios/unidades/marca-belo";
 import type { UseMutationResult, UseQueryResult } from "@tanstack/react-query";
 
 import type { ContextoSessao } from "@/dominios/autenticacao/tipos";
@@ -12,7 +13,7 @@ export function EstadoRetomadaSessao() {
       className="pagina-retomada"
       tabIndex={-1}
     >
-      <p className="marca marca--retomada">Belô Café</p>
+      <p className="marca marca--retomada"><MarcaBelo /></p>
       <div className="pulso-retomada" aria-hidden="true" />
       <p role="status">Retomando sua sessão…</p>
     </main>
@@ -34,7 +35,7 @@ export function EstadoErroSessao({ consulta }: PropriedadesEstadoErroSessao) {
       className="pagina-estado-sessao"
       tabIndex={-1}
     >
-      <p className="marca">Belô Café</p>
+      <p className="marca"><MarcaBelo /></p>
       <section
         className="cartao-estado"
         role="alert"

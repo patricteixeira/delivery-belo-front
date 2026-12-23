@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaBelo } from "@/dominios/unidades/marca-belo";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -60,7 +61,7 @@ export function ShellAdministrativo({
         className="pagina-unidade-restrita"
         tabIndex={-1}
       >
-        <p className="marca">Belô Café</p>
+        <p className="marca"><MarcaBelo /></p>
         <section className="cartao-estado" role="alert" aria-label="Acesso restrito">
           <p className="rotulo-marco">Unidade não autorizada</p>
           <h1>Você não tem acesso a esta unidade</h1>
@@ -108,7 +109,7 @@ export function ShellAdministrativo({
     <div className="shell-administrativo">
       <header className="topo-shell">
         <Link className="marca marca--link" href="/administracao">
-          Belô Café
+          <MarcaBelo />
         </Link>
         <div className="identidade-unidade">
           <p>Unidade em operação</p>

@@ -41,7 +41,8 @@ export function FotoProduto({ chaveFoto, nome }: PropriedadesFotoProduto) {
       >
         {/* As fotos podem vir da API ou dos arquivos estáticos do cardápio. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img alt={nome} className="publico-foto" data-testid="slot-foto" loading="lazy" src={url} />
+        <img alt={nome} className="publico-foto" data-testid="slot-foto" loading="lazy" decoding="async"
+          src={chaveFoto.startsWith("envios/") ? url + "?miniatura=1" : url} />
         <span aria-hidden="true" className="publico-foto-mais">+</span>
       </button>
       <dialog

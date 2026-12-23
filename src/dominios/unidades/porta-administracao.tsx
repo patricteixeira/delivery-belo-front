@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaBelo } from "@/dominios/unidades/marca-belo";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
@@ -49,7 +50,7 @@ export function PortaAdministracao() {
       >
         <header className="cabecalho-sessao">
           <div>
-            <p className="marca">Belô Café</p>
+            <p className="marca"><MarcaBelo /></p>
             <p className="marca-contexto marca-contexto--horizontal">
               Sistema de operação
             </p>
@@ -77,7 +78,7 @@ export function PortaAdministracao() {
     >
       <header className="cabecalho-sessao">
         <div>
-          <p className="marca">Belô Café</p>
+          <p className="marca"><MarcaBelo /></p>
           <p className="marca-contexto marca-contexto--horizontal">
             Sistema de operação
           </p>

@@ -105,6 +105,7 @@ export interface UnidadePublica {
   slug: string;
   endereco: EnderecoPublicoOuVazio;
   horarios_funcionamento: HorarioFuncionamentoPublico[];
+  horarios_especiais?: import("../perfil-publico/tipos").HorarioEspecial[];
   aberto_agora: boolean;
   estado_cardapio?: EstadoCardapio;
 }
@@ -118,6 +119,7 @@ export interface InformacoesUnidade {
   slug: string;
   endereco: EnderecoPublicoOuVazio;
   horarios_funcionamento: HorarioFuncionamentoPublico[];
+  horarios_especiais?: import("../perfil-publico/tipos").HorarioEspecial[];
   aberto_agora: boolean;
   estado_cardapio?: EstadoCardapio;
   atendimento: {

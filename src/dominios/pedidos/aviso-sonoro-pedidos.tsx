@@ -2,11 +2,15 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { PedidoAdministrativo } from "./tipos";
+import type { PedidoAdministrativo, RespostaFilaPedidos } from "./tipos";
 
 type EstadoAviso = "ativo" | "silenciado" | "falha";
 
-export function AvisoSonoroPedidos({ pedidos }: { pedidos: PedidoAdministrativo[] | undefined }) {
+export function AvisoSonoroPedidos({ pedidos, alertas }: {
+  pedidos: PedidoAdministrativo[] | undefined;
+  alertas?: RespostaFilaPedidos["alertas"];
+}) {
+  const avisosAnteriores = useRef(new Set<string>());
   const audio = useRef<HTMLAudioElement>(null);
   const pedidosVistos = useRef(new Set<number>());
   const filaInicial = useRef(true);
@@ -43,9 +47,15 @@ export function AvisoSonoroPedidos({ pedidos }: { pedidos: PedidoAdministrativo[
         fila.current.pendentes += 1;
       }
     }
+    const atuais = new Set((alertas ?? []).map(({ mensagem }) => mensagem));
+    if (!filaInicial.current && estado !== "silenciado" &&
+      [...atuais].some((mensagem) => !avisosAnteriores.current.has(mensagem))) {
+      fila.current.pendentes += 1;
+    }
+    avisosAnteriores.current = atuais;
     filaInicial.current = false;
     if (estado === "ativo") tocarProximoAviso();
-  }, [pedidos, estado, tocarProximoAviso]);
+  }, [pedidos, alertas, estado, tocarProximoAviso]);
 
   useEffect(() => {
     const elemento = audio.current;

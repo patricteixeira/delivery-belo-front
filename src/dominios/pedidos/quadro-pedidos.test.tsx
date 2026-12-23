@@ -102,6 +102,12 @@ describe("quadro operacional de pedidos", () => {
     document.cookie = "csrftoken=token-atual; path=/";
   });
 
+  it("destaca os atrasos para a equipe sem depender da estação",async()=>{
+    servidor.use(http.get(origemApi+"/api/administracao/unidades/bh/pedidos/",()=>HttpResponse.json({...respostaFila([]),alertas:[{codigo:"impressao",mensagem:"BH-093 · Confira a comanda."}]})));
+    renderizarQuadro("atendente");
+    expect(await screen.findByText("BH-093 · Confira a comanda.")).toBeVisible();
+  });
+
   it("mantém a estrutura durante o carregamento e apresenta as três raias com snapshots", async () => {
     let liberarResposta!: () => void;
     const espera = new Promise<void>((resolver) => {

@@ -360,6 +360,7 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
           {estacaoCozinha ? (
             <AvisoSonoroPedidos
               key={unidade.slug}
+              alertas={consultaOperacional.data?.alertas}
               pedidos={consultaOperacional.isSuccess && consultaOperacional.isFetchedAfterMount
                 ? consultaOperacional.data.pedidos
                 : undefined}
@@ -368,6 +369,14 @@ export function QuadroPedidos({ estacaoCozinha = false }: { estacaoCozinha?: boo
         </div>
       </header>
 
+      {consulta.data?.alertas?.length ? (
+        <section className="avisos-operacao" role="alert" aria-label="Pendências da operação">
+          <strong>Confira estes pedidos</strong>
+          <ul>{consulta.data.alertas.map(({ codigo, mensagem }, indice) =>
+            <li key={codigo + indice}>{mensagem}</li>
+          )}</ul>
+        </section>
+      ) : null}
       <ControlePausaCardapio key={unidade.slug} slug={unidade.slug} online={online} />
       <ConfiguracaoProducaoCozinha />
       {estacaoCozinha ? <RecepcaoComandas slug={unidade.slug} habilitada={online && consulta.isSuccess && !consulta.isError} impressao={impressao} /> : null}

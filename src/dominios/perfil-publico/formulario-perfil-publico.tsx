@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import {
   alterarPerfilPublico,
@@ -62,12 +62,14 @@ export function FormularioPerfilPublico() {
     queryKey: chaveConsulta,
     queryFn: () => consultarPerfilPublico(unidade.slug),
     enabled: permiteAdministracao,
+    refetchOnWindowFocus: false,
   });
 
   const { control, register, reset, handleSubmit } = useForm<RascunhoPerfilPublico>({
     defaultValues: criarRascunhoPerfil(PERFIL_INICIAL),
   });
 
+  const datas = useFieldArray({ control, name: "especiais" });
   const rascunho = useWatch({ control }) as RascunhoPerfilPublico;
 
   useEffect(() => {
@@ -81,8 +83,17 @@ export function FormularioPerfilPublico() {
     [rascunho],
   );
   const pendencias = useMemo(
-    () => validarExpediente(alteracoes?.horarios_funcionamento ?? []),
-    [alteracoes],
+    () => {
+      const avisos = [...validarExpediente(alteracoes?.horarios_funcionamento ?? [])];
+      const especiais = rascunho.especiais ?? [];
+      if (especiais.some((dia) => !dia.data)) avisos.push("Preencha a data especial ou remova a linha.");
+      if (new Set(especiais.map((dia) => dia.data)).size !== especiais.length)
+        avisos.push("Escolha apenas um horário para cada data.");
+      if (especiais.some((dia) => dia.aberto && (!dia.abre || !dia.fecha || dia.abre >= dia.fecha)))
+        avisos.push("Confira a abertura e o fechamento das datas especiais.");
+      return avisos;
+    },
+    [alteracoes, rascunho.especiais],
   );
   const semExpediente = (alteracoes?.horarios_funcionamento ?? []).length === 0;
   const resumo = useMemo(
@@ -142,10 +153,14 @@ export function FormularioPerfilPublico() {
 
       <div className="corpo-perfil">
         <form
+          inert={!consulta.data}
           className="formulario-perfil"
           onSubmit={handleSubmit(() => {
-            if (alteracoes) {
-              mutacao.mutate(alteracoes);
+            if (alteracoes && consulta.data && !pendencias.length) {
+              const especiais = (rascunho.especiais ?? []).map(({ data, aberto, abre, fecha }) =>
+                aberto ? { data, abre, fecha } : { data });
+              const mudou = JSON.stringify(especiais) !== JSON.stringify(consulta.data?.horarios_especiais ?? []);
+              mutacao.mutate(mudou ? { ...alteracoes, horarios_especiais: especiais } : alteracoes);
             }
           })}
         >
@@ -222,6 +237,33 @@ export function FormularioPerfilPublico() {
             </div>
           </fieldset>
 
+          <fieldset>
+            <legend>Feriados e datas especiais <span>03</span></legend>
+            <p className="apoio-secao-perfil">
+              A mudança vale só para a data escolhida. No dia seguinte, o expediente normal volta automaticamente.
+            </p>
+            {datas.fields.map(({ id }, indice) => (
+              <div className="data-especial" key={id}>
+                <label>Data especial
+                  <input type="date" required {...register(`especiais.${indice}.data`)} />
+                </label>
+                <label>
+                  <input type="checkbox" {...register(`especiais.${indice}.aberto`)} />
+                  Abrir nesse dia
+                </label>
+                {rascunho.especiais?.[indice]?.aberto ? <>
+                  <label>Abre às<input type="time" required {...register(`especiais.${indice}.abre`)} /></label>
+                  <label>Fecha às<input type="time" required {...register(`especiais.${indice}.fecha`)} /></label>
+                </> : <strong>Fechado o dia todo</strong>}
+                <button type="button" className="editar-data-especial" onClick={() => datas.remove(indice)}>Remover data</button>
+              </div>
+            ))}
+            <button type="button" className="editar-data-especial"
+              onClick={() => datas.append({ data: "", aberto: false, abre: "08:00", fecha: "20:30" })}>
+              Adicionar data
+            </button>
+          </fieldset>
+
           {/* `role="status"` fica no invólucro: aplicado ao <ul>, substituiria o papel
               implícito de lista e deixaria os <li> sem contêiner para leitores de tela. */}
           <div className="avisos-perfil" role="status">
@@ -250,7 +292,7 @@ export function FormularioPerfilPublico() {
             <p>O site público muda assim que você salva.</p>
             <button
               className="botao-principal"
-              disabled={pendencias.length > 0 || mutacao.isPending}
+              disabled={!consulta.data || pendencias.length > 0 || mutacao.isPending}
               type="submit"
             >
               {mutacao.isPending ? "Salvando…" : "Salvar perfil público"}
@@ -282,8 +324,8 @@ export function FormularioPerfilPublico() {
           </dl>
 
           <p>
-            Não existe pausa manual. Para fechar a casa hoje, desmarque o dia; para
-            reabrir, marque de novo.
+            Para fechar só hoje, escolha a data em Feriados e datas especiais.
+            Para uma pausa rápida, use Desligar cardápio na fila de pedidos.
           </p>
         </aside>
       </div>

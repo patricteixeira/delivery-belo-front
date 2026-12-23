@@ -13,7 +13,14 @@ export interface EnderecoUnidade {
   complemento: string;
 }
 
+export interface HorarioEspecial {
+  data: string;
+  abre?: string;
+  fecha?: string;
+}
+
 export interface PerfilPublico {
+  horarios_especiais?: HorarioEspecial[];
   // Objeto vazio significa endereço não informado, conforme o contrato.
   endereco: EnderecoUnidade | Record<string, never>;
   horarios_funcionamento: HorarioFuncionamento[];

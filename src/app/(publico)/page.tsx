@@ -26,7 +26,11 @@ export const dynamic = "force-dynamic";
 
 export default async function PaginaEntrada() {
   const unidades = await listarUnidadesPublicas();
-  const agora = new Date();
+  // O servidor pode usar UTC. A vitrine mostra o relógio das unidades brasileiras.
+  const partes = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "medium",
+  }).format(new Date());
+  const agora = new Date(partes.replace(" ", "T"));
 
   return (
     <main className="publico-secao" id="conteudo-principal">

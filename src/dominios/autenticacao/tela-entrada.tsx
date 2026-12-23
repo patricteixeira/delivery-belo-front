@@ -1,5 +1,6 @@
 "use client";
 
+import { MarcaBelo } from "@/dominios/unidades/marca-belo";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -177,7 +178,7 @@ export function TelaEntrada({
       tabIndex={-1}
     >
       <header className="cabecalho-marca cabecalho-marca--entrada">
-        <p className="marca">Belô Café</p>
+        <p className="marca"><MarcaBelo /></p>
         <p className="marca-contexto">Sistema de operação</p>
       </header>
 

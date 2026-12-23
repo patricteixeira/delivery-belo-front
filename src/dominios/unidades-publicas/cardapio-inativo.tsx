@@ -6,6 +6,8 @@ const DIAS = [
 ];
 
 export function CardapioInativo({ unidade }: { unidade: InformacoesUnidade }) {
+  const hoje = new Intl.DateTimeFormat("sv-SE", {timeZone:"America/Sao_Paulo"}).format(new Date());
+  const especiais = unidade.horarios_especiais?.filter(({data}) => data >= hoje);
   const pausado = unidade.estado_cardapio === "pausado";
   const horarios = new Map(unidade.horarios_funcionamento.map((horario) => [
     horario.dia_semana, horario,
@@ -26,6 +28,18 @@ export function CardapioInativo({ unidade }: { unidade: InformacoesUnidade }) {
       </header>
       <section className="publico-expediente" aria-labelledby="titulo-expediente">
         <h2 id="titulo-expediente">Horários de funcionamento</h2>
+        {especiais?.length ? <>
+          <h3>Datas especiais</h3>
+          <ul aria-label="Datas especiais">
+            {especiais.map(({ data, abre, fecha }) => (
+              <li key={data}>
+                <time dateTime={data}>{data.split("-").reverse().join("/")}</time>
+                <strong>{abre ? abre + " às " + fecha : "Fechado"}</strong>
+              </li>
+            ))}
+          </ul>
+          <h3>Horário habitual</h3>
+        </> : null}
         <ul role="list" aria-labelledby="titulo-expediente">
           {DIAS.map((dia, indice) => {
             const horario = horarios.get(indice);

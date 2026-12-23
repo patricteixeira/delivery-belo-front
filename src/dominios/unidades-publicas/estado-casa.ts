@@ -20,6 +20,7 @@ const NOMES_DIAS = [
 ] as const;
 
 interface EstadoDaCasa {
+  horarios_especiais?: import("../perfil-publico/tipos").HorarioEspecial[];
   aberto_agora: boolean;
   horarios_funcionamento: HorarioFuncionamentoPublico[];
 }
@@ -37,9 +38,15 @@ function horaCorrente(momento: Date): string {
 
 export function descreverEstado(estado: EstadoDaCasa, momento: Date): string {
   const hoje = diaDoContrato(momento);
-  const expedienteDeHoje = estado.horarios_funcionamento.find(
-    (horario) => horario.dia_semana === hoje,
-  );
+  function expediente(avanco: number) {
+    const data = new Date(momento);
+    data.setDate(data.getDate() + avanco);
+    const iso = [data.getFullYear(), String(data.getMonth()+1).padStart(2,"0"), String(data.getDate()).padStart(2,"0")].join("-");
+    const especial = estado.horarios_especiais?.find((dia) => dia.data === iso);
+    if (especial) return especial.abre ? especial : undefined;
+    return estado.horarios_funcionamento.find((dia) => dia.dia_semana === (hoje + avanco) % 7);
+  }
+  const expedienteDeHoje = expediente(0);
 
   if (estado.aberto_agora) {
     return expedienteDeHoje
@@ -47,20 +54,18 @@ export function descreverEstado(estado: EstadoDaCasa, momento: Date): string {
       : "Aberta agora";
   }
 
-  if (estado.horarios_funcionamento.length === 0) {
+  if (!estado.horarios_especiais?.length && estado.horarios_funcionamento.length === 0) {
     return "Fechada, sem horário de atendimento definido";
   }
 
-  if (expedienteDeHoje && horaCorrente(momento) < expedienteDeHoje.abre) {
+  if (expedienteDeHoje?.abre && horaCorrente(momento) < expedienteDeHoje.abre) {
     return `Fechada agora, abre hoje às ${expedienteDeHoje.abre}`;
   }
 
   // Procura o próximo dia com expediente, atravessando a virada da semana.
   for (let avanco = 1; avanco <= 7; avanco += 1) {
     const dia = (hoje + avanco) % 7;
-    const proximo = estado.horarios_funcionamento.find(
-      (horario) => horario.dia_semana === dia,
-    );
+    const proximo = expediente(avanco);
 
     if (proximo) {
       return `Fechada agora, abre ${NOMES_DIAS[dia]} às ${proximo.abre}`;

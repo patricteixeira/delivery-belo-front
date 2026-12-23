@@ -98,6 +98,7 @@ describe("shell administrativo por unidade", () => {
     expect(
       await screen.findByRole("heading", { level: 1, name: "Belô Café BH" }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Belô Café" })).toHaveAttribute("src","/cardapio/identidade/logo-brown.png");
     expect(screen.getByRole("link", { name: "Pedidos" })).toHaveAttribute(
       "href",
       "/administracao/bh/pedidos",

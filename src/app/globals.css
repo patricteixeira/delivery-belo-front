@@ -128,12 +128,16 @@ h3 {
 }
 
 .marca {
-  max-width: 6ch;
-  font-family: var(--fonte-editorial);
-  font-size: clamp(2rem, 4vw, 3.4rem);
-  font-weight: 700;
-  letter-spacing: -0.042em;
-  line-height: 0.78;
+  display: block;
+  width: clamp(5.25rem, 8vw, 7.5rem);
+  max-width: 100%;
+  margin: 0;
+}
+
+.logo-painel {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .marca-contexto {
@@ -3127,7 +3131,7 @@ h3 {
   }
 
   .topo-shell > .marca {
-    font-size: 2.2rem;
+    width: 4.75rem;
   }
 
   .identidade-unidade {
@@ -3643,4 +3647,39 @@ h3 {
   margin: 0;
   color: var(--cafe-suave);
   font-variant-numeric: tabular-nums;
+}
+
+.avisos-operacao {
+  border-left: 4px solid var(--barro);
+  background: #fff1df;
+  padding: 1rem 1.25rem;
+  color: #541f12;
+  margin-block: 1rem;
+}
+.avisos-operacao ul { padding-left: 1.2rem; margin: .5rem 0 0; }
+.avisos-operacao li + li { margin-top: .5rem; }
+.data-especial {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-top: 1px solid var(--linha);
+  padding: 1rem 0;
+}
+.data-especial label { display: grid; gap: .375rem; }
+.data-especial input:not([type="checkbox"]) {
+  padding: .65rem;
+  border: 1px solid var(--linha);
+  color: inherit;
+  background: transparent;
+  font: inherit;
+}
+.data-especial label:has([type="checkbox"]) { display: flex; }
+.editar-data-especial {
+  padding: .65rem 1rem;
+  color: var(--barro);
+  border: 1px solid currentColor;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
 }
