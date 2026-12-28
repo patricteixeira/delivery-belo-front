@@ -598,3 +598,104 @@ it("mostra históricos sem autorização de oferta, com filtro para o produto vi
   expect(screen.getByText("2 x Café")).toBeVisible();
   expect(screen.getByText(/Cancelado/)).toBeVisible();
 });
+
+it("baixa a lista filtrada completa e o histórico com os formatos de exportação", async () => {
+  const requisicoes: unknown[] = [];
+  const criar = vi.fn(() => "blob:teste");
+  const revogar = vi.fn();
+  const baixar = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(() => {});
+  Object.defineProperties(URL, {
+    createObjectURL: { configurable: true, value: criar },
+    revokeObjectURL: { configurable: true, value: revogar },
+  });
+  const apiClientes = painel + "clientes/";
+  servidor.use(
+    http.post(apiClientes, async ({ request }) => {
+      const { pessoa } = (await request.json()) as { pessoa?: string };
+      return HttpResponse.json(
+        pessoa
+          ? {
+              historico: [
+                {
+                  tipo: "visita",
+                  produto: "Pão",
+                  data: "2026-12-01T13:00:00Z",
+                },
+              ],
+              pagina: 1,
+              paginas: 1,
+            }
+          : {
+              clientes: [
+                {
+                  id: "pessoa-amostra",
+                  nome: "Tânia",
+                  telefone: "",
+                  canais: [],
+                  ultima_atividade: "2026-12-01T13:00:00Z",
+                  compras: 0,
+                  visitas: 1,
+                  cliques: 0,
+                  adicionados: 0,
+                  retirados: 0,
+                  sem_compra: 1,
+                },
+              ],
+              total: 21,
+              paginas: 2,
+              pagina: 1,
+            },
+      );
+    }),
+    http.post(apiClientes + "exportar/", async ({ request }) => {
+      const dados = (await request.json()) as { formato: string };
+      requisicoes.push(dados);
+      return new HttpResponse("arquivo", {
+        headers: { "Content-Type": "text/csv;charset=utf-8" },
+      });
+    }),
+  );
+  try {
+    abrir(false, "marketing", true);
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Clientes e visitas" }),
+    );
+    preencher("Nome, telefone ou produto", "pão");
+    preencher("Filtrar clientes", "viu_sem_comprar");
+    await screen.findByText("Tânia");
+    clicar("Exportar");
+    for (const formato of ["XLSX", "XLS", "CSV", "SVG", "PDF"]) {
+      expect(
+        screen.getByRole("button", {
+          name: new RegExp("\\b" + formato + "\\b"),
+        }),
+      ).toBeVisible();
+    }
+    fireEvent.click(screen.getByRole("button", { name: /CSV/ }));
+    await waitFor(() => expect(baixar).toHaveBeenCalledTimes(1));
+    expect(requisicoes[0]).toEqual({
+      busca: "pão",
+      filtro: "viu_sem_comprar",
+      formato: "csv",
+    });
+    expect(
+      (baixar.mock.instances[0] as unknown as HTMLAnchorElement).download,
+    ).toMatch(/^belo-clientes-.*\.csv$/);
+    clicar("Ver histórico");
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Exportar histórico" }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /CSV/ }));
+    await waitFor(() => expect(baixar).toHaveBeenCalledTimes(2));
+    expect(requisicoes[1]).toEqual({
+      pessoa: "pessoa-amostra",
+      formato: "csv",
+    });
+  } finally {
+    baixar.mockRestore();
+    Reflect.deleteProperty(URL, "createObjectURL");
+    Reflect.deleteProperty(URL, "revokeObjectURL");
+  }
+});

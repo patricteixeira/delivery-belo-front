@@ -320,3 +320,48 @@
     gap: 0.7rem;
   }
 }
+
+.exportar {
+  width: 100%;
+  min-width: 0;
+}
+.exportar > div:not([hidden]) {
+  margin-top: 0.85rem;
+  padding: 1rem;
+  border: 1px solid var(--linha-forte);
+  display: grid;
+  gap: 1rem;
+}
+.exportar > small {
+  display: block;
+  margin-top: 0.5rem;
+}
+.formatos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7.6rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.formatos button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.85rem;
+  border: 1px solid var(--linha-forte);
+  color: var(--cafe);
+  background: var(--papel-claro);
+  text-align: left;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.formatos button strong {
+  font-size: 1rem;
+  letter-spacing: 0.04em;
+}
+.formatos button:is(:hover, :focus-visible) {
+  color: var(--papel-claro);
+  background: var(--barro-escuro);
+}
+.formatos button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}

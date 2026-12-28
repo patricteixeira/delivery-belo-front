@@ -36,6 +36,7 @@ interface OpcoesSolicitacao {
   corpo?: unknown;
   sinal?: AbortSignal;
   manterAoSair?: boolean;
+  arquivo?: boolean;
 }
 
 export interface ClienteApi {
@@ -155,6 +156,7 @@ export function criarClienteApi({
         return undefined as T;
       }
 
+      if (opcoes.arquivo) return (await resposta.blob()) as T;
       return (await resposta.json()) as T;
     },
   };

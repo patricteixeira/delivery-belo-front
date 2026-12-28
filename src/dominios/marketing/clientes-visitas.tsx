@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { clienteApi } from "@/infraestrutura/api/cliente-api";
+import { Exportar } from "./exportar";
 import estilos from "./marketing.module.css";
 
 type Pessoa = {
@@ -115,6 +116,9 @@ function Historico({ rota, id }: { rota: string; id: string }) {
   if (!consulta.data) return <p role="status">Abrindo histórico…</p>;
   return (
     <section className={estilos.historico} aria-label="Histórico">
+      {consulta.data.historico.length > 0 && (
+        <Exportar rota={rota} parametros={{ pessoa: id }} />
+      )}
       {!consulta.data.historico.length && (
         <p>Ainda sem visitas registradas ou pedidos.</p>
       )}
@@ -266,6 +270,15 @@ export function ClientesVisitas({ rota }: { rota: string }) {
                 ? "1 resultado"
                 : lista.total + " resultados"}
           </p>
+          {lista.total > 0 && (
+            <Exportar
+              key={JSON.stringify([parametros.filtro, parametros.busca])}
+              rota={rota}
+              parametros={{ busca: parametros.busca, filtro: parametros.filtro }}
+              total={lista.total}
+              desativado={consulta.isFetching || busca.trim() !== parametros.busca}
+            />
+          )}
           {lista.clientes.map((pessoa) => (
             <article key={pessoa.id} className={estilos.registro}>
               <div className={estilos.resumo}>
