@@ -4,32 +4,38 @@ Este documento define como o frontend deve ser pensado, construído e revisado. 
 complementa `AGENTS.md`; não substitui instruções explícitas do responsável nem as
 decisões de `docs/DECISOES.md`.
 
-## 1. Propósito do primeiro marco
+## 1. O que o frontend é hoje
 
-O primeiro produto frontend é o **painel operacional por unidade**. Ele transforma os
-contratos administrativos já existentes no backend em uma experiência segura, rápida e
-compreensível para atendentes, gerentes e administradores.
+Duas faces sobre os mesmos contratos do backend:
 
-O marco inclui:
+- **Painel administrativo** (`/administracao/{slug_unidade}/...`): sessão, fila de
+  pedidos, cozinha (aceite e impressão automáticos da comanda Epson), disponibilidade
+  do cardápio, cardápio com fotos, configuração de entrega, perfil público da casa,
+  histórico com segunda via, financeiro e auditoria — cada tela conforme o papel
+  (D-033, D-035 do workspace).
+- **Site público** (`/`, `/{slug_unidade}`, `/{slug_unidade}/produto/{id}`,
+  `/{slug_unidade}/carrinho`): entrada das casas, cardápio, detalhe com adicionais,
+  carrinho com edição e sugestões (só BH); acompanhamento do pedido em
+  `/{slug_unidade}/pedido/{codigo_publico}`; cliente recorrente em
+  `/{slug_unidade}/identificar`.
 
-1. entrada e saída por sessão;
-2. recuperação do contexto do usuário e de seus vínculos ativos;
-3. escolha da unidade quando houver mais de uma;
-4. fila de pedidos e transições humanas permitidas;
-5. configuração de entrega para gerentes e administradores;
-6. gestão do cardápio para gerentes e administradores.
+**Checkout** (`/bh/finalizar`) existe só na homologação de BH: a página responde
+`notFound()` fora de `NEXT_PUBLIC_AMBIENTE=homologacao` ou fora de `bh`, e o pagamento é
+confirmado por simulação, sem cobrança (D-031). Em produção o checkout depende do
+provedor Pix real, ainda não integrado.
 
-Não fazem parte deste marco: site público, carrinho, checkout, pagamento, cupons,
-relatórios, histórico completo, impressão, upload de fotos, notificações sonoras e
-infraestrutura de produção. Fronteiras futuras podem ser preservadas, mas não haverá
-interface fictícia para capacidade ainda inexistente.
+A implantação atual é **só BH** (D-028): funcionalidades novas checam `slug_unidade ===
+"bh"` e têm teste que impede sua exibição em SP. Continuam fora: pagamento real, cupons,
+bot ou envio automático por WhatsApp e infraestrutura de produção. Não crie interface
+fictícia para capacidade inexistente.
 
 ## 2. Autoridades e precedência
 
 Em caso de divergência, prevalecem:
 
 1. instrução explícita mais recente do responsável;
-2. `docs/DECISOES.md` deste repositório;
+2. `../docs/DECISOES.md` do workspace (D-xxx) e `docs/DECISOES.md` deste repositório
+   (D-FE-xxx);
 3. contratos e testes publicados pelo backend;
 4. este documento;
 5. demais documentos do frontend.
@@ -65,25 +71,61 @@ A pirâmide adotada combina:
 
 - testes unitários para regras puras e formatação;
 - testes de componente e integração para formulários, permissões e estados de tela;
-- MSW na fronteira HTTP;
-- E2E para autenticação, unidade, fila, configuração e cardápio.
+- MSW na fronteira HTTP (`src/testes/msw/`);
+- E2E Playwright (`e2e/`) em celular, tablet retrato/paisagem e desktop, com axe nas
+  rotas públicas.
 
-## 5. Arquitetura do primeiro marco
+O E2E sobe o Next e `e2e/servidor-api-falso.mjs`, porque o `page.route` não alcança
+as chamadas feitas pelos Server Components. `e2e/django-real.spec.ts` só roda com
+`TESTE_INTEGRADO_DJANGO=true`. `e2e-homologacao/` testa o ambiente online pelo workflow
+manual "Homologação online".
 
-A base será Next.js 16 com App Router, React, TypeScript estrito e Tailwind CSS. O
-frontend é organizado por domínio, não por uma coleção genérica de componentes.
+**A estação é compartilhada** (`docs/VALIDACAO-LOCAL.md`): rode localmente só o recorte
+da mudança e deixe `npm run verify` para o CI. Nunca rode build, Vitest, Playwright e
+Docker em paralelo.
 
-- TanStack Query administra somente estado remoto: sessão, pedidos, configuração e
-  cardápio.
+```bash
+npm test -- src/dominios/cardapio-publico/apresentacao-produto.test.tsx
+npx playwright test e2e/cardapio-publico.spec.ts --project=chromium-celular
+npm run lint
+npm run typecheck
+```
+
+## 5. Arquitetura
+
+Next.js 16 com App Router, React 19, TypeScript estrito e Tailwind CSS 4. O Next 16 tem
+APIs diferentes das conhecidas: consulte `node_modules/next/dist/docs/` antes de
+escrever código (ver `AGENTS.md`). O código é organizado por domínio
+(`src/dominios/<dominio>/`), com `src/infraestrutura/` para API, ambiente e consultas,
+e não por uma coleção genérica de componentes.
+
+**Painel** (cliente, tablet-first):
+
+- TanStack Query administra somente estado remoto: sessão, pedidos, configuração,
+  cardápio, financeiro e histórico.
 - Estado navegável fica na URL: unidade, tela e filtros que precisam sobreviver a
   atualização ou compartilhamento.
 - Estado efêmero local permanece no componente ou formulário.
-- Zustand não será instalado no primeiro marco. Um futuro carrinho público poderá
-  justificar uma decisão própria, sem contaminar o painel atual.
 - React Hook Form e Zod estruturam formulários e validam formatos de entrada/saída; as
   regras finais continuam no backend.
-- Não haverá biblioteca visual pronta. Primitivas acessíveis serão construídas conforme
-  a necessidade real e os tokens próprios do Belô Café.
+
+**Site público** (servidor, celular-first — D-FE-016):
+
+- Entrada, cardápio e produto são Server Components que leem contratos públicos com
+  `revalidate` de 60 s; leituras com `aberto_agora` não são cacheadas (D-FE-022).
+  TanStack Query não entra no site público.
+- `ORIGEM_API_SERVIDOR` é a origem usada pelo processo do Next, que difere da origem do
+  navegador sob Docker. Não é um BFF: nenhuma sessão ou credencial passa pelo servidor.
+- O detalhe de produto usa rota interceptada (`@sobreposicao/(.)produto`): sobreposição
+  a partir do cardápio, página inteira em acesso direto.
+- Todo nome de rota de topo vira slug reservado, porque segmentos estáticos vencem
+  `[slug_unidade]`.
+- O carrinho é a única ilha cliente: Context + `useReducer`, um por unidade, persistido
+  em `localStorage` com envelope versionado; o estado inicial é vazio e a restauração
+  ocorre após a montagem, para não quebrar a hidratação (D-FE-018). Zustand não é usado.
+
+Não há biblioteca visual pronta. Primitivas acessíveis são construídas conforme a
+necessidade real e os tokens próprios do Belô Café (tipografia Synapsis, D-FE-024).
 
 A árvore, as fronteiras de módulos e as chaves de consulta estão em
 `docs/ARQUITETURA.md`.
@@ -129,6 +171,12 @@ decisão ou continuidade.
 - Nenhuma transição crítica é apresentada como concluída antes da confirmação do
   backend.
 - Tablet é o contexto operacional principal; celular e desktop continuam funcionais.
+- A cozinha segue pagamento aprovado → aceite → comanda impressa → preparo (D-FE-033).
+  O evento do navegador (`afterprint`) não comprova a saída física; o preparo só é
+  liberado pelo registro no servidor. Ver `docs/IMPRESSAO.md` e `docs/OPERACAO-COZINHA.md`.
+
+O site público é celular-first. Casa fechada bloqueia adicionar ao carrinho, com a
+razão em texto (D-FE-021), mas preserva o carrinho já montado.
 
 A especificação completa está em `docs/UX-PAINEL.md` e os critérios de acessibilidade
 em `docs/ACESSIBILIDADE.md`.
@@ -150,14 +198,22 @@ em `docs/ACESSIBILIDADE.md`.
 
 ## 10. Segurança e privacidade
 
-- Nunca guardar sessão, CSRF, telefone, endereço ou payloads de pedidos em
-  `localStorage` ou IndexedDB.
+- Nunca guardar sessão, CSRF, nome, telefone, endereço ou payloads de pedidos em
+  `localStorage`, `sessionStorage` ou IndexedDB. O carrinho guarda só identificadores,
+  quantidades, adicionais e observação. O cliente recorrente é lembrado pelo servidor,
+  com cookie opaco (D-032). `sessionStorage` guarda apenas chaves técnicas, como a
+  tentativa de checkout e o identificador da estação de impressão.
 - Nunca renderizar HTML fornecido por usuário sem uma necessidade aprovada e
   sanitização explícita.
 - Não registrar credenciais, cookies, endereços, telefones ou respostas completas de
   pedidos em logs do navegador.
 - Não codificar domínios finais antes da decisão de infraestrutura; a origem da API vem
-  de ambiente validado.
+  de ambiente validado. Só a homologação de BH existe (AWS, `../infra/`): a imagem é
+  gerada pelo workflow manual "Imagem de homologação", com `NEXT_PUBLIC_ORIGEM_API` e
+  `NEXT_PUBLIC_AMBIENTE=homologacao` fixados na compilação. Trocar o domínio exige uma
+  imagem nova.
+- Recurso exclusivo da homologação ou de BH também é bloqueado no backend. A checagem
+  de `NEXT_PUBLIC_AMBIENTE` no frontend não é controle de segurança.
 - Dependências entram com justificativa, lockfile e revisão de manutenção.
 
 O modelo de ameaças e os gates de publicação estão em `docs/SEGURANCA.md`.
