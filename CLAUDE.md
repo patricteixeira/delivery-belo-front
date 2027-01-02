@@ -4,6 +4,19 @@ Este documento define como o frontend deve ser pensado, construído e revisado. 
 complementa `AGENTS.md`; não substitui instruções explícitas do responsável nem as
 decisões de `docs/DECISOES.md`.
 
+## Estado além do primeiro marco — 02/11/2026
+
+O primeiro marco abaixo é histórico, não o limite atual do produto. BH já tem site,
+carrinho, checkout/Pix falso na homologação AWS, acompanhamento, fotos, histórico,
+financeiro e fluxos operacionais de impressão. A aceitação física da Epson continua
+separada. WhatsApp usa Meta no backend e uma saudação real foi aceita; avisos reais
+dos pedidos e coexistência ainda precisam de teste. Logo do perfil configurada na
+Meta, independente da marca do site. [Contrato de interface](docs/WHATSAPP.md).
+
+Credenciais Meta nunca vão para o frontend nem para `NEXT_PUBLIC_*`. O simulador
+pode aparecer pelo ambiente web, mas o backend exige canal falso e recusa a rota
+com 404 no canal Meta. Não tratar a visibilidade do menu como indicação do canal.
+
 ## 1. Propósito do primeiro marco
 
 O primeiro produto frontend é o **painel operacional por unidade**. Ele transforma os

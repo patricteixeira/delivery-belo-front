@@ -1,5 +1,11 @@
 # Mapa de execução do frontend
 
+**Atualização de 02/11/2026:** os marcos iniciais abaixo foram ampliados com site,
+checkout de homologação/Pix falso, acompanhamento e WhatsApp. Canal Meta ativo no
+backend, uma saudação real aceita e foto do número aplicada. Avisos reais, vínculo
+de compra e coexistência ainda exigem teste. [Contrato atual](WHATSAPP.md) e
+[homologação](HOMOLOGACAO.md). Não inferir aceite físico da Epson desse resultado.
+
 **Estado em 16 de agosto de 2026:** M0, M1, M2, M3, M4, M5 e M6 implementados e
 validados; o M7 está em aceite final, limitado aos gates humanos e ambientais abaixo.
 
@@ -304,7 +310,8 @@ recarga em tablet retrato falhou uma vez e passou 5/5 na repetição isolada sem
 mudanças; causa não confirmada.
 A consolidação inclui a atualização do LiveMenu de BH. Foram conferidos 151 resumos
 e 151 detalhes no Django local real; esse aceite de leitura não cobre pagamentos.
-O checkout segue futuro. Ver [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md).
+Naquele incremento, checkout era futuro. Depois foi integrado na homologação com
+Pix falso. Ver [SUGESTOES-CARRINHO.md](SUGESTOES-CARRINHO.md) e [HOMOLOGACAO.md](HOMOLOGACAO.md).
 
 ## Impressão Epson de 80 mm
 

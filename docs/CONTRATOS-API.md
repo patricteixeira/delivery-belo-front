@@ -1,6 +1,9 @@
 # Contratos de API consumidos pelo frontend
 
-**Fotografia contratual:** 22 de julho de 2026.
+**Base contratual:** 22 de julho de 2026, com incrementos posteriores.
+**Estado revisado em 02/11/2026:** checkout de homologação/Pix falso, upload de
+fotos e WhatsApp estão integrados. Meta ativo no backend, uma saudação real aceita.
+Os contratos administrativos iniciais abaixo não limitam as entregas posteriores.
 
 Este documento é uma matriz de consumo do frontend, não uma segunda autoridade do
 backend. Em divergência, prevalecem código, testes e documentação do branch integrado do
@@ -330,9 +333,9 @@ interface Adicional {
 Relações devem pertencer à unidade da URL. `ativo` representa publicação editorial;
 `disponivel`, interrupção temporária. Um `PATCH` parcial permite alternância rápida.
 
-Excluir categoria com produtos responde `409 RECURSO_EM_USO`. Upload de foto não faz
-parte do contrato; `chave_foto` é preservada como dado existente, sem inventar fluxo de
-arquivo.
+Excluir categoria com produtos responde `409 RECURSO_EM_USO`. Upload de foto foi
+adicionado posteriormente para BH; validação e rotas estão no
+[contrato do backend](https://github.com/patricteixeira/delivery-belo-back/blob/main/docs/FOTOS-PRODUTOS.md).
 
 ## 7. Matriz de cache e retry
 
@@ -346,17 +349,15 @@ arquivo.
 | cardápio GET | não | limitada para rede/5xx | — |
 | CRUD do cardápio | não | nunca | cardápio da unidade |
 
-## 8. Contratos deliberadamente ausentes
+## 8. Fronteiras atuais
 
-Não há rotas frontend para:
-
-- checkout ou criação pública de pedido;
-- pagamento, Pix, webhook, consulta de pagamento ou estorno;
-- promoções e cupons;
-- relatórios adicionais além do financeiro descrito em [FINANCEIRO.md](FINANCEIRO.md);
-- upload de fotos.
-
-Essas ausências são limites de produto, não lacunas a preencher com mocks permanentes.
+Checkout, consulta/renovação de Pix falso e confirmação simulada estão na
+[homologação](HOMOLOGACAO.md); acompanhamento em
+[ACOMPANHAMENTO-PUBLICO.md](ACOMPANHAMENTO-PUBLICO.md), financeiro em
+[FINANCEIRO.md](FINANCEIRO.md) e ajustes de itens pagos em
+[OPERACAO-COZINHA.md](OPERACAO-COZINHA.md). Fotos administrativas são permitidas em BH.
+Não existe pagamento comercial integrado. Webhooks e chamadas à Meta são fronteiras
+do servidor; o navegador não recebe segredos nem confirma pagamento por conta própria.
 
 ## 9. Comanda térmica reutiliza o contrato de pedidos
 
@@ -385,8 +386,13 @@ sessão seguem [HISTORICO-PEDIDOS.md](HISTORICO-PEDIDOS.md).
 |---|---|---|
 | `POST /api/administracao/unidades/{slug}/pedidos/{id}/desfazer-transicao/` | fila | corpo `{ "evento_id": number }`; 409 `TRANSICAO_INVALIDA` quando o prazo acabou |
 | `POST /api/unidades/bh/pedidos/{codigo_publico}/whatsapp/` | acompanhamento | CSRF + cookies da mesma origem; 201 `{ "url": string }`; 403 `SEM_PERMISSAO` fora do aparelho da compra; 409 se já ligado |
-| `GET\|POST /api/administracao/unidades/bh/whatsapp-simulado/mensagens/` | simulador | gestão de BH; `?numero=`; POST `{ numero, texto }`; resposta `{ mensagens: [{ direcao, texto, momento, estado }] }` |
+| `GET\|POST /api/administracao/unidades/bh/whatsapp-simulado/mensagens/` | simulador | gestão de BH e `CANAL_WHATSAPP=falso`; Meta retorna 404; `?numero=`; POST `{ numero, texto }`; resposta `{ mensagens: [{ direcao, texto, momento, estado }] }` |
 
 Campos novos: `PedidoAdministrativo.transicao_desfazivel` (`{ evento_id, expira_em }`
 ou `null`), estado `saiu_para_entrega` e, no acompanhamento público,
 `whatsapp_vinculado: boolean`.
+
+O código de vínculo é solicitado com cookie assinado do aparelho da compra. A URL
+retornada abre `wa.me` no canal Meta; o cliente envia a mensagem para comprovar o
+número. Não envia ao telefone digitado no formulário. O aceite real atual é de uma
+saudação; vínculo e avisos dos pedidos ainda precisam de teste. [Contrato e limites](WHATSAPP.md).
